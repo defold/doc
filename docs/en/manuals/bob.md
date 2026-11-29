@@ -232,7 +232,7 @@ java -jar bob.jar --platform x86_64-macos resolve distclean build bundle
 
 ### Separate build and bundle stages
 
-Keep the build output directory, including `game.graph.json`, when running the commands in separate processes or CI stages. Use the same project, build output directory, platform, architectures, variant, and compiler settings for both commands. The bundle step reads the current archive manifest and uses the saved graph. Run `build` again when a rule selects resources absent from the graph or when source assets change.
+Keep the build output directory, including `game.graph.json`, when running the commands in separate processes or CI stages. Use the same project, build output directory, platform, architectures, variant, and compiler settings for both commands. During bundling, Bob reads the current archive manifest and uses the saved graph.Run build again if your source assets change, or if your manifest rules pull in resources that aren't in the graph yet.
 
 ```sh
 java -jar bob.jar --platform x86_64-linux build

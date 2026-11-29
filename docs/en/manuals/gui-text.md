@@ -24,10 +24,10 @@ Text nodes have a set of special properties:
 : This property contains the text displayed.
 
 *Line Break*
-: Wraps the text over several lines. The available width comes from the node's size or the length of the active arc or curve.
+: Allows text to wrap onto multiple lines when it exceeds the available width - defined either by the node's size or the length of the active arc or curve.
 
 *Blend Mode*
-: Selects how the text blends with the background. Text nodes support **Alpha**, **Add**, **Multiply**, and **Screen**.
+: Controls how the text blends with the background. Text nodes support **Alpha**, **Add**, **Multiply**, and **Screen**.
 
 ## Vector fonts and color emoji
 
@@ -79,7 +79,10 @@ gui.set(node, "arc_radius", 160)
 gui.set(node, "arc_angle", 90)
 ```
 
-The node origin is the center of the circle. To use a custom path, call [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) with positions in node-local coordinates. The [Label manual](/manuals/label/#text-on-an-arc-or-curve) shows the knot format and explains wrapping and layout precedence. Call `gui.set_curve(node, nil)` to clear the path.
+The node origin is at the center of the circle. To bend text along a custom path, call [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) with positions in node-local coordinates. 
+Call `gui.set_curve(node, nil)` to clear the path.
+
+See the [Label manual](/manuals/label/#text-on-an-arc-or-curve) for details on the knot format, wrapping, and layout precedence.
 
 ## Modifying text nodes in runtime
 

@@ -135,6 +135,6 @@ This estimate is intended for UI sizing. Use `window.get_display_scale()` for th
 
 The *Debug* menu contains an option to simulate the resolution of either a certain device model resolution or a custom resolution. While the application is running you can select <kbd>Debug->Simulate Resolution</kbd> and pick one of the device models from the list. The running application window will resize and you'll be able to see how your game looks in a different resolution or with a different aspect ratio.
 
-Changing or rotating the simulated device resizes the window while preserving the design resolution from *game.project*. GUI layouts and stretch projection continue to use the original design dimensions. External tools can resize a debug window through the [engine service](/manuals/engine-service/#window-metrics-and-resizing).
+When you switch or rotate the simulated device, Defold resizes the window without changing the design resolution from *game.project*. GUI layouts and stretch projection will still be calculated based on those original dimensions. External tools can resize a debug window through the [engine service](/manuals/engine-service/#window-metrics-and-resizing).
 
 ![](images/screen_size/simulate-resolution.png)

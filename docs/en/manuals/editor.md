@@ -232,7 +232,7 @@ After update is downloaded the blue link will change to `Restart to Update`. Cli
 
 ![Restart to update](images/editor/restart_to_update.png)
 
-When a new beta is available, the editor offers a link to download it. You can also choose <kbd>Help ▸ Try the Beta Version…</kbd> to find the beta.
+When a new beta is available, a download link will be displayed in the editor. You can also get it anytime from <kbd>Help ▸ Try the Beta Version…</kbd>.
 
 ## Preferences
 

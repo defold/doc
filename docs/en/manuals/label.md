@@ -81,10 +81,10 @@ Note that the default material has shadow rendering disabled for performance rea
 : The blend mode to use when rendering the label.
 
 *Line Break*
-: Wraps the text over several lines. The available width comes from *Size* or from the length of the active [arc or curve](#text-on-an-arc-or-curve).
+: When you enable this, Defold wraps your text onto multiple lines if it is wider than the available space. By default, Defold uses the width from the *Size* property, or the length of the arc if you are laying out text on [an arc or curve](#text-on-an-arc-or-curve)
 
 *Arc Radius* and *Arc Angle*
-: Lay out text on a circular arc. A zero angle uses the ordinary text box.
+: Use these properties to curve your text along a circular arc. If you set Arc Angle to `0`, Defold lays out the text in a standard straight text box instead.
 
 *Font*
 : The font resource to use for this label.
@@ -112,7 +112,7 @@ By setting the *Pivot* property you can change the alignment mode for the text.
 
 ## Text on an arc or curve
 
-Labels and [GUI text nodes](/manuals/gui-text/#text-on-an-arc-or-curve) can lay out text along a circle or a scripted 3D Bézier curve. Text shaping, rich text, and line breaks still apply.
+You can curve text along a circle or a scripted 3D Bézier curve using labels and [GUI text nodes](/manuals/gui-text/#text-on-an-arc-or-curve). For curved text, Defold can still apply text shaping, rich text formatting, and line breaks.
 
 For a circle, set **Arc Radius** and **Arc Angle** in the editor or use the `arc_radius` and `arc_angle` properties at runtime. The label origin is the center of the circle, and the signed radius positions the first baseline in local units. The angle is in degrees from `0` (ordinary layout) to `360` (full circle). With **Line Break** enabled, the arc length controls wrapping. The active arc takes precedence over **Size**.
 

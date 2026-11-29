@@ -78,7 +78,7 @@ stack traceback:
 
 To set a node's size from a script, use manual size mode. Calling `gui.set_size()` on an auto-sized node leaves its size unchanged and logs the node identity, GUI component URL, and Lua source location.
 
-Use `gui.move_above()` or `gui.move_below()` to change node order. Moving a node relative to one of its descendants raises a Lua error and leaves the hierarchy unchanged.
+Use `gui.move_above()` or `gui.move_below()` to change node order. If you try to move a node relative to one of its descendants, Defold raises a Lua error and leaves the hierarchy unchanged.
 
 ## Message passing
 

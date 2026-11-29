@@ -88,7 +88,14 @@ curl -i "$ENGINE_URL/window/resize" \
   -d '{"width":640,"height":360}'
 ```
 
-The request preserves the design resolution from *game.project*. A `202 Accepted` response provides a receipt URL in the `Location` header. To track completion, first get `engine_instance_id` from `GET /state`, send it as `X-Engine-Instance` on the resize request, then poll the receipt URL with the same header. The header is optional when submitting a resize and required when reading a receipt. A receipt with `state: "complete"` confirms that the client dimensions match the request. An old instance ID returns `410` with code `stale_instance`.
+Resizing the window this way keeps the design resolution from *game.project* unchanged. If the request succeeds, you'll get a `202 Accepted` response with a receipt URL in the `Location`. 
+
+To track when the window is resized:
+1. Fetch the `engine_instance_id` from `GET /state`.
+2. Include it in the `X-Engine-Instance` header when you send the resize request (optional if you don't need to track it).
+3. Poll the receipt URL using that same header (required here).
+
+Once the receipt shows `state: "complete"`, the client dimensions match your request. If you send an outdated instance ID, the server responds with `410 (stale_instance)`.
 
 ## Recording endpoints
 
@@ -121,7 +128,7 @@ Accepted requests return HTTP 200 with `ok: true` and a `data` object. Capture p
 
 ## Android Perfetto endpoints
 
-Android debug engines expose `POST /profiler/perfetto` to prepare a system trace or trigger the prepared capture. The preparation response provides a configuration URL and the host ADB command. Use `GET /profiler/perfetto` to inspect the current plan and trigger status. Follow the [Perfetto capture workflow](/manuals/profiling/#android-perfetto-system-traces) to record and open a trace.
+On Android debug builds, you can send a `POST /profiler/perfetto` request to prepare a system trace or trigger a prepared capture. The preparation response provides a configuration URL and the host ADB command you'll need. You can also send `GET /profiler/perfetto` to inspect the current plan and trigger status. For full steps on recording and opening a trace, see the  [Perfetto capture workflow](/manuals/profiling/#android-perfetto-system-traces).
 
 ## Extension-defined runtime routes
 
