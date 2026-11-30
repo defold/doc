@@ -232,6 +232,8 @@ After update is downloaded the blue link will change to `Restart to Update`. Cli
 
 ![Restart to update](images/editor/restart_to_update.png)
 
+When a new beta is available, a download link will be displayed in the editor. You can also get it anytime from <kbd>Help ▸ Try the Beta Version…</kbd>.
+
 ## Preferences
 
 You can modify the settings of the Editor in the `Preferences` window. To open it click `File ▸ Preferences…` or shortcut <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>

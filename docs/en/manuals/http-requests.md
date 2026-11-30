@@ -9,6 +9,8 @@ Defold can make normal HTTP requests using the `http.request()` function.
 
 ### HTTP GET
 
+When you send a native HTTP GET request, keep the combined URL path and query to 3,999 bytes or fewer. Defold allocates a 4,000-byte buffer for this string and one byte is reserved, so any longer request will fail or get truncated. Make sure you measure the final, encoded string, including any percent-encoded characters.
+
 This is the most basic request to get some data from the server. Example:
 
 ```lua
