@@ -1,9 +1,13 @@
 ---
 title: Scripting Live Update content
-brief: To use the live update content, you need to download and mount the data to your game. Learn how to script with live update in this manual.
+brief: Download and mount packages with the Live update API before loading their content.
 ---
 
 # Scripting Live Update
+
+::: sidenote
+Use [archive manifests](/manuals/archive-manifest/) to create named packages. The download and mount workflow described here supports both archive manifests and legacy Live update settings. Download and mount all required packages before loading their content.
+:::
 
 The core mounting workflow uses `liveupdate.add_mount()`, `liveupdate.remove_mount()`, and `liveupdate.get_mounts()`. See the complete [`liveupdate` API reference](/ref/liveupdate/) for all available functions.
 
@@ -17,7 +21,7 @@ end
 
 This reports build-manifest metadata only. It does not mean that an archive is currently mounted or that a particular resource is available. Use `liveupdate.get_mounts()` to inspect active mounts and [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) to inspect manifest-recorded resource hashes for a collection proxy.
 
-Download and mount a complete ZIP archive using a `zip:` URI. For content built with an [archive manifest](/manuals/live-update/#archive-manifests), track which packages supply a level and its dependencies, and mount all of them before loading the level.
+Download and mount a complete ZIP archive using a `zip:` URI. For content built with an [archive manifest](/manuals/archive-manifest/), track which packages supply a level and its dependencies, and mount all of them before loading the level.
 
 ## Get mounts
 

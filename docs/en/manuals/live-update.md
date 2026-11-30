@@ -1,9 +1,13 @@
 ---
-title: Live update content in Defold
-brief: The Live update functionality provides a mechanism allowing the runtime to fetch and store resources to the application bundle that were intentionally left out of the bundle at build time. This manual explains how it works.
+title: Live update settings (deprecated)
+brief: Use Archive manifests for current packaging. This manual covers legacy Live update settings and shared runtime behavior.
 ---
 
 # Live update
+
+::: important
+**Deprecated.** The legacy `liveupdate.settings` packaging workflow described below is deprecated. Use [Archive manifests](/manuals/archive-manifest/) for new projects. The runtime Live Update API remains supported and mounts content from either workflow.
+:::
 
 When bundling a game, Defold packs all the game resources into the resulting platform specific package. In most cases this is preferred since the running engine has instant access to all resources and can load them swiftly from storage. However, there are instances where you might want to postpone the loading of resources to a later stage. For instance:
 
@@ -15,42 +19,7 @@ The Live update functionality expands the concept of the collection proxy with a
 
 ## Archive manifests
 
-An archive manifest splits game content into **Base**, which ships with the application, and named packages that you can distribute separately. For example, put optional episodes in their own packages and mount the relevant package before loading an episode.
-
-1. In the Assets pane, create an **Archive Manifest** (`.archivemanifest`) and select it under **Archive → Manifest** in *game.project*.
-2. Open the manifest. In the outline, add a named package and an **Add** rule. Select **Path** and enter a regular expression such as `/episodes/01/.*`. A path rule matches the entire source path, including its leading slash. Defold includes the compiled outputs and their runtime dependencies. Raw files such as JSON or text can also be selected directly and read with `sys.load_resource()` after mounting.
-3. Select the package in the outline to preview its contents. Use the preview's search to find resources and inspect which rules and dependencies brought them in. The preview also reflects unsaved edits. Use a [bundle report](/manuals/profiling/#build-reports) to inspect the output for the actual target.
-4. Choose <kbd>Project ▸ Bundle</kbd>, select the platform, and enable **Publish Live Update content**. The bundle gets the split Base and Defold exports the named packages. With publishing disabled, the application includes the package content in Base so it can run on its own. For selective exports, use [Bob's package options](/manuals/bob/#selecting-archive-packages).
-5. Distribute the generated packages with your delivery service. In the game, [download and mount the packages](/manuals/live-update-scripting/) before loading resources from them.
-
-Rules are applied from top to bottom. A rule can target a path or the final contents of another named package. To keep shared dependencies in a separate package, add the episode first, then use a **Remove** rule targeting the shared package. Mount both packages before loading the episode. Resources needed at startup always stay in Base. Use collection proxies for content you load later. The archive manifest controls package membership whenever it is selected in *game.project*.
-
-For a path rule that matches no sources, **No matches** controls whether to warn, fail the build, or ignore the empty match. Warn is the default.
-
-For example, this manifest places `/episodes/01/` in a package called `episode01`. With the default presets, publishing writes `build/packages/episode01.zip`.
-
-```protobuf
-packages {
-  name: "episode01"
-  rules {
-    name: "Episode 1"
-    path: "/episodes/01/.*"
-  }
-}
-```
-
-### Package output and compression
-
-Select the manifest in the outline to set **Output Directory**. It defaults to `build/packages`. Relative paths resolve from the project root. Absolute paths and environment variables such as `${PACKAGE_OUTPUT}` are supported. Keep package outputs outside the application directory that bundling recreates.
-
-Under **Compression Types**, define presets for the package container and for individual files. Each named package selects one of each. Base selects only file compression, which supersedes `project.compress_archive` in manifest mode.
-
-| Preset group | Options |
-| --- | --- |
-| Container | **ZIP** writes `<name>.zip` and accepts levels from `-1` to `9`. **Folder** writes `<name>/`. A [Java package provider](https://github.com/defold/defold/blob/1.14.2-beta/com.dynamo.cr/com.dynamo.cr.bob/README.md#java-providers) can supply another output format. |
-| File | **LZ4** accepts levels from `1` to `12`. **None** leaves individual files uncompressed by the archive writer. |
-
-Mount a ZIP with a `zip:` URI or a folder of compiled files with a `file:` URI. The game is responsible for choosing which packages to download and the order in which to mount them.
+See the [Archive manifests manual](/manuals/archive-manifest/) for packages, file selection, Add/Remove rules, compression, and separate package output. It finishes with a screenshot walkthrough for an episode pack. Both packaging workflows use the same [runtime download and mount API](/manuals/live-update-scripting/).
 
 ## Legacy Live Update settings
 

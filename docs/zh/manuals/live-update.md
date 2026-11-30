@@ -43,16 +43,11 @@ Live Update 功能扩展了集合代理的概念，提供了一种机制，允�
 
 ![Live update settings](images/live-update/05-liveupdate-settings-zip.png)
 
-目前 Defold 有三种方式可以存储资源。在设置窗口的 *模式* 下拉菜单中选择方法：
-
 `Zip`
 : 此选项告诉 Defold 创建一个包含排除资源的 Zip 归档文件。归档文件保存在 *导出路径* 指定的位置，并可在运行时通过 `zip:` URI 和 `liveupdate.add_mount()` 挂载。
 
 `Folder`  
 : 此选项告诉 Defold 创建一个包含所有排除资源的文件夹，适合在上传或打包前进行后处理。若文件夹中的各个编译文件按引擎预期的资源路径组织，则可在运行时通过 `file:` URI 挂载。
-
-`Amazon`
-: 此选项告诉 Defold 自动将排除的资源上传到 Amazon Web Service (AWS) S3 存储桶。填写您的 AWS *凭证配置文件* 名称，选择适当的 *存储桶* 并提供 *前缀* 名称。您可以在此 [aws 指南](/manuals/live-update-aws) 中阅读有关如何设置 AWS 账户的更多信息。
 
 ## 使用 Live Update 进行打包
 
@@ -63,8 +58,6 @@ Live Update 功能扩展了集合代理的概念，提供了一种机制，允�
 使用 Live Update 进行打包很容易。选择 <kbd>Project ▸ Bundle ▸ ...</kbd>，然后选择您要为其创建应用程序包的平台。这将打开打包对话框：
 
 ![Bundle Live application](images/live-update/bundle-app.png)
-
-打包时，任何被排除的资源都会留在应用程序包之外。通过勾选 *发布 Live update 内容* 复选框，您告诉 Defold 根据 Live Update 设置（见上文）上传被排除的资源到 Amazon，或创建 Zip 归档文件。发布的 Live Update 内容仍包含 `liveupdate.game.dmanifest`，其中包含远程交付所需的完整资源列表。
 
 发布 Live Update 内容时，Defold 会自动从打包后的 `game.dmanifest` 中移除仅用于 Live Update 的条目，而发布的 `liveupdate.game.dmanifest` 仍保留完整的资源列表。这会减少包体大小和运行时内存占用。原有的 `liveupdate.exclude_entries_from_main_manifest` 设置已被移除；项目中仍然存在的该条目会被忽略。
 

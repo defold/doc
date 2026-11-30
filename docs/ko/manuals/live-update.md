@@ -43,16 +43,11 @@ Defold가 어플리케이션 번들을 만들 때는 제외된 리소스를 어�
 
 ![Live update settings](images/live-update/05-liveupdate-settings-zip.png)
 
-현재 Defold가 리소스를 저장할 수 있는 방법은 세 가지입니다. 설정 창의 *Mode* 드롭다운에서 방식을 선택합니다.
-
 `Zip`
 : 이 옵션은 Defold가 제외된 리소스를 담은 Zip 아카이브 파일을 만들도록 지시합니다. 아카이브는 *Export path* 설정에 지정된 위치에 저장되며, 런타임에 `zip:` URI와 `liveupdate.add_mount()`를 사용해 마운트할 수 있습니다.
 
 `Folder`
 : 이 옵션은 Defold가 제외된 모든 리소스를 담은 폴더를 만들도록 지시합니다. 업로드나 패키징 전에 파일을 후처리할 때 유용합니다. 개별 컴파일 파일을 예상되는 리소스 경로에 배치한 폴더는 런타임에 `file:` URI로 마운트할 수 있습니다.
-
-`Amazon`
-: 이 옵션은 Defold가 제외된 리소스를 아마존 웹 서비스(AWS) S3 버켓에 자동으로 업로드하도록 지시합니다. AWS *Credential profile* 이름을 입력하고, 적절한 *Bucket*을 선택한 뒤 *Prefix* 이름을 제공합니다. AWS 계정 설정 방법은 이 [aws guide](/manuals/live-update-aws)에서 더 읽을 수 있습니다.
 
 ## Live update로 번들링하기
 
@@ -63,8 +58,6 @@ Defold가 어플리케이션 번들을 만들 때는 제외된 리소스를 어�
 Live update로 번들링하는 과정은 간단합니다. <kbd>Project ▸ Bundle ▸ ...</kbd>를 선택한 다음 어플리케이션 번들을 만들 플랫폼을 선택합니다. 그러면 번들링 다이얼로그가 열립니다.
 
 ![Bundle Live application](images/live-update/bundle-app.png)
-
-번들링할 때 제외된 리소스는 어플리케이션 번들에서 빠집니다. *Publish Live update content* 체크박스를 선택하면 Live update 설정 방식에 따라 Defold가 제외된 리소스를 Amazon에 업로드하거나 Zip 아카이브를 만들도록 지시합니다(위 내용 참고). 게시된 Live Update 컨텐츠에는 원격 전달에 필요한 전체 리소스 목록이 들어 있는 `liveupdate.game.dmanifest`가 계속 포함됩니다.
 
 Live Update 컨텐츠를 게시하면 Defold는 Live Update 전용 항목을 번들된 `game.dmanifest`에서 자동으로 제거하고, 게시된 `liveupdate.game.dmanifest`에는 전체 리소스 목록을 유지합니다. 이를 통해 번들 크기와 런타임 메모리 사용량을 줄입니다. 기존 `liveupdate.exclude_entries_from_main_manifest` 설정은 제거되었으며 프로젝트에 남아 있는 항목은 무시됩니다.
 

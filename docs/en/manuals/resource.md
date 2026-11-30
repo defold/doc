@@ -60,4 +60,4 @@ For factories that are marked *Load Dynamically* you can call the [`factory.unlo
 
 ## Excluding resources from bundle
 
-Use [Live Update packages](/manuals/live-update/#archive-manifests) to distribute resources separately from the application. For example, place optional levels in named packages to reduce the initial HTML5 download, then mount the relevant package before loading its collection proxy. The [legacy workflow](/manuals/live-update/#legacy-live-update-settings) selects content through the proxy's *Exclude* property.
+Use [Live Update packages](/manuals/archive-manifest/) to distribute resources separately from the application. For example, place optional levels in named packages to reduce the initial HTML5 download, then mount the relevant package before loading its collection proxy. The [legacy workflow](/manuals/live-update/#legacy-live-update-settings) selects content through the proxy's *Exclude* property.

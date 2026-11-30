@@ -1292,8 +1292,12 @@
                         "name": "Adapting to different screen sizes"
                     },
                     {
+                        "path": "/manuals/archive-manifest",
+                        "name": "Archive manifests"
+                    },
+                    {
                         "path": "/manuals/live-update",
-                        "name": "Live update"
+                        "name": "Live update settings (deprecated)"
                     },
                     {
                         "path": "/manuals/atlas",

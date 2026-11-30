@@ -15,7 +15,7 @@ Collection proxies differ from [collection factory components](/manuals/collecti
 
 1. Add a collection proxy component to a game object by <kbd>right-clicking</kbd> a game object and selecting <kbd>Add Component ▸ Collection Proxy</kbd> from the context menu.
 
-2. Set the *Collection* property to reference a collection that you wish to load at runtime. The reference is a build-time dependency, so Defold compiles the collection and its dependencies. To distribute them separately, assign the collection to a package in an [archive manifest](/manuals/live-update/#archive-manifests), or check *Exclude* when using [legacy Live Update settings](/manuals/live-update/#legacy-live-update-settings).
+2. Set the *Collection* property to reference a collection that you wish to load at runtime. The reference is a build-time dependency, so Defold compiles the collection and its dependencies. To distribute them separately, assign the collection to a package in an [archive manifest](/manuals/archive-manifest/), or check *Exclude* when using [legacy Live Update settings](/manuals/live-update/#legacy-live-update-settings).
 
 ![add proxy component](images/collection-proxy/create_proxy.png)
 
