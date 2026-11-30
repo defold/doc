@@ -180,7 +180,7 @@ This walkthrough creates one downloadable archive for episodes 00–19. Keep eac
 
 1. Choose **Archive Manifest** in <kbd>File ▸ New...</kbd>, name it `content`, and create it.
 
-    <img src="/manuals/images/archive-manifest/episodes-create.png" srcset="/manuals/images/archive-manifest/episodes-create@2x.png 2x" alt="Creating content.archivemanifest" width="400" style="margin-top: 0.75rem;" />
+    ![Creating content.archivemanifest](images/archive-manifest/episodes-create.png)
 
 2. In *game.project*, assign `/content.archivemanifest` to **Archive → Manifest**. Clear any explicit **Live update → Settings** selection; the two settings cannot be combined. In the manifest, keep the default **Output Directory**, `build/packages`.
 
@@ -188,12 +188,12 @@ This walkthrough creates one downloadable archive for episodes 00–19. Keep eac
 
 4. Right-click the package and choose **Add Rule**. Name it `episodes_00_19`, keep **Operation** as **Add** and **Target** as **Path**, and set **Path** to `/episodes/[01][0-9]/.*`.
 
-    <img src="/manuals/images/archive-manifest/episodes-rule.png" srcset="/manuals/images/archive-manifest/episodes-rule@2x.png 2x" alt="Add Path rule selecting episode folders 00 through 19" width="400" style="margin-top: 0.75rem;" />
+    ![Add Path rule selecting episode folders 00 through 19](images/archive-manifest/episodes-rule.png)
 
 5. Select the package to review its compiled resources and dependencies in the **Packages** view. Use **Search resources in all packages** to check which packages contain a resource. Startup-required resources also remain in Base.
 
 6. Choose <kbd>Project ▸ Bundle ▸ ...</kbd> for your platform. Enable **Publish Live Update content**, leave **Contentless bundle** off, click **Create Bundle...**, and choose an application output folder.
 
-    <img src="/manuals/images/archive-manifest/episodes-bundle.png" srcset="/manuals/images/archive-manifest/episodes-bundle@2x.png 2x" alt="Bundling with Publish Live Update content enabled" width="400" style="margin-top: 0.75rem;" />
+    ![Bundling with Publish Live Update content enabled](images/archive-manifest/episodes-bundle.png)
 
 Bundling creates the application with Base and a separate `build/packages/episodes_00_19.zip`. Upload the ZIP to your server, then download and mount it before loading an episode from the pack. Test this workflow with the bundled application; building and running in the editor does not exclude content.
