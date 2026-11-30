@@ -570,7 +570,10 @@ Number of position iterations for the Box2D 2.2 physics solver.
 Number of sub-steps for the Box2D 3.x physics solver.
 
 #### Worker Count
-`box2d.worker_count` sets the number of background workers per physics world for Box2D 3.x. The default is `0`; the supported range is `0`–`31`. The main thread also participates. This setting is read at startup and cannot be changed at runtime. Unsupported targets use the calling thread. Each physics tick completes before gameplay continues. See [Box2D worker threads](/manuals/physics/#box2d-worker-threads) for platform support and performance guidance.
+Use `box2d.worker_count` to set how many background worker threads Defold spawns per physics world in Box2D 3.x.
+By default (`0`), Defold runs physics on the calling thread. If you enter a value between `1` and `31`, Defold creates that many workers to share the load alongside the main thread, always finishing each physics tick before continuing gameplay. Because Defold reads this setting only at startup, you cannot change it at runtime. On platforms that don't support multithreading, Defold falls back to the calling thread.
+
+See [Box2D worker threads manual](/manuals/physics/#box2d-worker-threads) for platform support and performance guidance.
 
 ---
 
