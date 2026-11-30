@@ -77,6 +77,7 @@ CLI
 CloudFlare
 cmd
 CocoaPods
+Coddy
 CodeAndWeb
 codebase
 CJK
