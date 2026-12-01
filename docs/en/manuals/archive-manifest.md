@@ -11,7 +11,7 @@ Use an archive manifest to ship the content your game needs at startup with the 
 
 ## Packages
 
-A package is a named group of runtime resources, with compression settings that determine how those resources are stored. Defold always includes the special **Base** package that is always bundled with the application and determines its contents automatically. You can use rules to choose the contents of other packages and output them separately:
+A package is a named group of runtime resources, with compression settings that determine how those resources are stored. Defold automatically determines the contents of the special **Base** package and includes it in the application bundle. You can use rules to choose the contents of other packages and output them separately:
 
 | Package | Purpose |
 | --- | --- |
@@ -172,7 +172,7 @@ When running the commands separately, use matching platform, architectures, vari
 
 Each bundle invocation recreates the selected packages and preserves the outputs of other packages. Do not combine `--all-packages` with `--package`. You also cannot combine `--package` with `--build-input` or `--build-input-file`.
 
-To check which resources ended up in each package, add `--bundle-report-html bundle-report.html` to the bundle command . You can also use the report to inspect compiled resource sizes and final archive sizes. This helps you check shared resources and compare compression presets. For information about compilation, use `--build-report-html` and `--build-report-json` describe compilation instead of the final packages.
+To check which resources ended up in each package, add `--bundle-report-html bundle-report.html` to the bundle command. You can also use the report to inspect compiled resource sizes and final archive sizes. This helps you check shared resources and compare compression presets. For information about compilation, use `--build-report-html` and `--build-report-json`.
 
 ::: sidenote
 Archive manifests replace the deprecated `liveupdate.settings` packaging workflow. Defold still supports the Legacy ZIP and Folder output formats. Built-in Amazon S3 publishing has been removed, so use your own deployment tools to upload the generated packages.
