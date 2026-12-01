@@ -41,8 +41,7 @@ With **Box2D Version 3** selected in the App Manifest, you can distribute physic
 [box2d]
 worker_count = 3
 ```
-
-The default is `0`, which runs physics on the calling thread. Values from `0` to `31` specify background workers **per physics world**; the main thread also participates. Each top-level collection has its own physics world and worker pool. The setting is read at startup and cannot be changed at runtime. It does not enable workers for the legacy Box2D implementation or Bullet.
+The default is `0` workers, and then Defold runs physics on the calling thread. If you set a value between 1 and 31, Defold spawns that many background worker threads per physics world (with the main thread also participating in), giving each top-level collection its own physics world and worker pool. It does not enable workers for the legacy Box2D implementation or Bullet.
 
 Each physics tick finishes before gameplay continues. Scripts, transform updates and event delivery remain on the main thread, and synchronous queries keep their existing behavior. Workers do not change the physics update frequency. When a game update contains several fixed physics ticks, batched physics events are delivered after each tick, before the next one begins. Using [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener) also allows contact data to be collected on workers before the batch reaches Lua.
 
