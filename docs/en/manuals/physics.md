@@ -33,6 +33,23 @@ In general it is required that the physics simulation is scaled for it to work w
 It is recommended to update the physics engine at regular intervals to ensure a stable simulation (as opposed to updating at possibly irregular frame-rate dependent intervals). You can use a fixed update for physics by checking the [Use Fixed Timestep setting](/manuals/project-settings/#physics) of the Physics section in the *game.project* file. The update frequency is controlled by the [Fixed Update Frequency setting](/manuals/project-settings/#engine) of the Engine section in the *game.project* file. When using a fixed timestep for physics it is also recommended to use the `fixed_update(self, dt)` lifecycle function to interact with the collision objects of your game, for instance when applying forces to them.
 
 
+### Box2D worker threads
+
+With **Box2D Version 3** selected in the App Manifest, you can distribute physics work across CPU cores using **Box2D → Worker Count** in *game.project*:
+
+```ini
+[box2d]
+worker_count = 3
+```
+The default is `0` workers, and then Defold runs physics on the calling thread. If you set a value between 1 and 31, Defold spawns that many background worker threads per physics world (with the main thread also participating in), giving each top-level collection its own physics world and worker pool. It does not enable workers for the legacy Box2D implementation or Bullet.
+
+Defold finishes each physics tick before continuing gameplay, keeping your scripts, transform updates, and event delivery on the main thread.
+Adding background workers doesn't change how often physics updates or how synchronous queries behave. When a single frame requires multiple fixed physics ticks, Defold delivers batched physics events right after each tick finishes and before the next one begins.
+If you register a listener with [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener), worker threads can also gather contact data in the background before Defold passes the batch to Lua.
+
+Worker support currently uses the native scheduler primitives on Windows, Linux, macOS, Android and iOS builds with thread support. On unsupported targets, the engine logs a warning and uses the calling thread. Profile your game with workers both enabled and disabled. If you only have a few physics objects, background workers can actually slow things down because of the overhead - Defold spends extra time managing and scheduling those threads.
+
+
 ## Caveats and common issues
 
 Collection proxies
