@@ -74,6 +74,12 @@ stack traceback:
    /main/my_gui.gui_script:2: in function </main/my_gui.gui_script:1>
 ```
 
+### 노드의 크기와 순서 조정 {#sizing-and-ordering-nodes}
+
+스크립트로 노드 크기를 설정하려면 수동 크기 모드를 사용하세요. 자동 크기 모드인 노드에서 `gui.set_size()`를 호출하면 크기는 바뀌지 않으며 노드 식별자, GUI 컴포넌트 URL, Lua 소스 위치가 로그에 기록됩니다.
+
+노드 순서는 `gui.move_above()` 또는 `gui.move_below()`로 바꿉니다. 노드를 자신의 하위 노드를 기준으로 이동하려 하면 Defold가 Lua 오류를 발생시키고 기존 계층 구조를 유지합니다.
+
 ## 메세지 전달
 
 스크립트가 첨부된 모든 GUI 컴포넌트는 메세지 전달을 통해 게임 런타임 환경의 다른 오브젝트와 통신할 수 있으며, 다른 스크립트 컴포넌트처럼 동작합니다.

@@ -121,8 +121,20 @@ Vous trouverez plus d'informations sur ces propriétés [dans le manuel de l'int
 Defold prend en charge les interfaces graphiques qui s'adaptent automatiquement aux changements d'orientation de l'écran sur les appareils mobiles. Grâce à cette fonctionnalité, vous pouvez concevoir une interface graphique capable de s'adapter à l'orientation et au rapport largeur/hauteur de différentes tailles d'écran. Vous pouvez également créer des dispositions adaptées à des modèles d'appareils particuliers. Vous trouverez plus d'informations sur ce système dans le [manuel des dispositions d'interface graphique](/manuals/gui-layouts/)
 
 
+### Densité d’affichage {#display-density}
+
+Utilisez [`window.get_display_density()`](/ref/window/#window.get_display_density) pour obtenir une estimation de la densité en points par pouce propre à la plateforme. La fonction renvoie `96` si la plateforme ne fournit pas d’estimation. Pour adapter une dimension conçue pour une densité de référence, utilisez [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale). La référence doit être strictement positive. Par exemple, pour adapter une dimension conçue pour la densité de référence d’Android (160 ppp) :
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+Cette estimation sert à dimensionner les éléments de l’interface. Utilisez `window.get_display_scale()` pour obtenir le rapport entre les pixels du framebuffer et les pixels logiques de la fenêtre.
+
 ## Tester différentes tailles d'écran {#testing-different-screen-sizes}
 
 Le menu *Debug* contient une option permettant de simuler la résolution d'un modèle d'appareil donné ou une résolution personnalisée. Pendant l'exécution de l'application, vous pouvez sélectionner <kbd>Debug->Simulate Resolution</kbd> et choisir l'un des modèles d'appareils de la liste. La fenêtre de l'application en cours d'exécution sera redimensionnée et vous pourrez voir à quoi ressemble votre jeu avec une autre résolution ou un autre rapport largeur/hauteur.
+
+Lorsque vous changez d’appareil simulé ou que vous le faites pivoter, Defold redimensionne la fenêtre en conservant la résolution de conception définie dans *game.project*. Les dispositions de l’interface et la projection par étirement sont toujours calculées à partir des dimensions d’origine. Des outils externes peuvent redimensionner une fenêtre de débogage via le [service du moteur](/manuals/engine-service/#window-metrics-and-resizing).
 
 ![](images/screen_size/simulate-resolution.png)

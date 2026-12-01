@@ -15,7 +15,7 @@ Per i dettagli su come importare dati 3D in un modello da animare, consulta la [
 
 ## Riproduzione delle animazioni {#playing-animations}
 
-I modelli vengono animati con la funzione [`model.play_anim()`](/ref/model#model.play_anim):
+Per animare i modelli, usa la funzione [`model.play_anim()`](/ref/model#model.play_anim). Se ometti l'opzione layer, l'animazione viene riprodotta sul livello di base:
 
 ```lua
 function init(self)
@@ -42,7 +42,7 @@ function init(self)
 end
 ```
 
-I dati delle forme di destinazione possono essere usati da soli o insieme all'animazione scheletrica, ma un componente modello può riprodurre una sola animazione del modello alla volta. Questo significa che non puoi riprodurre contemporaneamente un'animazione scheletrica e un'animazione separata con forme di destinazione usando `model.play_anim()`. Se un modello contiene dati di animazione ma non ha uno scheletro, verranno usati solo i dati di animazione delle forme di destinazione.
+Puoi usare i dati delle forme di destinazione da soli o insieme all'animazione scheletrica. Il livello di base anima i pesi delle forme di destinazione. I [livelli di animazione aggiuntivi](#playing-multiple-animations) agiscono solo sullo scheletro e ignorano le tracce dei pesi, quindi non possono riprodurre clip separate per le forme di destinazione. Puoi riprodurre una clip per le forme di destinazione sul livello di base mentre riproduci clip scheletriche sui livelli aggiuntivi. Se un modello contiene dati di animazione ma non ha uno scheletro, vengono usati solo i dati delle forme di destinazione e i livelli aggiuntivi non sono disponibili.
 
 Puoi comunque combinare la riproduzione di un'animazione scheletrica con modifiche alle forme di destinazione provenienti da altre fonti, ad esempio impostandone i pesi da script con `model.set_blend_weights()`.
 
@@ -195,9 +195,115 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
+## Riprodurre più animazioni {#playing-multiple-animations}
+
+I livelli di animazione consentono a un modello di riprodurre più animazioni scheletriche contemporaneamente. Per esempio, un personaggio può correre sul livello di base e salutare con la mano su un livello che interessa solo la parte superiore del corpo. Ogni livello ha un'animazione, un cursore, una velocità di riproduzione e una callback di completamento propri.
+
+Crea una definizione di livello con [`model.animation_layer()`](/ref/model#model.animation_layer), poi passa il suo handle numerico nell'opzione `layer` di `model.play_anim()`. Creare la definizione non avvia la riproduzione e non associa il livello a un modello.
+
+Nell'esempio seguente il set di animazioni del modello contiene `run` e `wave` e il suo scheletro ha un osso chiamato `spine`. Sostituisci questi nomi con quelli usati nei tuoi asset:
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### Definizioni dei livelli e maschere delle ossa {#layer-definitions-and-bone-masks}
+
+Il nome di un livello può essere una stringa o un hash. Le opzioni passate a `model.animation_layer()` descrivono come il livello influisce sulla posa:
+
+| Opzione | Descrizione |
+|---|---|
+| `order` | Intero positivo obbligatorio. Il livello di base viene valutato per primo, seguito dai livelli aggiuntivi in ordine crescente. |
+| `weight` | Influenza da `0` a `1`. Il valore predefinito è `1`. Con un peso di `0` la posa rimane invariata, ma l'animazione viene comunque riprodotta e può completarsi. |
+| `bones` | Array facoltativo di nomi di ossa sotto forma di stringhe o hash. Comprende ogni osso elencato e tutti i suoi discendenti. Ometti l'opzione o usa un array vuoto per agire su tutte le ossa. |
+
+Per i livelli associati a uno stesso modello, ogni nome e ogni valore di ordine devono essere univoci. I nomi delle ossa devono esistere nello scheletro del modello. Riprodurre un'altra animazione con lo stesso handle sostituisce quella in riproduzione sul livello. Se crei una definizione diversa con un nome o un ordine già in uso e la riproduci sullo stesso modello, viene generato un errore.
+
+La maschera delle ossa seleziona le trasformazioni locali delle ossa. Un osso selezionato eredita comunque il movimento dei genitori, anche se sono animati da un altro livello. Per i canali compresi nella maschera ma assenti dall'animazione del livello, vengono usate le trasformazioni di riposo dello scheletro.
+
+Ogni livello fonde la propria posa con il risultato dei livelli sottostanti. Un peso di `1` sovrascrive completamente la posa delle ossa selezionate. Un peso inferiore produce una posa intermedia tra quella sottostante e quella del livello. I pesi non vengono normalizzati tra livelli e gli scostamenti delle animazioni non vengono sommati. Dove le maschere si sovrappongono, i livelli valutati dopo possono sovrascrivere quelli precedenti.
+
+Le definizioni sono immutabili. Modificare la tabella delle opzioni dopo la creazione lascia invariato il livello. Puoi riutilizzare uno stesso handle su più modelli, anche con scheletri diversi, purché le ossa selezionate esistano in ciascuno di essi. Ogni modello mantiene il proprio stato di riproduzione. Avviare la riproduzione, cambiare il cursore o annullare il livello su un modello non ha effetto sugli altri. Mantieni attive le definizioni condivise finché il codice che ne usa gli handle ne ha bisogno.
+
+### Fusione e completamento {#blending-and-completion}
+
+Quando un livello inizia la riproduzione per la prima volta, `blend_duration` ne aumenta gradualmente l'influenza da zero al peso configurato. Se riproduci un'altra animazione sullo stesso livello, `blend_duration` determina la dissolvenza incrociata tra le due clip. Sostituire una clip non riavvia la dissolvenza iniziale del livello. L'animazione di base e gli altri livelli proseguono indipendentemente.
+
+Riprodurre un'animazione senza l'opzione `layer` modifica solo l'animazione di base. Gli eventuali livelli aggiuntivi rimangono attivi.
+
+Quando un livello termina un'animazione a riproduzione singola, mantiene la posa finale finché non riproduci un'altra animazione su quel livello o non lo annulli. Il completamento non rimuove automaticamente il livello. Nell'esempio precedente, la callback di completamento annulla il livello del saluto, rendendo nuovamente visibile l'animazione della corsa. Per i campi del messaggio, consulta [Callback di completamento](#completion-callbacks).
+
+### Leggere e modificare la riproduzione di un livello {#reading-and-changing-layer-playback}
+
+Usa l'**hash del nome** del livello nelle opzioni di `go.get()` e `go.set()`:
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+`animation` è di sola lettura. `cursor` è normalizzato tra `0` e `1` e `playback_rate` è un moltiplicatore di velocità. Un valore negativo viene portato a `0`. Queste proprietà descrivono la riproduzione sul modello di destinazione e sono indipendenti dalla definizione condivisa del livello. Durante una dissolvenza incrociata si riferiscono all'animazione in entrata.
+
+Ometti le opzioni per accedere all'animazione di base. Per accedere alle proprietà si usa il nome del livello, mentre `model.play_anim()` e `model.cancel()` usano l'handle numerico. Un handle non è una chiave valida per le proprietà. Prima di accedere alle sue proprietà, il livello deve essere associato al modello di destinazione. Un livello sconosciuto o annullato genera un errore.
+
+### Annullare e distruggere i livelli {#cancelling-and-destroying-layers}
+
+Per annullare un singolo livello, usa il suo handle:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+Al successivo aggiornamento della posa, il contributo del livello scompare, rendendo visibili la base e i livelli rimanenti. La callback di completamento non viene chiamata. L'handle rimane valido e puoi usarlo per riprodurre di nuovo il livello. Annullare un livello valido che non è associato al modello non ha alcun effetto.
+
+Chiama `model.cancel("#model")` senza specificare un livello per annullare tutte le animazioni del modello, bloccare la posa di base e rimuovere tutti i livelli aggiuntivi.
+
+Quando una definizione non serve più, liberala con [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer). Per rimuoverne il contributo al successivo aggiornamento della posa, annulla il livello prima di distruggere l'handle:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+Una volta distrutto, l'handle non è più valido, neppure per successive chiamate di riproduzione, annullamento o distruzione. La riproduzione in corso sui modelli continua. Ogni modello conserva la definizione finché il livello vi rimane associato, anche quando mantiene la posa finale. Finché il livello è associato, puoi accedere alle proprietà tramite il suo nome. Dopo aver distrutto l'handle, puoi rimuovere i livelli ancora presenti chiamando `model.cancel()` senza specificare un livello, oppure distruggendo o ricaricando il modello.
+
+Scartare l'handle numerico o eseguire il garbage collector di Lua non libera la definizione. Distruggila esplicitamente, come nella funzione `final()` del primo esempio. Le definizioni non distrutte esplicitamente vengono liberate alla finalizzazione del contesto di script.
+
 ## Callback di completamento {#completion-callbacks}
 
-La funzione di animazione dei modelli `model.play_anim()` supporta una funzione di callback Lua facoltativa come ultimo argomento. Questa funzione viene chiamata quando l'animazione arriva alla fine. Non viene mai chiamata per le animazioni in ciclo, né quando un'animazione viene annullata manualmente tramite `go.cancel_animations()`. La callback può essere usata per attivare eventi al completamento dell'animazione o per concatenare più animazioni.
+La funzione `model.play_anim()` accetta come ultimo argomento una callback Lua facoltativa, che viene chiamata al termine di un'animazione a riproduzione singola. Le animazioni in loop non la chiamano. Annullare un'animazione con `model.cancel()` o sostituirla con un'altra sullo stesso livello non richiama la vecchia callback. Puoi usare la callback per attivare eventi al completamento di un'animazione o per concatenare più animazioni.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -206,6 +312,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+La callback riceve un messaggio [`model_animation_done`](/ref/model#model_animation_done) con i campi `animation_id` e `playback`. Per un livello aggiuntivo, `message.layer` contiene l'hash del nome del livello, così puoi distinguere la stessa clip riprodotta su livelli diversi. Per l'animazione di base, `message.layer` è assente (`nil`).
+
+Se ometti la callback, il messaggio viene inviato allo script che ha avviato l'animazione e può essere gestito in `on_message()`:
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

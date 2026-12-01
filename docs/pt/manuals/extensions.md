@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-Observe a macro `DM_DECLARE_EXTENSION`, usada para declarar os vários pontos de entrada no código da extensão. O primeiro argumento `symbol` deve corresponder ao nome especificado em *ext.manifest*. Para este exemplo simples, não há necessidade de pontos de entrada `update` ou `on_event`, então `0` é fornecido nessas posições da macro.
+O primeiro argumento de `DM_DECLARE_EXTENSION` deve corresponder ao nome em *ext.manifest*. A função de registro define os callbacks de que a extensão precisa. Neste exemplo, basta um callback de inicialização, por isso `unregister_fn` é `0`.
 
 Agora basta compilar o projeto (<kbd>Projeto ▸ Compilar</kbd>). Isso enviará a extensão ao builder de extensões, que produzirá uma engine personalizada com a nova extensão incluída. Se o builder encontrar algum erro, uma caixa de diálogo com os erros de build será exibida.
 
@@ -252,11 +236,11 @@ E pronto! Criamos uma extensão nativa totalmente funcional.
 
 ## Ciclo de vida da extensão {#extension-lifecycle}
 
-Como vimos acima, a macro `DM_DECLARE_EXTENSION` é usada para declarar os vários pontos de entrada no código da extensão:
+Declare uma extensão com `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)`. O callback de registro é executado a cada criação da engine, antes da inicialização da aplicação. Use-o para definir os callbacks do ciclo de vida e, opcionalmente, dados de usuário pertencentes à extensão. O callback opcional `unregister_fn` é executado após a finalização da aplicação para cada extensão registrada com sucesso e pode liberar esses dados. A extensão é registrada novamente quando a engine reinicia.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+A declaração com oito argumentos continua disponível para extensões existentes e gera um aviso de obsolescência no compilador. Consulte o [manual do SDK do Defold](/manuals/extensions-defold-sdk/) para as referências das APIs C e C++.
 
-Os pontos de entrada permitem executar código em vários momentos do ciclo de vida de uma extensão:
+Depois do registro, os callbacks são executados nos seguintes momentos:
 
 * Início da engine
   * Os sistemas da engine estão iniciando
@@ -268,7 +252,7 @@ Os pontos de entrada permitem executar código em vários momentos do ciclo de v
     * `update` da extensão
     * Atualização do script - A função `update()` dos arquivos de script é chamada.
   * Eventos da engine (minimizar/maximizar janela etc.)
-    * `on_event` da extensão
+    * Callback de evento da extensão
 * Encerramento (ou reinicialização) da engine
   * Finalização do script - A função `final()` dos arquivos de script é chamada.
   * `final` da extensão

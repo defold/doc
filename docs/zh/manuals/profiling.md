@@ -9,6 +9,7 @@ Defold 包含与引擎和构建流程集成的性能分析工具，用于查找�
 
 * 基础分析器和游戏内可视化分析器适用于所有平台。
 * [Remotery 分析器](https://github.com/Celtoys/Remotery)和交互式 Web 帧分析器适用于桌面和移动平台。
+* Android 调试构建可以录制 [Perfetto 系统跟踪](#android-perfetto-system-traces)。
 * 使用 Metal 的 macOS 调试构建可以保存 [GPU 跟踪](#metal-gpu-trace-capture)，以便在 Xcode 中检查。
 * HTML5 构建可将 Defold scope 发布到浏览器的 Web Performance API。
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 等待中的捕获变为 `canceled`。对于活动捕获，`data.stop_requested` 变为 `true`，并在提交当前渲染帧后结束捕获。继续轮询 `GET`，直到进入终止状态。`DELETE` 保留已写入磁盘的跟踪。如果没有等待或活动捕获，则返回 HTTP 409，并包含 `error.code: "gputrace_inactive"`。
 
+## Android Perfetto 系统跟踪 {#android-perfetto-system-traces}
+
+在 Android 调试构建中，可以通过[引擎服务](/manuals/engine-service/#android-perfetto-endpoints)协调 Perfetto 跟踪采集。跟踪可以包含 CPU 调度与频率、Android 图形事件，以及设备和驱动程序提供的 GPU 数据。录制使用 Android 内置工具，跟踪文件写入运行 [ADB](/manuals/android/#installing-an-apk) 的计算机。
+
+1. 在连接的设备上启动游戏的调试版本。将 `ENGINE_URL` 设为引擎服务的地址和端口。请求一个采集计划，例如录制五秒：
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. 从同一引擎服务上返回的 `config_url` 下载配置，按 `config_filename` 指定的文件名保存在本地。
+3. 在配置文件所在目录运行响应中的 `record_command`。在 Windows 上使用命令提示符（`cmd.exe`）。如果连接了多台设备，请在 `adb` 后添加 `-s <serial>`。
+4. 保持录制程序运行，从另一个终端发送第二个请求。将 `CAPTURE_ID` 替换为响应中的 `capture_id`：
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. 等待录制命令成功退出，并确认输出文件含有数据。在 Android Studio 或 [Perfetto](https://ui.perfetto.dev/) 中打开 `.perfetto-trace` 文件。
+
+`trigger_sent` 状态表示 Android 的触发辅助程序已运行。请通过录制命令的结果和输出文件确认录制完成。如果录制程序仍在等待且输出为空，请等状态不再是 `trigger_pending`，再用同一个采集 ID 重新触发。有关状态和重试的详细说明，请参阅 [Android 跟踪指南](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces)。
+
 ## HTML5 浏览器性能时间线 {#html5-browser-performance-timeline}
 
 HTML5 的浏览器时间线使用 Web Performance API，而不是 Remotery。要记录 Defold scope：
@@ -218,21 +245,11 @@ HTML5 的浏览器时间线使用 Web Performance API，而不是 Remotery。要
 此浏览器时间线与游戏内可视化分析器和交互式 Remotery Web 分析器均相互独立。
 
 
-## 构建报告 {#build-reports}
-打包游戏时，可以选择创建构建报告。这对于了解游戏包中所有资产的大小非常有用。只需在打包游戏时勾选*生成构建报告*复选框。
+## 构建和打包报告 {#build-reports}
 
-![build report](images/profiling/build_report.png)
+在编辑器的打包对话框中启用 **Generate bundle report** 后，会在应用包旁生成 `report.html`。在浏览器中打开报告，即可查看 Base 和已导出的资源包。报告列出资源数量、编译后大小，以及生成的包文件或文件夹的大小。可以选择某个包查看，也可跨包搜索资源路径和源文件路径。
 
-构建器将在游戏包旁边生成一个名为`report.html`的文件。在 Web 浏览器中打开该文件以检查报告：
-
-![build report](images/profiling/build_report_html.png)
-
-*概述*根据资源类型提供项目大小的整体视觉分解。
-
-*资源*显示您可以按大小、压缩比、加密、类型和目录名称排序的资源的详细列表。使用"搜索"字段过滤显示的资源条目。
-
-*结构*部分显示基于资源在项目文件结构中组织的大小。条目根据文件和目录内容的相对大小从绿色（轻）到蓝色（重）进行颜色编码。
-
+使用 [Bob](/manuals/bob/) 时，请在 `bundle` 命令中加上 `--bundle-report-html <file>` 生成相同的报告。在 `build` 命令中使用 `--build-report-html <file>` 或 `--build-report-json <file>`，可查看归档和容器压缩前的编译产物。
 
 ## 外部工具 {#external-tools}
 除了内置工具外，还有各种免费的高质量跟踪和性能分析工具可用。以下是其中的一些选择：

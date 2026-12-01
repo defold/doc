@@ -13,6 +13,8 @@ Defold'da her koleksiyon vekili (collection proxy), kendine ait ayrı bir fizik 
 
 Bu düzen, fizik olayları dinleyicisinin vekilin temsil ettiği koleksiyonun (collection) bağlamından ayarlanması gerektiği anlamına gelir. Böylece dinleyiciyi doğrudan ilgili fizik dünyasıyla ilişkilendirir ve fizik olaylarını doğru işlemesini sağlarsınız.
 
+[Use Fixed Timestep](/manuals/project-settings/#use-fixed-timestep) etkinken dinleyici, olay üreten her sabit fizik adımında ilgili dünyanın olay grubunu alır. Dolayısıyla çizilen tek bir karede birden fazla olay grubu iletilebilir. Box2D 3'te her şekil teması bir kez işlenir ancak yine de birden fazla temas noktası üretebilir. Olayların sırasına güvenmeyin.
+
 Bir koleksiyon vekili içinde fizik dünyası dinleyicisinin nasıl ayarlanacağına ilişkin bir örnek:
 
 ```lua

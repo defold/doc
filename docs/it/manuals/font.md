@@ -200,6 +200,8 @@ Questi tipi di font non offrono miglioramenti delle prestazioni rispetto ai font
 Aggiungi al progetto Defold i file *`.fnt`* e *`.png`* generati. Questi file devono risiedere nella stessa cartella. Crea un nuovo file font e imposta la proprietà *Font* sul file *`.fnt`*. Defold usa la bitmap fornita e ne legge le dimensioni dal file `.fnt`. *Mode* e *Glyph Generation* non vengono mostrati per le sorgenti BMFont.
 
 ::: sidenote
+Quando **Match char height** è abilitato, Defold accetta la dimensione negativa scritta da AngelCode BMFont.
+
 Per creare un BMFont, devi usare uno strumento in grado di generare i file appropriati. Sono disponibili diverse opzioni:
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/), uno strumento fornito da AngelCode e disponibile solo per Windows.

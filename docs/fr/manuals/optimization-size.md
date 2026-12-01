@@ -24,7 +24,7 @@ Les publicités jouables sont généralement limitées à une taille comprise en
 ## Stratégies d'optimisation de la taille {#size-optimization-strategies}
 Vous pouvez optimiser la taille de l'application de deux façons : en réduisant la taille du moteur et/ou celle des ressources du jeu.
 
-Pour mieux comprendre ce qui contribue à la taille de votre application, vous pouvez [générer un rapport de build](/manuals/bundling/#build-reports) lors de la création du bundle. Les sons et les éléments graphiques représentent très souvent la majeure partie de la taille d'un jeu.
+Pour connaître les éléments qui contribuent à la taille de l’application, [générez un rapport de bundle](/manuals/bundling/#build-reports). Les sons et les éléments graphiques représentent souvent la majeure partie des données à télécharger.
 
 ::: important
 Defold crée un arbre de dépendances lors du build et de la création du bundle de votre application. Le système de build part de la collection bootstrap spécifiée dans le fichier *game.project* et inspecte chaque collection, objet de jeu (game object) et composant (component) référencé pour établir la liste des ressources utilisées. Seules ces ressources sont incluses dans le bundle final de l'application. Tout ce qui n'est pas directement référencé est exclu. Bien qu'il soit utile de savoir que les ressources inutilisées ne seront pas incluses, vous devez tout de même, en tant que développeur, tenir compte du contenu de l'application finale, de la taille de chaque ressource et de la taille totale du bundle de l'application. 
@@ -90,7 +90,7 @@ La taille de vos polices sera plus petite si vous précisez les symboles que vou
 ### Exclure du contenu pour le télécharger à la demande {#exclude-content-for-download-on-demand}
 Une autre façon de réduire la taille initiale de l'application consiste à exclure une partie du contenu du jeu du bundle de l'application et à la télécharger à la demande. Defold propose un système appelé Live Update qui permet d'exclure du contenu pour le télécharger à la demande.
 
-Le contenu exclu peut aller de niveaux entiers à des personnages, des apparences, des armes ou des véhicules à débloquer. Si votre jeu contient beaucoup de contenu, organisez le processus de chargement de sorte que la collection bootstrap et la collection du premier niveau incluent uniquement le strict minimum de ressources nécessaires à ce niveau. Pour cela, utilisez des proxys de collection (collection proxies) ou des factories avec la case « Exclude » cochée. Répartissez les ressources en fonction de la progression du joueur. Cette approche assure un chargement efficace des ressources et maintient une faible consommation de mémoire initiale. Pour en savoir plus, consultez le [manuel Live Update](/manuals/live-update/).
+Utilisez un [manifeste d’archives](/manuals/archive-manifest/) pour placer des niveaux, personnages ou apparences facultatifs dans des paquets nommés. Conservez les ressources nécessaires au démarrage du jeu dans Base. Montez les paquets nécessaires avant de charger leur contenu au moyen de proxys de collection.
 
 ## Optimisations de taille propres à Android {#android-specific-size-optimizations}
 

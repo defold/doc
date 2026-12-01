@@ -121,8 +121,20 @@ GUI中的每个*节点*都有一个枢轴点、水平和垂直锚点以及调整
 Defold支持GUI在移动设备上自动适应屏幕方向变化。通过使用此功能，您可以设计一个能够适应一系列屏幕尺寸的方向和宽高比的GUI。也可以创建匹配特定设备型号的布局。您可以在[GUI布局手册](/manuals/gui-layouts/)中了解更多关于此系统的信息。
 
 
+### 显示密度 {#display-density}
+
+使用 [`window.get_display_density()`](/ref/window/#window.get_display_density) 获取平台估算的显示密度，单位为每英寸点数（dpi）。无法估算时返回 `96`。要根据实际密度缩放按参考密度设计的尺寸，请使用 [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale)。参考密度必须为正数。例如，要缩放按 Android 基准密度 160 dpi 设计的尺寸：
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+这个估算值适合调整 UI 尺寸。要获取帧缓冲区像素与窗口逻辑像素的比例，请使用 `window.get_display_scale()`。
+
 ## 测试不同的屏幕尺寸 {#testing-different-screen-sizes}
 
 *调试*菜单包含一个选项，用于模拟特定设备型号分辨率或自定义分辨率。当应用程序运行时，您可以选择<kbd>Debug->Simulate Resolution</kbd>并从列表中选择一个设备型号。运行的应用程序窗口将调整大小，您将能够看到您的游戏在不同分辨率或不同宽高比下的外观。
+
+切换或旋转模拟设备时，Defold 会调整窗口大小，并保留 *game.project* 中的设计分辨率。GUI 布局和拉伸投影仍按原来的尺寸计算。外部工具也可以通过[引擎服务](/manuals/engine-service/#window-metrics-and-resizing)调整调试窗口的大小。
 
 ![](images/screen_size/simulate-resolution.png)

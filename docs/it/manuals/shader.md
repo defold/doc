@@ -361,6 +361,8 @@ Usa la direttiva del preprocessore `#ifdef EDITOR` per compilare in modo condizi
 #endif
 ```
 
+Se uno shader non viene compilato o collegato nella vista Scene, controlla la **Console** dell'editor. Il messaggio include il percorso del materiale e l'errore del driver grafico usato dall'editor.
+
 ## Il processo di rendering {#the-rendering-process}
 
 Prima di essere visualizzati sullo schermo, i dati che crei per il tuo gioco attraversano una serie di passaggi:

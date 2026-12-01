@@ -121,8 +121,20 @@ Puedes aprender más sobre estas propiedades [en el manual de GUI](/manuals/gui/
 Defold soporta GUIs que se adaptan automáticamente a cambios de orientación de pantalla en dispositivos móviles. Al usar esta funcionalidad puedes diseñar una GUI que se adapte a la orientación y la relación de aspecto de un rango de tamaños de pantalla. También es posible crear layouts que coincidan con modelos de dispositivo concretos. Puedes aprender más sobre este sistema en el [manual de GUI Layouts](/manuals/gui-layouts/)
 
 
+### Densidad de la pantalla {#display-density}
+
+Usa [`window.get_display_density()`](/ref/window/#window.get_display_density) para obtener una estimación en puntos por pulgada según la plataforma. Devuelve `96` en plataformas que no ofrecen una estimación. Para ajustar un tamaño diseñado para una densidad de referencia, usa [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale). La referencia debe ser positiva. Por ejemplo, para ajustar un tamaño diseñado para la densidad de referencia de Android de 160 ppp:
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+Usa esta estimación para dimensionar la interfaz. Para obtener la relación entre los píxeles del framebuffer y los píxeles lógicos de la ventana, usa `window.get_display_scale()`.
+
 ## Probar distintos tamaños de pantalla {#testing-different-screen-sizes}
 
 El menú *Debug* contiene una opción para simular la resolución de un modelo de dispositivo concreto o una resolución personalizada. Mientras la aplicación está en ejecución, puedes seleccionar <kbd>Debug->Simulate Resolution</kbd> y elegir uno de los modelos de dispositivo de la lista. La ventana de la aplicación en ejecución se redimensionará y podrás ver cómo se ve tu juego en una resolución distinta o con una relación de aspecto distinta.
+
+Al cambiar o girar el dispositivo simulado, Defold ajusta el tamaño de la ventana y conserva la resolución de diseño de *game.project*. Los layouts de la GUI y la proyección por estiramiento se siguen calculando a partir de esas dimensiones originales. Las herramientas externas pueden cambiar el tamaño de una ventana de depuración mediante el [servicio del motor](/manuals/engine-service/#window-metrics-and-resizing).
 
 ![](images/screen_size/simulate-resolution.png)

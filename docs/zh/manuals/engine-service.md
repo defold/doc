@@ -78,6 +78,25 @@ curl -sS "$ENGINE_URL/state" | jq
 
 这些路由属于开发基础设施，引擎实现中还存在其他分析器和资源检查路由。
 
+## 窗口尺寸信息与大小调整 {#window-metrics-and-resizing}
+
+在提供窗口服务的调试引擎中，`GET /window` 会返回窗口客户区尺寸、以像素为单位的可绘制区域尺寸及显示缩放比例。可通过 `/openapi.json` 确认该接口是否可用。对于已打开窗口的应用，使用 `POST /window/resize` 提交以客户区单位表示的新尺寸：
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+这种方式不会改变 *game.project* 中的设计分辨率。若请求成功，将收到 `202 Accepted` 响应，其 `Location` 头包含回执 URL。
+
+要跟踪窗口何时完成调整：
+1. 通过 `GET /state` 获取 `engine_instance_id`。
+2. 发送调整请求时，在 `X-Engine-Instance` 头中传入此值（无需跟踪时可省略）。
+3. 使用同一个请求头轮询回执 URL（此处必须带上该头）。
+
+当回执显示 `state: "complete"` 时，客户区尺寸已与请求一致。若发送的是过期的实例 ID，服务器将返回 `410 (stale_instance)`。
+
 ## 录制端点 {#recording-endpoints}
 
 桌面调试引擎还通过以下路由提供原生 MP4 录制。发布、无头、移动和 Web 构建，以及在 [App Manifest](/manuals/app-manifest/#exclude-record) 中启用 **Exclude Record** 的构建均不包含这些路由。
@@ -106,6 +125,10 @@ HTTP 服务与 Lua 共用录制器。在支持音频的平台上，HTTP 启动�
 | `DELETE /profiler/gputrace` | 取消等待中的捕获，或在当前渲染帧之后结束活动捕获；保留磁盘上的跟踪文件。 |
 
 已接受的请求返回 HTTP 200，包含 `ok: true` 和 `data` 对象。捕获异步进行：轮询 `GET`，直到 `data.state` 为 `complete`、`canceled` 或 `failed`。原生启动失败会在 `data.error` 中报告。跟踪文件写入引擎所在主机。有关启动命令、支持检测、捕获示例以及在 Xcode 中打开结果，请参阅 [Metal GPU 跟踪捕获指南](/manuals/profiling/#metal-gpu-trace-capture)。
+
+## Android Perfetto 接口 {#android-perfetto-endpoints}
+
+在 Android 调试构建中，可以发送 `POST /profiler/perfetto` 请求来准备系统跟踪或触发已准备好的采集。准备阶段的响应会提供配置 URL 和在主机上运行的 ADB 命令。还可以通过 `GET /profiler/perfetto` 查看当前计划和触发状态。录制和打开跟踪文件的完整步骤见 [Perfetto 采集流程](/manuals/profiling/#android-perfetto-system-traces)。
 
 ## 扩展定义的运行时路由 {#extension-defined-runtime-routes}
 

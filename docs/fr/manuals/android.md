@@ -114,6 +114,10 @@ Pour que cette fonctionnalité fonctionne, *ADB* doit être installé et *USB de
 
 Vous pouvez importer un fichier *.aab* sur Google Play via la [console développeur Google Play](https://play.google.com/apps/publish/). Vous pouvez aussi générer un fichier *`.apk`* à partir d'un fichier *.aab* pour l'installer localement avec [Android bundletool](https://developer.android.com/studio/command-line/bundletool).
 
+## Traces de performances du système {#system-performance-traces}
+
+Utilisez un build de débogage Android pour [enregistrer une trace système avec Perfetto](/manuals/profiling/#android-perfetto-system-traces) et examiner l’ordonnancement du CPU, les événements graphiques et les données GPU disponibles.
+
 ## Découpes de l'écran {#display-cutouts}
 
 `window.get_reserved_areas()` indique les rectangles des découpes de l'écran sur Android 9 (niveau d'API 28) et versions ultérieures. Utilisez `window.get_safe_area()` pour obtenir un rectangle sûr pour votre mise en page. Consultez [Zones réservées de l'écran](/manuals/porting-guidelines/#reserved-screen-areas) pour connaître les unités des coordonnées, le comportement sur les plateformes non prises en charge et la manière de rafraîchir la mise en page lorsque les zones signalées changent.
@@ -158,7 +162,7 @@ Activez **Generate debug symbols** dans la boîte de dialogue de création de bu
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

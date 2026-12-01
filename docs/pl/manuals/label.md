@@ -81,7 +81,10 @@ Należy pamiętać, że domyślny materiał ma renderowanie cienia wyłączone z
 : Tryb mieszania używany podczas renderowania Label.
 
 *Line Break*
-: Wyrównanie tekstu zależy od ustawienia pivot, a włączenie tej właściwości pozwala tekstowi płynąć w kilku wierszach. Szerokość komponentu określa miejsce zawijania tekstu. Pamiętaj, że w tekście musi być spacja, aby mogło dojść do złamania.
+: Po włączeniu tej opcji Defold zawija tekst do kolejnych wierszy, gdy nie mieści się on w dostępnej szerokości. Domyślnie wykorzystuje szerokość z właściwości *Size*, a przy układaniu tekstu na [łuku lub krzywej](#text-on-an-arc-or-curve) uwzględnia długość ścieżki.
+
+*Arc Radius* i *Arc Angle*
+: Za pomocą tych właściwości możesz ułożyć tekst wzdłuż łuku okręgu. Jeśli ustawisz Arc Angle na `0`, Defold ułoży tekst w zwykłym prostokątnym polu.
 
 *Font*
 : Zasób fontu używany przez ten Label.
@@ -106,6 +109,29 @@ Ustawiając właściwość *Pivot*, możesz zmienić sposób wyrównania tekstu.
 : Jeśli pivot jest ustawiony na dowolny z trybów `East`, tekst jest wyrównany do prawej.
 
 ![Wyrównanie tekstu](images/label/align.png)
+
+## Tekst na łuku lub krzywej {#text-on-an-arc-or-curve}
+
+Tekst w etykietach i [węzłach tekstowych GUI](/manuals/gui-text/#text-on-an-arc-or-curve) możesz ułożyć na okręgu lub wzdłuż krzywej Béziera 3D zdefiniowanej w skrypcie. Defold nadal może stosować kształtowanie tekstu, formatowanie tekstu znacznikami i podział na wiersze.
+
+Aby rozłożyć tekst na okręgu, ustaw **Arc Radius** i **Arc Angle** w edytorze lub właściwości `arc_radius` i `arc_angle` podczas działania gry. Początek układu etykiety jest środkiem okręgu. Promień ze znakiem wyznacza położenie pierwszej linii bazowej w jednostkach lokalnych. Kąt podaje się w stopniach od `0` (zwykły układ) do `360` (pełny okrąg). Po włączeniu **Line Break** długość łuku określa zawijanie tekstu. Aktywny łuk ma pierwszeństwo przed **Size**.
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+Aby ustawić własną ścieżkę, przekaż do [`label.set_curve()`](/ref/label/#label.set_curve) przynajmniej dwa uporządkowane węzły krzywej. Każdy ma lokalną pozycję `position`. Opcjonalne wektory `in_handle` i `out_handle` są przesunięciami względem tego węzła. Wektor `up` pierwszego węzła określa początkową orientację tekstu. Węzły mogą też określać obrót `roll_degrees` i jednolitą skalę `scale`.
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+Krzywa ma pierwszeństwo przed łukiem i **Size**. Po włączeniu **Line Break** długość ścieżki określa zawijanie wierszy. Każdy wiersz biegnie wzdłuż tej samej krzywej z własnym przesunięciem linii bazowej. Tekst wychodzący poza otwarty koniec biegnie wzdłuż stycznej na tym końcu. Aby zamknąć krzywą, przekaż `{ closed = true }` jako trzeci argument. Wywołaj `label.set_curve("#label", nil)`, aby wrócić do układu na łuku lub w prostokątnym polu tekstowym.
 
 ## Modyfikowanie w czasie działania
 

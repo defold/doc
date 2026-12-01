@@ -48,9 +48,11 @@ Defold 本质上是一个3D引擎。即使您只使用2D材质，所有渲染也
 根据材质的不同，会有一个或多个纹理属性：
 
 *Texture*
-: 此属性应指向要应用到对象的纹理图像。它可以是独立的项目资源，也可以是 *Assets* 面板中 glTF 或 GLB 文件下暴露的内嵌图像。
+: 在 *Assets* 面板中选择独立纹理，或选择 glTF、GLB 文件中的嵌入图像。这里也支持独立的 Radiance `.hdr` 图像。有关预览方式和兼容的配置，请参阅 [HDR 源纹理](/manuals/texture-profiles/#hdr-source-textures)。
 
 选择 glTF 或 GLB *Scene*，或改变其 *Mesh* 选择时，可能会提示填充材质和纹理绑定。<kbd>Auto Fill</kbd> 用源文件的绑定替换现有绑定；<kbd>Keep Current</kbd> 则在应用新的场景或网格选择时保留绑定。请参阅[模型导入流程](/manuals/importing-models/#using-a-model)。
+
+Defold 在构建时处理模型几何数据。编译后几何数据相同的模型可以共享几何缓冲区，同时各自保有变换、材质绑定和网格选择。
 
 
 ## 编辑器操作 {#editor-manipulation}
@@ -71,6 +73,8 @@ Defold为在运行时控制动画提供了强大的支持。更多内容请参�
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+模型可以通过动画层同时播放多个骨骼动画。例如，在基础层上播放跑步动画，同时在骨骼遮罩只覆盖上半身的层上播放挥手动画。用 [`model.animation_layer()`](/ref/model#model.animation_layer) 创建定义，并通过 `model.play_anim()` 的 `layer` 选项传入句柄。完整示例、骨骼遮罩、混合及图层清理见[同时播放多个动画](/manuals/model-animation#playing-multiple-animations)。
 
 动画播放游标可以手动或通过属性动画系统进行动画处理：
 
@@ -101,6 +105,15 @@ go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_LINEAR, 1
 
 `textureN`
 : 模型纹理，其中 N 为 0-15（`hash`）。您可以使用 `go.get()` 读取这些属性，并使用纹理资源属性和 `go.set()` 更改它们。Defold 每次绘制最多支持 16 个纹理，但在纹理采样器限制较低的图形适配器上，着色器可用的数量可能更少。
+
+`animation`、`cursor` 和 `playback_rate` 属性默认作用于基础动画。要访问附加层的属性，请以其名称哈希值作为 `key`：
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+该层必须已附加到此模型上。以 `go.PLAYBACK_NONE` 启动的层也符合条件：虽然播放进度不会自动推进，其属性仍可访问。访问属性时要使用图层名称，不能使用 `model.animation_layer()` 返回的句柄。参见[读取和修改图层播放状态](/manuals/model-animation#reading-and-changing-layer-playback)。
 
 
 ## 材质 {#material}

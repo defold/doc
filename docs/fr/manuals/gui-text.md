@@ -24,7 +24,10 @@ Les nœuds de texte possèdent un ensemble de propriétés spécifiques :
 : Cette propriété contient le texte affiché.
 
 *Line Break*
-: L'alignement du texte suit le réglage du pivot et l'activation de cette propriété permet au texte de s'étendre sur plusieurs lignes. La largeur du nœud détermine les endroits où le texte passe à la ligne.
+: Permet au texte de revenir à la ligne lorsqu’il dépasse la largeur disponible, définie par la taille du nœud ou par la longueur de l’arc ou de la courbe active.
+
+*Blend Mode*
+: Contrôle la fusion du texte avec l’arrière-plan. Les nœuds de texte prennent en charge **Alpha**, **Add**, **Multiply** et **Screen**.
 
 ## Polices vectorielles et émojis en couleur {#vector-fonts-and-color-emoji}
 
@@ -66,6 +69,21 @@ En définissant le pivot du nœud, vous pouvez modifier le mode d'alignement du 
 : Si le pivot est défini sur l'un des modes `East`, le texte est aligné à droite.
 
 ![Alignement du texte](images/gui-text/align.png)
+
+## Texte sur un arc ou une courbe {#text-on-an-arc-or-curve}
+
+Dans l’éditeur, définissez **Arc Radius** et **Arc Angle** sur le nœud de texte ou réglez ces propriétés depuis un script GUI :
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+L’origine du nœud se trouve au centre du cercle. Pour disposer le texte le long d’un tracé personnalisé, appelez [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) en spécifiant les positions dans le repère local du nœud.
+Appelez `gui.set_curve(node, nil)` pour effacer le tracé.
+
+Consultez le [manuel des labels](/manuals/label/#text-on-an-arc-or-curve) pour connaître le format des points de contrôle, le comportement du retour à la ligne et l’ordre de priorité des modes de disposition.
 
 ## Modification des nœuds de texte à l'exécution {#modifying-text-nodes-in-runtime}
 

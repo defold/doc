@@ -109,13 +109,15 @@ A: Las siguientes plataformas son compatibles:
   | Sistema            | Versión            | Arquitecturas      |
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
-  | Windows            | Vista              | `x86-64`           |
+  | Windows (3)        | Vista              | `x86-64`           |
   | Linux (2)          | Cualquiera         | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (nivel de API 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
   (2 El runtime del motor debería funcionar en la mayoría de las distribuciones Linux de 64 bits siempre que los controladores gráficos estén actualizados; consulta más abajo la información sobre las API gráficas.)
+
+  (3 A partir de Defold 1.14.2, el motor predeterminado para Windows usa DX12 y requiere Windows 10 o posterior, con un dispositivo gráfico y un controlador compatibles. Para versiones anteriores de Windows, selecciona solo **OpenGL** en **Graphics (Windows)** en el manifiesto de la aplicación y vuelve a crear el bundle. El requisito mínimo de Vista corresponde al backend OpenGL. Consulta los [backends gráficos de Windows](/manuals/windows/#graphics-backends).)
 
 
 #### Q: ¿Para qué plataformas objetivo puedo desarrollar con Defold? {#q-what-target-platforms-can-i-develop-games-for-with-defold}

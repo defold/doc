@@ -67,7 +67,7 @@ ASTC liefert zwar sehr gute Ergebnisse, wird aber nicht von allen Grafikkarten u
 
 ## Texturprofile {#texture-profiles-1}
 
-Jedes Projekt enthält eine bestimmte Datei mit der Endung *.texture_profiles*, die die Konfiguration für die Texturkomprimierung enthält. Standardmäßig ist dies die Datei *builtins/graphics/default.texture_profiles*. Ihre Konfiguration ordnet jede Texturressource einem Profil zu, das RGBA ohne Hardware-Texturkomprimierung und die standardmäßige ZLib-Dateikomprimierung verwendet.
+Jedes Projekt wählt eine Datei vom Typ *.texture_profiles* aus, die die Texturkodierung steuert. Das integrierte Profil *builtins/graphics/default.texture_profiles* ordnet HDR-Quelldateien dem unkomprimierten Format **RGBA32F** und andere Texturen dem Format **RGBA** ohne Hardware-Texturkomprimierung zu.
 
 So fügst du Texturkomprimierung hinzu:
 
@@ -160,6 +160,16 @@ Jeder einem Profil hinzugefügte Eintrag unter *Formats* hat die folgenden Eigen
 Beachte, dass der Kompressor `uncompressed` nur eine Voreinstellung namens `uncompressed` hat. Sie bedeutet, dass keine Komprimierung auf die Texturen angewendet wird.
 Eine Liste der verfügbaren Kompressoren findest du unter [Kompressoren](#compressors).
 
+Der Editor markiert ungültige Einstellungen für Kompressoren und Vorgaben. Bob meldet sie als Build-Fehler an der Texturprofil-Ressource.
+
+## HDR-Quelltexturen {#hdr-source-textures}
+
+Verwende Radiance-Dateien mit der Endung `.hdr` als [Modelltexturen](/manuals/model/#model-properties). Beim Öffnen eines HDR-Bilds zeigt der Editor eine Vorschau mit Tonwertanpassung. Die kompilierte Textur behält den hohen Dynamikumfang für dein Material bei.
+
+Die integrierten Profile prüfen `**/*.hdr` vor der allgemeinen Auffangregel. Bei eigenen Profilen musst du eine HDR-Regel vor allgemeiner gefassten Mustern einfügen. Verwende den Kompressor **Uncompressed** mit **RGBA16F** (16-Bit-Gleitkommazahlen pro Kanal) oder **RGBA32F** (32-Bit-Gleitkommazahlen pro Kanal). Der Standard ist **RGBA32F**. Prüfe, ob die Grafikadapter deiner Zielplattform das Format unterstützen.
+
+Um HDR-Texturen zu komprimieren, verwende ein ASTC-Format mit dem Kompressor **ASTC**. Prüfe, ob deine Zielgeräte und Grafikadapter HDR-ASTC unterstützen. Bei deaktivierter Texturkomprimierung erzeugt ein HDR-ASTC-Profil unkomprimierte Daten im Format **RGBA32F**.
+
 ## KTX2-Quelltexturen {#ktx2-source-textures}
 
 Texturprofile gelten für eigenständige *.ktx2*-Dateien und in glTF- oder GLB-Dateien eingebettete KTX2-Bilder. Pfadeinstellungen vergleichen den Quellbildpfad, einschließlich virtueller Pfade wie `/models/robot.glb/images/0.ktx2` bei eingebetteten Bildern. Platziere eine spezifische KTX2-Pfadeinstellung vor allgemeineren passenden Mustern.
@@ -201,7 +211,7 @@ Da die Transkodierung bei der Basis-Universal-Komprimierung von den Fähigkeiten
 
 Der Basis-Universal-Transkoder unterstützt viele Ausgabeformate, etwa `ASTC4x4`, `BCx`, `ETC2`, `ETC1` und `PVRTC1`.
 
-Die folgenden verlustbehafteten Komprimierungsformate werden derzeit unterstützt:
+Die folgenden unkomprimierten Formate werden unterstützt:
 
 | Format                            | Komprimierung | Einzelheiten |
 | --------------------------------- | ----------- | -------------------------------- |
@@ -211,6 +221,8 @@ Die folgenden verlustbehafteten Komprimierungsformate werden derzeit unterstütz
 | `TEXTURE_FORMAT_RGBA_16BPP`       | keine       | 3 Farbkanäle und vollständiger Alphakanal. 4+4+4+4 Bit. |
 | `TEXTURE_FORMAT_LUMINANCE`        | keine       | 1 Graustufenkanal, kein Alpha. RGB-Kanäle werden zu einem Kanal multipliziert. Alpha wird verworfen. |
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`  | keine       | 1 Graustufenkanal und vollständiger Alphakanal. RGB-Kanäle werden zu einem Kanal multipliziert. |
+| `TEXTURE_FORMAT_RGBA16F`          | keine       | RGBA mit 16-Bit-Gleitkommazahlen pro Kanal. |
+| `TEXTURE_FORMAT_RGBA32F`          | keine       | RGBA mit 32-Bit-Gleitkommazahlen pro Kanal. |
 
 Bei ASTC beträgt die Anzahl der Kanäle immer 4 (RGB + Alpha), und das Format selbst legt die Blockgröße der Komprimierung fest.
 Beachte, dass diese Formate nur mit einem ASTC-Kompressor kompatibel sind - jede andere Kombination führt zu einem Build-Fehler.

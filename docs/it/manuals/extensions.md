@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-Osserva la macro `DM_DECLARE_EXTENSION`, usata per dichiarare i vari punti di ingresso nel codice dell'estensione. Il primo argomento, `symbol`, deve corrispondere al nome specificato in *ext.manifest*. In questo semplice esempio non servono punti di ingresso `update` o `on_event`, quindi in quelle posizioni viene passato `0` alla macro.
+Il primo argomento di `DM_DECLARE_EXTENSION` deve corrispondere al nome in *ext.manifest*. La funzione di registrazione imposta le callback richieste dall'estensione. In questo esempio serve solo una callback di inizializzazione, quindi `unregister_fn` vale `0`.
 
 Ora basta creare una build del progetto (<kbd>Project ▸ Build</kbd>). L'estensione verrà caricata sul servizio di build delle estensioni, che produrrà un motore personalizzato con la nuova estensione inclusa. Se il servizio rileva errori, verrà mostrata una finestra di dialogo con gli errori di build.
 
@@ -252,11 +236,11 @@ Ecco fatto! Hai creato un'estensione nativa completamente funzionante.
 
 ## Ciclo di vita dell'estensione {#extension-lifecycle}
 
-Come visto sopra, la macro `DM_DECLARE_EXTENSION` serve a dichiarare i vari punti di ingresso nel codice dell'estensione:
+Dichiara un'estensione con `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)`. La callback di registrazione viene eseguita a ogni creazione del motore, prima dell'inizializzazione dell'applicazione. Usala per impostare le callback del ciclo di vita ed eventuali dati utente gestiti dall'estensione. Dopo la finalizzazione dell'applicazione, la callback facoltativa `unregister_fn` viene eseguita per ogni estensione registrata con successo e può liberare questi dati. La registrazione viene ripetuta a ogni riavvio del motore.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+La dichiarazione a otto argomenti è ancora supportata per le estensioni esistenti e genera un avviso di deprecazione del compilatore. Per i riferimenti alle API C e C++, consulta il [manuale dell'SDK Defold](/manuals/extensions-defold-sdk/).
 
-I punti di ingresso permettono di eseguire codice in vari momenti del ciclo di vita di un'estensione:
+Dopo la registrazione, le callback vengono eseguite nei seguenti momenti:
 
 * Avvio del motore
   * I sistemi del motore si avviano
@@ -268,7 +252,7 @@ I punti di ingresso permettono di eseguire codice in vari momenti del ciclo di v
     * `update` dell'estensione
     * Aggiornamento degli script - Viene chiamata la funzione `update()` dei file script.
   * Eventi del motore (riduzione a icona o ingrandimento della finestra, ecc.)
-    * `on_event` dell'estensione
+    * Callback degli eventi dell'estensione
 * Arresto (o riavvio) del motore
   * Finalizzazione degli script - Viene chiamata la funzione `final()` dei file script.
   * `final` dell'estensione

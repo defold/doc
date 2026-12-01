@@ -81,7 +81,7 @@ Il est important d'utiliser le moteur correspondant à la pile d'appels, sinon v
 * iOS - le dossier `dmengine.dSYM.zip` dans `build/arm64-ios` contient les symboles de débogage des builds iOS.
 * macOS - le dossier `dmengine.dSYM.zip` dans `build/x86_64-macos` contient les symboles de débogage des builds macOS.
 * Android - le dossier de sortie du bundle `projecttitle.apk.symbols/lib/` contient les symboles de débogage des architectures cibles.
-* Linux - l'exécutable contient les symboles de débogage.
+* Linux : l’exécutable avec symboles, conservé dans son intégralité, est enregistré à côté du dossier de l’application sous le nom `<title>.x86_64.debug` ou `<title>.arm64.debug`. Gardez ce fichier pour la symbolication. Les symboles ont été retirés de l’exécutable situé dans le dossier de l’application.
 * Windows - le fichier `dmengine.pdb` dans `build/x86_64-win32` contient les symboles de débogage des builds Windows.
 * HTML5 - le répertoire `<project_name>_symbols` situé à côté du bundle HTML5 contient `<project_name>_wasm.js.symbols` et, lorsque l'architecture `wasm_pthread-web` est sélectionnée, `<project_name>_pthread_wasm.js.symbols`.
 

@@ -81,7 +81,7 @@ Es importante que hagas coincidir el motor correcto con el callstack; de lo cont
 * iOS - la carpeta `dmengine.dSYM.zip` en `build/arm64-ios` contiene los símbolos de depuración para builds de iOS.
 * macOS - la carpeta `dmengine.dSYM.zip` en `build/x86_64-macos` contiene los símbolos de depuración para builds de macOS.
 * Android - la carpeta de salida del bundle `projecttitle.apk.symbols/lib/` contiene los símbolos de depuración para las arquitecturas objetivo.
-* Linux - el ejecutable contiene los símbolos de depuración.
+* Linux: el ejecutable con símbolos se guarda junto al directorio de la aplicación con el nombre `<title>.x86_64.debug` o `<title>.arm64.debug`. Conserva este archivo para resolver las direcciones como nombres de símbolos. El ejecutable dentro del directorio de la aplicación se distribuye sin símbolos.
 * Windows - el archivo `dmengine.pdb` en `build/x86_64-win32` contiene los símbolos de depuración para builds de Windows.
 * HTML5 - el directorio `<project_name>_symbols`, situado junto al bundle HTML5, contiene `<project_name>_wasm.js.symbols` y, cuando se selecciona la arquitectura `wasm_pthread-web`, `<project_name>_pthread_wasm.js.symbols`.
 

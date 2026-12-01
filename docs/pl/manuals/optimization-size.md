@@ -24,7 +24,7 @@ Reklamy grywalne są zwykle ograniczone do przedziału od 2 do 5 MB, zależnie o
 ## Strategie optymalizacji rozmiaru
 Rozmiar aplikacji można optymalizować na dwa sposoby: zmniejszając rozmiar silnika lub zmniejszając rozmiar zasobów gry.
 
-Aby lepiej zrozumieć, z czego składa się rozmiar aplikacji, podczas bundlowania możesz [wygenerować raport budowania](/manuals/bundling/#build-reports). Bardzo często to dźwięki i grafika zajmują większość miejsca w każdej grze.
+Aby sprawdzić, co zajmuje miejsce w aplikacji, [wygeneruj raport pakowania](/manuals/bundling/#build-reports). Znaczną część danych do pobrania często stanowią dźwięk i grafika.
 
 ::: important
 Podczas budowania i bundlowania aplikacji Defold tworzy drzewo zależności. System budowania zaczyna od kolekcji bootstrapowej wskazanej w pliku *game.project* i analizuje każdą odwołaną kolekcję, obiekt gry oraz komponent, aby utworzyć listę używanych zasobów. Tylko te zasoby zostaną dołączone do końcowego bundla aplikacji. Wszystko, co nie jest bezpośrednio odwołane, zostanie wykluczone. Warto wiedzieć, że nieużywane zasoby nie trafią do aplikacji, ale jako programista nadal musisz brać pod uwagę to, co ostatecznie znajdzie się w aplikacji, rozmiar pojedynczych zasobów oraz łączny rozmiar bundla aplikacji.
@@ -90,7 +90,7 @@ Rozmiar czcionek będzie mniejszy, jeśli określisz, jakich znaków zamierzasz 
 ### Wykluczanie zawartości pobieranej na żądanie
 Innym sposobem na zmniejszenie początkowego rozmiaru aplikacji jest wykluczenie części zawartości gry z bundla aplikacji i pobieranie jej na żądanie. Defold udostępnia system Live Update służący do wykluczania zawartości pobieranej na żądanie.
 
-Wykluczona zawartość może obejmować wszystko, od całych poziomów po odblokowywane postacie, skórki, bronie lub pojazdy. Jeśli twoja gra ma dużo zawartości, zorganizuj proces ładowania tak, aby kolekcja bootstrapowa i kolekcja pierwszego poziomu zawierały tylko absolutne minimum zasobów wymaganych dla tego poziomu. Osiąga się to za pomocą pełnomocników kolekcji lub fabryk z zaznaczonym polem wyboru "Exclude". Podziel zasoby zgodnie z postępem gracza. Takie podejście zapewnia wydajne ładowanie zasobów i utrzymuje niskie początkowe zużycie pamięci. Więcej informacji znajdziesz w [instrukcji Live Update](/manuals/live-update/).
+Użyj [manifestu archiwów](/manuals/archive-manifest/), aby umieścić opcjonalne poziomy, postacie lub skórki w nazwanych pakietach. Zasoby potrzebne do uruchomienia gry zachowaj w Base. Po zamontowaniu wymaganych pakietów wczytaj dalszą zawartość za pomocą pełnomocników kolekcji.
 
 ## Optymalizacje rozmiaru specyficzne dla Androida
 

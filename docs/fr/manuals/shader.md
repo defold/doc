@@ -361,6 +361,8 @@ Utilisez la directive de préprocesseur `#ifdef EDITOR` pour compiler conditionn
 #endif
 ```
 
+Si la compilation ou l’édition de liens d’un shader échoue dans la vue de scène, consultez la **Console** de l’éditeur. Le message indique le chemin du matériau et l’erreur renvoyée par le pilote graphique utilisé par l’éditeur.
+
 ## Le processus de rendu {#the-rendering-process}
 
 Avant d'apparaître à l'écran, les données que vous créez pour votre jeu passent par une série d'étapes :

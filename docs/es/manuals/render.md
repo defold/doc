@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: La función `update()` se llama una vez por frame. Su función es realizar el dibujo real llamando a las API subyacentes de OpenGL ES (OpenGL Embedded Systems API). Para entender correctamente qué ocurre en la función `update()`, necesitas entender cómo funciona OpenGL. Hay muchos recursos excelentes sobre OpenGL ES disponibles. El sitio oficial es un buen punto de partida. Lo encontrarás en https://www.khronos.org/opengles/
+: La función `update()` se llama una vez por fotograma. Registra los comandos de renderizado que el motor ejecuta con el backend gráfico activo. Úsala para seleccionar cámaras, configurar el estado de renderizado y dibujar con predicados.
 
   Este ejemplo contiene la configuración necesaria para dibujar modelos 3D. La función `init()` definió un predicado `self.predicates.model`. En otro lugar se creó un material con el tag "model". También hay algunos componentes de modelo que usan el material:
 
@@ -441,6 +441,24 @@ end
 ::: sidenote
 Actualmente no hay forma de cambiar a qué textura debe apuntar un recurso; solo puedes usar handles sin procesar como este en el script de render.
 :::
+
+## Valores que capturan los comandos de dibujo {#values-captured-by-draw-commands}
+
+Un comando `render.draw()` captura los valores de su búfer de constantes en el momento en que se registra. Este comportamiento ya está disponible en Defold 1.13.2. Como cambiar el búfer después en el script de render no afecta a los comandos de dibujo anteriores, puedes reutilizarlo en varias pasadas:
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+El primer comando usa el tinte rojo y el segundo, el azul, siempre que el material use una constante `tint`. Que las dos pasadas sean visibles también depende de los estados de profundidad y de mezcla. Desde Defold 1.14.2, los comandos de dibujo también capturan los valores de la cámara seleccionada. Cambiar una cámara seleccionada entre llamadas de dibujo solo afecta a las llamadas posteriores y conserva los valores que capturaron las anteriores.
+
+Se capturan los valores de dibujo, sin copiar el contenido de las texturas ni otros recursos de la GPU. Al sustituir o eliminar recursos, sigue las reglas habituales sobre su tiempo de vida. El registro de comandos no habilita el renderizado multihilo: en las builds de producción de 1.14.2 el renderizado sigue ejecutándose en el mismo hilo.
 
 ## APIs gráficas soportadas {#supported-graphics-apis}
 La API de script de render de Defold traduce las operaciones de render a las siguientes API gráficas:

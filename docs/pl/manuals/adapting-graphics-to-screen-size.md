@@ -121,8 +121,20 @@ Więcej informacji o tych właściwościach znajdziesz w [instrukcji GUI](/manua
 Defold obsługuje GUI, które automatycznie dostosowują się do zmian orientacji ekranu na urządzeniach mobilnych. Dzięki tej funkcji możesz zaprojektować GUI, które dopasowuje się do orientacji i proporcji obrazu na szerokim zakresie rozmiarów ekranów. Można też tworzyć układy odpowiadające konkretnym modelom urządzeń. Więcej informacji o tym systemie znajdziesz w [instrukcji GUI Layouts](/manuals/gui-layouts/)
 
 
+### Gęstość pikseli ekranu {#display-density}
+
+Funkcja [`window.get_display_density()`](/ref/window/#window.get_display_density) zwraca przybliżoną gęstość ekranu w punktach na cal, zależną od platformy. Na platformach, które nie udostępniają takiego oszacowania, zwraca `96`. Aby przeskalować rozmiar zaprojektowany dla określonej gęstości odniesienia, użyj [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale). Gęstość odniesienia musi być dodatnia. Oto przykład dla bazowej gęstości Androida wynoszącej 160 dpi:
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+To oszacowanie służy do dobierania rozmiarów elementów interfejsu. Stosunek liczby pikseli bufora klatki do liczby logicznych pikseli okna uzyskasz za pomocą `window.get_display_scale()`.
+
 ## Testowanie różnych rozmiarów ekranu
 
 Menu *Debug* zawiera opcję symulowania rozdzielczości konkretnego modelu urządzenia albo własnej rozdzielczości. Gdy aplikacja jest uruchomiona, możesz wybrać <kbd>Debug->Simulate Resolution</kbd> i wskazać jeden z modeli urządzeń z listy. Okno uruchomionej aplikacji zmieni rozmiar i będziesz mógł sprawdzić, jak gra wygląda w innej rozdzielczości lub przy innych proporcjach obrazu.
+
+Gdy zmienisz lub obrócisz symulowane urządzenie, Defold zmieni rozmiar okna, zachowując rozdzielczość projektową z *game.project*. Układy GUI i projekcja rozciągająca nadal korzystają z pierwotnych wymiarów. Narzędzia zewnętrzne mogą zmieniać rozmiar okna kompilacji debugowej za pomocą [usługi silnika](/manuals/engine-service/#window-metrics-and-resizing).
 
 ![](images/screen_size/simulate-resolution.png)

@@ -60,8 +60,4 @@ Für Fabriken, bei denen *Load Dynamically* aktiviert ist, kannst du die Funktio
 
 ## Ressourcen vom Bundle ausschließen {#excluding-resources-from-bundle}
 
-Mit Sammlungs-Proxys ist es möglich, alle Ressourcen, auf die die Komponente verweist, von der Bundle-Erstellung auszuschließen. Das ist nützlich, wenn du die Bundle-Größe möglichst gering halten musst. Wenn du zum Beispiel Spiele als HTML5 im Web ausführst, lädt der Browser das gesamte Bundle herunter, bevor er das Spiel ausführt.
-
-![Ausschließen](images/resource/exclude.png)
-
-Wenn du bei einem Sammlungs-Proxy *Exclude* aktivierst, wird die referenzierte Ressource nicht in das Spiel-Bundle aufgenommen. Stattdessen kannst du ausgeschlossene Sammlungen in einem ausgewählten Cloud-Speicher ablegen. Das [Handbuch zu Live Update](/manuals/live-update/) erklärt, wie diese Funktion funktioniert.
+Mit [Live-Update-Paketen](/manuals/archive-manifest/) kannst du Ressourcen getrennt von der Anwendung ausliefern. Lege beispielsweise optionale Level in benannten Paketen ab, um den ersten HTML5-Download zu verkleinern. Binde das benötigte Paket ein, bevor du seine Sammlung über einen Proxy lädst. Beim [bisherigen Verfahren](/manuals/live-update/#legacy-live-update-settings) wählst du Inhalte über die Eigenschaft *Exclude* des Proxys aus.

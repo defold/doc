@@ -88,7 +88,7 @@ Jeśli uruchamiasz z edytora więcej niż jedną instancję, plik będzie miał 
 Określa minimalny poziom logowania. Wyświetlane będą tylko komunikaty na tym poziomie lub wyższym.
 
 #### Compress Archive
-Włącza kompresję archiwów podczas bundlowania. Obecnie dotyczy to wszystkich platform poza Androidem, gdzie plik APK i tak zawiera już skompresowane dane.
+Włącza kompresję archiwum w starszym trybie pakowania. Projekty korzystające z [manifestu archiwów](/manuals/archive-manifest/) ustawiają kompresję plików dla Base i każdego nazwanego pakietu.
 
 #### Dependencies
 Lista adresów URL do projektów będących *Library URL*. Więcej informacji znajdziesz w [instrukcji Libraries](/manuals/libraries/).
@@ -123,6 +123,13 @@ Odwołanie do pliku kolekcji używanej do uruchamiania aplikacji. Domyślnie `/l
 
 #### Render
 Plik konfiguracji renderowania definiujący pipeline renderowania. Domyślnie `/builtins/render/default.render`.
+
+---
+
+### Archive
+
+#### Manifest {#archive-manifest}
+`archive.manifest` wskazuje zasób `.archivemanifest` zawierający reguły pakietów, zestawy ustawień kompresji i katalog wyjściowy pakietów zewnętrznych. Konfigurację i pakowanie opisuje [instrukcja manifestów archiwów](/manuals/archive-manifest/). Przed przypisaniem manifestu wyczyść jawnie wybrane `liveupdate.settings`.
 
 ---
 
@@ -598,6 +605,9 @@ Maksymalna liczba fabryk obiektów gry. Zobacz też informacje o [optymalizacji 
 
 ### iOS
 
+#### Use High Refresh Rate
+`ios.use_high_refresh_rate` pozwala grze żądać częstotliwości odświeżania powyżej 60 Hz na obsługiwanych ekranach. Opcja jest domyślnie wyłączona. Silnik żąda wartości z [Display → Update Frequency](#update-frequency) lub maksymalnej częstotliwości ekranu, jeśli ustawiono `0`. Zobacz [wysoką częstotliwość odświeżania w iOS](/manuals/ios/#high-refresh-rates).
+
 #### Home Indicator Mode
 `ios.home_indicator_mode` steruje gestami systemowymi przy krawędziach ekranu i tym, czy gra żąda automatycznego ukrywania wskaźnika Home Indicator.
 
@@ -820,10 +830,10 @@ Zaznacz, aby automatycznie finalizować transakcje IAP. Jeśli pole jest odznacz
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` włącza system Live update w czasie działania. Domyślnie włączone. Sposób wykluczania, pobierania i montowania zasobów opisano w [instrukcji Live update](/manuals/live-update/).
+`liveupdate.enabled` włącza system Live Update w czasie działania gry. Domyślnie jest włączony. Spakuj zawartość za pomocą [manifestów archiwów](/manuals/archive-manifest/), a następnie pobierz i zamontuj ją za pomocą [skryptów Live Update](/manuals/live-update-scripting/).
 
 #### Settings
-Plik zasobu ustawień Liveupdate używany podczas bundlowania.
+Ustawienie przestarzałe. `liveupdate.settings` wskazuje starszy zasób ustawień dla zawartości wybranej za pomocą właściwości **Exclude** pełnomocników kolekcji. Aby skonfigurować pakiety, użyj [Archive → Manifest](#archive-manifest). Jawne wybranie zarówno `liveupdate.settings`, jak i `archive.manifest` jest błędem.
 
 ---
 

@@ -15,11 +15,9 @@ Koleksiyon vekilleri, [koleksiyon fabrikası (collection factory) bileşenlerind
 
 1. Bir oyun nesnesine <kbd>sağ tıklayın</kbd> ve bağlam menüsünden <kbd>Add Component ▸ Collection Proxy</kbd> seçeneğini seçerek oyun nesnesine bir koleksiyon vekili bileşeni ekleyin.
 
-2. *Collection* özelliğini, daha sonra çalışma zamanı ortamına dinamik olarak yüklemek istediğiniz bir koleksiyona başvuracak şekilde ayarlayın. Bu, proje derleme sırasında belirlenen statik bir bağımlılıktır: başvurulan koleksiyon ve bağımlılıkları derlenir. *Exclude* işaretli olmadığı sürece ana dağıtım paketine dahil edilirler. *Exclude* işaretliyse yalnızca hariç tutulan vekiller üzerinden başvurulan kaynaklar Live Update için ana dağıtım paketinin dışında bırakılabilir ve yüklenmemiş vekil, aşağıda anlatıldığı gibi çalışma sırasında başka bir derlenmiş koleksiyona yönlendirilebilir.
+2. *Collection* özelliğini, çalışma sırasında yüklemek istediğiniz koleksiyona başvuracak şekilde ayarlayın. Bu başvuru bir derleme bağımlılığı olduğundan Defold koleksiyonu ve bağımlılıklarını derler. Bunları ayrı dağıtmak için koleksiyonu bir [arşiv bildiriminde](/manuals/archive-manifest/) bir pakete atayın veya [eski Live Update ayarlarını](/manuals/live-update/#legacy-live-update-settings) kullanıyorsanız *Exclude* kutusunu işaretleyin.
 
 ![Vekil bileşeni ekleme](images/collection-proxy/create_proxy.png)
-
-(İçeriği derleme çıktısından hariç tutup bunun yerine kodla indirmek için *Exclude* kutusunu işaretleyebilir ve [Live Update özelliğini](/manuals/live-update/) kullanabilirsiniz.)
 
 ## Başlangıç
 

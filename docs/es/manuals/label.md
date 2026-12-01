@@ -81,7 +81,10 @@ Ten en cuenta que el material predeterminado tiene desactivado el renderizado de
 : El modo de mezcla que se usa al renderizar el label.
 
 *Line Break*
-: La alineación del texto sigue la configuración de pivote, y activar esta propiedad permite que el texto fluya en varias líneas. El ancho del componente determina dónde se ajustará el texto. Ten en cuenta que debe haber un espacio en el texto para que pueda dividirse.
+: Si lo activas, Defold distribuye el texto en varias líneas cuando supera el espacio disponible. Por defecto, usa el ancho de la propiedad *Size* o la longitud del arco si el texto sigue [un arco o una curva](#text-on-an-arc-or-curve).
+
+*Arc Radius* y *Arc Angle*
+: Usa estas propiedades para distribuir el texto a lo largo de un arco circular. Si estableces Arc Angle en `0`, Defold coloca el texto en un cuadro recto convencional.
 
 *Font*
 : El recurso de fuente que se usa para este label.
@@ -106,6 +109,29 @@ Al definir la propiedad *Pivot*, puedes cambiar el modo de alineación del texto
 : Si el pivote está definido como cualquiera de los modos `East`, el texto queda alineado a la derecha.
 
 ![Text alignment](images/label/align.png)
+
+## Texto sobre un arco o una curva {#text-on-an-arc-or-curve}
+
+Puedes disponer texto sobre un círculo o una curva de Bézier 3D definida mediante un script con etiquetas y [nodos de texto GUI](/manuals/gui-text/#text-on-an-arc-or-curve). El texto curvo también admite la composición tipográfica, el formato de texto enriquecido y los saltos de línea.
+
+Para usar un círculo, establece **Arc Radius** y **Arc Angle** en el editor o usa las propiedades `arc_radius` y `arc_angle` en tiempo de ejecución. El origen de la etiqueta es el centro del círculo y el radio con signo sitúa la primera línea base en unidades locales. El ángulo se expresa en grados, desde `0` (disposición normal) hasta `360` (círculo completo). Cuando **Line Break** está activado, la longitud del arco determina dónde se ajustan las líneas. El arco activo tiene prioridad sobre **Size**.
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+Para usar un trazado personalizado, pasa al menos dos puntos de control ordenados a [`label.set_curve()`](/ref/label/#label.set_curve). Cada punto tiene una `position` local. Los vectores opcionales `in_handle` y `out_handle` son desplazamientos respecto a ese punto. El vector `up` del primer punto determina la orientación inicial del texto. Los puntos también pueden especificar `roll_degrees` y una escala uniforme, `scale`.
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+La curva tiene prioridad sobre el arco y **Size**. Si **Line Break** está activado, la longitud del trazado determina los saltos de línea. Cada línea sigue la misma curva con su propio desplazamiento de línea base. El texto que rebasa un extremo abierto continúa por la tangente de ese extremo. Pasa `{ closed = true }` como tercer argumento para cerrar la curva. Usa `label.set_curve("#label", nil)` para volver a la disposición en arco o en un cuadro de texto.
 
 ## Manipulación en runtime {#runtime-manipulation}
 

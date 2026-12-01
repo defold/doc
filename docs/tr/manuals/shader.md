@@ -361,6 +361,8 @@ Yalnızca düzenleyicide çalışması gereken kodu koşullu olarak derlemek iç
 #endif
 ```
 
+Bir gölgelendirici Sahne görünümünde derlenemez veya bağlanamazsa düzenleyicinin **Console** panelini kontrol edin. İleti, materyalin yolunu ve düzenleyicinin kullandığı grafik sürücüsünün verdiği hatayı içerir.
+
 ## İşleme süreci {#the-rendering-process}
 
 Oyununuz için oluşturduğunuz veriler, ekrana ulaşmadan önce bir dizi adımdan geçer:

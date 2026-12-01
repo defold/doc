@@ -232,6 +232,8 @@ Nach dem Herunterladen des Updates ändert sich der blaue Link zu `Restart to Up
 
 ![Zum Aktualisieren neu starten](images/editor/restart_to_update.png)
 
+Wenn eine neue Beta verfügbar ist, erscheint im Editor ein Downloadlink. Du erreichst den Download auch jederzeit über <kbd>Help ▸ Try the Beta Version…</kbd>.
+
 ## Editoreinstellungen {#preferences}
 
 Du kannst die Einstellungen des Editors im Fenster `Preferences` ändern. Klicke zum Öffnen auf `File ▸ Preferences…` oder verwende die Tastenkombination <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>

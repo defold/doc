@@ -48,9 +48,11 @@ Zusätzlich zu den oben genannten Eigenschaften gibt es für jedes Mesh des Mode
 Je nach Material gibt es eine oder mehrere Textureigenschaften:
 
 *Texture*
-: Diese Eigenschaft sollte auf das Texturbild zeigen, das auf das Objekt angewendet werden soll. Es kann ein separates Projekt-Asset oder ein eingebettetes Bild unter einer glTF- oder GLB-Datei im Bereich *Assets* sein.
+: Wähle im Bereich *Assets* eine eigenständige Textur oder ein in eine glTF- oder GLB-Datei eingebettetes Bild aus. Hier kannst du auch eigenständige Radiance-Bilder im Format `.hdr` zuweisen. Die Vorschau und kompatible Profile sind unter [HDR-Quelltexturen](/manuals/texture-profiles/#hdr-source-textures) beschrieben.
 
 Bei der Auswahl einer glTF- oder GLB-*Scene* oder beim Ändern ihrer *Mesh*-Auswahl kann das Ausfüllen von Material- und Texturbindungen angeboten werden. <kbd>Auto Fill</kbd> ersetzt vorhandene Bindungen durch die der Quelle; <kbd>Keep Current</kbd> behält deine Bindungen bei und übernimmt dabei die neue Szenen- oder Mesh-Auswahl. Siehe den [Ablauf des Modellimports](/manuals/importing-models/#using-a-model).
+
+Defold bereitet die Modellgeometrie beim Build vor. Modelle mit identischer kompilierter Geometrie können Geometriepuffer gemeinsam nutzen und dabei ihre eigenen Transformationen, Materialbindungen und Mesh-Auswahlen beibehalten.
 
 
 ## Bearbeitung im Editor {#editor-manipulation}
@@ -71,6 +73,8 @@ Defold bietet umfangreiche Unterstützung für die Steuerung von Animationen zur
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+Mit Animationsebenen können Modelle mehrere Skelettanimationen gleichzeitig abspielen. Spiele beispielsweise eine Laufanimation auf der Basisebene und eine Winkbewegung auf einer Ebene mit einer Maske für den Oberkörper ab. Erstelle mit [`model.animation_layer()`](/ref/model#model.animation_layer) eine Definition und übergib ihr Handle in der Option `layer` an `model.play_anim()`. Unter [Mehrere Animationen abspielen](/manuals/model-animation#playing-multiple-animations) findest du ein vollständiges Beispiel sowie Einzelheiten zu Knochenmasken, Überblendungen und zur Freigabe von Ebenen.
 
 Der Wiedergabecursor der Animation kann entweder von Hand oder über das System für Eigenschaftsanimationen animiert werden:
 
@@ -101,6 +105,15 @@ Ein Modell hat außerdem verschiedene Eigenschaften, die mit `go.get()` und `go.
 
 `textureN`
 : Die Texturen des Modells, wobei N den Bereich 0-15 abdeckt (`hash`). Du kannst diese Eigenschaften mit `go.get()` lesen und mit einer Texturressourceneigenschaft und `go.set()` ändern. Defold unterstützt höchstens 16 Texturen pro Zeichenaufruf (draw call). Die Anzahl der von einem Shader nutzbaren Texturen kann auf Grafikadaptern mit einer niedrigeren Grenze für Textur-Sampler jedoch geringer sein.
+
+Die Eigenschaften `animation`, `cursor` und `playback_rate` beziehen sich standardmäßig auf die Basisanimation. Für den Zugriff auf eine zusätzliche Ebene verwendest du ihren Namens-Hash als `key`:
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+Die Ebene muss mit diesem Modell verbunden sein. Das gilt auch für Ebenen, die mit `go.PLAYBACK_NONE` gestartet wurden. Ihre Eigenschaften bleiben zugänglich, obwohl die Wiedergabe nicht automatisch voranschreitet. Für den Eigenschaftszugriff dient der Ebenenname. Das von `model.animation_layer()` zurückgegebene Handle ist dafür ungeeignet. Siehe [Wiedergabe einer Ebene abfragen und ändern](/manuals/model-animation#reading-and-changing-layer-playback).
 
 
 ## Material

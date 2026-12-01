@@ -48,9 +48,11 @@ Yukarıdaki özelliklere ek olarak modelin her örgüsüne bir materyal (materia
 Materyale bağlı olarak bir veya daha fazla doku (texture) özelliği bulunur:
 
 *Texture*
-: Bu özellik, nesneye uygulanmasını istediğiniz doku görüntüsünü göstermelidir. Görüntü, ayrı bir proje varlığı veya *Assets* panelinde bir glTF ya da GLB dosyasının altında sunulan gömülü bir görüntü olabilir.
+: *Assets* panelinden bağımsız bir doku veya bir glTF ya da GLB dosyasına gömülü bir görüntü seçin. Bağımsız Radiance `.hdr` görüntülerini burada atayabilirsiniz. Önizlemenin davranışı ve uyumlu profiller için [HDR kaynak dokuları](/manuals/texture-profiles/#hdr-source-textures) bölümüne bakın.
 
 Bir glTF veya GLB *Scene* seçildiğinde ya da *Mesh* seçimi değiştirildiğinde materyal ve doku eşlemelerini doldurma önerilebilir. <kbd>Auto Fill</kbd>, mevcut eşlemeleri kaynaktakilerle değiştirir; <kbd>Keep Current</kbd>, yeni sahne veya örgü seçimini uygularken eşlemelerinizi korur. [Model içe aktarma iş akışına](/manuals/importing-models/#using-a-model) bakın.
+
+Defold, model geometrisini derleme sırasında hazırlar. Derlenmiş geometrisi aynı olan modeller kendi dönüşümlerini, materyal bağlamalarını ve örgü seçimlerini korurken geometri arabelleklerini paylaşabilir.
 
 
 ## Düzenleyicide değiştirme {#editor-manipulation}
@@ -71,6 +73,8 @@ Defold, animasyonu çalışma sırasında kontrol etmek için güçlü destek su
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+Modeller, animasyon katmanları kullanarak aynı anda birden fazla iskelet animasyonu oynatabilir. Örneğin temel katmanda koşma animasyonu oynarken maskesi gövdenin üst bölümüyle sınırlı bir katmanda el sallama animasyonu oynatabilirsiniz. [`model.animation_layer()`](/ref/model#model.animation_layer) ile bir tanım oluşturup tanıtıcısını `model.play_anim()` işlevine `layer` seçeneğiyle iletin. Tam bir örnek, kemik maskeleri, harmanlama ve katmanların temizlenmesi için [Birden fazla animasyonu oynatma](/manuals/model-animation#playing-multiple-animations) bölümüne bakın.
 
 Animasyon oynatma imleci, elle veya özellik animasyonu (property animation) sistemi aracılığıyla canlandırılabilir:
 
@@ -101,6 +105,15 @@ Bir modelin `go.get()` ve `go.set()` kullanılarak değiştirilebilen çeşitli 
 
 `textureN`
 : N değeri 0-15 arasında olan model dokuları (`hash`). Bu özellikleri `go.get()` ile okuyabilir, bir doku kaynak özelliği ve `go.set()` kullanarak değiştirebilirsiniz. Defold, çizim başına en fazla 16 dokuyu destekler; ancak doku örnekleyici sınırı daha düşük olan grafik bağdaştırıcılarında bir gölgelendiricinin (shader) kullanabileceği sayı daha az olabilir.
+
+`animation`, `cursor` ve `playback_rate` özellikleri varsayılan olarak temel animasyona erişir. Ek bir katmana erişmek için adının karma değerini `key` olarak kullanın:
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+Katman bu modele bağlı olmalıdır. `go.PLAYBACK_NONE` ile başlatılan katmanlar da buna dahildir. Oynatma otomatik olarak ilerlemese bile bu katmanların özelliklerine erişilebilir. Özelliklere erişirken `model.animation_layer()` işlevinin döndürdüğü tanıtıcı yerine katmanın adını kullanın. [Katmanın oynatma durumunu okuma ve değiştirme](/manuals/model-animation#reading-and-changing-layer-playback) bölümüne bakın.
 
 
 ## Materyal {#material}

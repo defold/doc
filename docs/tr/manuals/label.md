@@ -81,7 +81,10 @@ Varsayılan materyalde performans nedeniyle gölge işlemenin devre dışı bır
 : Etiketi işlerken kullanılacak harmanlama modu (blend mode).
 
 *Line Break*
-: Metin hizalaması dayanak noktası ayarını izler ve bu özelliği etkinleştirmek metnin birden fazla satıra yayılmasını sağlar. Bileşenin genişliği, metnin nerede alt satıra kaydırılacağını belirler. Metnin alt satıra kaydırılabilmesi için içinde bir boşluk bulunması gerektiğini unutmayın.
+: Bu özellik açıkken metin kullanılabilir genişliği aştığında Defold onu birden fazla satıra böler. Varsayılan olarak *Size* özelliğindeki genişlik kullanılır. Metni [bir yay veya eğri üzerine](#text-on-an-arc-or-curve) yerleştiriyorsanız bunun yerine yayın uzunluğu kullanılır.
+
+*Arc Radius* ve *Arc Angle*
+: Metni dairesel bir yay boyunca bükmek için bu özellikleri kullanın. Arc Angle değerini `0` yaparsanız Defold metni düz bir metin kutusuna yerleştirir.
 
 *Font*
 : Bu etiket için kullanılacak yazı tipi kaynağı.
@@ -106,6 +109,29 @@ Varsayılan materyalde performans nedeniyle gölge işlemenin devre dışı bır
 : Dayanak noktası `East` modlarından herhangi birine ayarlanırsa metin sağa hizalanır.
 
 ![Metin hizalama](images/label/align.png)
+
+## Yay veya eğri üzerinde metin {#text-on-an-arc-or-curve}
+
+Etiketler ve [GUI metin düğümleri](/manuals/gui-text/#text-on-an-arc-or-curve) kullanarak metni bir daire veya betikle tanımlanmış bir 3B Bézier eğrisi boyunca yerleştirebilirsiniz. Defold eğri metne de metin şekillendirme, zengin metin biçimlendirmesi ve satır sonları uygulayabilir.
+
+Daire için düzenleyicide **Arc Radius** ve **Arc Angle** değerlerini ayarlayın veya çalışma sırasında `arc_radius` ve `arc_angle` özelliklerini kullanın. Etiketin başlangıç noktası dairenin merkezidir. İşaretli yarıçap ilk taban çizgisinin konumunu yerel birimlerle belirler. Açı derece cinsindendir ve `0` (normal yerleşim) ile `360` (tam daire) arasındadır. **Line Break** etkinse satır kaydırmayı yayın uzunluğu belirler. Etkin yay **Size** özelliğinden önce gelir.
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+Özel bir yol için [`label.set_curve()`](/ref/label/#label.set_curve) işlevine sırayla en az iki düğüm noktası iletin. Her noktanın yerel bir `position` değeri vardır. İsteğe bağlı `in_handle` ve `out_handle` vektörleri o noktaya göre uzaklıklardır. İlk noktanın `up` vektörü metnin başlangıç yönelimini belirler. Noktalarda ayrıca `roll_degrees` ve tüm eksenlerde aynı `scale` değeri belirtilebilir.
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+Eğri, yaydan ve **Size** özelliğinden önce gelir. **Line Break** etkinse satır kaydırmayı yolun uzunluğu belirler. Açık bir uçtan taşan metin, uçtaki teğeti izler. Eğriyi kapatmak için üçüncü argüman olarak `{ closed = true }` iletin. Yay veya metin kutusu yerleşimine geri dönmek için `label.set_curve("#label", nil)` kullanın.
 
 ## Çalışma sırasında değiştirme {#runtime-manipulation}
 

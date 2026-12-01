@@ -81,7 +81,7 @@ iTunes에서 앱 컨테이너를 보거나 다운로드할 수 있습니다.
 * iOS - `build/arm64-ios`의 `dmengine.dSYM.zip` 폴더에는 iOS 빌드용 디버그 심볼이 들어 있습니다.
 * macOS - `build/x86_64-macos`의 `dmengine.dSYM.zip` 폴더에는 macOS 빌드용 디버그 심볼이 들어 있습니다.
 * Android - `projecttitle.apk.symbols/lib/` 번들 출력 폴더에는 타겟 아키텍처용 디버그 심볼이 들어 있습니다.
-* Linux - 실행 파일에는 디버그 심볼이 들어 있습니다.
+* Linux - 심볼을 제거하지 않은 실행 파일은 어플리케이션 디렉터리 옆에 `<title>.x86_64.debug` 또는 `<title>.arm64.debug`로 저장됩니다. 심볼 해석에 사용할 수 있도록 이 파일을 보관하세요. 어플리케이션 디렉터리 안의 실행 파일에서는 심볼이 제거됩니다.
 * Windows - `build/x86_64-win32`의 `dmengine.pdb` 파일에는 Windows 빌드용 디버그 심볼이 들어 있습니다.
 * HTML5 - HTML5 번들 옆의 `<project_name>_symbols` 디렉터리에는 `<project_name>_wasm.js.symbols`가 들어 있으며, `wasm_pthread-web` 아키텍처를 선택한 경우 `<project_name>_pthread_wasm.js.symbols`도 들어 있습니다.
 

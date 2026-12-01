@@ -74,6 +74,12 @@ stack traceback:
    /main/my_gui.gui_script:2: in function </main/my_gui.gui_script:1>
 ```
 
+### Rozmiar i kolejność węzłów {#sizing-and-ordering-nodes}
+
+Aby zmienić rozmiar węzła za pomocą skryptu, ustaw ręczny tryb określania rozmiaru. Wywołanie `gui.set_size()` dla węzła o rozmiarze automatycznym pozostawia rozmiar bez zmian i zapisuje w dzienniku identyfikator węzła, adres URL komponentu GUI oraz lokalizację wywołania w kodzie Lua.
+
+Aby zmienić kolejność węzłów, użyj `gui.move_above()` lub `gui.move_below()`. Próba przesunięcia węzła względem jednego z jego potomków powoduje błąd Lua i pozostawia hierarchię bez zmian.
+
 ## Przesyłanie wiadomości
 
 Każdy komponent GUI z przypisanym skryptem może komunikować się z innymi obiektami w środowisku uruchomieniowym gry za pomocą przesyłania wiadomości, tak samo jak każdy inny komponent skryptu.

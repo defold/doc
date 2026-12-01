@@ -84,6 +84,8 @@ Opciones numeradas de la barra de izquierda a derecha:
 6. **Perspective camera** - Cambiar entre proyección perspectiva y ortográfica en 3D. El menú abre los ajustes de cámara.
 7. **Visibility filters** - Mostrar u ocultar tipos de componentes y guías en la vista de escena.
 
+Pasa el puntero sobre un botón de la barra de herramientas para ver su atajo de teclado, incluidos los atajos personalizados.
+
 ## Seleccionar y manipular objetos {#manipulating-objects}
 
 ### Seleccionar objetos {#selecting-objects}
@@ -156,6 +158,8 @@ La configuración incluye:
   Define la separación entre líneas de la cuadrícula a lo largo de cada eje. Usa valores menores para colocar objetos pequeños con precisión, o valores mayores para una vista general más amplia.
 - **Active plane (X/Y/Z)**
   Selecciona en qué plano se dibuja la cuadrícula. En flujos de trabajo 2D normalmente es **Z** (el plano X-Y predeterminado). En flujos de trabajo 3D, **Y** es común para representar un plano de suelo/piso.
+- **Align Plane to View**
+  Actualiza el plano de la cuadrícula al hacer clic en un eje del [control de ejes](#axis-gizmo) de la vista 3D. Desactiva esta opción para conservar el plano elegido cuando cambies de vista.
 - **Grid color**
   Define el color de las líneas de la cuadrícula. Es útil para obtener contraste sobre distintos fondos de escena.
 - **Grid opacity**

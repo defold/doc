@@ -81,7 +81,7 @@ Se você obtiver uma callstack de um arquivo `_crash` ou de um [arquivo de log](
 * iOS - a pasta `dmengine.dSYM.zip` em `build/arm64-ios` contém os símbolos de debug para builds iOS.
 * macOS - a pasta `dmengine.dSYM.zip` em `build/x86_64-macos` contém os símbolos de debug para builds macOS.
 * Android - a pasta de saída de pacote `projecttitle.apk.symbols/lib/` contém os símbolos de debug para as arquiteturas-alvo.
-* Linux - o executável contém os símbolos de debug.
+* Linux - o executável com os símbolos de depuração preservados é salvo ao lado do diretório da aplicação como `<title>.x86_64.debug` ou `<title>.arm64.debug`. Guarde esse arquivo para a simbolicação. Os símbolos são removidos do executável que fica dentro do diretório da aplicação.
 * Windows - o arquivo `dmengine.pdb` em `build/x86_64-win32` contém os símbolos de debug para builds Windows.
 * HTML5 - o diretório `<project_name>_symbols` ao lado do pacote HTML5 contém `<project_name>_wasm.js.symbols` e, quando a arquitetura `wasm_pthread-web` está selecionada, `<project_name>_pthread_wasm.js.symbols`.
 

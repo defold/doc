@@ -24,7 +24,7 @@ Los anuncios jugables suelen estar limitados a entre 2 y 5 MB, según la red pub
 ## Estrategias de optimización de tamaño {#size-optimization-strategies}
 Puedes optimizar el tamaño de la aplicación de dos formas: reduciendo el tamaño del motor o reduciendo el tamaño de los assets del juego.
 
-Para comprender mejor qué compone el tamaño de tu aplicación, puedes [generar un reporte de build](/manuals/bundling/#build-reports) al crear el bundle. Es bastante común que los sonidos y los gráficos ocupen la mayor parte del tamaño de cualquier juego.
+Para ver qué ocupa espacio en tu aplicación, [genera un informe del bundle](/manuals/bundling/#build-reports). El sonido y los gráficos suelen representar la mayor parte de la descarga.
 
 ::: important
 Defold creará un árbol de dependencias al crear la build y el bundle de tu aplicación. El sistema de build empezará desde la colección bootstrap especificada en el archivo *game.project* e inspeccionará cada colección, objeto de juego y componente referenciados para crear una lista de los assets que están en uso. Solo esos assets se incluirán en el bundle final de la aplicación. Todo lo que no esté referenciado directamente se excluirá. Aunque es bueno saber que los assets no usados no se incluirán, como desarrollador aún debes considerar qué entra en la aplicación final, el tamaño de los assets individuales y el tamaño total del bundle de la aplicación.
@@ -90,7 +90,7 @@ El tamaño de tus fuentes será menor si especificas qué símbolos vas a usar y
 ### Excluir contenido para descargarlo bajo demanda {#exclude-content-for-download-on-demand}
 Otra forma de reducir el tamaño inicial de la aplicación es excluir partes del contenido del juego del bundle de la aplicación y descargarlas bajo demanda. Defold proporciona un sistema llamado Live Update para excluir contenido y descargarlo bajo demanda.
 
-El contenido excluido puede ser cualquier cosa, desde niveles completos hasta personajes desbloqueables, skins, armas o vehículos. Si tu juego tiene mucho contenido, organiza el proceso de carga para que la colección bootstrap y la colección del primer nivel incluyan los recursos mínimos necesarios para ese nivel. Esto se logra usando proxies de colección o factories con la casilla "Exclude" activada. Divide los recursos según el progreso del jugador. Este enfoque asegura una carga eficiente de recursos y mantiene bajo el uso inicial de memoria. Aprende más en el [manual de Live Update](/manuals/live-update/).
+Usa un [manifiesto de archivo](/manuals/archive-manifest/) para colocar los niveles, personajes o aspectos opcionales en paquetes con nombre. Conserva en Base los recursos necesarios para arrancar el juego. Después de montar los paquetes necesarios, carga el contenido adicional mediante proxies de colección.
 
 ## Optimizaciones de tamaño específicas de Android {#android-specific-size-optimizations}
 

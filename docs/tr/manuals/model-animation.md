@@ -15,7 +15,7 @@ Animasyon için 3B verilerin bir modele nasıl içe aktarılacağı hakkında ay
 
 ## Animasyonları oynatma
 
-Modellere [`model.play_anim()`](/ref/model#model.play_anim) işleviyle animasyon uygulanır:
+Modeller [`model.play_anim()`](/ref/model#model.play_anim) işleviyle canlandırılır. Katman seçeneği belirtilmezse animasyon temel katmanda oynatılır:
 
 ```lua
 function init(self)
@@ -42,7 +42,7 @@ function init(self)
 end
 ```
 
-Biçim hedefi verileri tek başına veya iskelet animasyonuyla birlikte kullanılabilir, ancak bir model bileşeni aynı anda yalnızca bir model animasyonu oynatabilir. Bu, `model.play_anim()` kullanarak bir iskelet animasyonunu ve ayrı bir biçim hedefi animasyonunu aynı anda oynatamayacağınız anlamına gelir. Modelin animasyon verileri varsa ancak iskeleti yoksa yalnızca biçim hedefi animasyon verileri kullanılır.
+Biçim hedefi (morph target) verileri tek başına veya iskelet animasyonuyla birlikte kullanılabilir. Biçim hedeflerinin ağırlıkları temel katmanda canlandırılır. [Ek animasyon katmanları](#playing-multiple-animations) yalnızca iskeleti etkiler ve biçim hedefi ağırlık izlerini yok sayar. Bu nedenle ek katmanlarda ayrı biçim hedefi klipleri oynatılamaz. Temel katmanda bir biçim hedefi klibi oynarken ek katmanlarda iskelet animasyonu klipleri oynatabilirsiniz. Modelde animasyon verileri bulunuyor ancak iskelet bulunmuyorsa yalnızca biçim hedefi animasyonu verileri kullanılır ve ek katmanlar kullanılamaz.
 
 Yine de iskelet animasyonu oynatmayı başka kaynaklardan gelen biçim hedefi değişiklikleriyle birleştirebilirsiniz; örneğin `model.set_blend_weights()` ile betikten biçim hedefi ağırlıklarını ayarlayabilirsiniz.
 
@@ -195,9 +195,115 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
-## Tamamlanma geri çağırımları
+## Birden fazla animasyonu oynatma {#playing-multiple-animations}
 
-Model animasyonu işlevi `model.play_anim()`, son bağımsız değişken olarak isteğe bağlı bir Lua geri çağırım işlevini (callback function) destekler. Bu işlev, animasyon sonuna kadar oynatıldığında çağrılır. İşlev, döngüde oynatılan animasyonlarda veya bir animasyon `go.cancel_animations()` ile elle iptal edildiğinde hiçbir zaman çağrılmaz. Geri çağırım, animasyon tamamlandığında olayları tetiklemek veya birden fazla animasyonu zincirleme bağlamak için kullanılabilir.
+Animasyon katmanları bir modelin aynı anda birden fazla iskelet animasyonu oynatmasını sağlar. Örneğin bir karakter temel katmanda koşarken gövdenin üst bölümünü etkileyen başka bir katmanda el sallayabilir. Her katmanın kendi animasyonu, oynatma imleci, oynatma hızı ve tamamlanma geri çağırımı vardır.
+
+[`model.animation_layer()`](/ref/model#model.animation_layer) ile bir katman tanımı oluşturun ve bu tanımın sayısal tanıtıcısını `model.play_anim()` işlevine `layer` seçeneğiyle iletin. Tanımın oluşturulması oynatmayı başlatmaz veya katmanı bir modele bağlamaz.
+
+Aşağıdaki örnekte modelin animasyon kümesinde `run` ve `wave` animasyonlarının, iskeletinde de `spine` adlı bir kemiğin bulunduğu varsayılmıştır. Bu adları kendi varlıklarınızdaki adlarla değiştirin:
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### Katman tanımları ve kemik maskeleri {#layer-definitions-and-bone-masks}
+
+Katman adı bir dize veya karma değeri olabilir. `model.animation_layer()` işlevine verilen seçenekler katmanın pozu nasıl etkileyeceğini belirler:
+
+| Seçenek | Açıklama |
+|---|---|
+| `order` | Zorunlu, pozitif bir tam sayı. Önce temel katman, ardından artan sırayla ek katmanlar değerlendirilir. |
+| `weight` | `0` ile `1` arasındaki etki ağırlığıdır. Varsayılanı `1` değeridir. Ağırlık `0` olduğunda poz değişmez ancak animasyon yine oynatılır ve tamamlanır. |
+| `bones` | Kemik adlarını dize veya karma değeri olarak içeren, isteğe bağlı bir dizi. Belirtilen kemiklerin her biri ve tüm alt kemikleri dahil edilir. Tüm kemikleri etkilemek için bu seçeneği atlayın veya boş bir dizi kullanın. |
+
+Belirli bir modele bağlanan katmanların hem adları hem de sıra numaraları birbirinden farklı olmalıdır. Belirttiğiniz kemik adları modelin iskeletinde bulunmalıdır. Aynı tanıtıcıyla başka bir animasyon oynatmak, o katmanda oynayan animasyonu değiştirir. Adı veya sırası çakışan farklı bir tanım oluşturup aynı modelde oynatmaya çalışırsanız hata alırsınız.
+
+Kemik maskesi kemiklerin yerel dönüşümlerini seçer. Üst kemikler başka bir katmanda canlandırılsa bile seçili kemik onların hareketini devralır. Maskedeki bir kanal katmanın animasyonunda yer almıyorsa iskeletin dinlenme pozundaki dönüşümleri kullanılır.
+
+Her katman kendi pozunu altındaki katmanların sonucuyla harmanlar. Katmanın ağırlığı `1` ise seçili kemiklerin pozunu tamamen geçersiz kılar. Daha küçük bir ağırlık alttaki poz ile katmanın pozu arasında harmanlama yapar. Farklı katmanlardaki ağırlıklar birlikte normalleştirilmez ve katmanların animasyon ofsetleri toplanmaz. Maskeler örtüştüğünde daha sonra değerlendirilen katmanlar önceki katmanların etkisini geçersiz kılabilir.
+
+Tanımlar değiştirilemez. Katmanı oluşturduktan sonra seçenek tablosunu değiştirmek katmanı etkilemez. Aynı tanıtıcıyı birden fazla modelde kullanabilirsiniz. Seçili kemik adları her modelde bulunuyorsa iskeletler farklı da olabilir. Her model kendi oynatma durumunu bağımsız tutar. Bir modelde katmanı oynatmak, imlecini değiştirmek veya katmanı iptal etmek diğer modelleri etkilemez. Paylaşılan tanımları, tanıtıcılarını kullanan tüm kodun işi bitene kadar serbest bırakmayın.
+
+### Harmanlama ve tamamlanma {#blending-and-completion}
+
+Katmanda ilk kez oynatma başladığında `blend_duration`, etkisini sıfırdan yapılandırılmış ağırlığa kademeli olarak çıkarır. Aynı katmanda başka bir animasyon oynatırsanız `blend_duration` o katmandaki klipler arasında geçiş sağlar. Klip değiştiğinde katmanın başlangıçtaki kademeli geçişi yeniden başlamaz. Temel animasyon ve diğer katmanlar bağımsız olarak oynamaya devam eder.
+
+`layer` seçeneği olmadan animasyon oynatmak yalnızca temel animasyonu değiştirir. Ek katmanlar kaldırılmaz.
+
+Bir kez oynatılan bir animasyon tamamlandığında katman, o katmanda başka bir animasyon oynatana veya katmanı iptal edene kadar son pozunu korur. Tamamlanma katmanı otomatik olarak kaldırmaz. Yukarıdaki örnek, koşma animasyonunun yeniden görünmesi için el sallama katmanını tamamlanma geri çağırımında iptal eder. Tamamlanma iletisindeki alanlar için [Tamamlanma geri çağırımları](#completion-callbacks) bölümüne bakın.
+
+### Katmanın oynatma durumunu okuma ve değiştirme {#reading-and-changing-layer-playback}
+
+`go.get()` ve `go.set()` seçeneklerinde katman **adının karma değerini** kullanın:
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+`animation` salt okunurdur. `cursor` değeri `0` ile `1` arasına normalleştirilir. `playback_rate` bir hız çarpanıdır ve negatif bir değer verildiğinde `0` ile sınırlandırılır. Bu özellikler paylaşılan katman tanımını değil, hedef modeldeki oynatmayı tanımlar. Klipler arası geçiş sırasında başlayacak olan animasyona erişirler.
+
+Temel animasyona erişmek için seçenekleri atlayın. Özelliklere erişirken katman adı, `model.play_anim()` ve `model.cancel()` çağrılarında ise sayısal tanıtıcı kullanılır. Tanıtıcı bir özellik anahtarı olarak kullanılamaz. Özelliklerine erişmeden önce katmanın hedef modele bağlanmış olması gerekir. Bilinmeyen veya iptal edilmiş bir katmana erişmek hata üretir.
+
+### Katmanları iptal etme ve yok etme {#cancelling-and-destroying-layers}
+
+Tek bir katmanı tanıtıcısıyla iptal edin:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+Bir sonraki poz güncellemesinde katmanın etkisi kalkar, temel katman ve kalan katmanlar görünür hâle gelir. Katmanın tamamlanma geri çağırımı çalıştırılmaz. Tanıtıcı geçerliliğini korur ve katmanı yeniden oynatmak için kullanılabilir. Modele bağlı olmayan geçerli bir katmanı iptal etmenin etkisi yoktur.
+
+Bir modeldeki tüm animasyonları iptal etmek, temel pozu dondurmak ve tüm ek katmanları kaldırmak için katman belirtmeden `model.cancel("#model")` çağrısı yapın.
+
+Bir tanıma artık ihtiyacınız kalmadığında [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer) ile onu serbest bırakın. Etkisini bir sonraki poz güncellemesinde kaldırmak istiyorsanız tanıtıcıyı yok etmeden önce katmanı iptal edin:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+Tanıtıcı yok edildiğinde geçersiz olur ve sonraki oynatma, iptal veya yok etme çağrılarında kullanılamaz. Bu işlem modellerde devam eden oynatmayı durdurmaz. Katman modele bağlı kaldığı sürece, tamamlanmış bir animasyonun son pozunu korurken bile model tanımı saklar. Katman bağlıyken özelliklerine adla erişebilirsiniz. Tanıtıcıyı yok ettikten sonra bu katmanları, katman belirtmeden `model.cancel()` çağrısı yaparak veya ilgili modeli yok ederek ya da yeniden yükleyerek kaldırabilirsiniz.
+
+Sayısal tanıtıcıyı silmek veya Lua'nın çöp toplayıcısını çalıştırmak tanımı serbest bırakmaz. İlk örneğin `final()` işlevinde olduğu gibi tanımı açıkça yok edin. Açıkça yok edilmeyen tanımlar, ait oldukları betik bağlamı sonlandırıldığında serbest bırakılır.
+
+## Tamamlanma geri çağırımları {#completion-callbacks}
+
+`model.play_anim()` işlevi son argüman olarak isteğe bağlı bir Lua geri çağırımı alır. Bu geri çağırım, bir kez oynatılan animasyon tamamlandığında çalışır. Döngüsel animasyonlar geri çağırımı çalıştırmaz. Animasyonu `model.cancel()` ile iptal etmek veya aynı katmanda başka bir animasyonla değiştirmek de önceki geri çağırımı çalıştırmaz. Tamamlanan animasyonun ardından bir olayı tetiklemek veya başka bir animasyona geçmek için geri çağırımı kullanabilirsiniz.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -206,6 +312,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+Geri çağırım, `animation_id` ve `playback` alanlarını içeren bir [`model_animation_done`](/ref/model#model_animation_done) iletisi alır. Ek katmanlarda `message.layer`, katman adının karma değerini içerir. Böylece farklı katmanlarda oynatılan aynı klibi ayırt edebilirsiniz. Temel animasyonda `message.layer` alanı bulunmaz (`nil`).
+
+Geri çağırım belirtmezseniz ileti animasyonu başlatan betiğe gönderilir ve `on_message()` içinde işlenebilir:
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

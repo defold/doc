@@ -109,14 +109,18 @@ brief: В этом руководстве описано, как использ�
 
 | Поле | Платформы | Варианты | По умолчанию |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan, OpenGL, Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL, WebGPU, WebGL & WebGPU | WebGL |
 
-В Linux ARM64 вариант **OpenGL** использует backend OpenGL ES. Комбинированный вариант Android по умолчанию предпочитает Vulkan, а если он недоступен, переходит на OpenGL ES.
+Значения по умолчанию для Linux и Windows в таблице действуют с Defold 1.14.2. В версии 1.14.1 на Linux по умолчанию используется OpenGL (OpenGL ES на ARM64), а на Windows — OpenGL. Чтобы после обновления продолжить использовать конкретный бэкенд, явно выберите его в манифесте приложения.
+
+На Linux комбинированная конфигурация по умолчанию сначала использует Vulkan, а при необходимости переходит на OpenGL на x86-64 или OpenGL ES на ARM64. Вариант **OpenGL** на Linux ARM64 использует бэкенд OpenGL ES. На Android комбинированная конфигурация также сначала использует Vulkan, а затем пробует OpenGL ES. В сборку для Windows по умолчанию входит только DX12. Чтобы включить запасной бэкенд, выберите комбинированный вариант, например **OpenGL & DX12**.
+
+Начиная с Defold 1.14.2, если при автоматическом выборе предпочтительный бэкенд не может открыть окно или создать графический контекст, движок пробует другой поддерживаемый бэкенд из тех, что входят в сборку. Для такого перехода в движок нужно включить хотя бы один запасной бэкенд. Явный аргумент движка, например `--graphics-adapter=vulkan`, указывает единственный бэкенд и отключает автоматический переход. Добавить таким способом бэкенд, исключённый в манифесте, нельзя.
 
 macOS по умолчанию использует нативный бэкенд Metal. Вариант **Vulkan** на macOS и iOS использует Vulkan через MoltenVK. Симулятор iOS (`arm64_sim-ios`) всегда использует Metal независимо от выбранного для устройств варианта **Graphics (iOS)**.
 

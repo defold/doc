@@ -78,6 +78,25 @@ A rota `/post` é usada por operações de desenvolvimento, como hot reload, rei
 
 Essas rotas são infraestrutura de desenvolvimento, e existem outras rotas de profiling e inspeção de recursos na implementação do engine.
 
+## Métricas e redimensionamento da janela {#window-metrics-and-resizing}
+
+Em engines de depuração com o serviço de janela, `GET /window` retorna o tamanho da área cliente, o tamanho da área de desenho em pixels e a escala da tela. Consulte `/openapi.json` para verificar a disponibilidade. Para uma aplicação em execução com janela, envie as dimensões em unidades da área cliente com `POST /window/resize`:
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Esse redimensionamento mantém a resolução de referência de *game.project*. Se a solicitação for aceita, você receberá a resposta `202 Accepted` com o URL do recibo no cabeçalho `Location`.
+
+Para acompanhar o redimensionamento da janela:
+1. Obtenha `engine_instance_id` em `GET /state`.
+2. Inclua-o no cabeçalho `X-Engine-Instance` ao enviar a solicitação de redimensionamento (opcional se você não precisar acompanhá-la).
+3. Consulte periodicamente o URL do recibo usando esse mesmo cabeçalho (obrigatório nesta etapa).
+
+Quando o recibo indicar `state: "complete"`, as dimensões da área cliente corresponderão às que você solicitou. Se você enviar um ID de instância desatualizado, o servidor responderá com `410 (stale_instance)`.
+
 ## Endpoints de gravação {#recording-endpoints}
 
 Engines de depuração para desktop também expõem a gravação nativa de MP4 pelas rotas abaixo. Elas são omitidas de builds de release, headless, móveis e web, e quando **Exclude Record** está habilitado no [App Manifest](/manuals/app-manifest/#exclude-record).
@@ -106,6 +125,10 @@ No macOS, engines de depuração expõem `/profiler/gputrace` para capturar rast
 | `DELETE /profiler/gputrace` | Cancelar uma captura pendente ou encerrar uma captura ativa após o frame renderizado atual; manter o rastreamento em disco. |
 
 Requisições aceitas retornam HTTP 200 com `ok: true` e um objeto `data`. A captura avança de forma assíncrona: consulte `GET` até que `data.state` seja `complete`, `canceled` ou `failed`. Falhas de inicialização nativa são informadas em `data.error`. O rastreamento é gravado no host da engine. Consulte o [guia de captura de GPU Metal](/manuals/profiling/#metal-gpu-trace-capture) para ver comandos de inicialização, descoberta de suporte, exemplos de captura e como abrir o resultado no Xcode.
+
+## Endpoints do Perfetto no Android {#android-perfetto-endpoints}
+
+Em builds de depuração do Android, você pode enviar uma solicitação `POST /profiler/perfetto` para preparar um rastreamento do sistema ou disparar uma captura já preparada. A resposta de preparação fornece um URL de configuração e o comando ADB para executar no computador. Também é possível enviar `GET /profiler/perfetto` para consultar o plano atual e o estado do disparo. Para gravar e abrir o rastreamento, siga o [fluxo de captura com o Perfetto](/manuals/profiling/#android-perfetto-system-traces).
 
 ## Rotas de tempo de execução definidas por extensões {#extension-defined-runtime-routes}
 

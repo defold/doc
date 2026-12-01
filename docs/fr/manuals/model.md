@@ -48,9 +48,11 @@ En plus des propriétés ci-dessus, un champ permet d'affecter un matériau à c
 Selon le matériau, une ou plusieurs propriétés de texture sont disponibles :
 
 *Texture*
-: Cette propriété devrait pointer vers l'image de texture que vous souhaitez appliquer à l'objet. Il peut s'agir d'une ressource distincte du projet ou d'une image intégrée exposée sous un fichier glTF ou GLB dans le panneau *Assets*.
+: Sélectionnez dans le panneau *Assets* une texture indépendante ou une image intégrée à un fichier glTF ou GLB. Vous pouvez notamment affecter une image Radiance `.hdr` indépendante. Consultez les [textures sources HDR](/manuals/texture-profiles/#hdr-source-textures) pour connaître le fonctionnement de l’aperçu et les profils compatibles.
 
 Sélectionner une *Scene* glTF ou GLB, ou modifier sa sélection *Mesh*, peut proposer de renseigner les liaisons de matériaux et de textures. <kbd>Auto Fill</kbd> remplace les liaisons existantes par celles de la source ; <kbd>Keep Current</kbd> conserve vos liaisons tout en appliquant la nouvelle sélection de scène ou de maillage. Consultez le [flux d'importation de modèles](/manuals/importing-models/#using-a-model).
+
+Defold prépare la géométrie des modèles lors du build. Les modèles présentant une géométrie compilée identique peuvent partager des tampons de géométrie tout en conservant leurs propres transformations, leurs associations de matériaux et leur sélection de maillages.
 
 
 ## Manipulation dans l'éditeur {#editor-manipulation}
@@ -71,6 +73,8 @@ Defold offre des fonctions puissantes pour contrôler l'animation à l'exécutio
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+Les couches d’animation permettent à un modèle de jouer plusieurs animations squelettiques en même temps. Par exemple, jouez une animation de course sur la couche de base et un salut de la main sur une couche dont le masque couvre le haut du corps. Créez une définition avec [`model.animation_layer()`](/ref/model#model.animation_layer) et transmettez son identifiant à l’option `layer` de `model.play_anim()`. La section [Jouer plusieurs animations](/manuals/model-animation#playing-multiple-animations) propose un exemple complet et explique les masques d’os, le mélange des poses et la libération des couches.
 
 Le curseur de lecture de l'animation peut être animé manuellement ou par le système d'animation des propriétés :
 
@@ -101,6 +105,15 @@ Un modèle possède également diverses propriétés que vous pouvez manipuler �
 
 `textureN`
 : Les textures du modèle, où N va de 0 à 15 (`hash`). Vous pouvez lire ces propriétés avec `go.get()` et les modifier à l'aide d'une propriété de ressource de texture et de `go.set()`. Defold prend en charge au plus 16 textures par opération de dessin, mais le nombre utilisable par un shader peut être inférieur sur les adaptateurs graphiques dont la limite d'échantillonneurs de textures est plus basse.
+
+Les propriétés `animation`, `cursor` et `playback_rate` ciblent l’animation de base par défaut. Pour accéder à une couche supplémentaire, utilisez le hachage de son nom comme `key` :
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+La couche doit être rattachée à ce modèle. Cela inclut les couches démarrées avec `go.PLAYBACK_NONE`, dont les propriétés restent accessibles même si la lecture ne progresse pas automatiquement. L’accès aux propriétés utilise le nom de la couche et non l’identifiant renvoyé par `model.animation_layer()`. Consultez la section [Lire et modifier l’état de lecture d’une couche](/manuals/model-animation#reading-and-changing-layer-playback).
 
 
 ## Matériau {#material}

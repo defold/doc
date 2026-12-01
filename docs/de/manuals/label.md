@@ -81,7 +81,10 @@ Beachte, dass das Rendern von Schatten beim Standardmaterial aus Leistungsgründ
 : Der Mischmodus, der beim Rendern der Beschriftung verwendet wird.
 
 *Line Break*
-: Die Textausrichtung richtet sich nach der Einstellung des Bezugspunkts. Wenn du diese Eigenschaft aktivierst, kann sich der Text über mehrere Zeilen erstrecken. Die Breite der Komponente bestimmt, wo der Text umgebrochen wird. Beachte, dass der Text ein Leerzeichen enthalten muss, damit er umgebrochen werden kann.
+: Wenn du diese Option aktivierst, bricht Defold den Text um, sobald er den verfügbaren Platz überschreitet. Normalerweise gilt die Breite aus der Eigenschaft *Size*. Wenn du Text auf [einem Bogen oder einer Kurve](#text-on-an-arc-or-curve) anordnest, gilt die Länge des Bogens bzw. der Kurve.
+
+*Arc Radius* und *Arc Angle*
+: Mit diesen Eigenschaften krümmst du Text entlang eines Kreisbogens. Bei einem Arc Angle von `0` verwendet Defold wieder ein gewöhnliches gerades Textfeld.
 
 *Font*
 : Die Schriftressource, die für diese Beschriftung verwendet wird.
@@ -106,6 +109,29 @@ Durch das Festlegen der Eigenschaft *Pivot* kannst du die Ausrichtung des Textes
 : Wenn der Bezugspunkt auf einen der `East`-Modi gesetzt ist, wird der Text rechtsbündig ausgerichtet.
 
 ![Textausrichtung](images/label/align.png)
+
+## Text auf einem Bogen oder einer Kurve {#text-on-an-arc-or-curve}
+
+Mit Beschriftungskomponenten und [GUI-Textknoten](/manuals/gui-text/#text-on-an-arc-or-curve) kannst du Text entlang eines Kreises oder einer per Skript definierten 3D-Bézierkurve anordnen. Defold kann dabei weiterhin Textformung, Rich-Text-Formatierung und Zeilenumbrüche anwenden.
+
+Für einen Kreis legst du im Editor **Arc Radius** und **Arc Angle** oder zur Laufzeit die Eigenschaften `arc_radius` und `arc_angle` fest. Der Ursprung der Beschriftung liegt im Kreismittelpunkt. Der vorzeichenbehaftete Radius positioniert die erste Grundlinie in lokalen Einheiten. Der Winkel wird in Grad angegeben und reicht von `0` (gewöhnliches Layout) bis `360` (Vollkreis). Bei aktiviertem **Line Break** bestimmt die Bogenlänge den Zeilenumbruch. Der aktive Bogen hat Vorrang vor **Size**.
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+Für einen eigenen Pfad übergibst du [`label.set_curve()`](/ref/label/#label.set_curve) mindestens zwei geordnete Kurvenknoten. Jeder Knoten hat eine lokale `position`. Die optionalen Vektoren `in_handle` und `out_handle` sind Versätze relativ zu diesem Knoten. Der Vektor `up` des ersten Knotens legt die Anfangsausrichtung des Textes fest. Knoten können außerdem `roll_degrees` und eine einheitliche Skalierung mit `scale` angeben.
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+Eine Kurve hat Vorrang vor dem Bogen und vor **Size**. Bei aktiviertem **Line Break** bestimmt die Pfadlänge den Zeilenumbruch. Jede Zeile folgt derselben Kurve mit einem eigenen Grundlinienversatz. Text, der über ein offenes Ende hinausreicht, folgt der Endtangente. Übergib `{ closed = true }` als drittes Argument, um die Kurve zu schließen. Mit `label.set_curve("#label", nil)` kehrst du zum Bogen- oder Textfeldlayout zurück.
 
 ## Änderungen zur Laufzeit {#runtime-manipulation}
 

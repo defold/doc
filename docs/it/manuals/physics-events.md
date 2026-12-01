@@ -13,6 +13,8 @@ In Defold, ogni proxy di collezione (collection proxy) crea un proprio mondo fis
 
 Questo significa che la funzione di ascolto degli eventi fisici deve essere impostata nel contesto della collezione rappresentata dal proxy. In questo modo, associ la funzione di ascolto direttamente al mondo fisico pertinente, consentendole di elaborare correttamente gli eventi fisici.
 
+Con [Use Fixed Timestep](/manuals/project-settings/#use-fixed-timestep) abilitato, il listener riceve il gruppo di eventi di quel mondo a ogni passo fisico fisso che produce eventi. Un fotogramma renderizzato può quindi generare più gruppi di eventi. In Box2D 3, ogni contatto tra forme viene elaborato una volta e può comunque produrre più punti di contatto. Evita di fare affidamento sull'ordine degli eventi.
+
 Ecco un esempio di come impostare una funzione di ascolto del mondo fisico all'interno di un proxy di collezione:
 
 ```lua

@@ -24,7 +24,10 @@ Defold支持一种特定类型的GUI节点，允许在GUI场景中渲染文本�
 : 此属性包含显示的文本。
 
 *Line Break*
-: 文本对齐遵循 pivot 设置，设置此属性允许文本流到多行。节点的宽度决定文本将在何处换行。
+: 超出可用宽度时，允许文本自动换行。可用宽度由节点大小或当前启用的圆弧或曲线的长度决定。
+
+*Blend Mode*
+: 控制文本与背景的混合方式。文本节点支持 **Alpha**、**Add**、**Multiply** 和 **Screen**。
 
 ## 矢量字体与彩色表情符号 {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ end
 : 如果 pivot 设置为任何`East`模式，则文本右对齐。
 
 ![文本对齐](images/gui-text/align.png)
+
+## 沿圆弧或曲线排列文本 {#text-on-an-arc-or-curve}
+
+在编辑器中为文本节点设置 **Arc Radius** 和 **Arc Angle**，或通过 GUI 脚本设置这两个属性：
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+节点原点位于圆心。要沿自定义路径排列文本，请调用 [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve)，并使用节点局部坐标系中的位置。
+调用 `gui.set_curve(node, nil)` 可清除路径。
+
+关于控制点格式、换行和布局优先级，请参阅[标签手册](/manuals/label/#text-on-an-arc-or-curve)。
 
 ## 运行时修改文本节点 {#modifying-text-nodes-in-runtime}
 

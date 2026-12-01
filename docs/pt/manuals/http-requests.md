@@ -9,6 +9,8 @@ O Defold pode fazer requisições HTTP normais usando a função `http.request()
 
 ### HTTP GET
 
+Ao enviar uma requisição HTTP GET nativa, limite o caminho e a consulta do URL, juntos, a 3.999 bytes. O Defold aloca um buffer de 4.000 bytes para essa string e reserva um byte. Uma requisição mais longa pode falhar ou ser truncada. Meça a string final após a codificação, incluindo os caracteres codificados com porcentagem.
+
 Esta é a requisição mais básica para obter alguns dados do servidor. Exemplo:
 
 ```lua

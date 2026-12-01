@@ -24,7 +24,9 @@ Bob 通过在 shell 或命令行中调用 `java`（在 Windows 上是 `java.exe`
 ```text
 $ java -jar bob.jar --help
 usage: bob [options] [commands]
- -a,--archive                            Build archive
+ -a,--archive                            DEPRECATED! Accepted and ignored
+    --all-packages                       Build or bundle Base and all
+                                         external packages
  -ar,--architectures <arg>               Comma separated list of
                                          architectures to include for the
                                          platform
@@ -44,6 +46,8 @@ usage: bob [options] [commands]
                                          report as HTML
  -brjson,--build-report-json <arg>       Filepath where to save a build
                                          report as JSON
+    --bundle-report-html <arg>           Filepath where to save a standalone
+                                         archive package report after bundling
     --build-artifacts <arg>              If left out, will default to
                                          build the engine. Choices:
                                          'engine', 'plugins', 'library'.
@@ -100,8 +104,8 @@ usage: bob [options] [commands]
                                          you want to use (Android)
  -ksp,--keystore-pass <arg>              Password of the deployment
                                          keystore (Android)
- -l,--liveupdate <arg>                   Yes if liveupdate content should
-                                         be published
+ -l,--liveupdate <arg>                   DEPRECATED! Use --all-packages or
+                                         --package instead
     --max-cpu-threads <arg>              Max count of threads that bob.jar
                                          can use
  -mp,--mobileprovisioning <arg>          mobileprovisioning profile (iOS)
@@ -112,6 +116,8 @@ usage: bob [options] [commands]
     --ne-output-name <arg>               Specify a library target name
  -o,--output <arg>                       Output directory. Default is
                                          "build/default"
+    --package <arg>                      Build or bundle a named package.
+                                         May be repeated
  -p,--platform <arg>                     Platform (when building and
                                          bundling)
  -pk,--private-key <arg>                 DEPRECATED! Use --keystore
@@ -172,10 +178,10 @@ usage: bob [options] [commands]
 : 删除构建目录中的所有文件。
 
 `build`
-: 构建从所选构建根可达的依赖图。默认的根是 `game.project`；`--build-input` 和 `--build-input-file` 可以指定其他根。文件不会仅因为它们位于项目根目录下就被构建。当 `game.project` 是构建根时，添加 `--archive` 以在构建目录中生成游戏数据存档。
+: 编译从选定构建根节点可达的资源，并将其依赖图保存为构建输出目录中的 `game.graph.json`。默认根节点是 `game.project`。可用 `--build-input` 或 `--build-input-file` 指定其他根节点。使用[归档清单](/manuals/archive-manifest/)时，包规则也可以选择资源。`build` 负责编译资源，供 `bundle` 创建归档。
 
 `bundle`
-: 创建特定于平台的应用程序包。打包需要存在已构建的存档（使用 `--archive` 选项的 `build`）并指定目标平台（使用 `--platform` 选项）。除非使用 `--bundle-output` 选项指定不同的目录，否则 Bob 会在输出目录中创建包。包根据 *game.project* 中的项目名称设置命名。`--variant` 指定打包时构建哪种类型的可执行文件，它与 `--strip-executable` 选项一起取代了 `--debug` 选项。如果没有指定 `--variant`，您将获得引擎的发布版本（在 Android 和 iOS 上剥离符号）。将 `--variant` 设置为 debug 并省略 `--strip-executable` 会产生与 `--debug` 过去相同的可执行文件类型。
+: 利用编译好的资源创建归档；若选中了 Base，还会生成对应平台的应用包。使用 `--platform` 指定目标平台。Bob 以项目标题命名应用，并将它放入构建输出目录或 `--bundle-output` 指定的目录。引擎变体默认为 `release`。要使用调试版可执行文件，指定 `--variant debug`。要生成不含内容的应用，指定 `--exclude-archive`。
 
 `resolve`
 : 解析所有外部库依赖项。
@@ -218,28 +224,40 @@ $ java -jar bob.jar
 $
 ```
 
-您可以将命令串联在一起以一次性执行一系列任务。以下示例解析库，清除构建目录，构建存档数据并将 macOS 应用程序捆绑（命名为 *My Game.app*）：
+可以一次运行多条命令。下面的示例解析依赖库、清空构建输出、编译资源并为 macOS 打包应用：
 
 ```sh
-$ java -jar bob.jar --archive --platform x86_64-macos resolve distclean build bundle
-100%
-$ ls -al build/default/
-total 70784
-drwxr-xr-x   13 sicher  staff       442  1 Dec 10:15 .
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 ..
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 My Game.app
-drwxr-xr-x    8 sicher  staff       272  1 Dec 10:15 builtins
--rw-r--r--    1 sicher  staff    140459  1 Dec 10:15 digest_cache
-drwxr-xr-x    4 sicher  staff       136  1 Dec 10:15 fonts
--rw-r--r--    1 sicher  staff  35956340  1 Dec 10:15 game.darc
--rw-r--r--    1 sicher  staff       735  1 Dec 10:15 game.projectc
-drwxr-xr-x  223 sicher  staff      7582  1 Dec 10:15 graphics
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 input
-drwxr-xr-x   20 sicher  staff       680  1 Dec 10:15 logic
-drwxr-xr-x   27 sicher  staff       918  1 Dec 10:15 sound
--rw-r--r--    1 sicher  staff    131926  1 Dec 10:15 state
-$
+java -jar bob.jar --platform x86_64-macos resolve distclean build bundle
 ```
+
+### 分别运行构建和打包阶段 {#separate-build-and-bundle-stages}
+
+在不同进程或 CI 阶段运行这两条命令时，请保留整个构建输出目录，包括 `game.graph.json`。两条命令使用的项目、构建输出目录、平台、架构、变体及编译器设置应保持一致。打包时，Bob 会读取当前归档清单并使用保存的依赖图。如果源素材发生变化，或清单规则选入了依赖图中尚未包含的资源，请重新构建。
+
+```sh
+java -jar bob.jar --platform x86_64-linux build
+java -jar bob.jar --platform x86_64-linux --bundle-output dist bundle
+```
+
+使用 `--experimental-path-minification` 时，两条命令都需传入该选项，并将 `minified_paths.json` 与其他构建产物一起保留。Bob 会验证已保存的映射，在需要重新构建时报告。
+
+### 选择归档资源包 {#selecting-archive-packages}
+
+分别运行 `build` 和 `bundle` 时，应为两者选择相同的包。有关如何定义包，请参阅[归档清单](/manuals/archive-manifest/)。
+
+| 选项 | 打包结果 |
+| --- | --- |
+| 不指定选择标志 | 输出自包含的应用，Base 中也包含外部包的内容。 |
+| `--all-packages` | 输出使用拆分后的 Base 的应用，以及所有外部包。 |
+| `--package base` | 只输出使用拆分后的 Base 的应用。启动所需资源仍在 Base 中。 |
+| `--package common --package halloween` | 只输出指定的外部包。若还需要应用，请添加 `--package base`。 |
+
+`--all-packages` 不接受参数值。可以单独使用它，也可以重复使用 `--package <name>` 来选择资源包。`--package` 不能与 `--all-packages`、`--build-input` 或 `--build-input-file` 同时使用。选择性构建会保留其他编译结果。打包时会重新生成选中的资源包，并保留其他包的输出。
+
+`--archive`（`-a`）已弃用，传入后会被忽略。`--liveupdate yes` 会选择所有包，`--liveupdate no` 会保留默认选择，这两个值都会产生弃用警告。显式的资源包选择优先。使用旧版 Live Update 设置的项目可以通过 `--package liveupdate` 选择外部内容。
+
+对 `bundle` 使用 `--bundle-report-html <file>` 可查看包内容和输出大小。`build` 的 `--build-report-html` 和 `--build-report-json` 选项用于查看编译后的资源。请参阅[构建和打包报告](/manuals/profiling/#build-reports)。
+
 
 ## 构建服务器 {#build-server}
 
@@ -253,3 +271,26 @@ Bob 根据其发行版本所属的发布通道选择默认原生扩展构建服�
 运行 `java -jar bob.jar --version` 可显示发布通道，以及 Bob 的版本和构建信息。`--variant` 选项控制引擎构建变体，不会改变此发布通道。
 
 传递 `--build-server <url>` 可显式选择服务器，包括[自行托管的 Extender 服务器](/manuals/extender-local-setup/)。此选项会覆盖所有发布通道的默认值。
+
+## 自定义着色器编译器集成中的 HLSL 输出 {#hlsl-output-in-custom-shader-compiler-integrations}
+
+集成 Bob 着色器编译流水线时，若最终着色器二进制文件由下游编译器生成，可以选择输出纯文本 HLSL。这是编译器 API 选项，不能作为 Bob 命令行选项传入。已有的 `--debug-output-hlsl` 标志为构建选择 HLSL 输出，并不表示用纯文本源码取代二进制输出。
+
+向通用编译器工厂传入 `ShaderCompilePipeline.Options`，并设置 `hLSLOutputMode`：
+
+```java
+import com.dynamo.bob.Platform;
+import com.dynamo.bob.pipeline.Shaderc;
+import com.dynamo.bob.pipeline.ShaderCompilers;
+import com.dynamo.bob.pipeline.shader.ShaderCompilePipeline;
+
+ShaderCompilePipeline.Options options = new ShaderCompilePipeline.Options();
+options.hLSLOutputMode = Shaderc.HLSLOutputMode.HLSL_OUTPUT_MODE_SOURCE;
+var compiler = ShaderCompilers.GetCommonShaderCompiler(Platform.X86_64Win32, options);
+```
+
+通过常规着色器构建流程使用返回的编译器。默认的 `HLSL_OUTPUT_MODE_BINARY` 保留原有的 HLSL 二进制编译步骤。`HLSL_OUTPUT_MODE_SOURCE` 跳过这一步，返回供下游编译的 HLSL 文本。通用编译器还会跳过二进制根签名生成，但仍对顶点和片元阶段的接口进行规范化。此选项不影响 GLSL、MSL、WGSL 或 SPIR-V 输出。
+
+若集成使用底层 API，请在 Java 中设置 `Shaderc.ShaderCompilerOptions.hLSLOutputMode`，或在 C++ 中设置 `dmShaderc::ShaderCompilerOptions::m_HLSLOutputMode`。这些编译器 API 属于引擎和构建工具，与运行时扩展 SDK 相互独立。输出的源码仍需经过下游编译，才能替代 DX12 运行时所需的二进制文件。
+
+本次变更引入的接口详见[着色器流水线选项](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/com.dynamo.cr/com.dynamo.cr.bob/src/com/dynamo/bob/pipeline/shader/ShaderCompilePipeline.java)和[原生编译器选项](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/engine/shaderc/src/shaderc.h)。

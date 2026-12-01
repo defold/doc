@@ -122,14 +122,18 @@ Windows 和 Linux 使用独立字段。**DX12** 选项在 Windows 上选择 Dire
 
 | 字段 | 平台 | 选项 | 默认值 |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL、Vulkan、OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL、Vulkan、DX12、OpenGL & Vulkan、OpenGL & DX12、Vulkan & DX12、OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL、Metal、Vulkan、OpenGL & Metal、OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL、Metal、Vulkan、OpenGL & Metal、OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan、OpenGL、Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL、WebGPU、WebGL & WebGPU | WebGL |
 
-在 Linux ARM64 上，**OpenGL** 选项使用 OpenGL ES 后端。Android 的默认组合选项会在 Vulkan 可用时优先使用 Vulkan，否则回退到 OpenGL ES。
+表中的 Linux 和 Windows 默认值从 Defold 1.14.2 起生效。在 1.14.1 中，Linux 默认使用 OpenGL（ARM64 上使用 OpenGL ES），Windows 默认使用 OpenGL。要在升级后继续使用特定后端，请在应用清单中明确选择它。
+
+Linux 默认组合优先使用 Vulkan，回退时在 x86-64 上使用 OpenGL，在 ARM64 上使用 OpenGL ES。Linux ARM64 上的 **OpenGL** 选项使用 OpenGL ES 后端。Android 的默认组合同样优先使用 Vulkan，必要时回退到 OpenGL ES。Windows 默认仅包含 DX12。如需回退，请选择 **OpenGL & DX12** 等组合。
+
+从 Defold 1.14.2 起，自动选择的首选后端若无法打开窗口或创建图形上下文，引擎会尝试其他已包含且系统支持的后端。引擎至少要包含另一个后端才能回退。显式指定引擎参数（例如 `--graphics-adapter=vulkan`）只会请求该后端，并禁用自动回退；该参数无法添加清单已排除的后端。
 
 macOS 默认使用原生 Metal 后端。在 macOS 和 iOS 上，**Vulkan** 选项通过 MoltenVK 使用 Vulkan。iOS 模拟器（`arm64_sim-ios`）始终使用 Metal，不受面向设备的 **Graphics (iOS)** 选项影响。
 

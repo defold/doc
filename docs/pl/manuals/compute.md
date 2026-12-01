@@ -223,6 +223,7 @@ end
 Defold obsługuje obecnie shadery obliczeniowe na następujących adapterach graficznych:
 
 - Vulkan
+- DirectX 12 (Windows)
 - Metal (przez MoltenVK)
 - OpenGL 4.3+
 - OpenGL ES 3.1+
@@ -244,5 +245,15 @@ local compute_shaders_supported = has_context_feature(
     graphics.CONTEXT_FEATURE_COMPUTE_SHADER
 )
 ```
+
+Jeśli shader używa także buforów pamięci (storage buffers), sprawdź osobno flagę `graphics.CONTEXT_FEATURE_STORAGE_BUFFER` za pomocą tej samej funkcji. Sama obsługa shaderów obliczeniowych nie gwarantuje obsługi tych buforów:
+
+```lua
+local storage_buffers_supported = has_context_feature(
+    graphics.CONTEXT_FEATURE_STORAGE_BUFFER
+)
+```
+
+Od wersji 1.14.2 adapter DX12 w systemie Windows zgłasza obsługę buforów pamięci za pomocą tej flagi.
 
 Tablica zawiera tylko obsługiwane funkcje; nie jest to tabela indeksowana stałymi funkcji. Zawsze wykonuj to sprawdzenie przed użyciem shaderów obliczeniowych, jeśli gra może działać z różnymi adapterami graficznymi lub na urządzeniach z różnym poziomem obsługi sterowników. Obsługa OpenGL i OpenGL ES zależy od wersji API i sterownika. Vulkan i Metal przez MoltenVK obsługują shadery obliczeniowe od wersji 1.0. Użyj [manifestu aplikacji](/manuals/app-manifest), aby wybrać Vulkan na platformach, na których nie jest on jeszcze domyślnym backendem graficznym.

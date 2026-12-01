@@ -9,6 +9,8 @@ Defold kann mit der Funktion `http.request()` normale HTTP-Anfragen senden.
 
 ### HTTP GET
 
+Bei einer nativen HTTP-GET-Anfrage dürfen URL-Pfad und Abfragezeichenfolge zusammen höchstens 3 999 Byte lang sein. Defold reserviert für diese Zeichenfolge einen Puffer von 4 000 Byte, von dem ein Byte anderweitig belegt ist. Längere Anfragen schlagen fehl oder werden abgeschnitten. Miss die Länge der fertigen kodierten Zeichenfolge einschließlich aller prozentkodierten Zeichen.
+
 Dies ist die einfachste Anfrage, um Daten vom Server abzurufen. Beispiel:
 
 ```lua

@@ -122,14 +122,18 @@ Windows ve Linux ayrı alanlar kullanır. **DX12** seçeneği, Windows'ta Direct
 
 | Alan | Platformlar | Seçenekler | Varsayılan |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan, OpenGL, Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL, WebGPU, WebGL & WebGPU | WebGL |
 
-Linux ARM64 üzerinde **OpenGL** seçeneği, OpenGL ES arka ucunu kullanır. Android'in varsayılan birleşik seçeneği, kullanılabiliyorsa Vulkan'ı tercih eder; kullanılamıyorsa OpenGL ES'ye geçer.
+Tablodaki Linux ve Windows varsayılanları Defold 1.14.2'den itibaren geçerlidir. 1.14.1'de varsayılan arka uç Linux'ta OpenGL (ARM64'te OpenGL ES), Windows'ta ise OpenGL'dir. Sürüm yükseltirken belirli bir arka ucu kullanmayı sürdürmek istiyorsanız uygulama bildiriminde bu arka ucu açıkça seçin.
+
+Linux'ta varsayılan birleşik seçenek önce Vulkan'ı dener. Vulkan kullanılamıyorsa x86-64'te OpenGL'e, ARM64'te OpenGL ES'e geçer. Linux ARM64'te **OpenGL** seçeneği OpenGL ES arka ucunu kullanır. Android'deki varsayılan birleşik seçenek de Vulkan'a öncelik verir ve gerekirse OpenGL ES'e geçer. Windows varsayılan olarak yalnızca DX12 içerir. Yedek bir arka uç eklemek için **OpenGL & DX12** gibi birleşik bir seçenek belirleyin.
+
+Defold 1.14.2'den itibaren tercih edilen arka uç penceresini açamaz veya grafik bağlamını oluşturamazsa otomatik seçim mekanizması, motora dahil edilmiş ve sistemde desteklenen başka bir arka ucu dener. Bu geçiş için motora başka bir arka uç eklenmiş olmalıdır. `--graphics-adapter=vulkan` gibi açık bir motor argümanı yalnızca belirtilen arka ucu ister ve diğerlerine otomatik geçişi devre dışı bırakır. Bu argüman bildirimde dışarıda bırakılmış bir arka ucu eklemez.
 
 macOS varsayılan olarak yerel Metal arka ucunu kullanır. macOS ve iOS'ta **Vulkan** seçeneği, MoltenVK aracılığıyla Vulkan'ı kullanır. iOS simülatörü (`arm64_sim-ios`), cihazlar için belirlenen **Graphics (iOS)** seçeneğinden bağımsız olarak her zaman Metal kullanır.
 

@@ -9,6 +9,8 @@ Defold puede hacer solicitudes HTTP normales usando la función `http.request()`
 
 ### HTTP GET
 
+Al enviar una solicitud HTTP GET nativa, limita la ruta de la URL y la cadena de consulta a un máximo de 3999 bytes en total. Defold reserva un búfer de 4000 bytes para esta cadena, con un byte reservado, por lo que una solicitud más larga puede fallar o truncarse. Mide la cadena final codificada, incluidos los caracteres que usen codificación porcentual.
+
 Esta es la solicitud más básica para obtener datos del servidor. Ejemplo:
 
 ```lua

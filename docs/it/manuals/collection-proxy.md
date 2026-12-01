@@ -15,11 +15,9 @@ I proxy di collezione si distinguono dai [componenti fabbrica di collezioni (col
 
 1. Aggiungi un componente proxy di collezione a un oggetto di gioco facendo <kbd>clic con il pulsante destro</kbd> sull'oggetto e selezionando <kbd>Add Component ▸ Collection Proxy</kbd> dal menu contestuale.
 
-2. Imposta la proprietà *Collection* in modo che faccia riferimento a una collezione da caricare dinamicamente nel runtime in un secondo momento. Si tratta di una dipendenza statica definita in fase di build: la collezione a cui si fa riferimento e le sue dipendenze vengono compilate. Se *Exclude* non è selezionato, vengono incluse nel bundle principale. Quando *Exclude* è selezionato, le risorse a cui si fa riferimento soltanto tramite proxy esclusi possono essere omesse dal bundle principale per Live Update, e il proxy non caricato può essere reindirizzato a un'altra collezione compilata durante l'esecuzione, come descritto di seguito.
+2. Imposta la proprietà *Collection* in modo che faccia riferimento alla collezione da caricare a runtime. Il riferimento costituisce una dipendenza in fase di build, quindi Defold compila la collezione e le sue dipendenze. Per distribuirle separatamente, assegna la collezione a un pacchetto in un [manifest degli archivi](/manuals/archive-manifest/), oppure seleziona *Exclude* se usi le [impostazioni precedenti di Live Update](/manuals/live-update/#legacy-live-update-settings).
 
 ![aggiunta di un componente proxy](images/collection-proxy/create_proxy.png)
-
-(Puoi escludere il contenuto dalla build e scaricarlo tramite codice selezionando la casella *Exclude* e usando la [funzionalità Live Update](/manuals/live-update/).)
 
 ## Bootstrap
 

@@ -235,6 +235,8 @@ Po pobraniu aktualizacji niebieski odnośnik zmieni się na `Restart to Update`.
 
 ![Restart to update](images/editor/restart_to_update.png)
 
+Gdy pojawi się nowa wersja beta, w edytorze zobaczysz odnośnik do jej pobrania. Możesz ją też pobrać w dowolnej chwili z menu <kbd>Help ▸ Try the Beta Version…</kbd>.
+
 ## Preferencje
 
 Ustawienia edytora możesz zmieniać w oknie `Preferences`. Aby je otworzyć, kliknij `File ▸ Preferences…` albo użyj skrótu <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>.

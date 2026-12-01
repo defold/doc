@@ -19,11 +19,7 @@ Al seleccionar cualquiera de las opciones del menú, se abrirá el diálogo Bund
 
 ### Reportes de build {#build-reports}
 
-Al crear un bundle de tu juego hay una opción para crear un reporte de build. Esto es muy útil para entender el tamaño de todos los assets que forman parte del bundle de tu juego. Simplemente marca la casilla *Generate build report* al crear el bundle del juego.
-
-![reporte de build](images/profiling/build_report.png)
-
-Para obtener más información sobre los reportes de build, consulta el [manual de profiling](/manuals/profiling/#build-reports).
+Activa **Generate bundle report** en el diálogo de creación del bundle para inspeccionar los recursos y tamaños de Base y de los [paquetes de Live Update](/manuals/live-update/) exportados. Consulta los [informes de compilación y de empaquetado](/manuals/profiling/#build-reports).
 
 ### Android
 
@@ -73,8 +69,8 @@ Además de los archivos ejecutables, nuestro proceso de creación de bundles tam
 Usando la configuración [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources), puedes configurar assets que deben colocarse dentro del bundle tal cual.
 Puedes controlar esto por plataforma.
 
-Los assets del juego se ubican en el archivo `game.arcd` y se comprimen individualmente usando compresión LZ4.
-Usando la configuración [custom_resources](https://defold.com/manuals/project-settings/#custom-resources), puedes configurar assets que deben colocarse (con compresión) dentro de `game.arcd`.
+El archivo Base almacena los recursos del juego en `game.arcd`. El [manifiesto de archivo](/manuals/archive-manifest/#container-and-file-compression) o la [configuración antigua Compress Archive](/manuals/project-settings/#compress-archive) controla la compresión de archivos.
+Usa la [configuración Custom Resources](/manuals/project-settings/#custom-resources) para incluir archivos sin procesar en el archivo de datos.
 Se puede acceder a estos assets mediante la función [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource).
 
 ## Release vs Debug

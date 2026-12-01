@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: `update()` 함수는 매 프레임마다 한 번 호출됩니다. 이 함수의 역할은 기반 OpenGL ES API(OpenGL Embedded Systems API)를 호출해 실제 그리기를 수행하는 것입니다. `update()` 함수에서 무슨 일이 일어나는지 제대로 이해하려면 OpenGL이 어떻게 동작하는지 알아야 합니다. OpenGL ES에 대한 훌륭한 자료는 많이 있으며, 공식 사이트가 좋은 출발점입니다. 공식 사이트는 https://www.khronos.org/opengles/ 에 있습니다.
+: `update()` 함수는 프레임마다 한 번 호출됩니다. 여기서 기록한 렌더링 명령을 엔진이 현재 활성화된 그래픽 백엔드로 실행합니다. 카메라 선택, 렌더 상태 설정, 프레디킷 그리기에 사용합니다.
 
   이 예제에는 3D 모델을 그리는 데 필요한 설정이 포함되어 있습니다. `init()` 함수는 `self.predicates.model` predicate를 정의했습니다. 다른 곳에서는 "model" 태그가 있는 메터리얼이 생성되어 있습니다. 이 메터리얼을 사용하는 모델 컴포넌트도 몇 개 있습니다.
 
@@ -442,6 +442,24 @@ end
 ::: sidenote
 현재 리소스가 어떤 텍스쳐를 가리키는지 변경할 방법은 없습니다. 렌더 스크립트에서는 이와 같은 raw 핸들만 사용할 수 있습니다.
 :::
+
+## 드로우 명령에 기록되는 값 {#values-captured-by-draw-commands}
+
+`render.draw()` 명령은 기록되는 시점에 전달받은 상수 버퍼 값을 저장합니다. 이 동작은 Defold 1.13.2부터 사용할 수 있습니다. 렌더 스크립트에서 나중에 버퍼를 변경해도 이미 기록된 드로우에는 영향을 주지 않으므로 패스 간에 상수 버퍼를 재사용할 수 있습니다.
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+메터리얼이 `tint` 상수를 사용한다면 첫 번째 명령은 빨간색, 두 번째 명령은 파란색을 적용합니다. 두 패스가 모두 보이는지는 깊이 및 블렌딩 상태에도 영향을 받습니다. Defold 1.14.2부터는 드로우 명령이 선택한 카메라의 값도 저장합니다. 드로우 사이에서 선택한 카메라를 변경하면 이후 드로우에 적용되며 이미 기록된 카메라 값은 바뀌지 않습니다.
+
+드로우에 사용할 값만 저장하며 텍스쳐의 내용이나 다른 GPU 리소스를 복사하지는 않습니다. 리소스를 교체하거나 삭제할 때는 기존 수명 관리 규칙을 따르세요. 명령을 기록한다고 해서 멀티스레드 렌더링이 활성화되지는 않습니다. 1.14.2의 배포용 렌더링은 여전히 인라인으로 실행됩니다.
 
 ## 지원되는 그래픽 API {#supported-graphics-apis}
 

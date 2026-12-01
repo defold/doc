@@ -120,8 +120,20 @@ gui의 각 *노드*에는 피벗 포인트, 가로 및 세로 앵커, 그리고 
 Defold는 모바일 기기에서 화면 방향 변경에 자동으로 맞춰지는 GUI를 지원합니다. 이 기능을 사용하면 다양한 화면 크기의 방향과 화면비에 맞출 수 있는 GUI를 설계할 수 있습니다. 특정 기기 모델에 맞는 레이아웃을 만들 수도 있습니다. 이 시스템에 대한 자세한 내용은 [GUI Layouts 매뉴얼](/manuals/gui-layouts/)에서 확인할 수 있습니다.
 
 
+### 디스플레이 밀도 {#display-density}
+
+플랫폼에서 추정한 인치당 도트 수(dpi)는 [`window.get_display_density()`](/ref/window/#window.get_display_density)로 구합니다. 추정값을 제공하지 않는 플랫폼에서는 `96`을 반환합니다. 기준 밀도에 맞춰 설계한 크기를 조정하려면 [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale)을 사용합니다. 기준값은 양수여야 합니다. 예를 들어 Android의 기준 밀도인 160 dpi에 맞춰 설계한 크기는 다음과 같이 조정합니다.
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+이 추정값은 UI 크기를 정할 때 사용합니다. 논리적 윈도우 픽셀에 대한 프레임버퍼 픽셀의 비율은 `window.get_display_scale()`로 구합니다.
+
 ## 다양한 화면 크기 테스트하기
 
 *Debug* 메뉴에는 특정 기기 모델의 해상도나 커스텀 해상도를 시뮬레이션하는 옵션이 있습니다. 어플리케이션이 실행 중일 때 <kbd>Debug->Simulate Resolution</kbd>을 선택하고 목록에서 기기 모델 중 하나를 고를 수 있습니다. 실행 중인 어플리케이션 창의 크기가 조정되고, 게임이 다른 해상도나 다른 화면비에서 어떻게 보이는지 확인할 수 있습니다.
+
+시뮬레이션할 디바이스를 바꾸거나 회전하면 Defold는 *game.project*의 설계 해상도를 유지한 채 윈도우 크기를 조정합니다. GUI 레이아웃과 스트레치 투영은 계속 원래 크기를 기준으로 계산됩니다. 외부 도구에서도 [엔진 서비스](/manuals/engine-service/#window-metrics-and-resizing)를 통해 디버그 윈도우 크기를 조정할 수 있습니다.
 
 ![](images/screen_size/simulate-resolution.png)

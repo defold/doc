@@ -47,6 +47,7 @@ Wszystkie biblioteki są udokumentowane w [dokumentacji API](/ref/go).
 * [Programming in Lua (first edition)](http://www.lua.org/pil/contents.html) Późniejsze wydania są dostępne w druku.
 * [Lua 5.1 reference manual](http://www.lua.org/manual/5.1/)
 * [Learn Lua in 15 Minutes](http://tylerneylon.com/a/learn-lua/)
+* [Kurs Lua w serwisie Coddy](https://coddy.tech/landing/lua) — bezpłatne interaktywne lekcje dostępne w przeglądarce.
 * [Awesome Lua - tutorial section](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### Książki

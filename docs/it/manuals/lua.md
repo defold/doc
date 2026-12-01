@@ -47,6 +47,7 @@ Tutte le librerie sono descritte nella [documentazione di riferimento delle API]
 * [Programming in Lua (prima edizione)](http://www.lua.org/pil/contents.html) Le edizioni successive sono disponibili in formato cartaceo.
 * [Manuale di riferimento di Lua 5.1](http://www.lua.org/manual/5.1/)
 * [Impara Lua in 15 minuti](http://tylerneylon.com/a/learn-lua/)
+* [Corso di Lua di Coddy](https://coddy.tech/landing/lua) Lezioni interattive gratuite da seguire nel browser.
 * [Awesome Lua - sezione tutorial](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### Libri {#books}

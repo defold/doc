@@ -13,6 +13,8 @@ No Defold, cada proxy de coleção cria seu próprio mundo de física separado. 
 
 Essa configuração significa que o listener de eventos de física deve ser definido de dentro do contexto da coleção que o proxy representa. Ao fazer isso, você associa o listener diretamente ao mundo de física relevante, permitindo que ele processe eventos de física com precisão.
 
+Com [Use Fixed Timestep](/manuals/project-settings/#use-fixed-timestep) habilitado, o listener recebe o lote de eventos daquele mundo a cada passo fixo da física que gera eventos. Assim, um único quadro renderizado pode entregar vários lotes. No Box2D 3, cada contato entre formas é processado uma vez e ainda pode gerar vários pontos de contato. Evite depender da ordem dos eventos.
+
 Aqui está um exemplo de como definir um listener de mundo de física dentro de um proxy de coleção:
 
 ```lua

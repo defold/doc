@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-Zwróć uwagę na makro `DM_DECLARE_EXTENSION`, które służy do deklarowania różnych punktów wejścia do kodu rozszerzenia. Pierwszy argument `symbol` musi odpowiadać nazwie podanej w *ext.manifest*. W tym prostym przykładzie nie ma potrzeby definiować żadnych punktów wejścia `update` ani `on_event`, więc w tych miejscach do makra przekazano `0`.
+Pierwszy argument `DM_DECLARE_EXTENSION` musi odpowiadać nazwie w *ext.manifest*. Funkcja rejestrująca ustawia funkcje zwrotne potrzebne rozszerzeniu. W tym przykładzie wystarczy funkcja inicjalizująca, więc `unregister_fn` ma wartość `0`.
 
 Teraz wystarczy zbudować projekt (<kbd>Project ▸ Build</kbd>). Spowoduje to wysłanie rozszerzenia do serwera budowania, który wygeneruje własny silnik z nowym rozszerzeniem wbudowanym na stałe. Jeśli serwer budowania napotka jakiekolwiek błędy, pojawi się okno dialogowe z błędami budowania.
 
@@ -252,11 +236,11 @@ I to wszystko! Utworzyliśmy w pełni działające natywne rozszerzenie.
 
 ## Cykl życia rozszerzenia {#extension-lifecycle}
 
-Jak widzieliśmy wyżej, makro `DM_DECLARE_EXTENSION` służy do deklarowania różnych punktów wejścia do kodu rozszerzenia:
+Zadeklaruj rozszerzenie za pomocą `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)`. Funkcja rejestracji jest wywoływana przy każdym tworzeniu silnika, przed inicjalizacją aplikacji. Ustaw w niej funkcje zwrotne cyklu życia i opcjonalne dane użytkownika należące do rozszerzenia. Opcjonalna funkcja `unregister_fn` jest wywoływana po zakończeniu działania aplikacji dla każdego pomyślnie zarejestrowanego rozszerzenia i może zwolnić te dane. Przy ponownym uruchomieniu silnika rejestracja odbywa się ponownie.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+Deklaracja z ośmioma argumentami nadal działa w istniejących rozszerzeniach, ale kompilator zgłasza ostrzeżenie o jej wycofywaniu. Odsyłacze do API C i C++ znajdziesz w [instrukcji SDK Defold](/manuals/extensions-defold-sdk/).
 
-Punkty wejścia pozwalają uruchamiać kod w różnych momentach cyklu życia rozszerzenia:
+Po zarejestrowaniu funkcje zwrotne są wywoływane w następujących momentach:
 
 * Start silnika
   * Uruchamiają się systemy silnika
@@ -268,7 +252,7 @@ Punkty wejścia pozwalają uruchamiać kod w różnych momentach cyklu życia ro
     * Rozszerzenie `update`
     * Aktualizacja skryptów - wywoływana jest funkcja `update()` plików skryptów.
   * Zdarzenia silnika (minimalizacja/maksymalizacja okna itp.)
-    * Rozszerzenie `on_event`
+    * Funkcja zwrotna zdarzeń rozszerzenia
 * Zamykanie silnika (lub ponowne uruchomienie)
   * Finalizacja skryptów - wywoływana jest funkcja `final()` plików skryptów.
   * Rozszerzenie `final`

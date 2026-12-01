@@ -60,8 +60,4 @@ W przypadku *fabryk* oznaczonych <kbd>Load Dynamically</kbd> możesz wywołać [
 
 ## Wykluczanie zasobów z pakietu
 
-W przypadku Collection proxy można pominąć w procesie tworzenia pakietu wszystkie zasoby, do których odwołuje się komponent. Jest to przydatne, jeśli chcesz zminimalizować rozmiar pakietu. Na przykład podczas uruchamiania gry w przeglądarce jako HTML5 przeglądarka pobiera cały pakiet, zanim uruchomi grę.
-
-![Exclude](images/resource/exclude.png)
-
-Po oznaczeniu Collection proxy jako <kbd>Exclude</kbd> wskazany zasób zostanie pominięty w pakiecie gry. Zamiast tego możesz przechowywać *wykluczone kolekcje* w wybranym magazynie w chmurze. [Instrukcja Live update](/manuals/live-update/) wyjaśnia, jak działa ta funkcja.
+Używaj [pakietów Live Update](/manuals/archive-manifest/), aby dystrybuować zasoby osobno od aplikacji. Na przykład umieść opcjonalne poziomy w nazwanych pakietach, aby zmniejszyć rozmiar początkowego pobierania w HTML5. Następnie zamontuj odpowiedni pakiet przed wczytaniem zawartości przez pełnomocnika kolekcji. W [starszym trybie pakowania](/manuals/live-update/#legacy-live-update-settings) zawartość wybiera właściwość *Exclude* pełnomocnika.

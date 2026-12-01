@@ -119,6 +119,8 @@ Lorsque *High Dpi* est désactivé, le rapport reste à `1`, quelles que soient 
 
 ## Vérification des téléchargements {#download-verification}
 
+Le chargeur ne réutilise un fichier d’archive enregistré localement que si son empreinte SHA-1 correspond à celle fournie par le bundle. Si le bundle ne contient aucune empreinte pour ce fichier, le chargeur le télécharge de nouveau.
+
 Le chargeur HTML5 vérifie par défaut la taille des fichiers du moteur et de l'archive téléchargés. En cas d'échec d'une vérification, les téléchargements sont réessayés avant que le chargeur ne signale une erreur :
 
 * Les erreurs réseau, les statuts HTTP d'échec et les écarts de taille lors du téléchargement du JavaScript ou du WebAssembly du moteur utilisent la limite de tentatives de `html5.retry_count`.

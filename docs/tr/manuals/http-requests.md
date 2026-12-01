@@ -9,6 +9,8 @@ Defold, `http.request()` işleviyle standart HTTP istekleri (HTTP requests) gön
 
 ### HTTP GET
 
+Yerel bir HTTP GET isteği gönderirken URL yolu ile sorgunun toplam uzunluğunu en fazla 3.999 baytla sınırlayın. Defold bu dize için 4.000 baytlık bir arabellek ayırır ve bir bayt ayrılmıştır. Bu yüzden daha uzun bir istek başarısız olur veya kesilir. Yüzde kodlamasıyla gösterilen karakterler dahil, kodlanmış dizenin son hâlini ölçün.
+
 Sunucudan veri almak için kullanılan en temel istek türüdür. Örnek:
 
 ```lua

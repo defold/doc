@@ -13,6 +13,8 @@ Dans Defold, chaque proxy de collection (collection proxy) crée son propre mond
 
 Cela signifie que l'écouteur d'événements physiques doit être défini depuis le contexte de la collection que le proxy représente. Vous associez ainsi l'écouteur directement au monde physique concerné, ce qui lui permet de traiter correctement les événements physiques.
 
+Lorsque [Use Fixed Timestep](/manuals/project-settings/#use-fixed-timestep) est activé, l’écouteur reçoit le lot d’événements de son monde à chaque pas de physique fixe qui produit des événements. Une image affichée peut donc donner lieu à plusieurs lots. Avec Box2D 3, chaque contact entre formes est traité une seule fois et peut néanmoins produire plusieurs points de contact. Ne dépendez pas de l’ordre des événements.
+
 Voici un exemple montrant comment définir un écouteur de monde physique au sein d'un proxy de collection :
 
 ```lua

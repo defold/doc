@@ -109,13 +109,15 @@ A: 다음 플랫폼을 지원합니다.
   | 시스템             | 버전               | 아키텍처           |
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
-  | Windows            | Vista              | `x86-64`           |
+  | Windows (3)        | Vista              | `x86-64`           |
   | Linux (2)          | 모든 버전           | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (API 레벨 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
   (2 엔진 런타임은 그래픽 드라이버가 최신이면 대부분의 64-bit Linux 배포판에서 실행됩니다. 그래픽 API에 대한 자세한 내용은 아래를 참고하세요.)
+
+  (3 Defold 1.14.2부터 기본 Windows 엔진은 DX12를 사용하며, Windows 10 이상과 호환되는 그래픽 디바이스 및 드라이버가 필요합니다. 이전 버전의 Windows를 지원하려면 어플리케이션 메니페스트의 **Graphics (Windows)** 설정에서 **OpenGL**만 선택한 다음 게임을 다시 번들링하세요. 표에 표시된 최소 버전인 Vista는 OpenGL 백엔드를 사용할 때 적용됩니다. 기본 엔진은 DX12만 사용합니다. [Windows 그래픽 백엔드](/manuals/windows/#graphics-backends)를 참고하세요.)
 
 
 #### Q: Defold로 어떤 타겟 플랫폼용 게임을 개발할 수 있나요?

@@ -67,7 +67,7 @@ ASTC支持各种块大小，从4×4到12×12个图素，对应的比特率从每
 
 ## 纹理配置文件 {#texture-profiles}
 
-每个项目都包含一个特定的*.texture_profiles*文件，其中包含压缩纹理时使用的配置。默认情况下，此文件是*builtins/graphics/default.texture_profiles*，它具有将每个纹理资源匹配到使用RGBA且没有硬件纹理压缩并使用默认ZLib文件压缩的配置文件的配置。
+每个项目都通过一个 *.texture_profiles* 文件控制纹理编码。内置的 *builtins/graphics/default.texture_profiles* 将 HDR 源文件映射为未压缩的 **RGBA32F**，其余纹理映射为 **RGBA**，不使用硬件纹理压缩。
 
 要添加纹理压缩：
 
@@ -160,6 +160,16 @@ ASTC支持各种块大小，从4×4到12×12个图素，对应的比特率从每
 请注意，`uncompressed`压缩器只有一个名为`uncompressed`的预设，这意味着不会对纹理应用压缩。
 要查看可用压缩器的列表，请参见[压缩器](#compressors)
 
+编辑器会标记无效的压缩器和预设设置。Bob 会将这些问题作为纹理配置资源的构建错误报告。
+
+## HDR 源纹理 {#hdr-source-textures}
+
+可将 Radiance `.hdr` 文件用作[模型纹理](/manuals/model/#model-properties)。在编辑器中打开 HDR 图像会显示经过色调映射的预览。编译后的纹理保留高动态范围，供材质使用。
+
+内置配置先匹配 `**/*.hdr`，然后再应用匹配所有文件的规则。若使用自定义配置，请将 HDR 规则放在匹配范围更广的模式之前，选用 **Uncompressed** 压缩器，并选择 **RGBA16F**（每通道 16 位浮点数）或 **RGBA32F**（每通道 32 位浮点数）。默认为 **RGBA32F**。请确认目标图形适配器支持所选格式。
+
+要压缩 HDR 纹理，请选择 ASTC 格式和 **ASTC** 压缩器，并确认目标设备及图形适配器支持 HDR ASTC。若禁用纹理压缩，HDR ASTC 配置会输出未压缩的 **RGBA32F**。
+
 ## KTX2 源纹理 {#ktx2-source-textures}
 
 纹理配置文件适用于独立的 *.ktx2* 文件，以及 glTF 或 GLB 文件中的内嵌 KTX2 图像。路径设置匹配源图像路径，也包括内嵌图像的 `/models/robot.glb/images/0.ktx2` 等虚拟路径。请将具体的 KTX2 路径设置放在更宽泛的匹配模式之前。
@@ -201,7 +211,7 @@ profiles {
 
 Basis Universal转码器支持许多输出格式，如`ASTC4x4`、`BCx`、`ETC2`、`ETC1`和`PVRTC1`。
 
-当前支持以下有损压缩格式：
+支持以下未压缩格式：
 
 | 格式                            | 压缩 | 详细说明  |
 | --------------------------------- | ----------- | -------------------------------- |
@@ -211,6 +221,8 @@ Basis Universal转码器支持许多输出格式，如`ASTC4x4`、`BCx`、`ETC2`
 | `TEXTURE_FORMAT_RGBA_16BPP`     | 无   | 3通道颜色和完整alpha。4+4+4+4位。|
 | `TEXTURE_FORMAT_LUMINANCE`      | 无   | 1通道灰度，无alpha。RGB通道合并为一个。Alpha被丢弃。|
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`| 无   | 1通道灰度和完整alpha。RGB通道合并为一个。|
+| `TEXTURE_FORMAT_RGBA16F`          | 无          | 每个通道为 16 位浮点数的 RGBA。 |
+| `TEXTURE_FORMAT_RGBA32F`          | 无          | 每个通道为 32 位浮点数的 RGBA。 |
 
 对于ASTC，通道数将始终为4（RGB + alpha），格式本身定义了块压缩的大小。
 请注意，这些格式仅与ASTC压缩器兼容 - 任何其他组合都会产生构建错误。

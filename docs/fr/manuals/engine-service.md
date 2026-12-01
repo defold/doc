@@ -79,6 +79,25 @@ La route `/post` est utilisée par des opérations de développement telles que 
 
 Ces routes font partie de l'infrastructure de développement. D'autres routes de profilage et d'inspection des ressources existent dans l'implémentation du moteur.
 
+## Dimensions et redimensionnement de la fenêtre {#window-metrics-and-resizing}
+
+Sur un moteur de débogage doté du service de gestion des fenêtres, `GET /window` renvoie les dimensions de la zone cliente, les dimensions en pixels de la surface de dessin et le facteur d’échelle de l’affichage. Vérifiez la disponibilité du service dans `/openapi.json`. Si l’application en cours d’exécution possède une fenêtre, envoyez les dimensions souhaitées en unités de la zone cliente avec `POST /window/resize` :
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Cette opération conserve la résolution de conception définie dans *game.project*. Si la requête est acceptée, vous recevez une réponse `202 Accepted` dont l’en-tête `Location` contient l’URL du reçu.
+
+Pour suivre le redimensionnement de la fenêtre :
+1. Récupérez `engine_instance_id` avec `GET /state`.
+2. Incluez-le dans l’en-tête `X-Engine-Instance` lorsque vous envoyez la demande de redimensionnement (facultatif si vous ne souhaitez pas la suivre).
+3. Interrogez l’URL du reçu en utilisant le même en-tête (obligatoire à cette étape).
+
+Lorsque le reçu indique `state: "complete"`, les dimensions de la zone cliente correspondent à votre demande. Si vous transmettez un identifiant d’instance périmé, le serveur répond `410 (stale_instance)`.
+
 ## Points de terminaison d'enregistrement {#recording-endpoints}
 
 Les moteurs de débogage pour ordinateur exposent également l'enregistrement MP4 natif via les routes suivantes. Elles sont omises des builds de publication, sans interface graphique, mobiles et web, ainsi que lorsque **Exclude Record** est activé dans le [manifeste d'application](/manuals/app-manifest/#exclude-record).
@@ -108,6 +127,10 @@ Sur macOS, les moteurs de débogage exposent `/profiler/gputrace` pour capturer 
 
 Les demandes acceptées renvoient HTTP 200 avec `ok: true` et un objet `data`. La capture progresse de manière asynchrone : interrogez `GET` jusqu'à ce que `data.state` soit `complete`, `canceled` ou `failed`. Les échecs de démarrage natif sont signalés dans `data.error`. La trace est écrite sur l'hôte du moteur. Consultez le [guide de capture de traces GPU Metal](/manuals/profiling/#metal-gpu-trace-capture) pour les commandes de lancement, la découverte de la prise en charge, les exemples de capture et l'ouverture du résultat dans Xcode.
 
+
+## Points de terminaison Perfetto sur Android {#android-perfetto-endpoints}
+
+Dans un build de débogage Android, vous pouvez envoyer une requête `POST /profiler/perfetto` pour préparer une trace système ou déclencher une capture déjà préparée. La réponse à la préparation fournit l’URL de configuration et la commande ADB à exécuter sur l’hôte. Vous pouvez aussi envoyer `GET /profiler/perfetto` pour consulter le plan de capture actuel et l’état du déclenchement. Consultez la [procédure de capture avec Perfetto](/manuals/profiling/#android-perfetto-system-traces) pour enregistrer et ouvrir une trace.
 
 ## Routes d'exécution définies par des extensions {#extension-defined-runtime-routes}
 

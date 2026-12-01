@@ -43,6 +43,8 @@ Wyeksportuj lub zoptymalizuj zasób glTF 2.0 za pomocą jednego z tych rozszerze
 
 Defold dekoduje skompresowaną geometrię podczas importowania i budowania. Wynikowy model używa standardowej reprezentacji geometrii w środowisku uruchomieniowym Defold. Ta obsługa nie włącza kompresji Draco ani Meshopt w działającym silniku, a mniejszy plik źródłowy nie gwarantuje mniejszej paczki gry.
 
+Jeśli prymityw glTF ma mapę normalnych warstwy lakieru (clearcoat), ale nie ma bazowej mapy normalnych ani zapisanych wektorów stycznych, Defold generuje styczne na podstawie zestawu współrzędnych UV mapy normalnych lakieru. Renderowanie efektu lakieru wymaga [własnego shadera PBR](/manuals/physically-based-rendering/).
+
 ### Przeglądanie zaimportowanej sceny {#browsing-the-imported-scene}
 
 Rozwiń plik *.gltf* lub *.glb* w panelu *Assets*, aby przeglądać siatki, wygenerowane materiały i osadzone obrazy. Otwarcie sceny pokazuje podgląd z jej materiałami i teksturami. Możesz też otworzyć pojedynczą siatkę, aby ją obejrzeć.

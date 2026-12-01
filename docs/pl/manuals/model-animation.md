@@ -14,7 +14,7 @@ Szczegóły dotyczące importowania danych 3D do komponentu Model na potrzeby an
 
 ## Odtwarzanie animacji
 
-Modele animuje się za pomocą funkcji [`model.play_anim()`](/ref/model#model.play_anim):
+Do animowania modeli służy funkcja [`model.play_anim()`](/ref/model#model.play_anim). Bez opcji warstwy animacja jest odtwarzana na warstwie bazowej:
 
 ```lua
 function init(self)
@@ -41,7 +41,7 @@ function init(self)
 end
 ```
 
-Dane celów morfingu mogą być używane samodzielnie albo razem z animacją szkieletową, ale komponent modelu może odtwarzać tylko jedną animację modelu naraz. Oznacza to, że nie można jednocześnie odtwarzać jednej animacji szkieletowej i osobnej animacji celów morfingu za pomocą `model.play_anim()`. Jeśli model ma dane animacji, ale nie ma szkieletu, użyte zostaną tylko dane animacji celów morfingu.
+Dane celów morfingu mogą działać samodzielnie lub razem z animacją szkieletową. Wagi morfingu animuje warstwa bazowa. [Dodatkowe warstwy animacji](#playing-multiple-animations) wpływają tylko na szkielet i pomijają ścieżki wag morfingu, więc nie można odtwarzać na nich osobnych klipów morfingu. Możesz odtwarzać taki klip na warstwie bazowej, a klipy szkieletowe na dodatkowych warstwach. Gdy model zawiera dane animacji, ale nie ma szkieletu, używane są tylko dane animacji celów morfingu, a dodatkowe warstwy są niedostępne.
 
 Nadal możesz łączyć odtwarzanie animacji szkieletowej ze zmianami celów morfingu pochodzącymi z innych źródeł, na przykład ustawiając wagi celów morfingu ze skryptu za pomocą `model.set_blend_weights()`.
 
@@ -194,9 +194,115 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
-## Wywołania zwrotne po zakończeniu
+## Odtwarzanie wielu animacji {#playing-multiple-animations}
 
-Funkcja `model.play_anim()` obsługuje opcjonalny callback Lua jako ostatni argument. Zostaje on wywołany, gdy animacja dobiegnie końca. Nie jest wywoływany dla animacji zapętlonych ani wtedy, gdy anulujesz animację ręcznie przez `go.cancel_animations()`. Callback możesz wykorzystać do uruchamiania zdarzeń po zakończeniu animacji albo do łączenia kilku animacji w sekwencję.
+Warstwy animacji pozwalają modelowi odtwarzać kilka animacji szkieletowych jednocześnie. Postać może na przykład biec na warstwie bazowej i machać ręką na warstwie obejmującej górną część ciała. Każda warstwa ma własną animację, kursor, prędkość odtwarzania i funkcję zwrotną zakończenia.
+
+Utwórz definicję warstwy za pomocą [`model.animation_layer()`](/ref/model#model.animation_layer), a następnie przekaż jej liczbowy uchwyt w opcji `layer` funkcji `model.play_anim()`. Utworzenie definicji nie rozpoczyna odtwarzania ani nie dołącza warstwy do modelu.
+
+W poniższym przykładzie zakładamy, że zestaw animacji modelu zawiera `run` i `wave`, a jego szkielet ma kość o nazwie `spine`. Zastąp te nazwy nazwami ze swoich zasobów:
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### Definicje warstw i maski kości {#layer-definitions-and-bone-masks}
+
+Nazwa warstwy może być ciągiem znaków lub skrótem. Opcje przekazywane do `model.animation_layer()` określają wpływ warstwy na pozę:
+
+| Opcja | Opis |
+|---|---|
+| `order` | Wymagana dodatnia liczba całkowita. Najpierw obliczana jest warstwa bazowa, a następnie kolejne warstwy w kolejności rosnącej. |
+| `weight` | Siła wpływu od `0` do `1`, domyślnie `1`. Przy wadze `0` poza pozostaje bez zmian, ale animacja nadal jest odtwarzana i może się zakończyć. |
+| `bones` | Opcjonalna tablica nazw kości w postaci ciągów znaków lub skrótów. Każda wymieniona kość jest uwzględniana wraz ze wszystkimi potomkami. Pomiń tę opcję lub użyj pustej tablicy, aby uwzględnić wszystkie kości. |
+
+Każda warstwa dołączona do danego modelu musi mieć unikatową nazwę i unikatową wartość kolejności. Wskazane kości muszą istnieć w szkielecie modelu. Odtworzenie kolejnej animacji z tym samym uchwytem zastępuje animację na tej warstwie. Próba odtworzenia na tym samym modelu warstwy o innej definicji, lecz kolidującej nazwie lub kolejności, powoduje błąd.
+
+Maska kości wybiera lokalne transformacje kości. Wybrana kość nadal dziedziczy ruch swoich rodziców, nawet gdy animuje ich inna warstwa. W obrębie maski kanały nieobecne w animacji warstwy korzystają z transformacji spoczynkowych szkieletu.
+
+Warstwa miesza swoją pozę z wynikiem warstw znajdujących się pod nią. Przy wadze `1` całkowicie zastępuje pozę wybranych kości. Mniejsza waga daje pośredni wynik między pozą z warstw niższych a pozą danej warstwy. Wagi nie są normalizowane między warstwami, a przesunięcia animacji z różnych warstw nie są sumowane. W miejscach nakładania się masek późniejsze warstwy mogą nadpisać pozę wcześniejszych.
+
+Definicje są niezmienne. Zmiana tabeli opcji po utworzeniu warstwy jej nie zmienia. Jednego uchwytu możesz użyć na wielu modelach, nawet z różnymi szkieletami, jeśli wybrane nazwy kości istnieją w każdym z nich. Każdy model zachowuje własny stan odtwarzania. Uruchomienie warstwy, zmiana kursora lub anulowanie na jednym modelu nie wpływa na pozostałe. Zachowaj wspólne definicje, dopóki kod korzystający z ich uchwytów nie zakończy pracy.
+
+### Mieszanie i zakończenie animacji {#blending-and-completion}
+
+Gdy warstwa po raz pierwszy rozpoczyna odtwarzanie, `blend_duration` określa czas płynnego zwiększania jej wpływu od zera do ustawionej wagi. Przy odtwarzaniu kolejnej animacji na tej samej warstwie `blend_duration` określa czas płynnego przejścia między klipami. Zastąpienie klipu nie rozpoczyna od nowa początkowego zwiększania wpływu warstwy. Animacja bazowa i pozostałe warstwy są odtwarzane niezależnie.
+
+Odtworzenie animacji bez opcji `layer` zmienia tylko animację bazową i pozostawia dodatkowe warstwy.
+
+Po zakończeniu jednorazowej animacji warstwa zachowuje końcową pozę, dopóki nie odtworzysz na niej innej animacji lub jej nie anulujesz. Zakończenie nie usuwa automatycznie warstwy. W powyższym przykładzie funkcja zwrotna po zakończeniu animacji machania anuluje jej warstwę, aby znów było widać animację biegu. Pola wiadomości opisuje sekcja o [funkcjach zwrotnych zakończenia](#completion-callbacks).
+
+### Odczytywanie i zmiana stanu odtwarzania warstwy {#reading-and-changing-layer-playback}
+
+Podaj **skrót nazwy** warstwy w opcjach przekazanych do `go.get()` i `go.set()`:
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+Właściwość `animation` jest tylko do odczytu. Kursor `cursor` jest znormalizowany do zakresu od `0` do `1`, a `playback_rate` jest mnożnikiem prędkości. Wartość ujemna zostaje ograniczona do `0`. Te właściwości dotyczą odtwarzania na wskazanym modelu i nie zmieniają wspólnej definicji warstwy. Podczas płynnego przejścia odnoszą się do rozpoczynającej się animacji.
+
+Pomiń opcje, aby odwołać się do animacji bazowej. Dostęp do właściwości wymaga nazwy warstwy, podczas gdy `model.play_anim()` i `model.cancel()` używają liczbowego uchwytu. Uchwyt nie jest poprawnym kluczem właściwości. Przed odczytaniem właściwości warstwa musi być dołączona do wybranego modelu. Nieznana lub anulowana warstwa powoduje błąd.
+
+### Anulowanie i usuwanie warstw {#cancelling-and-destroying-layers}
+
+Aby anulować jedną warstwę, użyj jej uchwytu:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+Wpływ warstwy znika przy następnej aktualizacji pozy, odsłaniając warstwę bazową i pozostałe warstwy. Funkcja zwrotna zakończenia nie zostaje wywołana. Uchwyt pozostaje ważny i umożliwia ponowne odtworzenie warstwy. Anulowanie poprawnej warstwy, która nie jest dołączona do modelu, nie ma skutku.
+
+Wywołaj `model.cancel("#model")` bez podawania warstwy, aby anulować wszystkie animacje modelu, zamrozić pozę bazową i usunąć wszystkie dodatkowe warstwy.
+
+Gdy definicja przestanie być potrzebna, zwolnij ją za pomocą [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer). Aby usunąć jej wpływ przy następnej aktualizacji pozy, anuluj warstwę przed usunięciem uchwytu:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+Usunięty uchwyt przestaje być ważny, także w kolejnych wywołaniach odtwarzania, anulowania lub usuwania. Nie zatrzymuje to odtwarzania na żadnym modelu. Każdy model przechowuje definicję, dopóki warstwa jest dołączona, również gdy utrzymuje końcową pozę. W tym czasie nadal można odczytywać właściwości za pomocą nazwy. Po usunięciu uchwytu możesz usunąć zachowane warstwy, wywołując `model.cancel()` bez podawania warstwy albo usuwając lub przeładowując ich model.
+
+Porzucenie liczbowego uchwytu ani uruchomienie mechanizmu odśmiecania pamięci Lua nie zwalnia definicji. Usuń ją jawnie, jak w funkcji `final()` w pierwszym przykładzie. Definicje, których jawnie nie usunięto, są zwalniane przy finalizacji kontekstu skryptu.
+
+## Wywołania zwrotne po zakończeniu {#completion-callbacks}
+
+Funkcja `model.play_anim()` przyjmuje opcjonalną funkcję zwrotną Lua jako ostatni argument. Wywołuje ją po zakończeniu animacji odtwarzanej jednokrotnie. Animacje zapętlone jej nie wywołują. Anulowanie animacji za pomocą `model.cancel()` lub zastąpienie jej inną animacją na tej samej warstwie również nie wywołuje poprzedniej funkcji zwrotnej. Funkcja ta pozwala wyzwolić zdarzenie po zakończeniu animacji lub odtworzyć po niej następną.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -205,6 +311,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+Funkcja zwrotna otrzymuje wiadomość [`model_animation_done`](/ref/model#model_animation_done) z polami `animation_id` i `playback`. Dla dodatkowej warstwy `message.layer` zawiera skrót jej nazwy, co pozwala odróżnić ten sam klip odtwarzany na różnych warstwach. Dla animacji bazowej pole `message.layer` jest nieobecne (`nil`).
+
+Jeśli pominiesz funkcję zwrotną, wiadomość trafia do skryptu, który rozpoczął animację. Możesz ją obsłużyć w `on_message()`:
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

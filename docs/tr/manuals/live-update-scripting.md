@@ -1,9 +1,13 @@
 ---
 title: Live Update içeriğini betiklerle kullanma
-brief: Live Update içeriğini kullanmak için verileri indirip oyununuza bağlamanız gerekir. Bu kılavuzda Live Update'i betiklerle nasıl kullanacağınızı öğrenin.
+brief: İçeriğini yüklemeden önce paketleri Live Update API'siyle indirin ve bağlayın.
 ---
 
 # Live Update'i betiklerle kullanma
+
+::: sidenote
+Adlandırılmış paketler oluşturmak için [arşiv bildirimlerini](/manuals/archive-manifest/) kullanın. Buradaki indirme ve bağlama işlemleri hem arşiv bildirimlerini hem de eski Live Update ayarlarını destekler. İçeriği yüklemeden önce gerekli tüm paketleri indirip bağlayın.
+:::
 
 Temel bağlama (mount) iş akışında `liveupdate.add_mount()`, `liveupdate.remove_mount()` ve `liveupdate.get_mounts()` kullanılır. Kullanılabilir tüm işlevler için [`liveupdate` API başvuru belgelerinin tamamına](/ref/liveupdate/) bakın.
 
@@ -17,7 +21,7 @@ end
 
 Bu işlev yalnızca derleme bildiriminin üst verilerini bildirir. Bir arşivin şu anda bağlı olduğu veya belirli bir kaynağın (resource) kullanılabilir olduğu anlamına gelmez. Etkin bağlama kayıtlarını incelemek için `liveupdate.get_mounts()`, bir koleksiyon vekilinin (collection proxy) bildirimde kayıtlı kaynak karma değerlerini (hash) incelemek için [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) kullanın.
 
-Önerilen iş akışı, eksiksiz bir Zip arşivini indirip bir `zip:` URI değeri kullanarak bağlamaktır.
+`zip:` URI'si kullanarak eksiksiz bir ZIP arşivi indirip bağlayın. [Arşiv bildirimiyle](/manuals/archive-manifest/) oluşturulan içerik için bölümün ve bağımlılıklarının hangi paketlerde olduğunu takip edin. Bölümü yüklemeden önce tüm bu paketleri bağlayın.
 
 ## Bağlama kayıtlarını alma
 
@@ -63,7 +67,7 @@ Arşiv tabanlı iş akışında, genellikle bir vekilin hangi arşive veya arşi
 
 Bir paket bağlandıktan sonra, dışarıda bırakılmış ve yüklü olmayan bir vekil `collectionproxy.set_collection()` ile derlenmiş farklı bir koleksiyona (collection) da yönlendirilebilir. Kısıtlamalar ve yükleme sırası için [Dışarıda bırakılan bir vekilin koleksiyonunu değiştirme](/manuals/collection-proxy/#changing-an-excluded-proxys-collection) bölümüne bakın.
 
-Live Update içeriği yayımlayan bir arşiv derlemesinde, dağıtım paketine dahil edilen ana bildirim dışarıda bırakılan Live Update kayıtlarını içermez; yayımlanan paketin bildirimi ise bunları korur. `collectionproxy.get_resources()`, bildirimdeki bağımlılık üst verilerini okur; başvurulan her veri bloğunun kullanılabilir olduğunu doğrulamaz:
+Eski **Exclude** iş akışında, yalnızca harici pakette bulunan kaynakların kayıtları uygulamayla birlikte dağıtılan ana bildirimde yer almaz. `collectionproxy.get_resources()` bildirimin bağımlılık üst verilerini okur. Başvurulan kaynaklara ait verilerin tümünün erişilebilir olduğunu doğrulamaz:
 
 * Vekilin dışarıda bırakılan kayıtlarını içeren bir paket bildirimi bağlanmadan önce, `collectionproxy.get_resources("#proxy")` boş bir `{}` tablosu döndürür.
 * İlgili paket bağlandıktan sonra, o vekilin kaynak karma değerlerini içeren boş olmayan bir tablo döndürür. Örneğin:

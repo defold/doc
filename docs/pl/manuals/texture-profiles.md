@@ -65,7 +65,7 @@ Choć ASTC daje świetne rezultaty, nie jest wspierane przez wszystkie karty gra
 
 ## Texture profiles
 
-Każdy projekt zawiera konkretny plik *.texture_profiles*, który przechowuje konfigurację używaną podczas kompresji tekstur. Domyślnie jest to *builtins/graphics/default.texture_profiles*, a jego konfiguracja przypisuje każdy zasób tekstury do profilu używającego RGBA bez sprzętowej kompresji tekstur i domyślnej kompresji plików ZLib.
+Każdy projekt wskazuje plik *.texture_profiles* sterujący kodowaniem tekstur. Wbudowany *builtins/graphics/default.texture_profiles* przypisuje źródłom HDR nieskompresowany format **RGBA32F**, a pozostałym teksturom format **RGBA** bez sprzętowej kompresji tekstur.
 
 Aby dodać kompresję tekstur:
 
@@ -158,6 +158,16 @@ Każdy wpis *Formats* dodany do profilu ma następujące właściwości:
 Pamiętaj, że kompresor `uncompressed` ma tylko jeden preset o nazwie `uncompressed`, co oznacza, że do tekstur nie zostanie zastosowana żadna kompresja.
 Aby zobaczyć listę dostępnych kompresorów, zobacz [Compressors](#compressors).
 
+Edytor oznacza nieprawidłowe ustawienia kompresora i jego parametrów. Bob zgłasza je jako błędy budowania dla zasobu profili tekstur.
+
+## Tekstury źródłowe HDR {#hdr-source-textures}
+
+Używaj plików Radiance `.hdr` jako [tekstur modelu](/manuals/model/#model-properties). Po otwarciu obrazu HDR edytor pokazuje podgląd z mapowaniem tonalnym. Skompilowana tekstura zachowuje wysoki zakres dynamiczny na potrzeby materiału.
+
+Wbudowane profile dopasowują `**/*.hdr` przed regułą ogólną. Jeśli używasz własnych profili, dodaj regułę HDR przed szerszymi wzorcami i wybierz kompresor **Uncompressed** z formatem **RGBA16F** (16 bitów zmiennoprzecinkowych na kanał) lub **RGBA32F** (32 bity zmiennoprzecinkowe na kanał). Domyślny format to **RGBA32F**. Sprawdź obsługę formatu na docelowych adapterach graficznych.
+
+Aby kompresować tekstury HDR, użyj formatu ASTC z kompresorem **ASTC**. Sprawdź, czy docelowe urządzenia i adaptery graficzne obsługują HDR ASTC. Przy wyłączonej kompresji tekstur profil HDR ASTC tworzy nieskompresowaną teksturę **RGBA32F**.
+
 ## Tekstury źródłowe KTX2 {#ktx2-source-textures}
 
 Profile teksturowania mają zastosowanie do samodzielnych plików *.ktx2* i obrazów KTX2 osadzonych w plikach glTF lub GLB. Ustawienia ścieżek dopasowują ścieżkę obrazu źródłowego, w tym ścieżki wirtualne takie jak `/models/robot.glb/images/0.ktx2` dla obrazów osadzonych. Umieść szczegółowe ustawienie ścieżki KTX2 przed szerszymi wzorcami dopasowania.
@@ -199,7 +209,7 @@ Ponieważ transkodowanie Basis Universal zależy od możliwości GPU urządzenia
 
 Transkoder Basis Universal obsługuje wiele formatów wyjściowych, takich jak `ASTC4x4`, `BCx`, `ETC2`, `ETC1` i `PVRTC1`.
 
-Poniższa tabela pokazuje obecnie obsługiwane formaty stratnej kompresji:
+Obsługiwane są następujące formaty nieskompresowane:
 
 | Format                            | Kompresja | Szczegóły  |
 | --------------------------------- | --------- | -------------------------------- |
@@ -209,6 +219,8 @@ Poniższa tabela pokazuje obecnie obsługiwane formaty stratnej kompresji:
 | `TEXTURE_FORMAT_RGBA_16BPP`       | none        | 3-kanałowy kolor i pełna alfa. 4+4+4+4 bity. |
 | `TEXTURE_FORMAT_LUMINANCE`        | none        | 1-kanałowa skala szarości, bez alfy. Kanały RGB są mnożone do jednego. Alfa jest odrzucana. |
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`  | none        | 1-kanałowa skala szarości i pełna alfa. Kanały RGB są mnożone do jednego. |
+| `TEXTURE_FORMAT_RGBA16F`          | none        | RGBA z 16-bitowymi kanałami zmiennoprzecinkowymi. |
+| `TEXTURE_FORMAT_RGBA32F`          | none        | RGBA z 32-bitowymi kanałami zmiennoprzecinkowymi. |
 
 Dla ASTC liczba kanałów zawsze wynosi 4 (RGB + alfa), a sam format określa rozmiar kompresji blokowej.
 Pamiętaj, że te formaty są zgodne wyłącznie z kompresorem ASTC. Każda inna kombinacja spowoduje błąd builda.

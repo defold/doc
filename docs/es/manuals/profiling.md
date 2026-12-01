@@ -9,6 +9,7 @@ Defold incluye herramientas de profiling integradas con el motor y el pipeline d
 
 * El profiler básico y el profiler visual dentro del juego están disponibles en todas las plataformas.
 * El [profiler Remotery](https://github.com/Celtoys/Remotery) y el profiler web interactivo de frames están disponibles en plataformas de escritorio y móviles.
+* Las builds de depuración de Android pueden grabar [trazas del sistema con Perfetto](#android-perfetto-system-traces).
 * Las builds de depuración de macOS que usan Metal pueden guardar [trazas de GPU](#metal-gpu-trace-capture) para inspeccionarlas en Xcode.
 * Las builds HTML5 pueden publicar los scopes de Defold en la API Web Performance del navegador.
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 Una captura pendiente cambia a `canceled`. En una captura activa, `data.stop_requested` pasa a ser `true`, y la captura termina después de enviar el frame que se está renderizando. Sigue consultando `GET` hasta alcanzar un estado final. `DELETE` conserva cualquier traza ya escrita en disco. Si no hay ninguna captura pendiente o activa, devuelve HTTP 409 con `error.code: "gputrace_inactive"`.
 
+## Trazas del sistema con Perfetto en Android {#android-perfetto-system-traces}
+
+Las builds de depuración de Android pueden coordinar una captura de Perfetto desde el [servicio del motor](/manuals/engine-service/#android-perfetto-endpoints). La traza puede incluir la planificación y la frecuencia de la CPU, eventos gráficos de Android y los datos de GPU que exponen el dispositivo y su controlador. La grabación usa las herramientas integradas de Android y escribe la traza en la computadora que ejecuta [ADB](/manuals/android/#installing-an-apk).
+
+1. Inicia el juego de depuración en el dispositivo conectado. Establece `ENGINE_URL` con la dirección y el puerto de su servicio del motor. Solicita un plan de captura, por ejemplo de cinco segundos:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. Descarga la configuración desde la `config_url` devuelta por ese mismo servicio del motor y guárdala localmente con el nombre indicado en `config_filename`.
+3. Desde el directorio que contiene la configuración, ejecuta el `record_command` devuelto. En Windows, usa el símbolo del sistema (`cmd.exe`). Si hay varios dispositivos conectados, agrega `-s <serial>` después de `adb`.
+4. Mientras se ejecuta la grabación, envía una segunda solicitud desde otra terminal. Sustituye `CAPTURE_ID` por el `capture_id` recibido:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. Espera a que el comando de grabación termine correctamente y comprueba que el archivo de salida contiene datos. Abre el archivo `.perfetto-trace` en Android Studio o en [Perfetto](https://ui.perfetto.dev/).
+
+El estado `trigger_sent` confirma que se ejecutó la herramienta de Android que activa la captura. Comprueba el comando de grabación y el archivo de salida para confirmar que terminó. Si el grabador sigue esperando y el archivo está vacío, vuelve a activar la captura con el mismo ID una vez que el estado ya no sea `trigger_pending`. Consulta la [guía de trazas de Android](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces) para más información sobre los estados y los reintentos.
+
 ## Línea de tiempo de rendimiento del navegador en HTML5 {#html5-browser-performance-timeline}
 
 HTML5 usa la API Web Performance en lugar de Remotery para su línea de tiempo del navegador. Para registrar los scopes de Defold:
@@ -218,21 +245,11 @@ HTML5 usa la API Web Performance en lugar de Remotery para su línea de tiempo d
 Esta línea de tiempo del navegador es independiente tanto del profiler visual dentro del juego como del profiler web interactivo Remotery.
 
 
-## Reportes de build {#build-reports}
-Al crear un bundle de tu juego hay una opción para crear un reporte de build. Esto es muy útil para entender el tamaño de todos los assets que forman parte del bundle de tu juego. Simplemente marca la casilla *Generate build report* al crear el bundle del juego.
+## Informes de compilación y de empaquetado {#build-reports}
 
-![reporte de build](images/profiling/build_report.png)
+Activa **Generate bundle report** en el diálogo de creación de bundles del editor para escribir `report.html` junto al bundle. Ábrelo en un navegador para inspeccionar Base y los paquetes exportados. El informe muestra el número de recursos, los tamaños compilados y los tamaños de los archivos o carpetas de los paquetes generados. Selecciona un paquete o busca rutas de recursos y archivos fuente en todos los paquetes.
 
-El builder producirá un archivo llamado `report.html` junto al bundle del juego. Abre el archivo en un navegador web para inspeccionar el reporte:
-
-![reporte de build](images/profiling/build_report_html.png)
-
-*Overview* ofrece un desglose visual general del tamaño del proyecto basado en el tipo de recurso.
-
-*Resources* muestra una lista detallada de recursos que puedes ordenar por tamaño, relación de compresión, cifrado, tipo y nombre de directorio. Usa el campo "search" para filtrar las entradas de recursos mostradas.
-
-La sección *Structure* muestra tamaños según cómo están organizados los recursos en la estructura de archivos del proyecto. Las entradas están codificadas por color desde verde (ligero) hasta azul (pesado), de acuerdo con el tamaño relativo del contenido de archivos y directorios.
-
+Con [Bob](/manuals/bob/), usa `--bundle-report-html <file>` con `bundle` para generar el mismo informe. Usa `--build-report-html <file>` o `--build-report-json <file>` con `build` para inspeccionar los recursos compilados antes de comprimir los archivos y los contenedores.
 
 ## Herramientas externas {#external-tools}
 Además de las herramientas integradas, hay una amplia variedad de herramientas gratuitas de tracing y profiling de alta calidad disponibles. Esta es una selección:

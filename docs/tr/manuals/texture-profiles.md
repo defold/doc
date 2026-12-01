@@ -67,7 +67,7 @@ ASTC çok iyi sonuçlar verse de tüm grafik kartları tarafından desteklenmez.
 
 ## Doku profilleri {#texture-profiles}
 
-Her proje, dokuları sıkıştırırken kullanılan yapılandırmayı içeren belirli bir *.texture_profiles* dosyası içerir. Varsayılan olarak bu dosya *builtins/graphics/default.texture_profiles* dosyasıdır ve her doku kaynağını, donanımla doku sıkıştırma kullanmadan RGBA ve varsayılan ZLib dosya sıkıştırmasını kullanan bir profille eşleştiren yapılandırmaya sahiptir.
+Her projede doku kodlamasını denetleyen bir *.texture_profiles* dosyası seçilir. Yerleşik *builtins/graphics/default.texture_profiles* dosyası, HDR kaynaklarını sıkıştırılmamış **RGBA32F** biçimine, diğer dokuları ise donanım doku sıkıştırması uygulamadan **RGBA** biçimine eşler.
 
 Doku sıkıştırma eklemek için:
 
@@ -160,6 +160,16 @@ Bir profile eklenen her *Formats* öğesi şu özelliklere sahiptir:
 `uncompressed` sıkıştırıcısının yalnızca `uncompressed` adlı bir hazır ayarı vardır; bu, dokulara sıkıştırma uygulanmayacağı anlamına gelir.
 Kullanılabilen sıkıştırıcıların listesi için [Sıkıştırıcılar](#compressors) bölümüne bakın.
 
+Düzenleyici geçersiz sıkıştırıcıları ve hazır ayarları işaretler. Bob bu sorunları doku profilleri kaynağında derleme hatası olarak bildirir.
+
+## HDR kaynak dokuları {#hdr-source-textures}
+
+Radiance `.hdr` dosyalarını [model dokuları](/manuals/model/#model-properties) olarak kullanın. Düzenleyicide bir HDR görüntü açtığınızda ton eşleme uygulanmış bir önizleme gösterilir. Derlenen doku yüksek dinamik aralığı korur ve materyaliniz bu aralığı kullanabilir.
+
+Yerleşik profiller genel eşleşme kuralından önce `**/*.hdr` kalıbını eşleştirir. Özel profil kullanıyorsanız daha geniş kapsamlı kalıpların önüne bir HDR kuralı ekleyin ve **Uncompressed** sıkıştırıcısıyla **RGBA16F** (kanal başına 16 bit kayan nokta) veya **RGBA32F** (kanal başına 32 bit kayan nokta) kullanın. Varsayılan biçim **RGBA32F** değeridir. Hedef grafik bağdaştırıcılarının bu biçimi desteklediğini doğrulayın.
+
+HDR dokularını sıkıştırmak için **ASTC** sıkıştırıcısıyla bir ASTC biçimi kullanın ve hedef cihazların ve grafik bağdaştırıcılarının HDR ASTC desteğini kontrol edin. Doku sıkıştırması kapalıysa HDR ASTC profili sıkıştırılmamış **RGBA32F** üretir.
+
 ## KTX2 kaynak dokuları {#ktx2-source-textures}
 
 Doku profilleri, bağımsız *.ktx2* dosyalarına ve glTF veya GLB dosyalarına gömülmüş KTX2 görüntülerine uygulanır. Yol ayarları, gömülü görüntüler için `/models/robot.glb/images/0.ktx2` gibi sanal yollar dahil, kaynak görüntü yoluyla eşleşir. KTX2'ye özgü yol ayarını daha geniş kapsamlı eşleştirme desenlerinden önce yerleştirin.
@@ -201,7 +211,7 @@ Basis Universal sıkıştırmasının başka bir biçime dönüştürülmesi cih
 
 Basis Universal biçim dönüştürücüsü, `ASTC4x4`, `BCx`, `ETC2`, `ETC1` ve `PVRTC1` gibi birçok çıktı biçimini destekler.
 
-Aşağıdaki kayıplı sıkıştırma biçimleri şu anda desteklenmektedir:
+Aşağıdaki sıkıştırılmamış biçimler desteklenir:
 
 | Biçim                            | Sıkıştırma | Ayrıntılar  |
 | --------------------------------- | ----------- | -------------------------------- |
@@ -211,6 +221,8 @@ Aşağıdaki kayıplı sıkıştırma biçimleri şu anda desteklenmektedir:
 | `TEXTURE_FORMAT_RGBA_16BPP`       | yok        | 3 kanallı renk ve tam alfa. 4+4+4+4 bit. |
 | `TEXTURE_FORMAT_LUMINANCE`        | yok        | 1 kanallı gri tonlama, alfa yok. RGB kanalları çarpılarak tek kanala dönüştürülür. Alfa atılır. |
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`  | yok        | 1 kanallı gri tonlama ve tam alfa. RGB kanalları çarpılarak tek kanala dönüştürülür. |
+| `TEXTURE_FORMAT_RGBA16F`          | yok         | Kanal başına 16 bit kayan nokta kullanan RGBA. |
+| `TEXTURE_FORMAT_RGBA32F`          | yok         | Kanal başına 32 bit kayan nokta kullanan RGBA. |
 
 ASTC için kanal sayısı her zaman 4'tür (RGB + alfa) ve blok sıkıştırmasının boyutunu biçimin kendisi belirler.
 Bu biçimlerin yalnızca bir ASTC sıkıştırıcısıyla uyumlu olduğunu unutmayın; diğer tüm birleşimler derleme hatasına yol açar.

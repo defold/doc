@@ -13,6 +13,8 @@ W Defold każdy collection proxy (pełnomocnik kolekcji) tworzy własny, oddziel
 
 Taka konfiguracja oznacza, że słuchacz zdarzeń fizyki musi zostać ustawiony z poziomu tej kolekcji, którą reprezentuje proxy. W ten sposób wiążesz słuchacz bezpośrednio z odpowiednim światem fizycznym, dzięki czemu może on precyzyjnie przetwarzać zdarzenia fizyki.
 
+Przy włączonej opcji [Use Fixed Timestep](/manuals/project-settings/#use-fixed-timestep) nasłuchujący skrypt otrzymuje grupę zdarzeń danego świata przy każdym stałym kroku fizyki, w którym wystąpiły zdarzenia. W jednej renderowanej klatce może więc otrzymać kilka grup. W Box2D 3 każdy kontakt kształtów jest przetwarzany raz i może dostarczyć kilka punktów kontaktu. Nie polegaj na kolejności zdarzeń.
+
 Oto przykład ustawienia słuchacza świata fizycznego w collection proxy:
 
 ```lua

@@ -1,9 +1,13 @@
 ---
-title: Defold Live Update
-brief: Live Update 功能提供了一种机制，允许运行时获取和存储在构建时有意排除在应用程序包之外的资源。本手册解释了其工作原理。
+title: Live Update 设置（已弃用）
+brief: 现在请使用归档清单打包。本手册介绍旧版 Live Update 设置和两种流程共用的运行时行为。
 ---
 
 # Live Update
+
+::: important
+**已弃用。** 以下使用 `liveupdate.settings` 的旧版打包流程已弃用。新项目请使用[归档清单](/manuals/archive-manifest/)。运行时 Live Update API 仍受支持，两种流程产生的内容都可通过它挂载。
+:::
 
 当打包游戏时，Defold 将所有游戏资源打包到生成的平台特定包中。在大多数情况下，这是首选的，因为运行中的引擎可以即时访问所有资源，并可以从存储中快速加载它们。然而，在某些情况下，您可能希望将资源的加载推迟到稍后阶段。例如：
 
@@ -13,81 +17,19 @@ brief: Live Update 功能提供了一种机制，允许运行时获取和存储�
 
 Live Update 功能扩展了集合代理的概念，提供了一种机制，允许运行时获取和存储在构建时有意排除在应用程序包之外的资源。
 
-它允许您将内容分割成多个归档文件：
+## 归档清单 {#archive-manifests}
 
-* _基础归档文件_
-* 关卡公共文件
-* 关卡包 1
-* 关卡包 2
-* ...
+有关资源包、文件选择、Add/Remove 规则、压缩及单独输出各包，请参阅[归档清单手册](/manuals/archive-manifest/)。手册最后通过截图演示如何创建章节包。两种打包流程共用一套[运行时下载和挂载 API](/manuals/live-update-scripting/)。
 
-## 准备 Live Update 内容
+## 旧版 Live Update 设置 {#legacy-live-update-settings}
 
-假设我们正在制作一个包含大型、高分辨率图像资源的游戏。游戏将这些图像保存在包含游戏对象和带有图像的精灵的集合中：
+项目仍可使用旧版 `liveupdate.settings` 文件和集合代理的 **Exclude** 属性，但此流程已弃用。在 *game.project* 的 **Live Update → Settings** 中选择设置文件。要改用归档清单，请先清空该设置。
 
-![Mona Lisa collection](images/live-update/mona-lisa.png)
+1. 在需要单独发布内容的集合代理上勾选 **Exclude**。Base 也需要的资源会保留在应用中。
+2. 打开 <kbd>Project ▸ Live Update Settings...</kbd>，选择 **Zip**（默认）或 **Folder**。在设置文件中指定导出路径。
+3. 在打包对话框中启用 **Publish Live Update content**。这将导出一个外部资源包，Bob 中也可以通过 `--package liveupdate` 选择它。旧流程发布的 `liveupdate.game.dmanifest` 保留分发所需的资源列表。应用自身的清单则省略外部包独有的条目。
 
-要让引擎动态加载这样的集合，我们可以简单地添加一个集合代理组件并将其指向 *`monalisa.collection`*。现在游戏可以通过向集合代理发送 `load` 消息来选择何时将集合中的内容从存储加载到内存中。然而，我们希望更进一步，自己控制集合中包含的资源的加载。
-
-这只需在集合代理属性中勾选 *排除* 复选框，告诉 Defold 在创建应用程序包时将 *`monalisa.collection`* 中的任何内容排除在外。
-
-::: important
-基础游戏包引用的任何资源都不会被排除。
-:::
-
-![Collection proxy excluded](images/live-update/proxy-excluded.png)
-
-## Live Update 设置
-
-当 Defold 创建应用程序包时，它需要将任何排除的资源存储在某处。Live Update 的项目设置控制这些资源的位置。这些设置可以在 <kbd>Project ▸ Live update Settings...</kbd> 下找到。这将创建一个设置文件（如果尚不存在）。在 *game.project* 中，选择打包时使用的 live-update 设置文件。这允许为不同的环境使用不同的 live-update 设置，例如生产环境、QA、开发环境等。
-
-![Live update settings](images/live-update/05-liveupdate-settings-zip.png)
-
-`Zip`
-: 此选项告诉 Defold 创建一个包含排除资源的 Zip 归档文件。归档文件保存在 *导出路径* 指定的位置，并可在运行时通过 `zip:` URI 和 `liveupdate.add_mount()` 挂载。
-
-`Folder`  
-: 此选项告诉 Defold 创建一个包含所有排除资源的文件夹，适合在上传或打包前进行后处理。若文件夹中的各个编译文件按引擎预期的资源路径组织，则可在运行时通过 `file:` URI 挂载。
-
-## 使用 Live Update 进行打包
-
-::: important
-从编辑器构建和运行（<kbd>Project ▸ Build</kbd>）不支持 Live Update。为了测试 Live Update，您需要打包项目。
-:::
-
-使用 Live Update 进行打包很容易。选择 <kbd>Project ▸ Bundle ▸ ...</kbd>，然后选择您要为其创建应用程序包的平台。这将打开打包对话框：
-
-![Bundle Live application](images/live-update/bundle-app.png)
-
-发布 Live Update 内容时，Defold 会自动从打包后的 `game.dmanifest` 中移除仅用于 Live Update 的条目，而发布的 `liveupdate.game.dmanifest` 仍保留完整的资源列表。这会减少包体大小和运行时内存占用。原有的 `liveupdate.exclude_entries_from_main_manifest` 设置已被移除；项目中仍然存在的该条目会被忽略。
-
-在基于归档的工作流程中，`collectionproxy.get_resources()` 会在相关归档挂载前返回 `{}`。挂载后，它会返回该代理的资源哈希。
-
-点击 *打包* 并选择应用程序包的位置。现在您可以启动应用程序并检查一切是否按预期工作。
-
-## .zip 归档文件
-
-live update .zip 文件包含从基础游戏包中排除的文件。
-
-虽然我们当前的流水线只支持创建单个 .zip 文件，但实际上可以将该 zip 文件拆分为更小的 .zip 文件。这允许游戏的下载量更小：关卡包、季节性内容等。每个 .zip 文件还包含一个清单文件，描述 .zip 文件中包含的每个资源的元数据。
-
-## 拆分 .zip 归档文件
-
-通常希望将被排除的内容拆分为几个较小的归档文件，以便更精细地控制资源使用。一个这样的例子是将基于关卡的游戏拆分为多个关卡包。另一个是将不同节日主题的 UI 装饰放入单独的归档文件中，并仅加载和挂载日历中当前活动的主题。
-
-资源图存储在 `build/default/game.graph.json` 中，每次项目打包时都会自动生成。生成的文件包含项目中所有资源的列表以及每个资源的依赖关系。示例条目：
-
-```json
-{
-  "path" : "/game/player.goc",
-  "hexDigest" : "caa342ec99794de45b63735b203e83ba60d7e5a1",
-  "children" : [ "/game/ship.spritec", "/game/player.scriptc" ]
-}
-```
-
-每个条目都有一个 `path`，表示项目中资源的唯一路径。`hexDigest` 表示资源的加密指纹，它将是 liveupdate .zip 归档文件中使用的文件名。最后，`children` 字段是此资源依赖的其他依赖项的列表。在上面的示例中，`/game/player.goc` 依赖于精灵和脚本组件。
-
-您可以解析 `game.graph.json` 文件并使用此信息来识别资源图中的条目组，并将其相应的资源与原始清单文件一起存储在单独的归档文件中（清单文件将在运行时进行修剪，以便它仅包含归档文件中的文件）。
+打包并启动应用以测试资源包的分发。<kbd>Project ▸ Build</kbd> 从编辑器的构建输出中运行游戏内容。
 
 ## Android 上的 Live Update
 

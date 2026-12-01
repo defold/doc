@@ -9,7 +9,9 @@ Sviluppare applicazioni Defold per la piattaforma Windows è un processo semplic
 
 ## Backend grafici {#graphics-backends}
 
-Le build Windows usano OpenGL per impostazione predefinita. Usa **Graphics (Windows)** in un [manifest dell'applicazione](/manuals/app-manifest/#graphics) per selezionare OpenGL, Vulkan o DirectX 12 (**DX12**). Puoi includere più backend per consentire il ripiego quando quello preferito non è disponibile.
+Da Defold 1.14.2, le build per Windows usano DirectX 12 (**DX12**) per impostazione predefinita. La versione 1.14.1 usa OpenGL. In **Graphics (Windows)** nel [manifest dell'applicazione](/manuals/app-manifest/#graphics) puoi selezionare OpenGL, Vulkan o DX12. La configurazione predefinita include solo DX12. Seleziona una combinazione come **OpenGL & DX12** per includere un backend alternativo oppure scegli esplicitamente **OpenGL** per continuare a usarlo dopo l'aggiornamento. Se l'inizializzazione grafica fallisce, la selezione automatica può provare un altro backend incluso. Forzare un backend con `--graphics-adapter` disabilita questo comportamento.
+
+Il motore DX12 predefinito richiede Windows 10 o successivo e un dispositivo grafico con un driver compatibile con DirectX 12. Per le versioni precedenti di Windows elencate nella [tabella delle piattaforme supportate dal runtime](/faq/#q-what-platforms-does-defold-run-on), seleziona solo **OpenGL** in **Graphics (Windows)** e ricrea il bundle del gioco. Questi sistemi non possono usare il motore predefinito che include solo DX12. Una build combinata **OpenGL & DX12** consente di ripiegare su OpenGL sui sistemi che dispongono del runtime DX12 ma hanno una GPU incompatibile. Per i sistemi privi di tale runtime, scegli solo OpenGL.
 
 ## Impostazioni del progetto {#project-settings}
 

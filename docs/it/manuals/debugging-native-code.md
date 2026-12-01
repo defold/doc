@@ -81,7 +81,7 @@ Se ottieni uno stack di chiamate da un file `_crash` o da un [file di log](/manu
 * iOS - la cartella `dmengine.dSYM.zip` in `build/arm64-ios` contiene i simboli di debug per le build iOS.
 * macOS - la cartella `dmengine.dSYM.zip` in `build/x86_64-macos` contiene i simboli di debug per le build macOS.
 * Android - la cartella di output del bundle `projecttitle.apk.symbols/lib/` contiene i simboli di debug per le architetture di destinazione.
-* Linux - l'eseguibile contiene i simboli di debug.
+* Linux - l'eseguibile completo dei simboli viene salvato accanto alla directory dell'applicazione come `<title>.x86_64.debug` o `<title>.arm64.debug`. Conserva questo file per risalire ai simboli dagli indirizzi. L'eseguibile all'interno della directory dell'applicazione è privo dei simboli.
 * Windows - il file `dmengine.pdb` in `build/x86_64-win32` contiene i simboli di debug per le build Windows.
 * HTML5 - la directory `<project_name>_symbols` accanto al bundle HTML5 contiene `<project_name>_wasm.js.symbols` e, quando è selezionata l'architettura `wasm_pthread-web`, `<project_name>_pthread_wasm.js.symbols`.
 

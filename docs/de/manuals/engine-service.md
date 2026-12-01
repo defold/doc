@@ -78,6 +78,25 @@ Die Route `/post` wird für Entwicklungsvorgänge wie Hot Reload, Neustart, Grö
 
 Diese Routen gehören zur Entwicklungsinfrastruktur. In der Engine-Implementierung gibt es außerdem weitere Routen für den Profiler und die Untersuchung von Ressourcen.
 
+## Fenstermaße abfragen und Fenstergröße ändern {#window-metrics-and-resizing}
+
+Bei Debug-Engines mit Fensterdienst liefert `GET /window` die Clientgröße, die Größe der Zeichenfläche in Pixeln und den Skalierungsfaktor der Anzeige. Prüfe in `/openapi.json`, ob der Dienst verfügbar ist. Für eine laufende Anwendung mit Fenster kannst du mit `POST /window/resize` eine Größe in Client-Einheiten angeben:
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Eine solche Größenänderung lässt die Entwurfsauflösung aus *game.project* unverändert. Bei Erfolg erhältst du eine Antwort mit `202 Accepted`. Der Header `Location` enthält die URL der Auftragsbestätigung.
+
+So verfolgst du, wann sich die Fenstergröße ändert:
+1. Rufe die `engine_instance_id` über `GET /state` ab.
+2. Übermittle sie im Header `X-Engine-Instance`, wenn du die Größenänderung anforderst. Dieser Schritt ist optional, wenn du den Auftrag nicht verfolgen möchtest.
+3. Frage die URL der Auftragsbestätigung mit demselben Header wiederholt ab. Für diese Abfrage ist er erforderlich.
+
+Sobald die Auftragsbestätigung `state: "complete"` anzeigt, entsprechen die Clientmaße deiner Anfrage. Sendest du eine veraltete Instanz-ID, antwortet der Server mit `410 (stale_instance)`.
+
 ## Aufnahme-Endpunkte {#recording-endpoints}
 
 Desktop-Debug-Engines stellen über die folgenden Routen auch native MP4-Aufnahmen bereit. Diese fehlen in Release-, Headless-, Mobil- und Web-Builds sowie bei aktiviertem **Exclude Record** im [Anwendungsmanifest](/manuals/app-manifest/#exclude-record).
@@ -106,6 +125,10 @@ Unter macOS stellen Debug-Engines `/profiler/gputrace` zur Aufzeichnung von Meta
 | `DELETE /profiler/gputrace` | Eine ausstehende Aufzeichnung abbrechen oder eine laufende nach dem aktuellen gerenderten Frame beenden; der Trace bleibt auf dem Datenträger. |
 
 Akzeptierte Anfragen liefern HTTP 200 mit `ok: true` und einem Objekt `data`. Die Aufzeichnung läuft asynchron: Frage mit `GET` ab, bis `data.state` den Wert `complete`, `canceled` oder `failed` hat. Native Startfehler werden in `data.error` gemeldet. Der Trace wird auf dem Engine-Host geschrieben. Die [Anleitung für Metal-GPU-Traces](/manuals/profiling/#metal-gpu-trace-capture) enthält Startbefehle, Abfragen der Unterstützung, Aufzeichnungsbeispiele und Hinweise zum Öffnen des Ergebnisses in Xcode.
+
+## Android-Endpunkte für Perfetto {#android-perfetto-endpoints}
+
+Bei Android-Debug-Builds kannst du mit `POST /profiler/perfetto` einen System-Trace vorbereiten oder eine vorbereitete Aufzeichnung auslösen. Die Antwort auf die Vorbereitung enthält eine Konfigurations-URL und den auf dem Host auszuführenden ADB-Befehl. Mit `GET /profiler/perfetto` kannst du auch den aktuellen Aufzeichnungsplan und den Auslösestatus abrufen. Wie du den Trace aufzeichnest und öffnest, beschreibt die [Anleitung zur Perfetto-Aufzeichnung](/manuals/profiling/#android-perfetto-system-traces).
 
 ## Von Erweiterungen definierte Laufzeitrouten {#extension-defined-runtime-routes}
 

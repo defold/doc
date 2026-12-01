@@ -118,6 +118,8 @@ Cihaz piksel oranını `3` olarak bildiren bir tarayıcıda, 800 × 600 CSS piks
 
 ## İndirme doğrulaması {#download-verification}
 
+Yükleyici yerelde kalıcı olarak saklanan bir arşiv dosyasını yalnızca SHA-1 değeri dağıtım paketindeki karma değeriyle eşleşirse yeniden kullanır. Dağıtım paketinde o dosya için bir karma değeri yoksa dosyayı yeniden indirir.
+
 HTML5 yükleyicisi varsayılan olarak indirilen motor ve arşiv dosyalarının boyutlarını kontrol eder. Kontroller başarısız olursa yükleyici hata bildirmeden önce indirmeler yeniden denenir:
 
 * Motorun JavaScript veya WebAssembly dosyasını indirirken oluşan ağ hataları, başarısız HTTP durumları ve boyut uyuşmazlıkları için `html5.retry_count` ayarındaki yeniden deneme sınırı kullanılır.

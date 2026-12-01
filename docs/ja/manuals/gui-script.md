@@ -74,6 +74,12 @@ stack traceback:
    /main/my_gui.gui_script:2: in function </main/my_gui.gui_script:1>
 ```
 
+### ノードのサイズと順序の変更 {#sizing-and-ordering-nodes}
+
+スクリプトからノードのサイズを設定するには、手動サイズモードを使います。自動サイズのノードに対して `gui.set_size()` を呼び出すと、サイズは変わらず、ノードの識別情報、GUI コンポーネントの URL、Lua ソース内の呼び出し位置がログに記録されます。
+
+ノードの順序を変えるには `gui.move_above()` または `gui.move_below()` を使います。あるノードをその子孫ノードを基準に移動しようとすると、Defold は Lua エラーを発生させ、階層は変更しません。
+
 ## メッセージパッシング {#message-passing}
 
 スクリプトが関連付けられている GUI コンポーネントは、メッセージによる通信であるメッセージパッシング（message passing）を通じて、ゲームのランタイム環境内の他のオブジェクトと通信できます。他のスクリプトコンポーネントと同じように動作します。

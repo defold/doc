@@ -9,6 +9,7 @@ Defold には、エンジンとビルドパイプラインに統合されたプ�
 
 * 基本プロファイラーとゲーム内ビジュアルプロファイラーは、すべてのプラットフォームで利用できます。
 * [Remotery プロファイラー](https://github.com/Celtoys/Remotery)と対話型 Web フレームプロファイラーは、デスクトップとモバイルのプラットフォームで利用できます。
+* Android のデバッグビルドでは [Perfetto のシステムトレース](#android-perfetto-system-traces)を記録できます。
 * Metal を使う macOS のデバッグビルドでは、Xcode で調べるための [GPU トレース](#metal-gpu-trace-capture)を保存できます。
 * HTML5 ビルドでは、Defold のスコープをブラウザーの Web Performance API に出力できます。
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 保留中のキャプチャは `canceled` に変わります。実行中の場合は、`data.stop_requested` が `true` になり、現在のレンダリングフレームを送信した後で終了します。終端状態に達するまで、`GET` のポーリングを続けます。`DELETE` は、ディスクに書き込み済みのトレースを残します。保留中または実行中のキャプチャがなければ、`error.code: "gputrace_inactive"` を含む HTTP 409 を返します。
 
+## Android での Perfetto システムトレース {#android-perfetto-system-traces}
+
+Android のデバッグビルドでは、[エンジンサービス](/manuals/engine-service/#android-perfetto-endpoints)を使って Perfetto のキャプチャを制御できます。トレースには、CPU のスケジューリングと周波数、Android のグラフィックスイベント、デバイスとドライバーが公開する GPU データを含められます。Android の組み込みツールで記録し、[ADB](/manuals/android/#installing-an-apk) を実行しているコンピューターにトレースを書き出します。
+
+1. 接続したデバイスでデバッグ版のゲームを起動します。`ENGINE_URL` にエンジンサービスのアドレスとポートを設定し、キャプチャプランをリクエストします。次は 5 秒間の例です。
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. 応答で返された `config_url` に同じエンジンサービス上でアクセスして設定をダウンロードし、`config_filename` の名前でローカルに保存します。
+3. 設定ファイルを置いたディレクトリで、応答に含まれる `record_command` を実行します。Windows ではコマンドプロンプト（`cmd.exe`）を使います。複数のデバイスが接続されている場合は、`adb` の後に `-s <serial>` を追加します。
+4. 記録を実行したまま、別のターミナルから 2 回目のリクエストを送信します。`CAPTURE_ID` は応答で返った `capture_id` に置き換えてください。
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. 記録コマンドが正常終了するまで待ち、出力ファイルにデータがあることを確認します。Android Studio または [Perfetto](https://ui.perfetto.dev/) で `.perfetto-trace` ファイルを開きます。
+
+`trigger_sent` は Android のトリガーヘルパーが実行されたことを示します。記録の完了は記録コマンドと出力ファイルで確認してください。記録側がまだ待機中で出力が空の場合は、ステータスが `trigger_pending` でなくなってから、同じキャプチャ ID でトリガーを再試行します。ステータスと再試行の詳細は [Android のトレースガイド](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces)を参照してください。
+
 ## HTML5 ブラウザーのパフォーマンスタイムライン {#html5-browser-performance-timeline}
 
 HTML5 では、ブラウザーのタイムラインに Remotery の代わりに Web Performance API を使用します。Defold のスコープを記録する手順は次のとおりです。
@@ -218,21 +245,11 @@ HTML5 では、ブラウザーのタイムラインに Remotery の代わりに 
 このブラウザーのタイムラインは、ゲーム内のビジュアルプロファイラーとも、対話型の Remotery Web プロファイラーとも別の機能です。
 
 
-## ビルドレポート {#build-reports}
-ゲームのバンドルを作成するときに、ビルドレポートを作成するオプションがあります。ゲームのバンドルに含まれるすべてのアセットのサイズを把握するのに、とても役立ちます。ゲームのバンドルを作成するときに、*Generate build report* チェックボックスをオンにするだけです。
+## ビルドレポートとバンドルレポート {#build-reports}
 
-![ビルドレポート](images/profiling/build_report.png)
+エディターのバンドルダイアログで **Generate bundle report** を有効にすると、バンドルと同じ場所に `report.html` を書き出します。ブラウザーで開くと、Base と出力した各パッケージを調べられます。リソース数、コンパイル済みサイズ、生成されたパッケージファイルやフォルダーのサイズが表示されます。パッケージを選択することも、パッケージをまたいでリソースやソースのパスを検索することもできます。
 
-ビルダーは、ゲームのバンドルと同じ場所に `report.html` というファイルを生成します。このファイルを Web ブラウザーで開いて、レポートを確認します。
-
-![ビルドレポート](images/profiling/build_report_html.png)
-
-*Overview* は、リソースの種類別にプロジェクトサイズ全体の内訳を視覚的に表示します。
-
-*Resources* は、リソースの詳細なリストを表示します。このリストは、サイズ、圧縮率、暗号化、種類、ディレクトリ名で並べ替えられます。「search」フィールドを使用すると、表示するリソースの項目を絞り込めます。
-
-*Structure* セクションは、プロジェクトのファイル構造におけるリソースの配置に基づいてサイズを表示します。各項目は、ファイルとディレクトリの内容の相対的なサイズに応じて、緑（小さい）から青（大きい）まで色分けされます。
-
+[Bob](/manuals/bob/) では `bundle` に `--bundle-report-html <file>` を指定すると同じレポートを生成できます。アーカイブやコンテナーで圧縮する前のコンパイル済みリソースを確認するには、`build` に `--build-report-html <file>` または `--build-report-json <file>` を指定します。
 
 ## 外部ツール {#external-tools}
 組み込みツールに加えて、無料で高品質なトレースツールやプロファイリングツールが数多くあります。以下にその一部を紹介します。

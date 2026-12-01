@@ -9,6 +9,7 @@ Defold에는 엔진과 빌드 파이프라인에 통합된 프로파일링 도�
 
 * 기본 프로파일러와 게임 내 비주얼 프로파일러는 모든 플랫폼에서 사용할 수 있습니다.
 * [Remotery 프로파일러](https://github.com/Celtoys/Remotery)와 대화형 웹 프레임 프로파일러는 데스크탑과 모바일 플랫폼에서 사용할 수 있습니다.
+* Android 디버그 빌드에서는 [Perfetto 시스템 트레이스](#android-perfetto-system-traces)를 기록할 수 있습니다.
 * Metal을 사용하는 macOS 디버그 빌드는 Xcode에서 검사할 [GPU 트레이스](#metal-gpu-trace-capture)를 저장할 수 있습니다.
 * HTML5 빌드는 Defold scope를 브라우저의 Web Performance API에 게시할 수 있습니다.
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 대기 중인 캡처는 `canceled`로 바뀝니다. 활성 캡처는 `data.stop_requested`가 `true`로 바뀌고 현재 렌더링 프레임을 제출한 후 끝납니다. 종료 상태에 도달할 때까지 `GET`으로 계속 조회하세요. `DELETE`는 이미 디스크에 기록된 트레이스를 유지합니다. 대기 중이거나 활성인 캡처가 없으면 `error.code: "gputrace_inactive"`가 있는 HTTP 409를 반환합니다.
 
+## Android Perfetto 시스템 트레이스 {#android-perfetto-system-traces}
+
+Android 디버그 빌드는 [엔진 서비스](/manuals/engine-service/#android-perfetto-endpoints)를 통해 Perfetto 캡처를 제어할 수 있습니다. 트레이스에는 CPU 스케줄링 및 주파수, Android 그래픽 이벤트, 디바이스와 드라이버가 제공하는 GPU 데이터가 포함될 수 있습니다. 기록에는 Android 내장 도구를 사용하고 트레이스는 [ADB](/manuals/android/#installing-an-apk)를 실행하는 컴퓨터에 저장합니다.
+
+1. 연결된 디바이스에서 디버그 게임을 시작합니다. `ENGINE_URL`을 해당 엔진 서비스의 주소와 포트로 설정합니다. 예를 들어 5초 동안의 캡처 계획을 요청합니다.
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. 같은 엔진 서비스에서 응답으로 받은 `config_url`의 구성 파일을 다운로드하고 `config_filename`에 지정된 이름으로 로컬에 저장합니다.
+3. 구성 파일이 있는 디렉터리에서 응답으로 받은 `record_command`를 실행합니다. Windows에서는 명령 프롬프트(`cmd.exe`)를 사용합니다. 여러 디바이스가 연결되어 있으면 `adb` 뒤에 `-s <serial>`을 추가합니다.
+4. 기록이 진행되는 동안 다른 터미널에서 두 번째 요청을 보냅니다. `CAPTURE_ID`를 응답으로 받은 `capture_id`로 바꾸세요.
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. 기록 명령이 정상 종료될 때까지 기다린 뒤 출력 파일에 데이터가 있는지 확인합니다. Android Studio 또는 [Perfetto](https://ui.perfetto.dev/)에서 `.perfetto-trace` 파일을 엽니다.
+
+`trigger_sent` 상태는 Android의 트리거 헬퍼가 실행되었음을 나타냅니다. 캡처 완료 여부는 기록 명령의 결과와 출력 파일로 확인하세요. 기록 도구가 여전히 대기 중이고 출력 파일이 비어 있으면 상태가 `trigger_pending`에서 벗어난 후 같은 캡처 ID로 트리거를 다시 시도합니다. 상태 및 재시도에 관한 자세한 내용은 [Android 트레이스 가이드](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces)를 참고하세요.
+
 ## HTML5 브라우저 performance timeline
 
 HTML5는 브라우저 timeline에 Remotery 대신 Web Performance API를 사용합니다. Defold scope를 기록하려면 다음과 같이 합니다.
@@ -218,21 +245,11 @@ HTML5는 브라우저 timeline에 Remotery 대신 Web Performance API를 사용�
 이 브라우저 timeline은 게임 내 비주얼 프로파일러와 대화형 Remotery 웹 프로파일러 모두와 별개입니다.
 
 
-## 빌드 리포트 {#build-reports}
-게임을 번들링할 때 빌드 리포트를 만들 수 있는 옵션이 있습니다. 이 옵션은 게임 번들에 포함되는 모든 에셋의 크기를 파악하는 데 매우 유용합니다. 게임을 번들링할 때 *Generate build report* 체크박스를 선택하기만 하면 됩니다.
+## 빌드 및 번들 보고서 {#build-reports}
 
-![빌드 리포트](images/profiling/build_report.png)
+에디터의 번들 다이얼로그에서 **Generate bundle report**를 켜면 번들과 같은 위치에 `report.html`이 생성됩니다. 브라우저에서 열어 Base와 내보낸 패키지를 확인하세요. 보고서에는 리소스 수와 컴파일 결과 크기, 생성된 패키지 파일 또는 폴더의 크기가 표시됩니다. 패키지를 선택하거나 전체 패키지에서 리소스 및 소스 경로를 검색할 수 있습니다.
 
-빌더는 게임 번들과 함께 `report.html`이라는 파일을 생성합니다. 리포트를 살펴보려면 이 파일을 웹 브라우저에서 엽니다:
-
-![빌드 리포트](images/profiling/build_report_html.png)
-
-*Overview*는 리소스 타입을 기준으로 프로젝트 크기의 전체적인 시각적 분석을 제공합니다.
-
-*Resources*는 크기, 압축률, 암호화 여부, 타입, 디렉토리 이름을 기준으로 정렬할 수 있는 자세한 리소스 목록을 보여줍니다. 표시되는 리소스 항목을 필터링하려면 "search" 필드를 사용합니다.
-
-*Structure* 섹션은 프로젝트 파일 구조 안에서 리소스가 어떻게 구성되어 있는지를 기준으로 크기를 보여줍니다. 항목은 파일과 디렉토리 컨텐츠의 상대적 크기에 따라 초록색(가벼움)부터 파란색(무거움)까지 색상으로 구분됩니다.
-
+[Bob](/manuals/bob/)에서는 `bundle`과 함께 `--bundle-report-html <file>`을 사용하면 같은 보고서를 생성합니다. 아카이브 및 컨테이너 압축 전의 컴파일된 리소스를 확인하려면 `build`에 `--build-report-html <file>` 또는 `--build-report-json <file>`을 사용하세요.
 
 ## 외부 도구
 내장 도구 외에도 무료로 사용할 수 있는 고품질 추적 및 프로파일링 도구가 다양하게 있습니다. 다음은 일부 예입니다:

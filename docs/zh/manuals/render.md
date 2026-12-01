@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: `update()` 函数每帧调用一次。其功能是通过调用底层 OpenGL ES API（OpenGL 嵌入式系统 API）来执行实际绘制。要正确理解 `update()` 函数中发生的情况，您需要了解 OpenGL 的工作原理。有许多关于 OpenGL ES 的优秀资源。官方网站是一个很好的起点。您可以在 https://www.khronos.org/opengles/ 找到它。
+: 每帧调用一次 `update()` 函数。该函数记录渲染命令，随后由引擎通过当前图形后端执行。可以用它选择相机、配置渲染状态和绘制符合指定谓词的对象。
 
   本示例包含绘制 3D 模型所需的设置。`init()` 函数定义了一个 `self.predicates.model` 判定。在其他地方创建了一个带有 "model" 标签的材质。还有一些使用该材质的模型组件：
 
@@ -441,6 +441,24 @@ end
 ::: sidenote
 目前无法更改资源应指向的纹理，您只能在渲染脚本中使用这样的原始句柄。
 :::
+
+## 绘制命令记录的值 {#values-captured-by-draw-commands}
+
+记录 `render.draw()` 命令时，命令会保存传入的常量缓冲区值。Defold 1.13.2 中已支持此行为。稍后在渲染脚本中更改缓冲区不会改变先前记录的绘制，因此可以在多个渲染遍次中复用一个常量缓冲区：
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+如果材质使用了 `tint` 常量，第一个命令使用红色色调，第二个命令使用蓝色色调。两次绘制的结果是否都可见，还取决于深度和混合状态。从 Defold 1.14.2 起，绘制命令还会保存选定相机当时的值。两次绘制之间修改相机只影响后续的绘制，不会更改先前记录的相机值。
+
+此机制记录的是绘制所用的值，不会复制纹理内容或其他 GPU 资源。替换或删除资源时仍需遵守通常的资源生命周期规则。记录命令并不意味着多线程渲染：在 1.14.2 中，生产版本仍在当前执行流程中完成渲染。
 
 ## 支持的图形 API {#supported-graphics-apis}
 Defold 渲染脚本 API 将渲染操作转换为以下图形 API：

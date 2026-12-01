@@ -121,8 +121,20 @@ Mehr über diese Eigenschaften erfährst du [im GUI-Handbuch](/manuals/gui/#node
 Defold unterstützt GUIs, die sich auf Mobilgeräten automatisch an Änderungen der Bildschirmausrichtung anpassen. Mit dieser Funktion kannst du eine GUI gestalten, die sich an die Ausrichtung und das Seitenverhältnis verschiedener Bildschirmgrößen anpasst. Du kannst auch Layouts erstellen, die auf bestimmte Gerätemodelle abgestimmt sind. Mehr über dieses System erfährst du im [Handbuch zu GUI-Layouts](/manuals/gui-layouts/)
 
 
+### Anzeigedichte {#display-density}
+
+Mit [`window.get_display_density()`](/ref/window/#window.get_display_density) erhältst du einen plattformspezifischen Schätzwert in Punkten pro Zoll (dpi). Auf Plattformen ohne Schätzwert gibt die Funktion `96` zurück. Mit [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale) kannst du eine für eine bestimmte Referenzdichte entworfene Größe skalieren. Die Referenzdichte muss positiv sein. Das folgende Beispiel skaliert eine Größe, die für die Android-Referenzdichte von 160 dpi entworfen wurde:
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+Dieser Schätzwert dient zur Größenanpassung der Benutzeroberfläche. Das Verhältnis von Framebuffer-Pixeln zu logischen Fensterpixeln erhältst du mit `window.get_display_scale()`.
+
 ## Unterschiedliche Bildschirmgrößen testen {#testing-different-screen-sizes}
 
 Das Menü *Debug* enthält eine Option, mit der du die Auflösung eines bestimmten Gerätemodells oder eine benutzerdefinierte Auflösung simulieren kannst. Während die Anwendung läuft, kannst du <kbd>Debug->Simulate Resolution</kbd> wählen und eines der Gerätemodelle aus der Liste auswählen. Die Größe des Fensters der laufenden Anwendung wird angepasst, und du kannst sehen, wie dein Spiel bei einer anderen Auflösung oder einem anderen Seitenverhältnis aussieht.
+
+Wenn du das simulierte Gerät wechselst oder drehst, passt Defold die Fenstergröße an. Die in *game.project* festgelegte Entwurfsauflösung bleibt erhalten. GUI-Layouts und die Stretch-Projektion werden weiterhin anhand dieser ursprünglichen Abmessungen berechnet. Externe Werkzeuge können die Größe eines Debug-Fensters über den [Engine-Dienst](/manuals/engine-service/#window-metrics-and-resizing) ändern.
 
 ![](images/screen_size/simulate-resolution.png)

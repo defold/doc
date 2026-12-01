@@ -200,6 +200,8 @@ Defold は、生成したビットマップに加え、あらかじめ焼き込�
 生成した *`.fnt`* と *`.png`* ファイルを Defold プロジェクトに追加します。これらは同じフォルダーに配置してください。新しいフォントファイルを作成し、*Font* プロパティに *`.fnt`* ファイルを設定します。Defold は付属のビットマップを使い、`.fnt` ファイルからサイズを読み取ります。BMFont ソースでは *Mode* と *Glyph Generation* は表示されません。
 
 ::: sidenote
+**Match char height** を有効にすると、Defold は AngelCode BMFont が書き出す負のサイズを受け付けます。
+
 BMFont を作成するには、適切なファイルを生成できるツールを使う必要があります。次のような選択肢があります。
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/) は、AngelCode が提供する Windows 専用のツールです。

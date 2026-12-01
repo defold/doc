@@ -38,6 +38,8 @@ Engine Arguments
 --graphics-adapter=vulkan
 ```
 
+A partir do Defold 1.14.2, especificar o argumento `--graphics-adapter` desativa a seleção automática de alternativas. O backend solicitado precisa estar incluído na engine e ser compatível com o sistema. Se ele não puder ser inicializado, a inicialização falhará. Remova o argumento para usar a seleção automática. Escolha os backends incluídos no [manifesto da aplicação](/manuals/app-manifest/#graphics).
+
 
 ## Code
 

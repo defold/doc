@@ -122,14 +122,18 @@ Windows と Linux には別々のフィールドがあります。**DX12** オ�
 
 | フィールド | プラットフォーム | 選択肢 | 既定値 |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan, OpenGL, Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL, WebGPU, WebGL & WebGPU | WebGL |
 
-Linux ARM64 では、**OpenGL** を選択すると OpenGL ES バックエンドを使用します。Android の既定値である組み合わせでは、Vulkan が利用できれば優先し、利用できない場合は OpenGL ES にフォールバックします。
+表に示す Linux と Windows の既定値は Defold 1.14.2 以降のものです。1.14.1 では、Linux の既定値は OpenGL（ARM64 では OpenGL ES）で、Windows の既定値は OpenGL です。アップグレード後も特定のバックエンドを使い続けるには、アプリケーションマニフェストで明示的に選択します。
+
+Linux の既定の組み合わせでは Vulkan を優先し、利用できない場合は x86-64 では OpenGL、ARM64 では OpenGL ES に切り替わります。Linux ARM64 で **OpenGL** を選択すると OpenGL ES バックエンドを使います。Android の既定の組み合わせでも Vulkan を優先し、OpenGL ES にフォールバックします。Windows の既定構成に含まれるのは DX12 のみです。フォールバック先を含めるには **OpenGL & DX12** などの組み合わせを選択します。
+
+Defold 1.14.2 以降では、自動選択で優先バックエンドがウィンドウを開けない場合やグラフィックスコンテキストを作成できない場合に、エンジンに含まれる別の対応バックエンドを試します。フォールバックには、エンジンに別のバックエンドが含まれている必要があります。`--graphics-adapter=vulkan` などのエンジン引数で明示的に指定すると、そのバックエンドだけが要求され、自動フォールバックは無効になります。マニフェストで除外したバックエンドは追加されません。
 
 macOS はデフォルトでネイティブの Metal バックエンドを使います。macOS と iOS の **Vulkan** は、MoltenVK を介して Vulkan を使います。iOS シミュレーター（`arm64_sim-ios`）は、実機向けの **Graphics (iOS)** の選択にかかわらず、常に Metal を使います。
 

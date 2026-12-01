@@ -109,13 +109,15 @@ Defold 基金会以前一直反对在 Defold 中添加 C# 支持，但由于多�
   | 系统               | 版本               | 架构               |
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
-  | Windows            | Vista              | `x86-64`           |
+  | Windows (3)        | Vista              | `x86-64`           |
   | Linux (2)          | 任意               | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (API 级别 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
   (2 只要图形驱动是最新的，引擎运行时应该在大多数 64 位 Linux 发行版上运行，有关图形 API 的更多信息见下文)
+
+  (3 从 Defold 1.14.2 开始，默认的 Windows 引擎使用 DX12，需要 Windows 10 或更高版本，以及兼容的图形设备和驱动程序。如需支持更早的 Windows 版本，请在应用清单的 **Graphics (Windows)** 设置中仅选择 **OpenGL**，然后重新打包。表中的最低版本 Vista 适用于 OpenGL 后端，默认引擎仅使用 DX12。详见 [Windows 图形后端](/manuals/windows/#graphics-backends)。)
 
 
 #### 问: 使用 Defold 我可以为哪些目标平台开发游戏？ {#q-what-target-platforms-can-i-develop-games-for-with-defold}

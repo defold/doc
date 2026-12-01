@@ -1,9 +1,13 @@
 ---
-title: Contenuti Live Update in Defold
-brief: La funzionalità Live Update offre un meccanismo che consente al runtime di recuperare e memorizzare nel bundle dell'applicazione risorse escluse intenzionalmente dal bundle durante la build. Questo manuale ne spiega il funzionamento.
+title: Impostazioni di Live Update (deprecate)
+brief: Per creare nuovi pacchetti usa i manifest degli archivi. Questo manuale descrive le impostazioni precedenti di Live Update e il comportamento a runtime comune alle due procedure.
 ---
 
 # Live Update
+
+::: important
+**Procedura deprecata.** La procedura di creazione dei pacchetti tramite `liveupdate.settings` descritta di seguito è deprecata. Per i nuovi progetti, usa i [manifest degli archivi](/manuals/archive-manifest/). L'API di runtime di Live Update rimane supportata e consente di montare i contenuti prodotti con entrambe le procedure.
+:::
 
 Quando crea il bundle di un gioco, Defold inserisce tutte le risorse del gioco nel pacchetto risultante, specifico per la piattaforma. Nella maggior parte dei casi questa è la soluzione preferibile, perché il motore in esecuzione ha accesso immediato a tutte le risorse e può caricarle rapidamente dall'archiviazione. In alcuni casi, tuttavia, potresti voler rimandare il caricamento delle risorse a una fase successiva. Per esempio:
 
@@ -13,81 +17,19 @@ Quando crea il bundle di un gioco, Defold inserisce tutte le risorse del gioco n
 
 La funzionalità Live Update estende il concetto di proxy di collezione (collection proxy) con un meccanismo che consente al runtime di recuperare e memorizzare nel bundle dell'applicazione risorse escluse intenzionalmente dal bundle durante la build.
 
-Consente di suddividere i contenuti in più archivi:
+## Manifest degli archivi {#archive-manifests}
 
-* _Archivio di base_
-* File comuni ai livelli
-* Pacchetto di livelli 1
-* Pacchetto di livelli 2
-* ...
+Consulta il [manuale sui manifest degli archivi](/manuals/archive-manifest/) per i pacchetti, la selezione dei file, le regole Add/Remove, la compressione e la generazione di pacchetti separati. Il manuale si conclude con un esempio illustrato che mostra come creare un pacchetto di episodi. Entrambe le procedure usano la stessa [API di runtime per scaricare e montare i pacchetti](/manuals/live-update-scripting/).
 
-## Preparare i contenuti per Live Update {#preparing-content-for-live-update}
+## Impostazioni precedenti di Live Update {#legacy-live-update-settings}
 
-Supponiamo di realizzare un gioco contenente risorse grafiche di grandi dimensioni e ad alta risoluzione. Il gioco conserva queste immagini in collezioni (collection) con un oggetto di gioco (game object) e uno sprite con l'immagine:
+I progetti possono ancora usare un file `liveupdate.settings` e la proprietà **Exclude** dei proxy di collezione. Questa procedura è deprecata. Seleziona il file delle impostazioni in **Live Update → Settings** in *game.project*. Cancella questa selezione prima di scegliere un manifest degli archivi.
 
-![Collezione della Gioconda](images/live-update/mona-lisa.png)
+1. Seleziona **Exclude** sui proxy di collezione di cui vuoi pubblicare separatamente i contenuti. Le risorse necessarie anche a Base rimangono nell'applicazione.
+2. Apri <kbd>Project ▸ Live Update Settings...</kbd> e scegli **Zip** (opzione predefinita) o **Folder**. Configura il percorso di esportazione nel file delle impostazioni.
+3. Abilita **Publish Live Update content** nella finestra di creazione del bundle. Viene esportato un unico pacchetto esterno, che puoi selezionare anche con Bob tramite `--package liveupdate`. Il manifest `liveupdate.game.dmanifest` pubblicato con questa procedura conserva l'elenco delle risorse necessarie alla distribuzione. Il manifest dell'applicazione omette le voci presenti esclusivamente nel pacchetto esterno.
 
-Per fare in modo che il motore carichi una collezione di questo tipo dinamicamente, possiamo semplicemente aggiungere un componente proxy di collezione e farlo puntare a *`monalisa.collection`*. Ora il gioco può scegliere quando caricare in memoria il contenuto della collezione dall'archiviazione, inviando un messaggio `load` al proxy di collezione. Vogliamo però andare oltre e controllare direttamente il caricamento delle risorse contenute nella collezione.
-
-Per farlo basta selezionare la casella *Exclude* nelle proprietà del proxy di collezione, indicando a Defold di escludere tutti i contenuti di *`monalisa.collection`* durante la creazione del bundle dell'applicazione.
-
-::: important
-Le risorse a cui fa riferimento il pacchetto di base del gioco non verranno escluse.
-:::
-
-![Proxy di collezione escluso](images/live-update/proxy-excluded.png)
-
-## Impostazioni di Live Update {#live-update-settings}
-
-Quando Defold crea un bundle dell'applicazione, deve memorizzare da qualche parte le risorse escluse. Le impostazioni del progetto per Live Update determinano la posizione di queste risorse. Le impostazioni si trovano in <kbd>Project ▸ Live update Settings...</kbd>. Questa operazione crea un file di impostazioni se non ne esiste già uno. In *game.project*, seleziona il file di impostazioni di Live Update da usare durante la creazione del bundle. Puoi così usare impostazioni di Live Update diverse per ambienti diversi, per esempio produzione, QA, sviluppo ecc.
-
-![Impostazioni di Live Update](images/live-update/05-liveupdate-settings-zip.png)
-
-`Zip`
-: Questa opzione indica a Defold di creare un archivio Zip con le risorse escluse. L'archivio viene salvato nella posizione specificata dall'impostazione *Export path* e può essere montato durante l'esecuzione usando un URI `zip:` e `liveupdate.add_mount()`.
-
-`Folder`  
-: Questa opzione indica a Defold di creare una cartella con tutte le risorse escluse. È utile quando devi elaborare ulteriormente i file prima di caricarli o inserirli in un pacchetto. Una cartella di singoli file compilati, disposti nei rispettivi percorsi di risorsa previsti, può essere montata durante l'esecuzione usando un URI `file:`.
-
-## Creare un bundle con Live Update {#bundling-with-live-update}
-
-::: important
-La creazione di una build e la sua esecuzione dall'editor (<kbd>Project ▸ Build</kbd>) non supportano Live Update. Per provare Live Update devi creare un bundle del progetto.
-:::
-
-Creare un bundle con Live Update è semplice. Seleziona <kbd>Project ▸ Bundle ▸ ...</kbd> e poi la piattaforma per cui vuoi creare un bundle dell'applicazione. Si apre la finestra di dialogo per la creazione del bundle:
-
-![Creazione del bundle di un'applicazione con Live Update](images/live-update/bundle-app.png)
-
-Quando pubblica contenuti Live Update, Defold rimuove automaticamente dal `game.dmanifest` incluso nel bundle le voci relative esclusivamente a Live Update, mentre il `liveupdate.game.dmanifest` pubblicato mantiene l'elenco completo delle risorse. Questo riduce le dimensioni del bundle e l'uso della memoria durante l'esecuzione. La precedente impostazione `liveupdate.exclude_entries_from_main_manifest` è stata rimossa; eventuali voci ancora presenti nel progetto vengono ignorate.
-
-Nel flusso di lavoro basato sugli archivi, `collectionproxy.get_resources()` restituisce `{}` finché l'archivio pertinente non viene montato. Dopo il montaggio, restituisce gli hash delle risorse per quel proxy.
-
-Fai clic su *Package* e seleziona una posizione per il bundle dell'applicazione. Ora puoi avviare l'applicazione e verificare che tutto funzioni come previsto.
-
-## Gli archivi .zip {#the-zip-archives}
-
-Un file .zip di Live Update contiene file esclusi dal pacchetto di base del gioco.
-
-Sebbene la pipeline attuale supporti soltanto la creazione di un singolo file .zip, è possibile suddividerlo in file .zip più piccoli. Questo consente download più piccoli per un gioco: pacchetti di livelli, contenuti stagionali ecc. Ogni file .zip contiene anche un file manifest che descrive i metadati di ciascuna risorsa contenuta al suo interno.
-
-## Suddividere gli archivi .zip {#splitting-zip-archives}
-
-Spesso è utile suddividere i contenuti esclusi in diversi archivi più piccoli per controllare più nel dettaglio l'uso delle risorse. Un esempio è la suddivisione di un gioco basato su livelli in più pacchetti di livelli. Un altro è inserire in archivi separati le decorazioni dell'interfaccia a tema per diverse festività, caricando e montando soltanto il tema attivo in quel momento secondo il calendario.
-
-Il grafo delle risorse viene memorizzato in `build/default/game.graph.json` e viene generato automaticamente ogni volta che si crea un bundle del progetto. Il file generato contiene un elenco di tutte le risorse del progetto e delle dipendenze di ciascuna risorsa. Esempio di voce:
-
-```json
-{
-  "path" : "/game/player.goc",
-  "hexDigest" : "caa342ec99794de45b63735b203e83ba60d7e5a1",
-  "children" : [ "/game/ship.spritec", "/game/player.scriptc" ]
-}
-```
-
-Ogni voce ha un `path` che rappresenta il percorso univoco della risorsa all'interno del progetto. Il `hexDigest` rappresenta l'impronta crittografica della risorsa e sarà il nome del file usato nell'archivio .zip di Live Update. Infine, il campo `children` è un elenco delle altre risorse da cui questa dipende. Nell'esempio precedente, `/game/player.goc` dipende da un componente sprite e da un componente script.
-
-Puoi analizzare il file `game.graph.json` e usare queste informazioni per identificare gruppi di voci nel grafo delle risorse e memorizzare le risorse corrispondenti in archivi separati insieme al file manifest originale (il file manifest verrà ridotto durante l'esecuzione in modo da contenere soltanto i file presenti nell'archivio).
+Crea il bundle e avvia l'applicazione per verificare la distribuzione dei pacchetti. Il comando <kbd>Project ▸ Build</kbd> esegue il gioco usando i contenuti della directory di output della build dell'editor.
 
 ## Live Update su Android {#live-update-on-android}
 

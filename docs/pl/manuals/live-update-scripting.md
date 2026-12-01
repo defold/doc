@@ -1,9 +1,13 @@
 ---
 title: Skryptowanie zawartości Live update
-brief: Aby korzystać z zawartości Live update, trzeba pobrać dane i zamontować je w grze. Ta instrukcja wyjaśnia, jak używać funkcji Live update w skryptach.
+brief: Pobieraj i montuj pakiety za pomocą API Live Update przed wczytaniem ich zawartości.
 ---
 
 # Skryptowanie Live update
+
+::: sidenote
+Użyj [manifestów archiwów](/manuals/archive-manifest/), aby utworzyć nazwane pakiety. Opisane tu pobieranie i montowanie działa zarówno z manifestami archiwów, jak i ze starszymi ustawieniami Live Update. Pobierz i zamontuj wszystkie wymagane pakiety przed wczytaniem ich zawartości.
+:::
 
 Podstawowy przepływ montowania używa funkcji `liveupdate.add_mount()`, `liveupdate.remove_mount()` i `liveupdate.get_mounts()`. Pełną listę dostępnych funkcji znajdziesz w [dokumentacji API `liveupdate`](/ref/liveupdate/).
 
@@ -17,7 +21,7 @@ end
 
 Funkcja informuje wyłącznie o metadanych manifestu budowania. Nie oznacza to, że archiwum jest obecnie zamontowane ani że konkretny zasób jest dostępny. Aktywne mounty sprawdzaj za pomocą `liveupdate.get_mounts()`, a hashe zasobów zapisane w manifeście pełnomocnika kolekcji za pomocą [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources).
 
-Zalecany sposób polega na pobraniu i zamontowaniu pełnego archiwum Zip za pomocą URI `zip:`.
+Pobierz i zamontuj całe archiwum ZIP za pomocą identyfikatora URI ze schematem `zip:`. Jeśli zawartość powstała z użyciem [manifestu archiwów](/manuals/archive-manifest/), śledź, które pakiety dostarczają poziom i jego zależności. Zamontuj je wszystkie przed wczytaniem poziomu.
 
 ## Pobieranie mountów
 
@@ -63,7 +67,7 @@ W przepływie opartym na archiwach zwykle z góry decydujesz, którego archiwum 
 
 Po zamontowaniu pakietu wykluczony i niewczytany pełnomocnik można również przekierować do innej skompilowanej kolekcji za pomocą `collectionproxy.set_collection()`. Ograniczenia i kolejność wczytywania opisano w sekcji [Zmienianie kolekcji wykluczonego pełnomocnika](/manuals/collection-proxy/#changing-an-excluded-proxys-collection).
 
-W bundlu zbudowanym z opublikowaną zawartością Live Update główny manifest pomija wykluczone wpisy Live Update, natomiast manifest opublikowanego pakietu je zachowuje. `collectionproxy.get_resources()` odczytuje metadane zależności z manifestu; nie sprawdza, czy dostępny jest każdy wskazany blob danych:
+W starszym trybie opartym na **Exclude** główny manifest dołączony do aplikacji pomija wpisy należące wyłącznie do pakietu zewnętrznego. Funkcja `collectionproxy.get_resources()` odczytuje metadane zależności z manifestu, ale nie sprawdza dostępności danych wszystkich wskazanych zasobów:
 
 * Przed zamontowaniem manifestu pakietu zawierającego wykluczone wpisy proxy funkcja `collectionproxy.get_resources("#proxy")` zwraca pustą tabelę `{}`.
 * Po zamontowaniu odpowiedniego pakietu zwraca niepustą tabelę hashy zasobów dla danego proxy, na przykład:

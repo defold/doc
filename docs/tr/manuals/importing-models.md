@@ -43,6 +43,8 @@ glTF 2.0 varlığınızı bu eklentilerden biriyle dışa aktarın veya optimize
 
 Defold, sıkıştırılmış geometriyi içe aktarma ve derleme sırasında çözer. Ortaya çıkan model, Defold'un normal çalışma zamanı geometri gösterimini kullanır. Bu destek, çalışan motorda Draco veya Meshopt sıkıştırmasını etkinleştirmez; daha küçük bir kaynak dosyası daha küçük bir oyun paketi garanti etmez.
 
+Bir glTF temel öğesi saydam kaplama (clearcoat) normal haritası içeriyor ancak temel normal haritası veya önceden tanımlanmış teğetler içermiyorsa Defold, saydam kaplama normal haritasının UV kümesinden teğetler üretir. Saydam kaplama etkisini çizmek için [özel bir PBR gölgelendiricisi](/manuals/physically-based-rendering/) gerekir.
+
 ### İçe aktarılan sahneye göz atma {#browsing-the-imported-scene}
 
 Örgülerine, oluşturulan materyallerine ve gömülü görüntülerine göz atmak için *Assets* panelinde bir *.gltf* veya *.glb* dosyasını genişletin. Sahneyi açmak, tanımlı materyalleri ve dokularıyla önizlemesini gösterir. Önizleme için tek bir örgüyü de açabilirsiniz.

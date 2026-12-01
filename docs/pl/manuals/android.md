@@ -88,7 +88,7 @@ Do obliczania szacunkowego rozmiaru służy [bundletool](https://developer.andro
 
 ### Instalowanie pakietu aplikacji Android
 
-#### Instalowanie APK
+#### Instalowanie APK {#installing-an-apk}
 
 Plik *`.apk`* można skopiować na urządzenie za pomocą narzędzia `adb` albo przesłać do Google Play przez [konsolę deweloperską Google Play](https://play.google.com/apps/publish/).
 
@@ -112,6 +112,10 @@ Aby ta funkcja działała, musisz mieć zainstalowany *ADB* oraz włączone *USB
 #### Instalowanie AAB
 
 Plik *.aab* można przesłać do Google Play przez [konsolę deweloperską Google Play](https://play.google.com/apps/publish/). Można też wygenerować plik *`.apk`* z pliku *.aab*, aby zainstalować go lokalnie za pomocą [Android bundletool](https://developer.android.com/studio/command-line/bundletool).
+
+## Ślady wydajności systemu {#system-performance-traces}
+
+W kompilacji debugowej na Androida możesz [zarejestrować ślad systemowy Perfetto](/manuals/profiling/#android-perfetto-system-traces), aby przeanalizować przydział czasu CPU, zdarzenia graficzne i dostępne dane GPU.
 
 ## Wycięcia ekranu {#display-cutouts}
 
@@ -157,7 +161,7 @@ Włącz **Generate debug symbols** w oknie tworzenia pakietu Android lub przeka�
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

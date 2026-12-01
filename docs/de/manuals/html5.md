@@ -118,6 +118,8 @@ Wenn *High Dpi* deaktiviert ist, bleibt das Verhältnis unabhängig von den Gren
 
 ## Downloads überprüfen {#download-verification}
 
+Der Loader verwendet eine lokal gespeicherte Archivdatei nur dann erneut, wenn ihre SHA-1-Prüfsumme mit dem Hash aus dem Bundle übereinstimmt. Enthält das Bundle keinen Hash für diese Datei, lädt der Loader sie erneut herunter.
+
 Der HTML5-Loader prüft standardmäßig die Größen heruntergeladener Engine- und Archivdateien. Bei fehlgeschlagenen Prüfungen werden Downloads erneut versucht, bevor der Loader einen Fehler meldet:
 
 * Bei Netzwerkfehlern, HTTP-Fehlerstatuscodes und Größenabweichungen beim Download der JavaScript- oder WebAssembly-Datei der Engine gilt die in `html5.retry_count` festgelegte Obergrenze für erneute Versuche.

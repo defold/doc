@@ -81,7 +81,7 @@ $ adb shell "run-as com.defold.example sh -c 'cat /data/data/com.defold.example/
 * iOS - `build/arm64-ios` 中的 `dmengine.dSYM.zip` 文件夹包含 iOS 构建的调试符号。
 * macOS - `build/x86_64-macos` 中的 `dmengine.dSYM.zip` 文件夹包含 macOS 构建的调试符号。
 * Android - `projecttitle.apk.symbols/lib/` 捆绑输出文件夹包含目标架构的调试符号。
-* Linux - 可执行文件包含调试符号。
+* Linux - 带有符号且未经剥离的可执行文件保存在应用目录旁，文件名为 `<title>.x86_64.debug` 或 `<title>.arm64.debug`。请保留该文件以便解析调试符号。应用目录内的可执行文件已剥离符号。
 * Windows - `build/x86_64-win32` 中的 `dmengine.pdb` 文件包含 Windows 构建的调试符号。
 * HTML5 - HTML5 bundle 旁的 `<project_name>_symbols` 目录包含 `<project_name>_wasm.js.symbols`；选择 `wasm_pthread-web` 架构时，还包含 `<project_name>_pthread_wasm.js.symbols`。
 

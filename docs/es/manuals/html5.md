@@ -118,6 +118,8 @@ Con *High Dpi* desactivado, la relación permanece en `1`, independientemente de
 
 ## Verificación de descargas {#download-verification}
 
+El cargador reutiliza un archivo de datos guardado localmente solo si su SHA-1 coincide con el hash del bundle. Si el bundle no contiene un hash para ese archivo, el cargador vuelve a descargarlo.
+
 El cargador HTML5 comprueba de forma predeterminada los tamaños de los archivos del motor y del archivo del juego descargados. Las comprobaciones fallidas hacen que se reintenten las descargas antes de que el cargador informe de un error:
 
 * Los errores de red, los estados HTTP fallidos y los tamaños incorrectos en la descarga de JavaScript o WebAssembly del motor usan el límite de reintentos de `html5.retry_count`.

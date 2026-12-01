@@ -1,9 +1,13 @@
 ---
-title: Zawartość Live update w Defold
-brief: Funkcja Live update pozwala środowisku uruchomieniowemu pobierać i przechowywać zasoby, które zostały celowo pominięte w paczce aplikacji podczas budowania. Ta instrukcja wyjaśnia, jak to działa.
+title: Ustawienia Live Update (przestarzałe)
+brief: Do pakowania używaj manifestów archiwów. Ta instrukcja opisuje starsze ustawienia Live Update i wspólne zasady korzystania z pakietów podczas działania gry.
 ---
 
 # Live update
+
+::: important
+**Funkcja przestarzała.** Opisana poniżej metoda pakowania z użyciem `liveupdate.settings` jest przestarzała. W nowych projektach używaj [manifestów archiwów](/manuals/archive-manifest/). API Live Update używane podczas działania gry jest nadal obsługiwane i pozwala montować zawartość przygotowaną obiema metodami.
+:::
 
 Podczas pakowania gry Defold umieszcza wszystkie zasoby gry w końcowej paczce właściwej dla danej platformy. W większości przypadków jest to korzystne, ponieważ działający silnik ma natychmiastowy dostęp do wszystkich zasobów i może szybko wczytywać je z pamięci masowej. Czasem jednak warto odłożyć wczytywanie części zasobów na później. Na przykład gdy:
 
@@ -13,81 +17,19 @@ Podczas pakowania gry Defold umieszcza wszystkie zasoby gry w końcowej paczce w
 
 Funkcja Live update rozszerza koncepcję Collection proxy (pełnomocnika kolekcji) o mechanizm, który pozwala środowisku uruchomieniowemu pobierać i przechowywać w paczce aplikacji zasoby celowo pominięte podczas budowania.
 
-Pozwala to podzielić zawartość na wiele archiwów:
+## Manifesty archiwów {#archive-manifests}
 
-* _Archiwum bazowe_
-* Wspólne pliki poziomów
-* Pakiet poziomu 1
-* Pakiet poziomu 2
-* ...
+[Instrukcja manifestów archiwów](/manuals/archive-manifest/) opisuje pakiety, wybór plików, reguły Add i Remove, kompresję i oddzielny zapis pakietów. Na końcu znajdziesz ilustrowany przykład tworzenia pakietu odcinków. Obie metody pakowania korzystają z tego samego [API do pobierania i montowania pakietów w czasie działania gry](/manuals/live-update-scripting/).
 
-## Przygotowanie zawartości do Live update
+## Starsze ustawienia Live Update {#legacy-live-update-settings}
 
-Załóżmy, że tworzymy grę zawierającą duże obrazy w wysokiej rozdzielczości. Gra przechowuje te obrazy w kolekcjach z obiektem gry i sprite'em korzystającym z obrazu:
+Projekty mogą nadal używać starszego pliku `liveupdate.settings` i właściwości **Exclude** pełnomocników kolekcji. Ta metoda jest przestarzała. Wybierz plik ustawień w polu **Live Update → Settings** w *game.project*. Wyczyść to pole przed wybraniem manifestu archiwów.
 
-![Kolekcja Mona Lisa](images/live-update/mona-lisa.png)
+1. Zaznacz **Exclude** w pełnomocnikach kolekcji, których zawartość chcesz opublikować osobno. Zasoby potrzebne także w Base pozostaną w aplikacji.
+2. Otwórz <kbd>Project ▸ Live Update Settings...</kbd> i wybierz **Zip** (domyślnie) lub **Folder**. Skonfiguruj ścieżkę eksportu w pliku ustawień.
+3. Włącz **Publish Live Update content** w oknie pakowania. Wyeksportujesz w ten sposób jeden pakiet zewnętrzny, który można też wybrać w narzędziu Bob za pomocą `--package liveupdate`. Publikowany starszy manifest `liveupdate.game.dmanifest` zachowuje listę zasobów potrzebnych do dystrybucji. Manifest aplikacji pomija wpisy należące wyłącznie do pakietu zewnętrznego.
 
-Aby silnik wczytywał taką kolekcję dynamicznie, wystarczy dodać komponent Collection proxy i wskazać w nim *`monalisa.collection`*. Gra może wtedy zdecydować, kiedy wczytać zawartość kolekcji z pamięci masowej do pamięci operacyjnej, wysyłając do Collection proxy wiadomość `load`. My jednak chcemy pójść dalej i samodzielnie kontrolować wczytywanie zasobów zawartych w kolekcji.
-
-Robi się to po prostu przez zaznaczenie pola wyboru *Exclude* we właściwościach Collection proxy, co informuje Defold, aby podczas tworzenia paczki aplikacji pominął całą zawartość *`monalisa.collection`*.
-
-::: important
-Żadne zasoby, do których odwołuje się bazowa paczka gry, nie zostaną wykluczone.
-:::
-
-![Wykluczony Collection proxy](images/live-update/proxy-excluded.png)
-
-## Ustawienia Live update
-
-Gdy Defold tworzy paczkę aplikacji, musi gdzieś zapisać wykluczone zasoby. Lokalizację tych zasobów określają ustawienia projektu Live update. Znajdziesz je pod <kbd>Project ▸ Live update Settings...</kbd>. Jeśli plik ustawień jeszcze nie istnieje, zostanie utworzony. W pliku *game.project* wybierasz, którego pliku ustawień Live update użyć podczas pakowania. Umożliwia to stosowanie różnych ustawień Live update dla różnych środowisk, na przykład produkcyjnego, QA lub deweloperskiego.
-
-![Ustawienia Live update](images/live-update/05-liveupdate-settings-zip.png)
-
-`Zip`
-: Ta opcja każe Defold utworzyć archiwum Zip zawierające wszystkie wykluczone zasoby. Archiwum zostanie zapisane w lokalizacji wskazanej w *Export path* i można je zamontować w czasie działania za pomocą URI `zip:` oraz `liveupdate.add_mount()`.
-
-`Folder`
-: Ta opcja każe Defold utworzyć folder zawierający wszystkie wykluczone zasoby. Jest przydatny do przetwarzania plików przed wysłaniem lub pakowaniem. Folder pojedynczych skompilowanych plików ułożonych w oczekiwanych ścieżkach zasobów można zamontować w czasie działania za pomocą URI `file:`.
-
-## Pakowanie z Live update
-
-::: important
-Budowanie i uruchamianie projektu z poziomu edytora (<kbd>Project ▸ Build</kbd>) nie obsługuje Live Update. Aby przetestować Live Update, musisz spakować projekt.
-:::
-
-Aby spakować projekt z Live update, wybierz <kbd>Project ▸ Bundle ▸ ...</kbd>, a następnie platformę, dla której chcesz utworzyć paczkę aplikacji. Otworzy się okno pakowania:
-
-![Pakowanie aplikacji Live](images/live-update/bundle-app.png)
-
-Podczas publikowania zawartości Live Update Defold automatycznie usuwa wpisy używane wyłącznie przez Live Update z dołączonego do bundla pliku `game.dmanifest`, natomiast opublikowany `liveupdate.game.dmanifest` zachowuje pełną listę zasobów. Zmniejsza to rozmiar bundla i zużycie pamięci w czasie działania. Dawne ustawienie `liveupdate.exclude_entries_from_main_manifest` zostało usunięte; pozostawiony w projekcie wpis jest ignorowany.
-
-W przepływie opartym na archiwach `collectionproxy.get_resources()` zwraca `{}`, dopóki odpowiednie archiwum nie zostanie zamontowane. Po zamontowaniu zwraca hashe zasobów dla danego proxy.
-
-Kliknij *Package* i wybierz lokalizację dla paczki aplikacji. Teraz możesz uruchomić aplikację i sprawdzić, czy wszystko działa zgodnie z oczekiwaniami.
-
-## Archiwa .zip
-
-Plik .zip Live update zawiera pliki, które zostały wykluczone z bazowej paczki gry.
-
-Obecny pipeline obsługuje tworzenie tylko jednego pliku .zip, ale w praktyce można podzielić ten plik na mniejsze pliki .zip. Umożliwia to mniejsze pobieranie dla gry: pakiety poziomów, zawartość sezonowa itp. Każdy plik .zip zawiera również manifest opisujący metadane każdego zasobu znajdującego się w tym pliku .zip.
-
-## Dzielenie archiwów .zip
-
-Często warto podzielić wykluczoną zawartość na kilka mniejszych archiwów, aby uzyskać dokładniejszą kontrolę nad użyciem zasobów. Jednym z przykładów jest podział gry opartej na poziomach na kilka pakietów poziomów. Innym jest umieszczenie różnych świątecznych dekoracji UI w osobnych archiwach i wczytywanie oraz montowanie tylko tego motywu, który jest aktualnie aktywny w kalendarzu.
-
-Graf zasobów jest przechowywany w `build/default/game.graph.json` i jest generowany automatycznie przy każdym pakowaniu projektu. Wygenerowany plik zawiera listę wszystkich zasobów w projekcie oraz zależności każdego zasobu. Przykładowy wpis:
-
-```json
-{
-  "path" : "/game/player.goc",
-  "hexDigest" : "caa342ec99794de45b63735b203e83ba60d7e5a1",
-  "children" : [ "/game/ship.spritec", "/game/player.scriptc" ]
-}
-```
-
-Każdy wpis ma pole `path`, które reprezentuje unikalną ścieżkę zasobu w projekcie. Pole `hexDigest` reprezentuje kryptograficzny odcisk zasobu i będzie jednocześnie nazwą pliku używaną w archiwum .zip Live update. Pole `children` zawiera listę innych zależności, od których zależy ten zasób. W powyższym przykładzie `/game/player.goc` zależy od komponentu sprite i komponentu script.
-
-Możesz sparsować plik `game.graph.json` i użyć tych informacji do identyfikacji grup wpisów w grafie zasobów oraz zapisać odpowiadające im zasoby w osobnych archiwach razem z oryginalnym plikiem manifestu. Manifest zostanie później przycięty w runtime tak, aby zawierał tylko pliki znajdujące się w archiwum.
+Aby przetestować dostarczanie pakietów, spakuj i uruchom aplikację. Polecenie <kbd>Project ▸ Build</kbd> uruchamia zawartość gry z katalogu wynikowego budowania edytora.
 
 ## Live Update na Androidzie
 

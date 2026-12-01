@@ -272,6 +272,20 @@ uniform PbrMaterial
 
 Kullanılmayan özellik üyelerini bloktan çıkarın. Blok veya bir özelliğin tanınan alanları yoksa ilgili veriler sağlanmaz. Doku varlığı bayrakları, kaynak materyalin doku başvurularını açıklar; özel bir materyalin, örneklediği haritalar için yine de eşleşen örnekleyici bildirimlerine ve doku eşlemelerine ihtiyacı vardır.
 
+### Uniform arabellekleri ve özel yerleşimler {#uniform-buffers-and-custom-layouts}
+
+Defold 1.14.2'den itibaren uyumlu `PbrMaterial` blokları, destekleyen grafik arka uçlarında kalıcı uniform arabelleklerini (uniform buffer) kullanır. Böylece içe aktarılan materyal değerleri GPU'ya bir kez gönderilip çizim çağrılarında yeniden kullanılabilir. Yerleşik PBR yerleşimi ve yukarıda gösterilen eksiksiz özellik bildirimleri bu yöntem için tasarlanmıştır.
+
+Özel bir gölgelendiricide iyileştirilmiş yerleşimi korumak için ilk sırada dört ortak `vec4` alanını yukarıdaki sırayla belirtin. Dahil ettiğiniz her özellik yapısında tanınan üye adlarını, türlerini ve sırasını koruyun. Eşleşen blok üyesi adını kullanın, örneğin `pbrMetallicRoughness`. Kullanılmayan özellik yapıları tamamen atlanabilir. Ek özel denetimleri ayrı bir uniform bloğuna koyun.
+
+Bu yerleşimle eşleşmeyen özel PBR yerleşimleri, tanınan değerleri adlandırılmış sabitler aracılığıyla almaya devam eder. Grafik arka ucu uniform arabelleklerini desteklemediğinde motor yine bu yöntemi kullanır. Mevcut özel gölgelendiricilerin uyumluluğunu korumak için yerleşimlerini değiştirmeniz gerekmez.
+
+Çalışırken yeniden yükleme sırasında bir PBR bloğunun yerleşimini değiştirirseniz materyali gölgelendiricileriyle birlikte yeniden derleyip yükleyin. Yerleşim uyumsuzken yalnızca gölgelendiriciyi yeniden yüklemek, motorun çizimi atlamasına ve günlüğe materyalin yeniden derlenmesi gerektiğini yazmasına neden olabilir.
+
+### Çizimleri gruplama {#batching}
+
+Tek bir Defold `.material` kaynağının paylaşılması, modellerin aynı grupta çizileceğini garanti etmez. Örgüler aynı gölgelendiriciyi kullansa bile içe aktarılan glTF materyal değerlerinin veya materyal indislerinin farklı olması grupları ayırabilir. Her çizim çağrısı içe aktarılan tek bir PBR materyali kullanır. Dokuların ve sabitlerin eşleşmesi dahil [modelleri örneklemenin diğer gereksinimleri](/manuals/material/#instancing) geçerliliğini korur.
+
 ### Sabitler {#constants}
 
 Özellik alanları `pbrMetallicRoughness.baseColorFactor`, ortak alanlar ise `pbrEmissiveFactorAndStrength` gibi adlar kullanır. Motor bu sabitleri içe aktarılan materyalden veya modelde materyal verisi yoksa varsayılan materyalden doldurur. `.material` kaynağında varsayılanlar ayarlamak, içe aktarılan değerleri geçersiz kılmaz.

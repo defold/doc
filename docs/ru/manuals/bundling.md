@@ -19,11 +19,7 @@ brief: В этом руководстве рассказывается, как �
 
 ### Отчеты о сборке {#build-reports}
 
-При сборке вашей игры есть возможность создать отчет о сборке. Это очень полезно, чтобы получить представление о размере всех ассетов, входящих в бандл. Просто установите флажок *Generate build report* при сборке игры.
-
-![build report](images/profiling/build_report.png)
-
-Чтобы узнать больше об отчетах о сборке, обратитесь к [Руководству по профилированию](/manuals/profiling/#build-reports).
+Включите **Generate bundle report** в диалоге создания бандла, чтобы посмотреть состав и размеры ресурсов Base и экспортированных [пакетов Live Update](/manuals/live-update/). См. [отчёты о сборке и создании бандла](/manuals/profiling/#build-reports).
 
 ### Android
 
@@ -73,8 +69,8 @@ brief: В этом руководстве рассказывается, как �
 Используя настройку [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources), вы можете указать ассеты, которые должны быть помещены в бандл как есть.
 Этим можно управлять для каждой платформы отдельно.
 
-Игровые ассеты находятся в файле `game.arcd`, и каждый из них сжимается с использованием LZ4-сжатия.
-Используя настройку [custom_resources](https://defold.com/manuals/project-settings/#custom-resources), вы можете указать ассеты, которые должны быть помещены (с сжатием) в `game.arcd`.
+В архиве Base игровые ресурсы хранятся в `game.arcd`. Сжатие файлов задаётся в [манифесте архивов](/manuals/archive-manifest/#container-and-file-compression) или прежней настройкой [Compress Archive](/manuals/project-settings/#compress-archive).
+Добавляйте необработанные файлы в архив с помощью настройки [Custom Resources](/manuals/project-settings/#custom-resources).
 Эти ассеты можно загрузить с помощью функции [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource).
 
 ## Релиз или Отладка {#release-vs-debug}

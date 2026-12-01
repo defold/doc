@@ -84,6 +84,8 @@ Opzioni numerate da sinistra a destra:
 6. **Perspective camera** - Passa tra proiezione prospettica e ortografica in 3D. Il menu apre le impostazioni della telecamera.
 7. **Visibility filters** - Mostra o nasconde tipi di componenti e guide nella vista della scena.
 
+Passa il puntatore su un pulsante della barra degli strumenti per visualizzare la scorciatoia da tastiera, anche se è stata personalizzata.
+
 ## Selezionare e manipolare gli oggetti {#manipulating-objects}
 
 ### Selezionare gli oggetti {#selecting-objects}
@@ -156,6 +158,8 @@ Le impostazioni comprendono:
   Imposta la distanza tra le linee della griglia lungo ciascun asse. Utilizza valori più piccoli per posizionare con precisione gli oggetti piccoli, oppure valori più grandi per una visione d'insieme più ampia.
 - **Active plane (X/Y/Z)**
   Seleziona il piano su cui viene disegnata la griglia. Quando lavori in 2D, in genere è **Z** (il piano X-Y predefinito). In 3D, si usa spesso **Y** per rappresentare un terreno o un pavimento.
+- **Align Plane to View**
+  Aggiorna il piano della griglia quando fai clic su un asse del [gizmo degli assi](#axis-gizmo) 3D. Disabilita l'opzione per mantenere il piano selezionato quando cambi vista.
 - **Grid color**
   Imposta il colore delle linee della griglia. Utile per ottenere contrasto con i diversi sfondi della scena.
 - **Grid opacity**

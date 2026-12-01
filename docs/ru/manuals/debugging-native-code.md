@@ -81,7 +81,7 @@ $ adb shell "run-as com.defold.example sh -c 'cat /data/data/com.defold.example/
 * iOS — папка `dmengine.dSYM.zip` в `build/arm64-ios` содержит символы отладки для сборок iOS.
 * macOS — папка `dmengine.dSYM.zip` в `build/x86_64-macos` содержит символы отладки для сборок macOS.
 * Android — папка `projecttitle.apk.symbols/lib/` в выходном архиве сборки содержит символы отладки для целевых архитектур.
-* Linux — исполняемый файл содержит символы отладки.
+* Linux — исполняемый файл с отладочными символами сохраняется рядом с каталогом приложения под именем `<title>.x86_64.debug` или `<title>.arm64.debug`. Сохраните этот файл для восстановления имён символов по адресам. В исполняемом файле внутри каталога приложения отладочные символы удалены.
 * Windows — файл `dmengine.pdb` в `build/x86_64-win32` содержит символы отладки для сборок Windows.
 * HTML5 — каталог `<project_name>_symbols` рядом с HTML5-бандлом содержит `<project_name>_wasm.js.symbols`, а если выбрана архитектура `wasm_pthread-web`, также `<project_name>_pthread_wasm.js.symbols`.
 

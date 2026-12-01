@@ -19,11 +19,7 @@ Project メニューの Bundle オプションからアプリケーションバ�
 
 ### ビルドレポート {#build-reports}
 
-ゲームのバンドル作成時には、ビルドレポート（build report）を作成するオプションがあります。これは、ゲームのバンドルに含まれるすべてのアセット（asset）のサイズを把握するのにとても役立ちます。ゲームのバンドル作成時に *Generate build report* チェックボックスをオンにするだけです。
-
-![ビルドレポート](images/profiling/build_report.png)
-
-ビルドレポートの詳細については、[プロファイリングのマニュアル](/manuals/profiling/#build-reports) を参照してください。
+バンドルダイアログで **Generate bundle report** を有効にすると、Base および出力した [Live Update パッケージ](/manuals/live-update/)のリソースとサイズを確認できます。[ビルドレポートとバンドルレポート](/manuals/profiling/#build-reports)を参照してください。
 
 ### Android
 
@@ -73,8 +69,8 @@ Defold のバンドル作成処理では、実行ファイルに加えて、そ�
 [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) 設定を使って、バンドル内にそのまま配置するアセットを指定できます。
 これはプラットフォームごとに設定できます。
 
-ゲームのアセットは `game.arcd` ファイル内に格納され、LZ4 圧縮で個別に圧縮されます。
-[custom_resources](https://defold.com/manuals/project-settings/#custom-resources) 設定を使って、`game.arcd` 内に圧縮して配置するアセットを指定できます。
+Base アーカイブはゲームアセットを `game.arcd` に格納します。ファイル圧縮は[アーカイブマニフェスト](/manuals/archive-manifest/#container-and-file-compression)または従来の [Compress Archive 設定](/manuals/project-settings/#compress-archive)で制御します。
+未加工のファイルをアーカイブに含めるには、[Custom Resources 設定](/manuals/project-settings/#custom-resources)を使います。
 これらのアセットには、[`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource) 関数でアクセスできます。
 
 ## リリースとデバッグの違い {#release-vs-debug}

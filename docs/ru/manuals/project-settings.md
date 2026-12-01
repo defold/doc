@@ -91,7 +91,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 Минимальный уровень логирования. Будут отображаться только логи с этим уровнем или выше.
 
 #### Compress Archive
-Включает сжатие архивов при упаковке в бандл. Стоит отметить, что в настоящее время это относится ко всем платформам, кроме Android, где apk содержит все данные в уже сжатом виде.
+Включает сжатие архива при использовании прежнего способа упаковки. В проектах с [манифестом архивов](/manuals/archive-manifest/) сжатие файлов задаётся для Base и каждого именованного пакета отдельно.
 
 #### Dependencies
 Список URL на *Library URL* проекта. За подробностями обращайтесь к [руководству по библиотекам](/manuals/libraries/).
@@ -126,6 +126,13 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 
 #### Render
 Файл настройки рендера, определяющий пайплайн рендеринга. По умолчанию: `/builtins/render/default.render`.
+
+---
+
+### Archive
+
+#### Manifest {#archive-manifest}
+`archive.manifest` задаёт ресурс `.archivemanifest`, содержащий правила пакетов, наборы настроек сжатия и каталог для записи внешних пакетов. О настройке и создании бандла см. в [руководстве по манифестам архивов](/manuals/archive-manifest/). Перед назначением манифеста очистите `liveupdate.settings`, если это поле было задано явно.
 
 ---
 
@@ -605,6 +612,9 @@ GUI-скрипт может переопределить режим для св�
 
 ### iOS
 
+#### Use High Refresh Rate
+`ios.use_high_refresh_rate` позволяет игре запрашивать частоту обновления выше 60 Гц на поддерживаемых дисплеях. По умолчанию параметр выключен. Движок запрашивает частоту из [Display → Update Frequency](#update-frequency), а при значении `0` — максимальную частоту дисплея. См. [Высокая частота обновления экрана на iOS](/manuals/ios/#high-refresh-rates).
+
 #### Home Indicator Mode
 `ios.home_indicator_mode` управляет системными жестами у краёв экрана и запросом автоматического скрытия Home Indicator.
 
@@ -827,10 +837,10 @@ HTML-шаблон, используемый при сборке. По умолч
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` включает систему Live update во время выполнения. По умолчанию включено. Об исключении, загрузке и подключении ресурсов см. в [руководстве по Live update](/manuals/live-update/).
+`liveupdate.enabled` включает систему Live Update во время выполнения. По умолчанию включено. Для упаковки контента используйте [манифесты архивов](/manuals/archive-manifest/), а для его скачивания и монтирования — [скрипты Live Update](/manuals/live-update-scripting/).
 
 #### Settings
-Ресурс настроек Liveupdate, используемый при сборке.
+Устарело. Параметр `liveupdate.settings` задаёт файл настроек прежнего формата для контента, выбранного с помощью свойства **Exclude** у прокси-коллекций. Для настройки пакетов используйте [Archive → Manifest](#archive-manifest). Если задать и `liveupdate.settings`, и `archive.manifest` явно, возникнет ошибка.
 
 ---
 

@@ -200,6 +200,8 @@ custom_resources = /fonts/NotoColorEmoji-Regular.ttf
 Додайте згенеровані файли *`.fnt`* і *`.png`* до проєкту Defold. Ці файли мають бути в одній папці. Створіть новий файл шрифту й укажіть файл *`.fnt`* у властивості *Font*. Defold використовує надане растрове зображення й читає його розмір із файлу `.fnt`. Для джерел BMFont *Mode* і *Glyph Generation* не показуються.
 
 ::: sidenote
+За ввімкненого параметра **Match char height** Defold приймає від’ємний розмір, записаний AngelCode BMFont.
+
 Щоб створити BMFont, скористайтеся інструментом, який може генерувати відповідні файли. Є кілька варіантів:
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/) — інструмент від AngelCode, доступний лише для Windows.

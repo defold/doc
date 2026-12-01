@@ -81,7 +81,10 @@ Tieni presente che il materiale predefinito ha il rendering dell'ombra disattiva
 : La modalità di fusione da usare per il rendering dell'etichetta.
 
 *Line Break*
-: L'allineamento del testo segue l'impostazione del punto di ancoraggio e l'attivazione di questa proprietà permette al testo di disporsi su più righe. La larghezza del componente determina dove il testo va a capo. Tieni presente che il testo deve contenere uno spazio perché possa andare a capo.
+: Se abiliti questa opzione, Defold manda a capo il testo quando supera lo spazio disponibile. Per impostazione predefinita usa la larghezza della proprietà *Size*, oppure la lunghezza dell'arco se disponi il testo su [un arco o una curva](#text-on-an-arc-or-curve).
+
+*Arc Radius* e *Arc Angle*
+: Usa queste proprietà per disporre il testo lungo un arco di circonferenza. Se imposti Arc Angle su `0`, Defold dispone il testo in un normale riquadro di testo rettilineo.
 
 *Font*
 : La risorsa font da usare per questa etichetta.
@@ -106,6 +109,29 @@ Impostando la proprietà *Pivot* puoi cambiare la modalità di allineamento del 
 : Se il punto di ancoraggio è impostato su una delle modalità `East`, il testo è allineato a destra.
 
 ![Allineamento del testo](images/label/align.png)
+
+## Testo su un arco o una curva {#text-on-an-arc-or-curve}
+
+Puoi disporre il testo lungo una circonferenza o una curva di Bézier 3D definita tramite script usando le etichette e i [nodi di testo GUI](/manuals/gui-text/#text-on-an-arc-or-curve). Anche per il testo curvo Defold può applicare la composizione dei glifi, la formattazione rich text e le interruzioni di riga.
+
+Per una circonferenza, imposta **Arc Radius** e **Arc Angle** nell'editor oppure usa le proprietà `arc_radius` e `arc_angle` a runtime. L'origine dell'etichetta è il centro del cerchio e il raggio con segno posiziona la prima linea di base in unità locali. L'angolo è espresso in gradi, da `0` (layout ordinario) a `360` (cerchio completo). Se **Line Break** è attivo, la lunghezza dell'arco determina dove il testo va a capo. L'arco attivo ha la precedenza su **Size**.
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+Per un percorso personalizzato, passa almeno due nodi in ordine a [`label.set_curve()`](/ref/label/#label.set_curve). Ogni nodo ha una `position` locale. I vettori facoltativi `in_handle` e `out_handle` sono spostamenti relativi al nodo. Il vettore `up` del primo nodo imposta l'orientamento iniziale del testo. I nodi possono specificare anche `roll_degrees` e un fattore di scala uniforme `scale`.
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+Una curva ha la precedenza sull'arco e su **Size**. Se **Line Break** è abilitato, la lunghezza del percorso determina il ritorno a capo. Ogni riga segue la stessa curva con uno spostamento della linea di base proprio. Il testo che supera l'estremità aperta prosegue lungo la tangente in quel punto. Passa `{ closed = true }` come terzo argomento per chiudere la curva. Usa `label.set_curve("#label", nil)` per tornare al layout ad arco o al riquadro di testo.
 
 ## Modifiche a runtime {#runtime-manipulation}
 

@@ -15,7 +15,7 @@ brief: 이 매뉴얼은 Defold에서 3D 모델 애니메이션을 사용하는 �
 
 ## 애니메이션 재생하기
 
-모델은 [`model.play_anim()`](/ref/model#model.play_anim) 함수로 애니메이션됩니다:
+모델 애니메이션은 [`model.play_anim()`](/ref/model#model.play_anim) 함수로 재생합니다. 레이어 옵션을 생략하면 기본 레이어에서 재생됩니다.
 
 ```lua
 function init(self)
@@ -42,7 +42,7 @@ function init(self)
 end
 ```
 
-Morph target 데이터는 단독으로 사용할 수도 있고 스켈레탈 애니메이션과 함께 사용할 수도 있지만, 모델 컴포넌트는 한 번에 하나의 모델 애니메이션만 재생할 수 있습니다. 즉 `model.play_anim()`을 사용해 하나의 스켈레탈 애니메이션과 별도의 morph target 애니메이션 하나를 동시에 재생할 수는 없습니다. 모델에 애니메이션 데이터는 있지만 스켈레톤이 없다면 morph target 애니메이션 데이터만 사용됩니다.
+모프 타겟 데이터는 단독으로 사용하거나 골격 애니메이션과 함께 사용할 수 있습니다. 모프 가중치 애니메이션은 기본 레이어에서 재생됩니다. [추가 애니메이션 레이어](#playing-multiple-animations)는 골격에만 영향을 주고 모프 가중치 트랙을 무시하므로, 별도의 모프 타겟 클립을 추가 레이어에서 재생할 수는 없습니다. 기본 레이어에서 모프 타겟 클립을 재생하면서 추가 레이어에서 골격 클립을 재생할 수 있습니다. 모델에 애니메이션 데이터만 있고 골격이 없으면 모프 타겟 애니메이션 데이터만 사용하며 추가 레이어를 사용할 수 없습니다.
 
 그래도 스크립트에서 `model.set_blend_weights()`로 morph target weight를 설정하는 방식처럼, 다른 소스에서 오는 morph target 변경과 스켈레탈 애니메이션 재생을 결합할 수 있습니다.
 
@@ -195,9 +195,117 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
+## 여러 애니메이션 동시 재생 {#playing-multiple-animations}
+
+애니메이션 레이어를 사용하면 모델 하나에서 여러 골격 애니메이션을 동시에 재생할 수 있습니다. 예를 들어 기본 레이어에서 캐릭터가 달리는 동안 상체 레이어에서는 손을 흔들 수 있습니다. 각 레이어는 자체 애니메이션, 커서, 재생 속도, 완료 콜백을 가집니다.
+
+[`model.animation_layer()`](/ref/model#model.animation_layer)로 레이어를 정의한 뒤 반환된 숫자 핸들을 `model.play_anim()`의 `layer` 옵션에 전달합니다. 레이어를 정의하는 것만으로는 재생이 시작되거나 모델에 연결되지 않습니다.
+
+다음 예제에서는 모델의 애니메이션 세트에 `run`과 `wave`가 있고 골격에는 `spine`이라는 본이 있다고 가정합니다. 각 이름을 사용하는 에셋에 맞게 바꾸세요.
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### 레이어 정의와 본 마스크 {#layer-definitions-and-bone-masks}
+
+레이어 이름은 문자열이나 해시를 사용할 수 있습니다. `model.animation_layer()`에 전달하는 옵션으로 레이어가 포즈에 영향을 주는 방식을 정합니다.
+
+| 옵션 | 설명 |
+|---|---|
+| `order` | 양의 정수로 반드시 지정합니다. 기본 레이어를 먼저 평가하고, 추가 레이어는 값이 작은 것부터 평가합니다. |
+| `weight` | 영향력을 나타내는 `0`부터 `1`까지의 값으로, 기본값은 `1`입니다. 가중치가 `0`이면 포즈는 바뀌지 않지만 재생과 완료 처리는 그대로 진행됩니다. |
+| `bones` | 본 이름을 문자열 또는 해시로 담은 선택적 배열입니다. 나열한 각 본과 그 하위의 모든 본이 포함됩니다. 생략하거나 빈 배열을 지정하면 모든 본에 영향을 줍니다. |
+
+한 모델에 연결한 레이어들은 이름과 순서 값이 각각 고유해야 합니다. 본 이름은 해당 모델의 골격에 존재해야 합니다. 같은 핸들로 새 애니메이션을 재생하면 그 레이어에서 재생 중인 애니메이션을 교체합니다. 이름 또는 순서가 겹치는 다른 정의를 만들어 같은 모델에서 재생하려 하면 오류가 발생합니다.
+
+본 마스크는 각 본의 로컬 트랜스폼을 선택합니다. 선택한 본은 부모 본의 움직임을 상속하며, 부모가 다른 레이어에서 애니메이션되는 경우에도 마찬가지입니다. 마스크 안에서 레이어 애니메이션에 없는 채널은 골격의 기본 포즈 트랜스폼을 사용합니다.
+
+레이어는 하위 레이어들이 계산한 결과 위에 자신의 포즈를 블렌딩합니다. 가중치가 `1`이면 선택한 본을 완전히 덮어쓰고, 더 작은 가중치를 사용하면 하위 레이어 포즈와 현재 레이어 포즈 사이를 보간합니다. 가중치는 레이어 간에 정규화되지 않으며 각 레이어의 애니메이션 오프셋을 합산하지도 않습니다. 마스크가 겹치면 나중에 평가되는 레이어가 앞선 레이어의 결과를 덮어쓸 수 있습니다.
+
+생성한 레이어 정의는 변경할 수 없습니다. 나중에 옵션 테이블을 수정해도 레이어가 바뀌지 않습니다. 하나의 핸들을 여러 모델에 재사용할 수 있으며, 서로 다른 골격이라도 선택한 본 이름이 각 골격에 있으면 됩니다. 모델마다 재생 상태를 별도로 관리하므로 한 모델에서 재생하거나 커서를 바꾸거나 레이어를 취소해도 다른 모델에는 영향을 주지 않습니다. 핸들을 사용하는 모든 코드에서 작업을 마칠 때까지 공유 정의를 유지하세요.
+
+### 블렌딩과 재생 완료 {#blending-and-completion}
+
+레이어 재생을 처음 시작하면 `blend_duration` 동안 영향력이 0에서 설정된 가중치까지 점차 증가합니다. 같은 레이어에서 다른 애니메이션을 재생하면 `blend_duration` 동안 두 클립이 교차 전환됩니다. 클립을 교체해도 레이어의 최초 페이드인은 다시 시작되지 않습니다. 기본 애니메이션과 다른 레이어는 독립적으로 계속 재생됩니다.
+
+`layer` 옵션 없이 재생하면 기본 애니메이션만 바뀌며 추가 레이어는 유지됩니다.
+
+한 번 재생하는 모드가 끝난 레이어는 다른 애니메이션을 재생하거나 취소할 때까지 마지막 포즈를 유지합니다. 재생이 완료되어도 레이어는 자동으로 제거되지 않습니다. 위 예제는 완료 콜백에서 손을 흔드는 레이어를 취소하여 달리는 애니메이션이 다시 보이게 합니다. 완료 메세지의 필드는 [완료 콜백](#completion-callbacks)을 참고하세요.
+
+### 레이어 재생 상태 읽기와 변경 {#reading-and-changing-layer-playback}
+
+`go.get()`과 `go.set()`의 옵션에는 레이어의 **이름 해시**를 사용합니다.
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+`animation`은 읽기 전용입니다. `cursor`의 범위는 `0`부터 `1`까지로 정규화되며 `playback_rate`는 속도 배율입니다. 음수 배율을 지정하면 `0`으로 제한됩니다. 이 프로퍼티들은 공유 레이어 정의가 아닌 대상 모델의 재생 상태를 나타냅니다. 교차 전환 중에는 새로 들어오는 애니메이션을 가리킵니다.
+
+옵션을 생략하면 기본 애니메이션에 접근합니다. 프로퍼티에 접근할 때는 레이어 이름을 사용하지만 `model.play_anim()`과 `model.cancel()`은 숫자 핸들을 받습니다. 핸들을 프로퍼티 키로 사용할 수는 없습니다. 프로퍼티에 접근하기 전에 레이어를 대상 모델에 연결해야 합니다. 알 수 없는 레이어나 취소한 레이어에 접근하면 오류가 발생합니다.
+
+### 레이어 취소와 해제 {#cancelling-and-destroying-layers}
+
+핸들을 사용하여 레이어 하나를 취소합니다.
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+다음 포즈 업데이트에서 해당 레이어의 영향이 사라지고 기본 레이어와 나머지 레이어가 보입니다. 완료 콜백은 호출되지 않습니다. 핸들은 여전히 유효하므로 레이어를 다시 재생할 수 있습니다. 모델에 연결하지 않은 유효한 레이어를 취소해도 아무 일도 일어나지 않습니다.
+
+레이어를 지정하지 않고 `model.cancel("#model")`을 호출하면 해당 모델의 모든 애니메이션이 취소되고 기본 포즈가 현재 상태로 고정되며 추가 레이어가 모두 제거됩니다.
+
+정의가 더 이상 필요하지 않으면 [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer)로 해제합니다. 다음 포즈 업데이트부터 레이어의 영향을 없애려면 핸들을 해제하기 전에 레이어를 취소하세요.
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+핸들을 해제하면 무효화되므로 이후에는 이 핸들로 재생, 취소, 해제를 호출할 수 없습니다. 이미 재생 중인 모델의 애니메이션은 중단되지 않습니다. 모델은 레이어가 연결되어 있는 동안 정의를 유지하며 재생이 끝나 마지막 포즈를 유지하는 동안도 마찬가지입니다. 레이어가 연결되어 있으면 이름으로 프로퍼티에 계속 접근할 수 있습니다. 핸들을 해제한 뒤에도 레이어 인자 없이 `model.cancel()`을 호출하거나 해당 모델을 삭제 또는 다시 로드하면 남은 레이어를 제거할 수 있습니다.
+
+숫자 핸들을 버리거나 Lua 가비지 컬렉션을 실행하는 것만으로는 정의가 해제되지 않습니다. 첫 번째 예제의 `final()`처럼 명시적으로 해제하세요. 명시적으로 해제하지 않은 정의는 스크립트 컨텍스트를 종료할 때 해제됩니다.
+
+<a id="completion-callbacks"></a>
+
 ## 완료 콜백
 
-모델 애니메이션 `model.play_anim()`은 마지막 인자로 선택적 Lua 콜백 함수를 지원합니다. 이 함수는 애니메이션이 끝까지 재생되면 호출됩니다. 루프 애니메이션에서는 호출되지 않으며, `go.cancel_animations()`로 애니메이션을 수동 취소한 경우에도 호출되지 않습니다. 콜백은 애니메이션 완료 시 이벤트를 트리거하거나 여러 애니메이션을 이어서 재생하는 데 사용할 수 있습니다.
+`model.play_anim()` 함수는 마지막 인자로 선택적 Lua 콜백을 받습니다. 한 번 재생하는 모드의 애니메이션이 끝날 때 호출됩니다. 반복 재생 시에는 호출되지 않으며, `model.cancel()`로 취소하거나 같은 레이어에서 다른 애니메이션으로 교체해도 이전 콜백이 호출되지 않습니다. 콜백으로 애니메이션이 끝날 때 이벤트를 발생시키거나 다음 애니메이션을 이어서 재생할 수 있습니다.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -206,6 +314,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+콜백은 `animation_id`와 `playback` 필드가 있는 [`model_animation_done`](/ref/model#model_animation_done) 메세지를 받습니다. 추가 레이어에서는 `message.layer`에 레이어 이름의 해시가 들어 있으므로 여러 레이어에서 같은 클립을 재생해도 구분할 수 있습니다. 기본 애니메이션에서는 `message.layer`가 없습니다(`nil`).
+
+콜백을 생략하면 재생을 시작한 스크립트로 메세지를 보내므로 `on_message()`에서 처리할 수 있습니다.
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

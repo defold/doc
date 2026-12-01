@@ -91,7 +91,7 @@ Si vous exécutez plusieurs instances depuis l'éditeur, le fichier s'appellera 
 Définissez le niveau minimal de journalisation. Seuls les messages de ce niveau ou d'un niveau supérieur seront affichés.
 
 #### Compress Archive {#compress-archive}
-Active la compression des archives lors de la création des bundles. Notez que cela s'applique actuellement à toutes les plateformes sauf Android, où l'apk contient déjà toutes les données sous forme compressée.
+Active la compression des archives dans l’ancien système. Les projets qui utilisent un [manifeste d’archives](/manuals/archive-manifest/) définissent la compression des fichiers pour Base et pour chaque paquet nommé.
 
 #### Dependencies {#dependencies}
 Une liste d'URL correspondant aux *Library URL* du projet. Consultez le [manuel des bibliothèques](/manuals/libraries/) pour en savoir plus.
@@ -126,6 +126,13 @@ Référence au fichier de collection à utiliser pour démarrer l'application, `
 
 #### Render {#render}
 Le fichier de configuration du rendu à utiliser, qui définit la chaîne de rendu, `/builtins/render/default.render` par défaut.
+
+---
+
+### Archive {#archive}
+
+#### Manifest {#archive-manifest}
+`archive.manifest` sélectionne une ressource `.archivemanifest` contenant les règles des paquets, les préréglages de compression et le dossier de sortie des paquets externes. Consultez le [manuel des manifestes d’archives](/manuals/archive-manifest/) pour savoir comment les configurer et créer le bundle. Effacez toute sélection explicite de `liveupdate.settings` avant d’affecter un manifeste.
 
 ---
 
@@ -603,6 +610,9 @@ Le nombre maximal de composants factory d'objets de jeu. [(Voir les informations
 
 ### iOS {#ios}
 
+#### Use High Refresh Rate {#use-high-refresh-rate}
+`ios.use_high_refresh_rate` permet au jeu de demander une fréquence de rafraîchissement supérieure à 60 Hz sur les écrans compatibles. Cette option est désactivée par défaut. Le moteur demande la fréquence [Display → Update Frequency](#update-frequency), ou la fréquence maximale de l’écran si la valeur est `0`. Consultez la section [Fréquences de rafraîchissement élevées sous iOS](/manuals/ios/#high-refresh-rates).
+
 #### Home Indicator Mode {#home-indicator-mode}
 `ios.home_indicator_mode` contrôle les gestes système sur les bords de l'écran et détermine si le jeu demande le masquage automatique de l'indicateur d'accueil.
 
@@ -827,10 +837,10 @@ Cochez cette option pour terminer automatiquement les transactions IAP. Si elle 
 ### Live update {#live-update}
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` active le système de mise à jour en direct à l'exécution. Activé par défaut. Consultez le [manuel de mise à jour en direct](/manuals/live-update/) pour savoir comment exclure, télécharger et monter des ressources.
+`liveupdate.enabled` active le système Live Update à l’exécution. Il est activé par défaut. Utilisez des [manifestes d’archives](/manuals/archive-manifest/) pour empaqueter le contenu et l’[API de script Live Update](/manuals/live-update-scripting/) pour le télécharger et le monter.
 
 #### Settings {#settings}
-Le fichier de ressources des paramètres de mise à jour en direct à utiliser lors de la création du bundle.
+Obsolète. `liveupdate.settings` sélectionne une ancienne ressource de paramètres pour le contenu désigné par la propriété **Exclude** des proxys de collection. Utilisez [Archive → Manifest](#archive-manifest) pour configurer les paquets. Sélectionner explicitement à la fois `liveupdate.settings` et `archive.manifest` provoque une erreur.
 
 ---
 

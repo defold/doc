@@ -271,6 +271,20 @@ uniform PbrMaterial
 
 Omite del bloque los miembros de funcionalidades que no uses. Si el bloque o los campos reconocidos de una funcionalidad no están presentes, no se suministran los datos correspondientes. Los indicadores de presencia de textura describen las referencias a texturas del material fuente; un material personalizado sigue necesitando declaraciones de sampler y asignaciones de texturas correspondientes para los mapas que muestrea.
 
+### Búferes de uniformes y disposiciones personalizadas {#uniform-buffers-and-custom-layouts}
+
+Desde Defold 1.14.2, los bloques `PbrMaterial` compatibles usan búferes de uniformes persistentes en los backends gráficos que los admiten. De este modo, se pueden enviar a la GPU los valores de los materiales importados una vez y reutilizarlos en varias llamadas de dibujo. La disposición PBR integrada y las declaraciones completas de las características mostradas arriba están diseñadas para este método.
+
+Para conservar la disposición optimizada en un shader personalizado, coloca primero los cuatro campos `vec4` comunes, en el orden mostrado arriba. En cada estructura de características que incluyas, conserva los nombres, tipos y orden reconocidos de sus miembros. Usa el nombre correspondiente para el miembro del bloque, por ejemplo `pbrMetallicRoughness`. Puedes omitir estructuras de características completas si no las necesitas. Coloca los controles personalizados adicionales en un bloque de uniformes aparte.
+
+Las disposiciones PBR personalizadas que difieren de esta siguen recibiendo los valores reconocidos mediante constantes con nombre. El motor también usa ese método cuando el backend gráfico no admite búferes de uniformes. Los shaders personalizados existentes siguen siendo compatibles sin modificar su disposición.
+
+Si cambias la disposición de un bloque PBR durante una recarga en caliente, vuelve a compilar y recargar el material junto con sus shaders. Si solo recargas el shader y la disposición es incompatible, el motor puede omitir esa llamada de dibujo y registrar una solicitud de recompilación del material.
+
+### Agrupación de llamadas de dibujo {#batching}
+
+Compartir un recurso `.material` de Defold no garantiza que varios modelos se dibujen en un mismo lote. Las diferencias entre los valores o los índices de los materiales glTF importados pueden separar los lotes, incluso si las mallas usan el mismo shader. Cada llamada de dibujo usa un único material PBR importado. También se aplican los demás [requisitos del instanciado de modelos](/manuals/material/#instancing), como que coincidan las texturas y las constantes.
+
 ### Constantes {#constants}
 
 Los campos de funcionalidades usan nombres como `pbrMetallicRoughness.baseColorFactor`; los campos comunes usan nombres como `pbrEmissiveFactorAndStrength`. El motor rellena estas constantes a partir del material importado, o de un material predeterminado cuando el modelo no tiene datos de material. Establecer valores predeterminados en el recurso `.material` no reemplaza los valores importados.

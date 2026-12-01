@@ -121,14 +121,18 @@ Windows와 Linux는 별도의 필드를 사용합니다. **DX12** 옵션은 Wind
 
 | 필드 | 플랫폼 | 선택 | 기본값 |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan, OpenGL, Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL, WebGPU, WebGL & WebGPU | WebGL |
 
-Linux ARM64에서 **OpenGL** 선택은 OpenGL ES 백엔드를 사용합니다. Android의 결합 기본값은 사용할 수 있으면 Vulkan을 우선하고, 그렇지 않으면 OpenGL ES로 폴백합니다.
+표의 Linux 및 Windows 기본값은 Defold 1.14.2부터 적용됩니다. 1.14.1에서 Linux의 기본값은 OpenGL(ARM64에서는 OpenGL ES)이며 Windows의 기본값은 OpenGL입니다. 업그레이드 후에도 특정 백엔드를 계속 사용하려면 어플리케이션 메니페스트에서 직접 선택하세요.
+
+Linux의 기본 조합에서는 Vulkan을 먼저 시도하고, 사용할 수 없으면 x86-64에서는 OpenGL, ARM64에서는 OpenGL ES로 전환합니다. Linux ARM64에서 **OpenGL**을 선택하면 OpenGL ES 백엔드를 사용합니다. Android의 기본 조합도 Vulkan을 우선하고 OpenGL ES로 전환합니다. Windows는 기본적으로 DX12만 포함하므로 대체 백엔드가 필요하면 **OpenGL & DX12** 같은 조합을 선택하세요.
+
+Defold 1.14.2부터 자동 선택 시 우선순위가 높은 백엔드가 윈도우를 열거나 그래픽 컨텍스트를 생성하지 못하면 엔진에 포함된 다른 지원 백엔드를 시도합니다. 대체 백엔드가 엔진에 포함되어 있어야 전환할 수 있습니다. `--graphics-adapter=vulkan`처럼 엔진 인자로 백엔드를 지정하면 해당 백엔드만 요청하며 자동 전환이 비활성화됩니다. 이 인자로 메니페스트에서 제외한 백엔드를 추가할 수는 없습니다.
 
 macOS는 기본적으로 네이티브 Metal 백엔드를 사용합니다. macOS와 iOS의 **Vulkan** 옵션은 MoltenVK를 통해 Vulkan을 사용합니다. iOS 시뮬레이터(`arm64_sim-ios`)는 기기용 **Graphics (iOS)** 설정에 관계없이 항상 Metal을 사용합니다.
 

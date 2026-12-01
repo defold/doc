@@ -47,6 +47,7 @@ Defold에는 모든 [Lua 5.1 표준 라이브러리](http://www.lua.org/manual/5
 * [Programming in Lua (first edition)](http://www.lua.org/pil/contents.html) 이후 판은 인쇄본으로 제공됩니다.
 * [Lua 5.1 reference manual](http://www.lua.org/manual/5.1/)
 * [Learn Lua in 15 Minutes](http://tylerneylon.com/a/learn-lua/)
+* [Coddy Lua 강좌](https://coddy.tech/landing/lua) 브라우저에서 직접 실습할 수 있는 무료 강좌입니다.
 * [Awesome Lua - tutorial section](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### 책

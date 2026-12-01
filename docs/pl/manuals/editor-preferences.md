@@ -37,6 +37,8 @@ Engine Arguments
 --verbose
 --graphics-adapter=vulkan
 ```
+Od wersji 1.14.2 jawne podanie argumentu `--graphics-adapter` wyłącza automatyczne przełączanie na zapasowy backend. Wybrany backend musi być dołączony do silnika i obsługiwany przez system. Jeśli jego inicjalizacja się nie powiedzie, gra się nie uruchomi. Usuń ten argument, aby przywrócić automatyczny wybór. Backendy dołączane do silnika wybierasz w [manifeście aplikacji](/manuals/app-manifest/#graphics).
+
 
 ## Code
 

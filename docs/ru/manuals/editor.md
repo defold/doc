@@ -234,6 +234,8 @@ brief: Данное руководство представляет собой �
 ![Restart to update](images/editor/restart_to_update.png)
 
 
+Когда выйдет новая бета-версия, в редакторе появится ссылка для её скачивания. Она также доступна в меню <kbd>Help ▸ Try the Beta Version…</kbd>.
+
 ## Настройки (Preferences)
 
 Настройки редактора можно изменить в окне Настройки (`Preferences`). Чтобы открыть его, выберите в меню Файл ▸ Настройки… (`File ▸ Preferences…`) или используйте сочетание клавиш <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>.

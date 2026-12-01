@@ -9,7 +9,9 @@ brief: 本手册介绍了如何在 Windows 平台上构建和运行 Defold 应�
 
 ## 图形后端 {#graphics-backends}
 
-Windows 构建默认使用 OpenGL。通过[应用清单](/manuals/app-manifest/#graphics)中的 **Graphics (Windows)** 选择 OpenGL、Vulkan 或 DirectX 12（**DX12**）。可以包含多个后端，以便在首选后端不可用时回退。
+从 Defold 1.14.2 起，Windows 构建默认使用 DirectX 12（**DX12**）；1.14.1 的默认值为 OpenGL。可在[应用清单](/manuals/app-manifest/#graphics)的 **Graphics (Windows)** 中选择 OpenGL、Vulkan 或 DX12。默认只包含 DX12。如果需要回退，选择 **OpenGL & DX12** 等组合；如果希望升级后继续使用 OpenGL，则明确选择 **OpenGL**。图形初始化失败时，自动选择机制可尝试其他已包含的后端；使用 `--graphics-adapter` 强制指定后端将禁用回退。
+
+默认的 DX12 引擎要求 Windows 10 或更高版本，以及支持 DirectX 12 的图形设备和驱动程序。对于[引擎运行平台支持列表](/faq/#q-what-platforms-does-defold-run-on)中的更早版本，请在 **Graphics (Windows)** 中只选择 **OpenGL**，并重新打包游戏。这些系统无法使用默认的纯 DX12 引擎。在具有 DX12 运行时的系统上，**OpenGL & DX12** 组合可以在图形设备不支持时回退；对于没有 DX12 运行时的系统，请仅选择 OpenGL。
 
 ## 项目设置 {#project-settings}
 

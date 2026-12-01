@@ -24,7 +24,7 @@ Gli annunci giocabili hanno solitamente un limite compreso tra 2 e 5 MB, a secon
 ## Strategie per ottimizzare le dimensioni {#size-optimization-strategies}
 Puoi ottimizzare le dimensioni dell'applicazione in due modi: riducendo le dimensioni del motore e/o quelle degli asset del gioco.
 
-Per capire meglio che cosa contribuisce alle dimensioni dell'applicazione, puoi [generare un report di build](/manuals/bundling/#build-reports) durante la creazione del bundle. Molto spesso sono i suoni e la grafica a occupare la maggior parte dello spazio di un gioco.
+Per scoprire che cosa contribuisce alle dimensioni dell'applicazione, [genera un report del bundle](/manuals/bundling/#build-reports). Spesso audio e grafica costituiscono la maggior parte dei dati scaricati.
 
 ::: important
 Defold crea un albero delle dipendenze durante la build e la creazione del bundle dell'applicazione. Il sistema di build parte dalla collezione di bootstrap specificata nel file *game.project* ed esamina ogni collezione, oggetto di gioco e componente a cui viene fatto riferimento, per creare un elenco degli asset in uso. Solo questi asset vengono inclusi nel bundle finale dell'applicazione. Tutto ciò a cui non viene fatto riferimento direttamente viene escluso. Anche se è utile sapere che gli asset inutilizzati non verranno inclusi, come sviluppatore devi comunque valutare che cosa entra nell'applicazione finale, le dimensioni dei singoli asset e le dimensioni complessive del bundle dell'applicazione. 
@@ -90,7 +90,7 @@ I caratteri occuperanno meno spazio se specifichi quali simboli intendi usare e 
 ### Escludere contenuti per scaricarli su richiesta {#exclude-content-for-download-on-demand}
 Un altro modo per ridurre le dimensioni iniziali dell'applicazione è escludere parti dei contenuti del gioco dal bundle dell'applicazione e scaricarle su richiesta. Defold offre un sistema chiamato Live Update per escludere contenuti da scaricare su richiesta.
 
-I contenuti esclusi possono comprendere interi livelli oppure personaggi, aspetti, armi o veicoli sbloccabili. Se il gioco contiene molti contenuti, organizza il processo di caricamento in modo che la collezione di bootstrap e quella del primo livello includano solo le risorse strettamente necessarie per quel livello. Puoi ottenere questo risultato usando proxy di collezione o fabbriche (factory) con la casella di controllo "Exclude" abilitata. Suddividi le risorse in base ai progressi del giocatore. Questo approccio garantisce un caricamento efficiente delle risorse e mantiene basso l'utilizzo iniziale della memoria. Per saperne di più, consulta il [manuale di Live Update](/manuals/live-update/).
+Usa un [manifest degli archivi](/manuals/archive-manifest/) per inserire livelli, personaggi o skin facoltativi in pacchetti con nome. Mantieni in Base le risorse necessarie per avviare il gioco. Dopo aver montato i pacchetti richiesti, carica i contenuti aggiuntivi tramite i proxy di collezione.
 
 ## Ottimizzazioni delle dimensioni specifiche per Android {#android-specific-size-optimizations}
 

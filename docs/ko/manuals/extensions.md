@@ -201,11 +201,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -214,27 +209,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-익스텐션 코드의 다양한 진입점을 선언하는 데 사용되는 `DM_DECLARE_EXTENSION` 매크로를 확인하세요. 첫 번째 인자 `symbol`은 *ext.manifest*에 지정된 이름과 일치해야 합니다. 이 간단한 예제에서는 `update` 또는 `on_event` 진입점이 필요하지 않으므로 매크로의 해당 위치에 `0`을 제공합니다.
+`DM_DECLARE_EXTENSION`의 첫 번째 인자는 *ext.manifest*에 지정한 이름과 일치해야 합니다. 등록 함수에서 익스텐션에 필요한 콜백을 설정합니다. 이 예제는 초기화 콜백만 필요하므로 `unregister_fn`은 `0`입니다.
 
 이제 프로젝트를 빌드하기만 하면 됩니다(<kbd>Project ▸ Build</kbd>). 그러면 익스텐션이 익스텐션 빌더에 업로드되고, 빌더는 새 익스텐션이 포함된 커스텀 엔진을 생성합니다. 빌더에서 오류가 발생하면 빌드 오류가 포함된 대화 상자가 표시됩니다.
 
@@ -251,11 +235,11 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
 
 ## 익스텐션 라이프사이클 {#extension-lifecycle}
 
-위에서 본 것처럼 `DM_DECLARE_EXTENSION` 매크로는 익스텐션 코드의 다양한 진입점을 선언하는 데 사용됩니다.
+`DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)`으로 익스텐션을 선언합니다. 엔진을 생성할 때마다 어플리케이션 초기화 전에 등록 콜백이 실행됩니다. 여기서 라이프사이클 콜백과 익스텐션이 소유할 선택적 사용자 데이터를 설정하세요. 등록에 성공한 각 익스텐션의 선택적 `unregister_fn` 콜백은 어플리케이션 종료 처리 후 실행되며 해당 데이터를 해제할 수 있습니다. 엔진이 재시작되면 등록이 다시 실행됩니다.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+기존 익스텐션에서는 인자 8개를 받는 선언을 계속 사용할 수 있지만 컴파일러에서 사용 중단 경고가 발생합니다. C 및 C++ API 레퍼런스는 [Defold SDK 매뉴얼](/manuals/extensions-defold-sdk/)을 참고하세요.
 
-진입점을 통해 익스텐션 라이프사이클의 여러 시점에서 코드를 실행할 수 있습니다.
+등록 후 각 콜백은 다음 시점에 실행됩니다.
 
 * 엔진 시작
   * 엔진 시스템 시작
@@ -267,7 +251,7 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
     * 익스텐션 `update`
     * 스크립트 update - 스크립트 파일의 `update()` 함수가 호출됩니다.
   * 엔진 이벤트(창 최소화/최대화 등)
-    * 익스텐션 `on_event`
+    * 익스텐션 이벤트 콜백
 * 엔진 종료(또는 재부팅)
   * 스크립트 final - 스크립트 파일의 `final()` 함수가 호출됩니다.
   * 익스텐션 `final`

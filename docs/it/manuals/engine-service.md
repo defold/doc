@@ -78,6 +78,25 @@ La route `/post` è utilizzata da operazioni di sviluppo come hot reload, riavvi
 
 Queste route fanno parte dell'infrastruttura di sviluppo; nell'implementazione del motore sono presenti ulteriori route per la profilazione e l'ispezione delle risorse.
 
+## Dimensioni e ridimensionamento della finestra {#window-metrics-and-resizing}
+
+Nei motori di debug che includono il servizio finestra, `GET /window` restituisce le dimensioni dell'area client, le dimensioni dell'area disegnabile in pixel e il fattore di scala dello schermo. Controlla la disponibilità in `/openapi.json`. Se l'applicazione in esecuzione ha una finestra, invia le dimensioni in unità client con `POST /window/resize`:
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Questo ridimensionamento conserva la risoluzione di progetto definita in *game.project*. Se la richiesta viene accettata, ricevi una risposta `202 Accepted` con l'URL della ricevuta nell'intestazione `Location`.
+
+Per sapere quando la finestra viene ridimensionata:
+1. Recupera `engine_instance_id` con `GET /state`.
+2. Includilo nell'intestazione `X-Engine-Instance` quando invii la richiesta di ridimensionamento. Questo passaggio è facoltativo se non ti interessa seguirne l'esecuzione.
+3. Interroga periodicamente l'URL della ricevuta usando la stessa intestazione, che in questo passaggio è obbligatoria.
+
+Quando la ricevuta indica `state: "complete"`, le dimensioni dell'area client corrispondono a quelle richieste. Se invii un ID di istanza obsoleto, il server risponde con `410 (stale_instance)`.
+
 ## Endpoint di registrazione {#recording-endpoints}
 
 I motori di debug desktop espongono anche la registrazione MP4 nativa tramite le route seguenti. Queste sono escluse dalle build di release, headless, mobili e web e quando **Exclude Record** è abilitato nell'[App Manifest](/manuals/app-manifest/#exclude-record).
@@ -106,6 +125,10 @@ Su macOS, i motori di debug espongono `/profiler/gputrace` per acquisire tracce 
 | `DELETE /profiler/gputrace` | Annulla un'acquisizione in attesa o termina un'acquisizione attiva dopo il frame attualmente renderizzato; conserva la traccia su disco. |
 
 Le richieste accettate restituiscono HTTP 200 con `ok: true` e un oggetto `data`. L'acquisizione procede in modo asincrono: interroga `GET` finché `data.state` non è `complete`, `canceled` o `failed`. Gli errori di avvio nativi vengono riportati in `data.error`. La traccia viene scritta sull'host del motore. Consulta la [guida all'acquisizione delle tracce GPU Metal](/manuals/profiling/#metal-gpu-trace-capture) per i comandi di avvio, il rilevamento del supporto, gli esempi di acquisizione e l'apertura del risultato in Xcode.
+
+## Endpoint di Perfetto per Android {#android-perfetto-endpoints}
+
+Nelle build di debug per Android, puoi inviare `POST /profiler/perfetto` per preparare una traccia di sistema o avviare un'acquisizione già preparata. La risposta alla richiesta di preparazione contiene l'URL della configurazione e il comando ADB da eseguire sul computer host. Puoi anche inviare `GET /profiler/perfetto` per esaminare il piano corrente e lo stato dell'attivazione. Per la procedura di registrazione e apertura della traccia, consulta il [manuale sull'acquisizione con Perfetto](/manuals/profiling/#android-perfetto-system-traces).
 
 ## Route a runtime definite dalle estensioni {#extension-defined-runtime-routes}
 

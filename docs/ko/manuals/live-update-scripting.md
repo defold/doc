@@ -1,9 +1,13 @@
 ---
 title: Live Update 컨텐츠 스크립팅
-brief: Live Update 컨텐츠를 사용하려면 데이터를 게임에 다운로드하고 마운트해야 합니다. 이 매뉴얼에서는 Live Update를 스크립트로 사용하는 방법을 알아봅니다.
+brief: Live Update API로 패키지를 다운로드하고 마운트한 뒤 컨텐츠를 로드하는 방법을 설명합니다.
 ---
 
 # Live Update 스크립팅
+
+::: sidenote
+[아카이브 메니페스트](/manuals/archive-manifest/)로 이름이 있는 패키지를 만듭니다. 여기서 설명하는 다운로드 및 마운트 절차는 아카이브 메니페스트와 기존 Live Update 설정을 모두 지원합니다. 필요한 패키지를 모두 다운로드하고 마운트한 뒤 컨텐츠를 로드하세요.
+:::
 
 핵심 마운트 워크플로우에서는 `liveupdate.add_mount()`, `liveupdate.remove_mount()`, `liveupdate.get_mounts()`를 사용합니다. 사용 가능한 모든 함수는 전체 [`liveupdate` API 레퍼런스](/ref/liveupdate/)를 참고하세요.
 
@@ -17,7 +21,7 @@ end
 
 이 함수는 빌드 manifest 메타데이터만 보고합니다. 현재 아카이브가 마운트되었거나 특정 리소스를 사용할 수 있다는 뜻은 아닙니다. 활성 마운트는 `liveupdate.get_mounts()`로, 컬렉션 프록시에 대해 manifest에 기록된 리소스 해쉬는 [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources)로 검사하세요.
 
-권장 방식은 전체 Zip 아카이브를 다운로드하고 `zip:` URI로 마운트하는 것입니다.
+`zip:` URI로 ZIP 아카이브 전체를 다운로드하고 마운트합니다. [아카이브 메니페스트](/manuals/archive-manifest/)로 빌드한 컨텐츠의 경우, 레벨과 그 종속성이 어느 패키지에 들어 있는지 게임에서 관리하고 레벨을 로드하기 전에 해당 패키지를 모두 마운트하세요.
 
 ## 마운트 가져오기
 
@@ -63,7 +67,7 @@ end
 
 패키지를 마운트한 뒤에는 제외되어 있고 로드되지 않은 프록시를 `collectionproxy.set_collection()`으로 다른 컴파일된 컬렉션으로 전환할 수도 있습니다. 제한사항과 로드 순서는 [제외된 프록시의 컬렉션 변경하기](/manuals/collection-proxy/#changing-an-excluded-proxys-collection)를 참고하세요.
 
-Live Update 컨텐츠를 게시하는 아카이브 빌드에서는 번들된 메인 manifest에서 제외된 Live Update 항목을 생략하지만 게시된 패키지 manifest에는 유지합니다. `collectionproxy.get_resources()`는 manifest의 종속성 메타데이터를 읽으며, 참조된 모든 데이터 blob을 실제로 사용할 수 있는지는 확인하지 않습니다.
+기존 **Exclude** 방식에서는 외부 패키지에만 있는 항목을 번들의 메인 메니페스트에서 제외합니다. `collectionproxy.get_resources()`는 메니페스트의 종속성 메타데이터를 읽으며, 참조된 모든 데이터 블롭을 실제로 사용할 수 있는지 확인하지는 않습니다.
 
 * 프록시의 제외 항목을 포함하는 패키지 manifest를 마운트하기 전에는 `collectionproxy.get_resources("#proxy")`가 빈 테이블 `{}`를 반환합니다.
 * 관련 패키지를 마운트한 뒤에는 해당 프록시의 리소스 해쉬가 담긴 비어 있지 않은 테이블을 반환합니다. 예:

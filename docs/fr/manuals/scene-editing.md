@@ -84,6 +84,8 @@ Options numérotées de gauche à droite :
 6. **Perspective camera** - Basculer entre les projections perspective et orthographique en 3D. Le menu ouvre les réglages de caméra.
 7. **Visibility filters** - Afficher ou masquer les types de composants et les guides dans la vue de scène.
 
+Survolez un bouton de la barre d’outils pour afficher son raccourci clavier, y compris si vous l’avez personnalisé.
+
 ## Sélectionner et manipuler des objets {#manipulating-objects}
 
 ### Sélectionner des objets {#selecting-objects}
@@ -156,6 +158,8 @@ Les paramètres comprennent :
   Définit l'espacement entre les lignes de la grille selon chaque axe. Utilisez de petites valeurs pour placer précisément de petits objets, ou de grandes valeurs pour une vue d'ensemble plus large.
 - **Active plane (X/Y/Z)**
   Sélectionne le plan sur lequel la grille est tracée. Dans les flux de travail en 2D, il s'agit généralement de **Z** (le plan X-Y par défaut). Dans les flux de travail en 3D, **Y** est couramment utilisé pour représenter un plan de sol ou de plancher.
+- **Align Plane to View**
+  Met à jour le plan de la grille lorsque vous cliquez sur un axe du [gizmo d’axes](#axis-gizmo) 3D. Désactivez cette option pour conserver le plan choisi lors d’un changement de vue.
 - **Grid color**
   Définit la couleur des lignes de la grille. Utile pour obtenir un contraste adapté aux différents arrière-plans de scène.
 - **Grid opacity**

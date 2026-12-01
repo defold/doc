@@ -361,6 +361,8 @@ Usa la directiva de preprocesador `#ifdef EDITOR` para compilar condicionalmente
 #endif
 ```
 
+Si un shader no se puede compilar o enlazar en la vista Scene, consulta la **Console** del editor. El mensaje incluye la ruta del material y el error del controlador gráfico que usa el editor.
+
 ## El proceso de renderizado {#the-rendering-process}
 
 Antes de terminar en la pantalla, los datos que creas para tu juego pasan por una serie de pasos:

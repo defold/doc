@@ -67,7 +67,7 @@ Embora ASTC ofereça ótimos resultados, ele não é suportado por todas as plac
 
 ## Perfis de textura
 
-Cada projeto contém um arquivo *.texture_profiles* específico que contém a configuração usada ao comprimir texturas. Por padrão, esse arquivo é *builtins/graphics/default.texture_profiles* e tem uma configuração que corresponde a todos os recursos de textura para um perfil usando RGBA, sem compressão de textura por hardware e usando a compressão de arquivo ZLib padrão.
+Cada projeto seleciona um arquivo *.texture_profiles* que controla a codificação das texturas. O arquivo integrado *builtins/graphics/default.texture_profiles* associa fontes HDR a **RGBA32F** sem compressão e as demais texturas a **RGBA** sem compressão de textura por hardware.
 
 Para adicionar compressão de textura:
 
@@ -160,6 +160,16 @@ Os *Formats* adicionados a um perfil têm as seguintes propriedades:
 Observe que o compressor `uncompressed` tem apenas um preset chamado `uncompressed`, o que significa que nenhuma compressão será aplicada às texturas.
 Para ver a lista de compressores disponíveis, veja [Compressors](#compressors)
 
+O editor sinaliza configurações inválidas do compressor ou da predefinição. O Bob as informa como erros de build no recurso de perfis de textura.
+
+## Texturas de origem HDR {#hdr-source-textures}
+
+Use arquivos Radiance `.hdr` como [texturas de modelo](/manuals/model/#model-properties). Ao abrir uma imagem HDR, o editor mostra uma prévia com mapeamento de tons. A textura compilada preserva a alta faixa dinâmica para uso no material.
+
+Os perfis integrados verificam `**/*.hdr` antes da regra que abrange todos os arquivos. Se usar perfis personalizados, adicione a regra para HDR antes dos padrões mais abrangentes e use o compressor **Uncompressed** com **RGBA16F** (ponto flutuante de 16 bits por canal) ou **RGBA32F** (ponto flutuante de 32 bits por canal). O padrão é **RGBA32F**. Verifique se os adaptadores gráficos de destino aceitam o formato.
+
+Para comprimir texturas HDR, use um formato ASTC com o compressor **ASTC** e verifique se os dispositivos e adaptadores gráficos de destino aceitam HDR ASTC. Com a compressão de texturas desabilitada, um perfil HDR ASTC gera **RGBA32F** sem compressão.
+
 ## Texturas de origem KTX2 {#ktx2-source-textures}
 
 Perfis de textura se aplicam a arquivos *.ktx2* independentes e a imagens KTX2 incorporadas em arquivos glTF ou GLB. Configurações de caminho correspondem ao caminho da imagem de origem, incluindo caminhos virtuais como `/models/robot.glb/images/0.ktx2` para imagens incorporadas. Coloque uma configuração de caminho KTX2 específica antes de padrões de correspondência mais amplos.
@@ -201,7 +211,7 @@ Como a transcodificação da compressão Basis Universal depende das capacidades
 
 O transcodificador Basis Universal suporta muitos formatos de saída, como `ASTC4x4`, `BCx`, `ETC2`, `ETC1` e `PVRTC1`.
 
-Os seguintes formatos de compressão com perdas são suportados atualmente:
+Os seguintes formatos sem compressão são aceitos:
 
 | Formato                           | Compressão  | Detalhes                         |
 | --------------------------------- | ----------- | -------------------------------- |
@@ -211,6 +221,8 @@ Os seguintes formatos de compressão com perdas são suportados atualmente:
 | `TEXTURE_FORMAT_RGBA_16BPP`       | none        | Cor de 3 canais e alpha completo. 4+4+4+4 bits. |
 | `TEXTURE_FORMAT_LUMINANCE`        | none        | Escala de cinza de 1 canal, sem alpha. Canais RGB multiplicados em um. Alpha é descartado. |
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`  | none        | Escala de cinza de 1 canal e alpha completo. Canais RGB multiplicados em um. |
+| `TEXTURE_FORMAT_RGBA16F`          | nenhuma     | RGBA com canais de ponto flutuante de 16 bits. |
+| `TEXTURE_FORMAT_RGBA32F`          | nenhuma     | RGBA com canais de ponto flutuante de 32 bits. |
 
 Para ASTC, o número de canais sempre será 4 (RGB + alpha), e o próprio formato define o tamanho do bloco de compressão.
 Observe que esses formatos só são compatíveis com um compressor ASTC - qualquer outra combinação produzirá um erro de build.

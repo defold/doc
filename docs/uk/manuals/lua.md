@@ -47,6 +47,7 @@ Defold містить усі [стандартні бібліотеки Lua 5.1]
 * [Програмування мовою Lua (перше видання)](http://www.lua.org/pil/contents.html) Пізніші видання доступні в друкованому вигляді.
 * [Довідник Lua 5.1](http://www.lua.org/manual/5.1/)
 * [Вивчіть Lua за 15 хвилин](http://tylerneylon.com/a/learn-lua/)
+* [Курс Lua від Coddy](https://coddy.tech/landing/lua). Безкоштовні інтерактивні уроки в браузері.
 * [Awesome Lua — розділ уроків](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### Книжки {#books}

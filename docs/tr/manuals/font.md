@@ -200,6 +200,8 @@ Bu tür yazı tipleri, TrueType veya OpenType yazı tipi dosyalarından üretile
 Üretilen *`.fnt`* ve *`.png`* dosyalarını Defold projenize ekleyin. Bu dosyalar aynı klasörde bulunmalıdır. Yeni bir yazı tipi dosyası oluşturun ve *Font* özelliğini *`.fnt`* dosyasına ayarlayın. Defold, sağlanan bit eşlemi kullanır ve boyutunu `.fnt` dosyasından okur. BMFont kaynaklarında *Mode* ve *Glyph Generation* gösterilmez.
 
 ::: sidenote
+**Match char height** etkinleştirildiğinde Defold, AngelCode BMFont'un yazdığı negatif boyut değerini kabul eder.
+
 BMFont oluşturmak için uygun dosyaları üretebilen bir araç kullanmanız gerekir. Çeşitli seçenekler bulunur:
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/), AngelCode tarafından sağlanan, yalnızca Windows'ta çalışan bir araç.

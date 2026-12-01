@@ -43,6 +43,8 @@ Defold 保留导入的 glTF 文件中的位置和变换，不会在导入时自�
 
 Defold 在导入和构建时解码压缩几何体。生成的模型使用 Defold 常规的运行时几何体表示。这并不意味着运行中的引擎启用了 Draco 或 Meshopt 压缩，源文件更小也不保证游戏包更小。
 
+如果 glTF 图元带有清漆层法线贴图，但既没有基础层法线贴图，也没有预先指定的切线，Defold 会根据清漆层法线贴图的 UV 集生成切线。渲染清漆效果需要[自定义 PBR 着色器](/manuals/physically-based-rendering/)。
+
 ### 浏览导入的场景 {#browsing-the-imported-scene}
 
 在 *Assets* 面板中展开 *.gltf* 或 *.glb* 文件，可浏览网格、生成的材质和内嵌图像。打开场景可使用其定义的材质和纹理进行预览。也可以打开单个网格进行预览。

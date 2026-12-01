@@ -223,6 +223,7 @@ end
 Defold unterstützt Compute-Shader derzeit mit den folgenden Grafikadaptern:
 
 - Vulkan
+- DirectX 12 (Windows)
 - Metal (über MoltenVK)
 - OpenGL 4.3+
 - OpenGL ES 3.1+
@@ -244,5 +245,15 @@ local compute_shaders_supported = has_context_feature(
     graphics.CONTEXT_FEATURE_COMPUTE_SHADER
 )
 ```
+
+Verwendet ein Shader auch Speicherpuffer, prüfe `graphics.CONTEXT_FEATURE_STORAGE_BUFFER` mit derselben Hilfsfunktion separat. Die Unterstützung von Compute-Shadern allein sagt nichts darüber aus, ob auch Speicherpuffer unterstützt werden:
+
+```lua
+local storage_buffers_supported = has_context_feature(
+    graphics.CONTEXT_FEATURE_STORAGE_BUFFER
+)
+```
+
+Ab Defold 1.14.2 meldet der DX12-Adapter unter Windows über dieses Feature-Flag, ob er Speicherpuffer unterstützt.
 
 Das Array enthält nur unterstützte Funktionen; es ist keine Tabelle, deren Schlüssel die Funktionskonstanten sind. Führe diese Prüfung immer vor der Verwendung von Compute-Shadern durch, wenn das Spiel mit verschiedenen Grafikadaptern oder auf Geräten mit unterschiedlicher Treiberunterstützung laufen kann. Die Unterstützung durch OpenGL und OpenGL ES hängt von der API-Version und dem Treiber ab. Vulkan und Metal über MoltenVK unterstützen Compute-Shader ab Version 1.0. Verwende ein [Anwendungsmanifest](/manuals/app-manifest), um Vulkan auf Plattformen auszuwählen, auf denen es noch nicht das standardmäßige Grafik-Backend ist.

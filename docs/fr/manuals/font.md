@@ -200,6 +200,8 @@ Ces types de polices n'améliorent pas les performances par rapport aux polices 
 Ajoutez les fichiers *`.fnt`* et *`.png`* générés à votre projet Defold. Ces fichiers doivent se trouver dans le même dossier. Créez un fichier de police et définissez la propriété *Font* sur le fichier *`.fnt`*. Defold utilise l'image matricielle fournie et lit sa taille depuis le fichier `.fnt`. *Mode* et *Glyph Generation* ne sont pas affichés pour les sources BMFont.
 
 ::: sidenote
+Lorsque **Match char height** est activé, Defold accepte la taille négative écrite par AngelCode BMFont.
+
 Pour créer une BMFont, vous devez utiliser un outil capable de générer les fichiers appropriés. Plusieurs possibilités existent :
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/), un outil réservé à Windows fourni par AngelCode.

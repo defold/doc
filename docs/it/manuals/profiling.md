@@ -9,6 +9,7 @@ Defold include strumenti di profilazione integrati nel motore e nella pipeline d
 
 * Il profilatore di base e il profilatore visivo integrato nel gioco sono disponibili su tutte le piattaforme.
 * Il [profilatore Remotery](https://github.com/Celtoys/Remotery) e il profilatore web interattivo dei fotogrammi sono disponibili su piattaforme desktop e mobili.
+* Nelle build di debug per Android puoi registrare [tracce di sistema con Perfetto](#android-perfetto-system-traces).
 * Le build di debug macOS che usano Metal possono salvare [tracce GPU](#metal-gpu-trace-capture) da ispezionare in Xcode.
 * Le build HTML5 possono pubblicare gli ambiti di profilazione di Defold tramite la Web Performance API del browser.
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 Un'acquisizione in attesa passa a `canceled`. Per un'acquisizione attiva, `data.stop_requested` diventa `true` e l'acquisizione termina dopo l'invio del frame attualmente renderizzato. Continua a interrogare `GET` fino a uno stato finale. `DELETE` lascia su disco ogni traccia già scritta. Se non ci sono acquisizioni in attesa o attive, restituisce HTTP 409 con `error.code: "gputrace_inactive"`.
 
+## Tracce di sistema con Perfetto su Android {#android-perfetto-system-traces}
+
+Nelle build di debug per Android puoi coordinare un'acquisizione Perfetto tramite il [servizio del motore](/manuals/engine-service/#android-perfetto-endpoints). La traccia può includere la pianificazione e la frequenza della CPU, gli eventi grafici di Android e i dati GPU messi a disposizione dal dispositivo e dal driver. La registrazione usa gli strumenti integrati di Android e scrive la traccia sul computer che esegue [ADB](/manuals/android/#installing-an-apk).
+
+1. Avvia il gioco di debug sul dispositivo collegato. Imposta `ENGINE_URL` con l'indirizzo e la porta del servizio del motore. Richiedi un piano di acquisizione, per esempio di cinque secondi:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. Scarica la configurazione dall'indirizzo `config_url` restituito dallo stesso servizio del motore e salvala localmente con il nome `config_filename`.
+3. Dalla directory che contiene la configurazione, esegui il comando restituito in `record_command`. Su Windows usa il prompt dei comandi (`cmd.exe`). Se hai collegato più dispositivi, aggiungi `-s <serial>` dopo `adb`.
+4. Mentre il registratore è ancora in esecuzione, invia una seconda richiesta da un altro terminale. Sostituisci `CAPTURE_ID` con il valore di `capture_id` restituito:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. Attendi che il comando di registrazione termini correttamente e verifica che il file di output contenga dati. Apri il file `.perfetto-trace` in Android Studio o in [Perfetto](https://ui.perfetto.dev/).
+
+Lo stato `trigger_sent` conferma che Android ha eseguito lo strumento che attiva l'acquisizione. Per verificare che la registrazione sia terminata, controlla il comando di registrazione e il file generato. Se il registratore è ancora in attesa e il file è vuoto, riprova ad attivare l'acquisizione con lo stesso ID dopo che lo stato è uscito da `trigger_pending`. Per i dettagli sugli stati e sui nuovi tentativi, consulta la [guida alle tracce Android](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces).
+
 ## Sequenza temporale delle prestazioni nel browser per HTML5 {#html5-browser-performance-timeline}
 
 HTML5 utilizza la Web Performance API al posto di Remotery per la sequenza temporale del browser. Per registrare gli ambiti di Defold:
@@ -218,21 +245,11 @@ HTML5 utilizza la Web Performance API al posto di Remotery per la sequenza tempo
 Questa sequenza temporale del browser è separata sia dal profilatore visivo integrato nel gioco sia dal profilatore web interattivo Remotery.
 
 
-## Report di build {#build-reports}
-Quando crei il bundle del gioco, puoi scegliere di generare un report di build. È molto utile per comprendere le dimensioni di tutti gli asset inclusi nel bundle del gioco. Basta selezionare la casella *Generate build report* durante la creazione del bundle.
+## Report della build e del bundle {#build-reports}
 
-![Report di build](images/profiling/build_report.png)
+Abilita **Generate bundle report** nella finestra di creazione del bundle dell'editor per salvare `report.html` accanto al bundle. Aprilo in un browser per esaminare Base e gli eventuali pacchetti esportati. Il report mostra il numero di risorse, le loro dimensioni compilate e le dimensioni dei file o delle cartelle generati per ciascun pacchetto. Puoi selezionare un pacchetto oppure cercare i percorsi delle risorse e dei sorgenti in tutti i pacchetti.
 
-Lo strumento di build produce un file chiamato `report.html` accanto al bundle del gioco. Apri il file in un browser web per consultare il report:
-
-![Report di build](images/profiling/build_report_html.png)
-
-La sezione *Overview* offre una panoramica visiva delle dimensioni del progetto, suddivise per tipo di risorsa.
-
-La sezione *Resources* mostra un elenco dettagliato delle risorse, che puoi ordinare per dimensioni, rapporto di compressione, crittografia, tipo e nome della directory. Usa il campo "search" per filtrare le risorse visualizzate.
-
-La sezione *Structure* mostra le dimensioni in base all'organizzazione delle risorse nella struttura dei file del progetto. Le voci sono contrassegnate da colori che vanno dal verde (leggero) al blu (pesante), in base alle dimensioni relative dei file e del contenuto delle directory.
-
+Con [Bob](/manuals/bob/), usa `--bundle-report-html <file>` con `bundle` per generare lo stesso report. Con `build`, usa `--build-report-html <file>` o `--build-report-json <file>` per esaminare le risorse compilate prima della compressione degli archivi e dei contenitori.
 
 ## Strumenti esterni {#external-tools}
 Oltre agli strumenti integrati, sono disponibili numerosi strumenti gratuiti di alta qualità per il tracciamento e la profilazione. Eccone una selezione:

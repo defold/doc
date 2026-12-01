@@ -118,6 +118,8 @@ Przy wyłączonym *High Dpi* współczynnik pozostaje równy `1`, niezależnie o
 
 ## Weryfikacja pobierania {#download-verification}
 
+Program ładujący ponownie wykorzystuje lokalnie zapisany plik archiwum tylko wtedy, gdy jego skrót SHA-1 odpowiada skrótowi z paczki aplikacji. Jeśli paczka nie zawiera skrótu dla danego pliku, pobiera go ponownie.
+
 Moduł ładujący HTML5 domyślnie sprawdza rozmiary pobranych plików silnika i archiwum. Nieudana weryfikacja powoduje ponowienie pobierania, zanim moduł zgłosi błąd:
 
 * Błędy sieci, nieprawidłowe statusy HTTP oraz niezgodności rozmiaru podczas pobierania plików JavaScript lub WebAssembly silnika korzystają z limitu ponowień `html5.retry_count`.

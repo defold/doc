@@ -67,7 +67,7 @@ Bien qu'ASTC donne d'excellents résultats, toutes les cartes graphiques ne le p
 
 ## Profils de texture {#texture-profiles}
 
-Chaque projet contient un fichier *.texture_profiles* spécifique qui définit la configuration utilisée pour compresser les textures. Par défaut, il s'agit du fichier *builtins/graphics/default.texture_profiles*. Sa configuration associe chaque ressource de texture à un profil utilisant RGBA sans compression matérielle de texture, avec la compression de fichier ZLib par défaut.
+Chaque projet sélectionne un fichier *.texture_profiles* qui contrôle l’encodage des textures. Le fichier intégré *builtins/graphics/default.texture_profiles* associe les sources HDR au format **RGBA32F** non compressé et les autres textures au format **RGBA** sans compression matérielle des textures.
 
 Pour ajouter la compression de texture :
 
@@ -160,6 +160,16 @@ Chaque entrée *Formats* ajoutée à un profil possède les propriétés suivant
 Notez que le compresseur `uncompressed` ne possède qu'un seul préréglage, appelé `uncompressed`, qui signifie qu'aucune compression ne sera appliquée aux textures.
 Pour consulter la liste des compresseurs disponibles, reportez-vous à [Compresseurs](#compressors)
 
+L’éditeur signale les paramètres de compresseur et de préréglage non valides. Bob les signale comme des erreurs de build sur la ressource de profils de textures.
+
+## Textures sources HDR {#hdr-source-textures}
+
+Utilisez des fichiers Radiance `.hdr` comme [textures de modèles](/manuals/model/#model-properties). Lorsque vous ouvrez une image HDR dans l’éditeur, un aperçu avec mappage de tonalité s’affiche. La texture compilée conserve la plage dynamique élevée que pourra exploiter votre matériau.
+
+Les profils intégrés testent le motif `**/*.hdr` avant la règle générale. Si vous utilisez des profils personnalisés, ajoutez une règle HDR avant les motifs plus larges et utilisez le compresseur **Uncompressed** avec **RGBA16F** (16 bits à virgule flottante par canal) ou **RGBA32F** (32 bits à virgule flottante par canal). La valeur par défaut est **RGBA32F**. Vérifiez la prise en charge du format sur les adaptateurs graphiques cibles.
+
+Pour compresser des textures HDR, utilisez un format ASTC avec le compresseur **ASTC** et vérifiez que les appareils et adaptateurs graphiques cibles prennent en charge les textures ASTC HDR. Si la compression des textures est désactivée, un profil ASTC HDR produit des textures **RGBA32F** non compressées.
+
 ## Textures source KTX2 {#ktx2-source-textures}
 
 Les profils de texture s'appliquent aux fichiers *.ktx2* autonomes et aux images KTX2 intégrées aux fichiers glTF ou GLB. Les paramètres de chemin correspondent au chemin de l'image source, y compris les chemins virtuels comme `/models/robot.glb/images/0.ktx2` pour les images intégrées. Placez un paramètre de chemin KTX2 spécifique avant les motifs plus généraux.
@@ -202,7 +212,7 @@ Le transcodage de la compression Basis Universal dépendant des capacités du GP
 
 Le transcodeur Basis Universal prend en charge de nombreux formats de sortie, comme `ASTC4x4`, `BCx`, `ETC2`, `ETC1` et `PVRTC1`.
 
-Les formats de compression avec perte suivants sont actuellement pris en charge :
+Les formats non compressés suivants sont pris en charge :
 
 | Format                            | Compression | Détails  |
 | --------------------------------- | ----------- | -------------------------------- |
@@ -212,6 +222,8 @@ Les formats de compression avec perte suivants sont actuellement pris en charge�
 | `TEXTURE_FORMAT_RGBA_16BPP`       | aucune      | Couleur sur 3 canaux et alpha complet. 4+4+4+4 bits. |
 | `TEXTURE_FORMAT_LUMINANCE`        | aucune      | Niveaux de gris sur 1 canal, sans alpha. Les canaux RGB sont multipliés pour n'en former qu'un. L'alpha est supprimé. |
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`  | aucune      | Niveaux de gris sur 1 canal et alpha complet. Les canaux RGB sont multipliés pour n'en former qu'un. |
+| `TEXTURE_FORMAT_RGBA16F`          | aucune      | RGBA avec des canaux à virgule flottante de 16 bits. |
+| `TEXTURE_FORMAT_RGBA32F`          | aucune      | RGBA avec des canaux à virgule flottante de 32 bits. |
 
 Pour ASTC, le nombre de canaux est toujours de 4 (RGB + alpha), et le format lui-même définit la taille des blocs de compression.
 Notez que ces formats ne sont compatibles qu'avec un compresseur ASTC : toute autre combinaison produit une erreur de build.

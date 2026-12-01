@@ -24,7 +24,9 @@ Bob запускается из оболочки или из командной 
 ```text
 $ java -jar bob.jar --help
 usage: bob [options] [commands]
- -a,--archive                            Build archive
+ -a,--archive                            DEPRECATED! Accepted and ignored
+    --all-packages                       Build or bundle Base and all
+                                         external packages
  -ar,--architectures <arg>               Comma separated list of
                                          architectures to include for the
                                          platform
@@ -44,6 +46,8 @@ usage: bob [options] [commands]
                                          report as HTML
  -brjson,--build-report-json <arg>       Filepath where to save a build
                                          report as JSON
+    --bundle-report-html <arg>           Filepath where to save a standalone
+                                         archive package report after bundling
     --build-artifacts <arg>              If left out, will default to
                                          build the engine. Choices:
                                          'engine', 'plugins', 'library'.
@@ -100,8 +104,8 @@ usage: bob [options] [commands]
                                          you want to use (Android)
  -ksp,--keystore-pass <arg>              Password of the deployment
                                          keystore (Android)
- -l,--liveupdate <arg>                   Yes if liveupdate content should
-                                         be published
+ -l,--liveupdate <arg>                   DEPRECATED! Use --all-packages or
+                                         --package instead
     --max-cpu-threads <arg>              Max count of threads that bob.jar
                                          can use
  -mp,--mobileprovisioning <arg>          mobileprovisioning profile (iOS)
@@ -112,6 +116,8 @@ usage: bob [options] [commands]
     --ne-output-name <arg>               Specify a library target name
  -o,--output <arg>                       Output directory. Default is
                                          "build/default"
+    --package <arg>                      Build or bundle a named package.
+                                         May be repeated
  -p,--platform <arg>                     Platform (when building and
                                          bundling)
  -pk,--private-key <arg>                 DEPRECATED! Use --keystore
@@ -172,10 +178,10 @@ usage: bob [options] [commands]
 : Удалить все файлы в каталоге сборки.
 
 `build`
-: Собирает граф зависимостей, достижимый из выбранных корней сборки. По умолчанию корнем является `game.project`; альтернативные корни можно указать с помощью `--build-input` и `--build-input-file`. Файлы не собираются только потому, что находятся в корне проекта. Если корнем сборки является `game.project`, добавьте параметр `--archive`, чтобы создать архив игровых данных в каталоге сборки.
+: Компилирует ресурсы, достижимые из выбранных корневых файлов сборки, и сохраняет граф их зависимостей в файле `game.graph.json` в выходном каталоге сборки. По умолчанию корневой файл — `game.project`. Для выбора других корней используйте `--build-input` или `--build-input-file`. При использовании [манифеста архивов](/manuals/archive-manifest/) ресурсы также можно выбрать правилами пакетов. Команда `build` компилирует ресурсы, которые затем упаковывает в архивы команда `bundle`.
 
 `bundle`
-: Создает бандл под конкретную платформу. Бандлинг требует наличие собранного архива (`build` с параметром `--archive`) и указание целевой платформы (ключом `--platform`). Bob создает бандл в каталоге вывода, если другой каталог не указан ключом `--bundle-output`. Бандл будет назван в соответствии с настройкой project name в *game.project*. Ключ `--variant` указывает тип исполняемого файла для сборки при бандлинге и вместе с ключом `--strip-executable` заменяет ключ `--debug`. Если не указан ключ `--variant`, вы получите релизную версию движка (без debug символов для Android и iOS). Установка ключа `--variant` в debug и опускание ключа `--strip-executable` дает тот же тип исполняемого файла, что и ключ `--debug`.
+: Создаёт архивы из скомпилированных ресурсов, а если выбран пакет Base, также создаёт бандл приложения для платформы, указанной в `--platform`. Bob использует название проекта как имя приложения и помещает его в выходной каталог сборки или в каталог, заданный через `--bundle-output`. По умолчанию используется вариант движка `release`. Для создания отладочного исполняемого файла укажите `--variant debug`. Чтобы создать приложение без контента, используйте `--exclude-archive`.
 
 `resolve`
 : Подтягивание всех зависимостей внешних библиотек.
@@ -218,28 +224,40 @@ $ java -jar bob.jar
 $
 ```
 
-Вы можете связывать команды вместе, чтобы выполнить последовательность задач за один раз. В следующем примере выполняются подтягивание библиотек, стирание каталога сборки, сборка данных архива и сборка приложения macOS (с именем *My Game.app*):
+Можно выполнить несколько команд за один вызов. В этом примере Bob разрешает зависимости библиотек, очищает результаты сборки, компилирует ресурсы и создаёт бандл приложения для macOS:
 
 ```sh
-$ java -jar bob.jar --archive --platform x86_64-macos resolve distclean build bundle
-100%
-$ ls -al build/default/
-total 70784
-drwxr-xr-x   13 sicher  staff       442  1 Dec 10:15 .
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 ..
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 My Game.app
-drwxr-xr-x    8 sicher  staff       272  1 Dec 10:15 builtins
--rw-r--r--    1 sicher  staff    140459  1 Dec 10:15 digest_cache
-drwxr-xr-x    4 sicher  staff       136  1 Dec 10:15 fonts
--rw-r--r--    1 sicher  staff  35956340  1 Dec 10:15 game.darc
--rw-r--r--    1 sicher  staff       735  1 Dec 10:15 game.projectc
-drwxr-xr-x  223 sicher  staff      7582  1 Dec 10:15 graphics
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 input
-drwxr-xr-x   20 sicher  staff       680  1 Dec 10:15 logic
-drwxr-xr-x   27 sicher  staff       918  1 Dec 10:15 sound
--rw-r--r--    1 sicher  staff    131926  1 Dec 10:15 state
-$
+java -jar bob.jar --platform x86_64-macos resolve distclean build bundle
 ```
+
+### Раздельная компиляция и создание бандла {#separate-build-and-bundle-stages}
+
+Если вы запускаете команды в разных процессах или на отдельных этапах CI, сохраните выходной каталог сборки вместе с файлом `game.graph.json`. Для обеих команд должны совпадать проект, выходной каталог, платформа, архитектуры, вариант сборки и настройки компилятора. При создании бандла Bob читает текущий манифест архивов и использует сохранённый граф. Повторите сборку, если исходные ресурсы изменились или правила манифеста выбирают ресурсы, которых ещё нет в графе.
+
+```sh
+java -jar bob.jar --platform x86_64-linux build
+java -jar bob.jar --platform x86_64-linux --bundle-output dist bundle
+```
+
+При использовании `--experimental-path-minification` передайте этот параметр обеим командам и сохраните `minified_paths.json` вместе с результатами сборки. Bob проверяет сохранённые соответствия путей и сообщает, если нужна повторная сборка.
+
+### Выбор пакетов архивов {#selecting-archive-packages}
+
+При раздельном запуске `build` и `bundle` выбирайте одинаковые пакеты. О том, как задавать пакеты, см. в [руководстве по манифестам архивов](/manuals/archive-manifest/).
+
+| Параметры | Результат создания бандла |
+| --- | --- |
+| Без флагов выбора | Самодостаточное приложение. Пакет Base включает содержимое внешних пакетов. |
+| `--all-packages` | Приложение с отделённым от внешних пакетов Base и все внешние пакеты. |
+| `--package base` | Только приложение с отделённым от внешних пакетов Base. Ресурсы для запуска остаются в Base. |
+| `--package common --package halloween` | Только указанные внешние пакеты. Чтобы создать также приложение, добавьте `--package base`. |
+
+`--all-packages` не принимает значения. Используйте этот параметр отдельно или укажите `--package <name>` несколько раз для выбора отдельных пакетов. Параметр `--package` несовместим с `--all-packages`, `--build-input` и `--build-input-file`. При выборочной сборке результаты компиляции остальных ресурсов сохраняются. Команда bundle пересоздаёт выбранные пакеты и сохраняет результаты для остальных пакетов.
+
+Параметр `--archive` (`-a`) устарел и игнорируется. Параметр `--liveupdate yes` выбирает все пакеты, а `--liveupdate no` оставляет выбор по умолчанию. Оба значения вызывают предупреждение об устаревшем параметре. Явный выбор пакетов имеет приоритет. В проектах с прежними настройками Live Update для выбора внешнего контента можно использовать `--package liveupdate`.
+
+Используйте `--bundle-report-html <file>` с командой `bundle`, чтобы узнать состав пакетов и их итоговые размеры. Параметры `--build-report-html` и `--build-report-json` выводят данные о скомпилированных ресурсах при выполнении `build`. См. [отчёты о сборке и создании бандла](/manuals/profiling/#build-reports).
+
 
 ## Сервер сборки {#build-server}
 
@@ -253,3 +271,26 @@ Bob выбирает сервер сборки нативных расширен
 Выполните `java -jar bob.jar --version`, чтобы увидеть канал выпуска вместе с версией Bob и сведениями о сборке. Параметр `--variant` управляет вариантом сборки движка и не изменяет этот канал выпуска.
 
 Передайте `--build-server <url>`, чтобы явно выбрать сервер, в том числе [собственный сервер Extender](/manuals/extender-local-setup/). Этот параметр переопределяет значение по умолчанию для любого канала выпуска.
+
+## Вывод HLSL при интеграции компилятора шейдеров {#hlsl-output-in-custom-shader-compiler-integrations}
+
+Если вы вызываете конвейер компиляции шейдеров Bob и используете отдельный компилятор для получения конечного бинарного файла, можно запросить HLSL в текстовом виде. Этот параметр задаётся через API компилятора. В командной строке Bob уже есть флаг `--debug-output-hlsl`, но он лишь включает вывод HLSL для сборки и не переключает вывод с бинарного формата на исходный текст.
+
+Передайте `ShaderCompilePipeline.Options` общей фабрике компиляторов и задайте `hLSLOutputMode`:
+
+```java
+import com.dynamo.bob.Platform;
+import com.dynamo.bob.pipeline.Shaderc;
+import com.dynamo.bob.pipeline.ShaderCompilers;
+import com.dynamo.bob.pipeline.shader.ShaderCompilePipeline;
+
+ShaderCompilePipeline.Options options = new ShaderCompilePipeline.Options();
+options.hLSLOutputMode = Shaderc.HLSLOutputMode.HLSL_OUTPUT_MODE_SOURCE;
+var compiler = ShaderCompilers.GetCommonShaderCompiler(Platform.X86_64Win32, options);
+```
+
+Используйте возвращённый компилятор в обычном процессе сборки шейдеров. Значение по умолчанию `HLSL_OUTPUT_MODE_BINARY` сохраняет обычную компиляцию HLSL в бинарный формат. В режиме `HLSL_OUTPUT_MODE_SOURCE` этот этап пропускается, и для дальнейшей компиляции возвращается текст HLSL. Общий компилятор также пропускает генерацию бинарной корневой сигнатуры, сохраняя нормализацию интерфейсов вершинной и фрагментной стадий. На вывод GLSL, MSL, WGSL и SPIR-V этот параметр не влияет.
+
+Если вы используете низкоуровневый API, задайте `Shaderc.ShaderCompilerOptions.hLSLOutputMode` в Java или `dmShaderc::ShaderCompilerOptions::m_HLSLOutputMode` в C++. Эти API входят в инструментарий сборки движка и предоставляются отдельно от SDK для расширений времени выполнения. Исходный текст нужно скомпилировать, прежде чем передать его вместо бинарного шейдера, ожидаемого DX12.
+
+Описание добавленных интерфейсов см. в [параметрах конвейера шейдеров](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/com.dynamo.cr/com.dynamo.cr.bob/src/com/dynamo/bob/pipeline/shader/ShaderCompilePipeline.java) и [параметрах нативного компилятора](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/engine/shaderc/src/shaderc.h).

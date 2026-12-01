@@ -114,6 +114,10 @@ Success
 
 *.aab* ファイルは、[Google Play デベロッパーコンソール](https://play.google.com/apps/publish/) 経由で Google Play にアップロードできます。[Android bundletool](https://developer.android.com/studio/command-line/bundletool) を使い、*.aab* ファイルから *`.apk`* ファイルを生成してローカルにインストールすることもできます。
 
+## システムパフォーマンスのトレース {#system-performance-traces}
+
+Android のデバッグビルドを使って [Perfetto のシステムトレースを記録](/manuals/profiling/#android-perfetto-system-traces)すると、CPU のスケジューリング、グラフィックスイベント、およびデバイスが対応する GPU データを調べられます。
+
 ## ディスプレイのカットアウト {#display-cutouts}
 
 `window.get_reserved_areas()` は、Android 9（API レベル 28）以降でディスプレイのカットアウトの矩形を返します。安全に配置できるレイアウト矩形が必要な場合は `window.get_safe_area()` を使います。座標の単位、非対応プラットフォームでの動作、報告された領域が変化したときのレイアウトの更新方法については、[画面の予約領域](/manuals/porting-guidelines/#reserved-screen-areas)を参照してください。
@@ -158,7 +162,7 @@ Android のバンドルダイアログで **Generate debug symbols** を有効�
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

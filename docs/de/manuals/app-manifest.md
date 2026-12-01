@@ -122,14 +122,18 @@ Windows und Linux verwenden separate Felder. Die Option **DX12** wählt unter Wi
 
 | Feld | Plattformen | Auswahlmöglichkeiten | Standard |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan, OpenGL, Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL, WebGPU, WebGL & WebGPU | WebGL |
 
-Unter Linux ARM64 verwendet die Auswahl **OpenGL** das OpenGL-ES-Backend. Die kombinierte Standardeinstellung für Android bevorzugt Vulkan, sofern es verfügbar ist, und greift andernfalls auf OpenGL ES zurück.
+Die Linux- und Windows-Standardwerte in dieser Tabelle gelten ab Defold 1.14.2. In 1.14.1 verwendet Linux standardmäßig OpenGL (auf ARM64 OpenGL ES) und Windows OpenGL. Wenn du beim Upgrade ein bestimmtes Backend beibehalten möchtest, wähle es im Anwendungsmanifest ausdrücklich aus.
+
+Unter Linux bevorzugt die standardmäßige Kombination Vulkan und weicht auf x86-64 auf OpenGL und auf ARM64 auf OpenGL ES aus. Auf Linux ARM64 verwendet die Option **OpenGL** das OpenGL-ES-Backend. Auch unter Android bevorzugt die Standardkombination Vulkan und weicht auf OpenGL ES aus. Windows enthält standardmäßig nur DX12. Wähle eine Kombination wie **OpenGL & DX12**, um ein weiteres Backend als Ausweichmöglichkeit einzubinden.
+
+Ab Defold 1.14.2 versucht die automatische Auswahl ein anderes enthaltenes und unterstütztes Backend, wenn das bevorzugte Backend sein Fenster nicht öffnen oder seinen Grafikkontext nicht erstellen kann. Dazu muss die Engine ein weiteres Backend enthalten. Mit einem expliziten Engine-Argument wie `--graphics-adapter=vulkan` forderst du ausschließlich dieses Backend an und deaktivierst die automatische Ausweichmöglichkeit. Ein im Manifest ausgeschlossenes Backend lässt sich so nicht hinzufügen.
 
 macOS verwendet standardmäßig das native Metal-Backend. Die Auswahl **Vulkan** verwendet unter macOS und iOS Vulkan über MoltenVK. Der iOS-Simulator (`arm64_sim-ios`) verwendet immer Metal, unabhängig von der Auswahl **Graphics (iOS)** für Geräte.
 

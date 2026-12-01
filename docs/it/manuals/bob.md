@@ -24,7 +24,9 @@ Bob si esegue da una shell o dalla riga di comando, richiamando `java` (o `java.
 ```text
 $ java -jar bob.jar --help
 usage: bob [options] [commands]
- -a,--archive                            Build archive
+ -a,--archive                            DEPRECATED! Accepted and ignored
+    --all-packages                       Build or bundle Base and all
+                                         external packages
  -ar,--architectures <arg>               Comma separated list of
                                          architectures to include for the
                                          platform
@@ -44,6 +46,8 @@ usage: bob [options] [commands]
                                          report as HTML
  -brjson,--build-report-json <arg>       Filepath where to save a build
                                          report as JSON
+    --bundle-report-html <arg>           Filepath where to save a standalone
+                                         archive package report after bundling
     --build-artifacts <arg>              If left out, will default to
                                          build the engine. Choices:
                                          'engine', 'plugins', 'library'.
@@ -100,8 +104,8 @@ usage: bob [options] [commands]
                                          you want to use (Android)
  -ksp,--keystore-pass <arg>              Password of the deployment
                                          keystore (Android)
- -l,--liveupdate <arg>                   Yes if liveupdate content should
-                                         be published
+ -l,--liveupdate <arg>                   DEPRECATED! Use --all-packages or
+                                         --package instead
     --max-cpu-threads <arg>              Max count of threads that bob.jar
                                          can use
  -mp,--mobileprovisioning <arg>          mobileprovisioning profile (iOS)
@@ -112,6 +116,8 @@ usage: bob [options] [commands]
     --ne-output-name <arg>               Specify a library target name
  -o,--output <arg>                       Output directory. Default is
                                          "build/default"
+    --package <arg>                      Build or bundle a named package.
+                                         May be repeated
  -p,--platform <arg>                     Platform (when building and
                                          bundling)
  -pk,--private-key <arg>                 DEPRECATED! Use --keystore
@@ -172,10 +178,10 @@ Comandi disponibili:
 : Elimina tutti i file nella directory di build.
 
 `build`
-: Crea la build del grafo delle dipendenze raggiungibile dalle radici di build selezionate. Per impostazione predefinita, la radice è `game.project`; `--build-input` e `--build-input-file` permettono di specificare radici alternative. I file non vengono inclusi nella build per il solo fatto di trovarsi sotto la radice del progetto. Quando `game.project` è una radice di build, aggiungi `--archive` per creare l'archivio dei dati di gioco nella directory di build.
+: Compila le risorse raggiungibili dalle radici della build selezionate e ne salva il grafo delle dipendenze in `game.graph.json` nella directory di output della build. La radice predefinita è `game.project`. Usa `--build-input` o `--build-input-file` per specificare radici alternative. Con un [manifest degli archivi](/manuals/archive-manifest/), anche le regole dei pacchetti possono selezionare risorse. Il comando `build` produce le risorse compilate che `bundle` inserirà negli archivi.
 
 `bundle`
-: Crea un bundle di applicazione specifico per la piattaforma. Per creare il bundle è necessario che sia presente un archivio già generato (`build` con l'opzione `--archive`) e che sia specificata una piattaforma di destinazione (con l'opzione `--platform`). Bob crea il bundle nella directory di output, a meno che non venga specificata una directory diversa con l'opzione `--bundle-output`. Il bundle prende il nome dall'impostazione del nome del progetto in *game.project*. L'opzione `--variant` specifica il tipo di eseguibile da generare durante la creazione del bundle e, insieme all'opzione `--strip-executable`, sostituisce l'opzione `--debug`. Se non specifichi `--variant`, ottieni una versione di release del motore (priva di simboli su Android e iOS). Impostando `--variant` su debug e omettendo `--strip-executable`, ottieni lo stesso tipo di eseguibile che in precedenza si otteneva con `--debug`.
+: Crea gli archivi a partire dalle risorse compilate e, quando è selezionato Base, genera il bundle dell'applicazione per una piattaforma specifica. Specifica la piattaforma di destinazione con `--platform`. Bob assegna all'applicazione il titolo del progetto e la colloca nella directory di output della build o in quella indicata da `--bundle-output`. La variante predefinita del motore è `release`. Usa `--variant debug` per un eseguibile di debug. Usa `--exclude-archive` per un'applicazione senza contenuti.
 
 `resolve`
 : Risolve tutte le dipendenze da librerie esterne.
@@ -218,28 +224,40 @@ $ java -jar bob.jar
 $
 ```
 
-Puoi concatenare più comandi per eseguire una sequenza di operazioni in una sola volta. L'esempio seguente risolve le dipendenze delle librerie, svuota la directory di build, crea l'archivio dei dati e genera il bundle di un'applicazione macOS (denominata *My Game.app*):
+Puoi eseguire più comandi insieme. Questo esempio risolve le librerie, pulisce la directory di output della build, compila le risorse e crea il bundle dell'applicazione per macOS:
 
 ```sh
-$ java -jar bob.jar --archive --platform x86_64-macos resolve distclean build bundle
-100%
-$ ls -al build/default/
-total 70784
-drwxr-xr-x   13 sicher  staff       442  1 Dec 10:15 .
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 ..
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 My Game.app
-drwxr-xr-x    8 sicher  staff       272  1 Dec 10:15 builtins
--rw-r--r--    1 sicher  staff    140459  1 Dec 10:15 digest_cache
-drwxr-xr-x    4 sicher  staff       136  1 Dec 10:15 fonts
--rw-r--r--    1 sicher  staff  35956340  1 Dec 10:15 game.darc
--rw-r--r--    1 sicher  staff       735  1 Dec 10:15 game.projectc
-drwxr-xr-x  223 sicher  staff      7582  1 Dec 10:15 graphics
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 input
-drwxr-xr-x   20 sicher  staff       680  1 Dec 10:15 logic
-drwxr-xr-x   27 sicher  staff       918  1 Dec 10:15 sound
--rw-r--r--    1 sicher  staff    131926  1 Dec 10:15 state
-$
+java -jar bob.jar --platform x86_64-macos resolve distclean build bundle
 ```
+
+### Separare le fasi di build e creazione del bundle {#separate-build-and-bundle-stages}
+
+Conserva la directory di output della build, incluso `game.graph.json`, quando esegui i comandi in processi distinti o in fasi separate della CI. Usa lo stesso progetto, la stessa directory di output, la stessa piattaforma, le stesse architetture, la stessa variante e le stesse impostazioni del compilatore per entrambi i comandi. Durante la creazione del bundle, Bob legge il manifest degli archivi corrente e usa il grafo salvato. Esegui nuovamente build se modifichi gli asset sorgente o se le regole del manifest selezionano risorse che non sono ancora nel grafo.
+
+```sh
+java -jar bob.jar --platform x86_64-linux build
+java -jar bob.jar --platform x86_64-linux --bundle-output dist bundle
+```
+
+Se usi `--experimental-path-minification`, passa l'opzione a entrambi i comandi e conserva `minified_paths.json` insieme ai file generati dalla build. Bob convalida la mappatura salvata e segnala quando occorre ripetere la build.
+
+### Selezionare i pacchetti di archivio {#selecting-archive-packages}
+
+Quando esegui `build` e `bundle` separatamente, usa la stessa selezione per entrambi. Consulta il manuale sui [manifest degli archivi](/manuals/archive-manifest/) per definire i pacchetti.
+
+| Selezione | Risultato del comando bundle |
+| --- | --- |
+| Nessuna opzione di selezione | Un'applicazione autonoma il cui pacchetto Base include anche i contenuti dei pacchetti esterni. |
+| `--all-packages` | L'applicazione con Base separato dai contenuti esterni e tutti i pacchetti esterni. |
+| `--package base` | Solo l'applicazione con Base separato dai contenuti esterni. Le risorse necessarie all'avvio rimangono in Base. |
+| `--package common --package halloween` | Solo i pacchetti esterni indicati. Aggiungi `--package base` se ti serve anche l'applicazione. |
+
+`--all-packages` non accetta valori. Usalo da solo oppure ripeti `--package <name>` per selezionare i pacchetti singolarmente. `--package` è incompatibile con `--all-packages`, `--build-input` e `--build-input-file`. Le build selettive conservano gli altri risultati della compilazione. La creazione del bundle rigenera i pacchetti selezionati e conserva i file generati per gli altri pacchetti.
+
+`--archive` (`-a`) è deprecato e viene ignorato. `--liveupdate yes` seleziona tutti i pacchetti e `--liveupdate no` mantiene la selezione predefinita. Entrambi i valori generano un avviso di deprecazione. La selezione esplicita dei pacchetti ha la precedenza. I progetti che usano le impostazioni precedenti di Live Update possono selezionare i contenuti esterni con `--package liveupdate`.
+
+Usa `--bundle-report-html <file>` con `bundle` per verificare il contenuto dei pacchetti e le dimensioni dei file generati. Con `build`, le opzioni `--build-report-html` e `--build-report-json` forniscono informazioni sulle risorse compilate. Consulta i [report della build e del bundle](/manuals/profiling/#build-reports).
+
 
 ## Server di build {#build-server}
 
@@ -253,3 +271,26 @@ Bob seleziona il server di build predefinito per le estensioni native in base al
 Esegui `java -jar bob.jar --version` per visualizzare il canale di rilascio insieme alla versione di Bob e alle informazioni sulla build. L'opzione `--variant` controlla la variante di build del motore e non cambia questo canale di rilascio.
 
 Passa `--build-server <url>` per selezionare esplicitamente un server, incluso un [server Extender ospitato autonomamente](/manuals/extender-local-setup/). Questa opzione sostituisce il valore predefinito per qualsiasi canale di rilascio.
+
+## Output HLSL nelle integrazioni personalizzate del compilatore di shader {#hlsl-output-in-custom-shader-compiler-integrations}
+
+Le integrazioni che chiamano la pipeline di compilazione degli shader di Bob possono richiedere HLSL in formato testo quando è un compilatore a valle a produrre lo shader binario finale. Si tratta di un'opzione dell'API del compilatore. L'opzione della riga di comando di Bob `--debug-output-hlsl` seleziona HLSL come output per la build, ma non permette di scegliere il sorgente in formato testo al posto dell'output binario.
+
+Passa `ShaderCompilePipeline.Options` alla factory comune del compilatore e imposta `hLSLOutputMode`:
+
+```java
+import com.dynamo.bob.Platform;
+import com.dynamo.bob.pipeline.Shaderc;
+import com.dynamo.bob.pipeline.ShaderCompilers;
+import com.dynamo.bob.pipeline.shader.ShaderCompilePipeline;
+
+ShaderCompilePipeline.Options options = new ShaderCompilePipeline.Options();
+options.hLSLOutputMode = Shaderc.HLSLOutputMode.HLSL_OUTPUT_MODE_SOURCE;
+var compiler = ShaderCompilers.GetCommonShaderCompiler(Platform.X86_64Win32, options);
+```
+
+Usa il compilatore restituito nella normale integrazione della build degli shader. Il valore predefinito `HLSL_OUTPUT_MODE_BINARY` mantiene la compilazione HLSL in formato binario. `HLSL_OUTPUT_MODE_SOURCE` salta questa fase e restituisce il testo HLSL da compilare a valle. Salta anche la generazione della root signature binaria nel compilatore comune, mantenendo la normalizzazione delle interfacce tra gli stadi vertex e fragment. L'opzione non modifica l'output GLSL, MSL, WGSL o SPIR-V.
+
+Nelle integrazioni che usano le API di livello inferiore, imposta `Shaderc.ShaderCompilerOptions.hLSLOutputMode` in Java o `dmShaderc::ShaderCompilerOptions::m_HLSLOutputMode` in C++. Queste API del compilatore fanno parte degli strumenti del motore e di build, separati dall'SDK per le estensioni di runtime. L'output sorgente deve ancora essere compilato a valle per sostituire il formato binario richiesto dal runtime DX12.
+
+Per le interfacce introdotte da questa modifica, consulta le [opzioni della pipeline degli shader](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/com.dynamo.cr/com.dynamo.cr.bob/src/com/dynamo/bob/pipeline/shader/ShaderCompilePipeline.java) e le [opzioni del compilatore nativo](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/engine/shaderc/src/shaderc.h).

@@ -223,6 +223,7 @@ end
 Defold 目前支持以下图形适配器中的计算着色器：
 
 - Vulkan
+- DirectX 12（Windows）
 - Metal（通过 MoltenVK）
 - OpenGL 4.3+
 - OpenGL ES 3.1+
@@ -244,5 +245,15 @@ local compute_shaders_supported = has_context_feature(
     graphics.CONTEXT_FEATURE_COMPUTE_SHADER
 )
 ```
+
+如果着色器还使用存储缓冲区，请使用相同的辅助函数单独检查 `graphics.CONTEXT_FEATURE_STORAGE_BUFFER`。支持计算着色器并不代表支持存储缓冲区：
+
+```lua
+local storage_buffers_supported = has_context_feature(
+    graphics.CONTEXT_FEATURE_STORAGE_BUFFER
+)
+```
+
+从 Defold 1.14.2 起，Windows 的 DX12 适配器会通过这个功能标志报告是否支持存储缓冲区。
 
 数组中只包含支持的功能；它不是以功能常量为键的表。当游戏可能使用不同的图形适配器运行，或运行在驱动程序支持程度不同的设备上时，请务必在使用计算着色器前执行此检查。OpenGL 和 OpenGL ES 的支持取决于 API 版本和驱动程序。Vulkan 以及通过 MoltenVK 运行的 Metal 从 1.0 版本开始支持计算着色器。在 Vulkan 尚未成为默认图形后端的平台上，请使用[应用程序清单](/manuals/app-manifest)选择 Vulkan。

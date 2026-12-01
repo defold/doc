@@ -43,6 +43,8 @@ Exportez ou optimisez votre ressource glTF 2.0 avec l'une de ces extensions, pui
 
 Defold décode la géométrie compressée lors de l'importation et du build. Le modèle résultant utilise la représentation géométrique habituelle de Defold à l'exécution. Cette prise en charge n'active pas la compression Draco ou Meshopt dans le moteur en cours d'exécution, et un fichier source plus petit ne garantit pas un bundle de jeu plus petit.
 
+Si une primitive glTF possède une texture de normales de vernis (clearcoat), sans texture de normales de base ni tangentes définies dans le modèle, Defold génère les tangentes à partir du jeu de coordonnées UV de la texture de normales du vernis. Le rendu du vernis nécessite un [shader PBR personnalisé](/manuals/physically-based-rendering/).
+
 ### Parcourir la scène importée {#browsing-the-imported-scene}
 
 Développez un fichier *.gltf* ou *.glb* dans le panneau *Assets* pour parcourir ses maillages, matériaux générés et images intégrées. Ouvrir la scène affiche un aperçu avec ses matériaux et textures définis. Vous pouvez aussi ouvrir un maillage individuel pour en voir l'aperçu.

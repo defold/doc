@@ -1,9 +1,13 @@
 ---
 title: Live Update脚本编写
-brief: 要使用 live update 内容，您需要将数据下载并挂载到游戏中。在本手册中学习如何使用 live update 进行脚本编写。
+brief: 使用 Live Update API 下载并挂载资源包，再加载其中的内容。
 ---
 
 # Live Update 脚本编写
+
+::: sidenote
+使用[归档清单](/manuals/archive-manifest/)创建具名资源包。这里介绍的下载和挂载流程同时适用于归档清单和旧版 Live Update 设置。请先下载并挂载所有必需的包，再加载其内容。
+:::
 
 核心挂载工作流程使用 `liveupdate.add_mount()`、`liveupdate.remove_mount()` 和 `liveupdate.get_mounts()`。所有可用函数请参阅完整的 [`liveupdate` API 参考](/ref/liveupdate/)。
 
@@ -17,7 +21,7 @@ end
 
 该函数只报告构建清单元数据。它并不表示当前已挂载归档，也不表示某个特定资源可用。请使用 `liveupdate.get_mounts()` 检查活动挂载点，并使用 [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) 检查清单中记录的集合代理资源哈希。
 
-推荐的流程是下载完整的 Zip 归档，并使用 `zip:` URI 挂载。
+使用 `zip:` URI 下载并挂载完整的 ZIP 归档。如果内容是使用[归档清单](/manuals/archive-manifest/)构建的，请记录关卡及其依赖项分别由哪些包提供，挂载所有相关的包后再加载关卡。
 
 ## 获取挂载点
 
@@ -63,7 +67,7 @@ end
 
 挂载内容包后，还可以使用 `collectionproxy.set_collection()` 将被排除且未加载的代理重定向到另一个已编译集合。有关限制和加载顺序，请参阅[更改被排除代理的集合](/manuals/collection-proxy/#changing-an-excluded-proxys-collection)。
 
-对于发布 Live Update 内容的归档构建，打包在主包中的清单会省略被排除的 Live Update 条目，而发布的内容包清单仍保留这些条目。`collectionproxy.get_resources()` 读取清单依赖元数据；它不会验证每个被引用的数据块是否可用：
+在使用 **Exclude** 的旧流程中，随应用发布的主清单会省略外部包独有的条目。`collectionproxy.get_resources()` 读取清单的依赖元数据，并不会检查引用的每一份资源数据是否都可用：
 
 * 在包含代理被排除条目的内容包清单挂载之前，`collectionproxy.get_resources("#proxy")` 会返回空表 `{}`。
 * 挂载相关内容包后，它会返回一个非空表，其中包含该代理的资源哈希，例如：

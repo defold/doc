@@ -9,7 +9,9 @@ Windows プラットフォーム向けの Defold アプリケーション開発�
 
 ## グラフィックスバックエンド {#graphics-backends}
 
-Windows ビルドは、デフォルトで OpenGL を使います。[アプリケーションマニフェスト](/manuals/app-manifest/#graphics)の **Graphics (Windows)** で、OpenGL、Vulkan、DirectX 12（**DX12**）を選択します。複数のバックエンドを含めると、優先バックエンドを利用できない場合にフォールバックできます。
+Defold 1.14.2 以降の Windows ビルドでは、既定で DirectX 12（**DX12**）を使います。1.14.1 は OpenGL が既定です。[アプリケーションマニフェスト](/manuals/app-manifest/#graphics)の **Graphics (Windows)** で OpenGL、Vulkan、DX12 を選択できます。既定構成に含まれるのは DX12 のみです。フォールバック先を含めるには **OpenGL & DX12** などの組み合わせを選択してください。アップグレード後も OpenGL を使うには **OpenGL** を明示的に選択します。自動選択ではグラフィックスの初期化に失敗した際、エンジンに含まれる別のバックエンドを試せます。`--graphics-adapter` でバックエンドを指定するとフォールバックは無効になります。
+
+既定の DX12 エンジンには Windows 10 以降と、DirectX 12 に対応するグラフィックスデバイスとドライバーが必要です。[エンジン実行環境の対応表](/faq/#q-what-platforms-does-defold-run-on)に挙がっている以前の Windows バージョンを対象とする場合は、**Graphics (Windows)** で **OpenGL** だけを選び、ゲームをバンドルし直してください。これらのシステムでは DX12 専用の既定エンジンは使えません。**OpenGL & DX12** ビルドは DX12 ランタイムがあるシステムでのデバイスのフォールバックに適しています。DX12 ランタイムがないシステムでは OpenGL のみを選択してください。
 
 ## プロジェクト設定 {#project-settings}
 

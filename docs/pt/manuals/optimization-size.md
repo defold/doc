@@ -24,7 +24,7 @@ Anúncios jogáveis geralmente são limitados entre 2 e 5 MB, dependendo da rede
 ## Estratégias de otimização de tamanho
 Você pode otimizar o tamanho da aplicação de duas formas: reduzindo o tamanho da engine e/ou reduzindo o tamanho dos assets do jogo.
 
-Para entender melhor o que compõe o tamanho da sua aplicação, você pode [gerar um relatório de build](/manuals/bundling/#build-reports) ao empacotar. É bastante comum que sons e gráficos ocupem a maior parte do tamanho de qualquer jogo.
+Para saber o que contribui para o tamanho da aplicação, [gere um relatório de empacotamento](/manuals/bundling/#build-reports). Os sons e elementos gráficos costumam representar a maior parte do download.
 
 ::: important
 O Defold criará uma árvore de dependências ao compilar e empacotar sua aplicação. O sistema de build começará pela coleção bootstrap especificada no arquivo *game.project* e inspecionará cada coleção, objeto de jogo e componente referenciado para criar uma lista dos assets em uso. Somente esses assets serão incluídos no pacote final da aplicação. Qualquer coisa que não seja referenciada diretamente será excluída. Embora seja bom saber que assets não usados não serão incluídos, você, como desenvolvedor, ainda precisa considerar o que entra na aplicação final, o tamanho dos assets individuais e o tamanho total do pacote da aplicação. 
@@ -90,7 +90,7 @@ O tamanho das suas fontes será menor se você especificar quais símbolos vai u
 ### Excluir conteúdo para download sob demanda
 Outra forma de reduzir o tamanho inicial da aplicação é excluir partes do conteúdo do jogo do pacote da aplicação e baixá-las sob demanda. O Defold fornece um sistema chamado Live Update para excluir conteúdo para download sob demanda.
 
-O conteúdo excluído pode ser qualquer coisa, desde níveis inteiros até personagens desbloqueáveis, skins, armas ou veículos. Se seu jogo tem muito conteúdo, organize o processo de carregamento para que a coleção bootstrap e a coleção do primeiro nível incluam apenas os recursos mínimos necessários para esse nível. Você faz isso usando proxies de coleção ou fábricas com a caixa de seleção "Exclude" habilitada. Divida os recursos de acordo com o progresso do jogador. Essa abordagem garante carregamento eficiente de recursos e mantém baixo o uso inicial de memória. Saiba mais no [manual do Live Update](/manuals/live-update/).
+Use um [manifesto de arquivo](/manuals/archive-manifest/) para colocar fases, personagens ou skins opcionais em pacotes nomeados. Mantenha em Base os recursos necessários para iniciar o jogo. Carregue o conteúdo posterior por meio de proxies de coleção depois de montar os pacotes necessários.
 
 ## Otimizações de tamanho específicas do Android
 

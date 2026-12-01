@@ -361,6 +361,8 @@ Use a diretiva de pré-processador `#ifdef EDITOR` para compilar condicionalment
 #endif
 ```
 
+Se a compilação ou a vinculação de um shader falhar na visualização de cena, verifique o **Console** do editor. A mensagem inclui o caminho do material e o erro informado pelo driver gráfico usado pelo editor.
+
 ## O processo de renderização
 
 Antes de acabar na tela, os dados que você cria para seu jogo passam por uma série de etapas:

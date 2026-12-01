@@ -122,14 +122,18 @@ brief: У цьому посібнику описано, як за допомог
 
 | Поле | Платформи | Варіанти | За замовчуванням |
 |---|---|---|---|
-| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL |
-| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | OpenGL |
+| **Graphics (Linux)** | Linux | OpenGL, Vulkan, OpenGL & Vulkan | OpenGL & Vulkan |
+| **Graphics (Windows)** | Windows | OpenGL, Vulkan, DX12, OpenGL & Vulkan, OpenGL & DX12, Vulkan & DX12, OpenGL & Vulkan & DX12 | DX12 |
 | **Graphics (macOS)** | macOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | Metal |
 | **Graphics (iOS)** | iOS | OpenGL, Metal, Vulkan, OpenGL & Metal, OpenGL & Vulkan | OpenGL |
 | **Graphics (Android)** | Android | OpenGL+Vulkan, OpenGL, Vulkan | OpenGL+Vulkan |
 | **Graphics (HTML5)** | HTML5 | WebGL, WebGPU, WebGL & WebGPU | WebGL |
 
-У Linux ARM64 варіант **OpenGL** використовує бекенд OpenGL ES. Комбінований варіант для Android за замовчуванням використовує Vulkan, якщо він доступний, і переходить на OpenGL ES, якщо ні.
+Наведені в таблиці стандартні налаштування для Linux і Windows діють починаючи з Defold 1.14.2. У версії 1.14.1 в Linux типово використовується OpenGL (OpenGL ES на ARM64), а у Windows — OpenGL. Щоб після оновлення зберегти певний графічний бекенд, явно виберіть його в маніфесті застосунку.
+
+У Linux стандартний комбінований варіант спочатку використовує Vulkan і за потреби переходить на OpenGL на x86-64 або OpenGL ES на ARM64. Вибір **OpenGL** у Linux на ARM64 вмикає бекенд OpenGL ES. Стандартний комбінований варіант для Android також віддає перевагу Vulkan і за потреби переходить на OpenGL ES. У Windows типово включено лише DX12. Щоб додати запасний бекенд, виберіть комбінований варіант, наприклад **OpenGL & DX12**.
+
+Починаючи з Defold 1.14.2, якщо пріоритетний бекенд не може відкрити вікно або створити графічний контекст, під час автоматичного вибору рушій пробує інший включений до збірки бекенд, який підтримує система. Для такого переходу до збірки рушія має входити ще один бекенд. Явний аргумент рушія, наприклад `--graphics-adapter=vulkan`, запитує лише вказаний бекенд і вимикає автоматичний перехід. Він не додає бекенд, виключений у маніфесті.
 
 macOS за замовчуванням використовує нативний бекенд Metal. Варіант **Vulkan** на macOS та iOS використовує Vulkan через MoltenVK. Симулятор iOS (`arm64_sim-ios`) завжди використовує Metal незалежно від вибраного для пристроїв варіанта **Graphics (iOS)**.
 

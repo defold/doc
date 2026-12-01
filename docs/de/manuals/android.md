@@ -114,6 +114,10 @@ Für diese Funktion muss *ADB* installiert und *USB debugging* auf dem verbunden
 
 Eine *.aab*-Datei kann über die [Google Play-Entwicklerkonsole](https://play.google.com/apps/publish/) zu Google Play hochgeladen werden. Mit dem [Android bundletool](https://developer.android.com/studio/command-line/bundletool) kannst du außerdem aus einer *.aab*-Datei eine *`.apk`*-Datei erzeugen, um sie lokal zu installieren.
 
+## Systemleistung aufzeichnen {#system-performance-traces}
+
+Mit einem Android-Debug-Build kannst du [einen System-Trace mit Perfetto aufzeichnen](/manuals/profiling/#android-perfetto-system-traces) und die CPU-Zeitplanung, Grafikereignisse und unterstützte GPU-Daten untersuchen.
+
 ## Bildschirmaussparungen {#display-cutouts}
 
 `window.get_reserved_areas()` meldet unter Android 9 (API-Level 28) und neuer die Rechtecke von Bildschirmaussparungen. Verwende `window.get_safe_area()`, wenn du ein sicheres Rechteck für dein Layout benötigst. Unter [Reservierte Bildschirmbereiche](/manuals/porting-guidelines/#reserved-screen-areas) findest du die Koordinateneinheiten, das Verhalten auf nicht unterstützten Plattformen und Hinweise zur Aktualisierung des Layouts bei Änderungen der gemeldeten Bereiche.
@@ -158,7 +162,7 @@ Aktiviere **Generate debug symbols** im Android-Bundle-Dialogfeld oder übergib 
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

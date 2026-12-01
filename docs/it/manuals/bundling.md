@@ -19,11 +19,7 @@ Selezionando una qualsiasi delle opzioni del menu, si apre la finestra di dialog
 
 ### Report di build {#build-reports}
 
-Quando crei il bundle del gioco, puoi scegliere di generare un report di build. È molto utile per conoscere le dimensioni di tutti gli asset inclusi nel bundle del gioco. Basta selezionare la casella *Generate build report* durante la creazione del bundle.
-
-![report di build](images/profiling/build_report.png)
-
-Per saperne di più sui report di build, consulta il [manuale sulla profilazione](/manuals/profiling/#build-reports).
+Abilita **Generate bundle report** nella finestra di creazione del bundle per esaminare le risorse e le dimensioni di Base e dei [pacchetti Live Update](/manuals/live-update/) esportati. Consulta i [report della build e del bundle](/manuals/profiling/#build-reports).
 
 ### Android
 
@@ -73,8 +69,8 @@ Oltre ai file eseguibili, il nostro processo di creazione del bundle raccoglie a
 Con l'impostazione [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources), puoi specificare gli asset da inserire nel bundle senza modifiche.
 Puoi configurare questa impostazione per ciascuna piattaforma.
 
-Gli asset del gioco si trovano nel file `game.arcd` e sono compressi singolarmente con l'algoritmo LZ4.
-Con l'impostazione [custom_resources](https://defold.com/manuals/project-settings/#custom-resources), puoi specificare gli asset da inserire, compressi, in `game.arcd`.
+L'archivio Base memorizza gli asset del gioco in `game.arcd`. La compressione dei file è controllata dal [manifest degli archivi](/manuals/archive-manifest/#container-and-file-compression) o dalla precedente [impostazione Compress Archive](/manuals/project-settings/#compress-archive).
+Usa l'[impostazione Custom Resources](/manuals/project-settings/#custom-resources) per includere nell'archivio i file nel formato originale.
 Puoi accedere a questi asset tramite la funzione [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource).
 
 ## Build di release e di debug {#release-vs-debug}

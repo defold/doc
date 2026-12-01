@@ -38,6 +38,8 @@ Engine Arguments
 --graphics-adapter=vulkan
 ```
 
+À partir de Defold 1.14.2, l’argument explicite `--graphics-adapter` désactive le repli automatique. Le backend demandé doit être inclus dans le moteur et pris en charge par le système. Si son initialisation échoue, le démarrage échoue également. Retirez cet argument pour utiliser la sélection automatique du backend. Sélectionnez les backends à inclure dans le [manifeste d’application](/manuals/app-manifest/#graphics).
+
 
 ## Code {#code}
 

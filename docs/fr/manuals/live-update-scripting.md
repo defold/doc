@@ -1,9 +1,13 @@
 ---
 title: Utiliser le contenu Live Update dans des scripts
-brief: Pour utiliser le contenu Live Update, vous devez télécharger les données et les monter dans votre jeu. Ce manuel vous explique comment utiliser Live Update dans des scripts.
+brief: Téléchargez et montez les paquets avec l’API Live Update avant de charger leur contenu.
 ---
 
 # Utiliser Live Update dans des scripts {#scripting-live-update}
+
+::: sidenote
+Utilisez des [manifestes d’archives](/manuals/archive-manifest/) pour créer des paquets nommés. La procédure de téléchargement et de montage décrite ici fonctionne aussi bien avec les manifestes d’archives qu’avec les anciens paramètres Live Update. Téléchargez et montez tous les paquets nécessaires avant de charger leur contenu.
+:::
 
 Le flux de travail de montage repose sur `liveupdate.add_mount()`, `liveupdate.remove_mount()` et `liveupdate.get_mounts()`. Consultez la [référence complète de l'API `liveupdate`](/ref/liveupdate/) pour connaître toutes les fonctions disponibles.
 
@@ -17,7 +21,7 @@ end
 
 Le résultat reflète uniquement les métadonnées du manifeste de build. Cela ne signifie pas qu'une archive est actuellement montée ni qu'une ressource particulière est disponible. Utilisez `liveupdate.get_mounts()` pour inspecter les montages actifs et [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) pour inspecter les hachages de ressources enregistrés dans le manifeste pour un proxy de collection (collection proxy).
 
-Le flux de travail recommandé consiste à télécharger et à monter une archive Zip complète à l'aide d'un URI `zip:`.
+Téléchargez une archive ZIP complète et montez-la avec un URI `zip:`. Pour du contenu créé avec un [manifeste d’archives](/manuals/archive-manifest/), gardez la liste des paquets qui fournissent un niveau et ses dépendances et montez-les tous avant de charger le niveau.
 
 ## Obtenir les montages {#get-mounts}
 
@@ -63,7 +67,7 @@ Dans le flux de travail fondé sur les archives, vous déterminez généralement
 
 Une fois un paquet monté, un proxy exclu et non chargé peut également être redirigé vers une autre collection compilée avec `collectionproxy.set_collection()`. Consultez [Changer la collection d'un proxy exclu](/manuals/collection-proxy/#changing-an-excluded-proxys-collection) pour connaître les restrictions et la séquence de chargement.
 
-Pour un build d'archive qui publie du contenu Live Update, le manifeste principal inclus dans le bundle omet les entrées Live Update exclues, tandis que le manifeste du paquet publié les conserve. `collectionproxy.get_resources()` lit les métadonnées de dépendances du manifeste ; cette fonction ne vérifie pas que chaque bloc de données référencé est disponible :
+Dans l’ancien flux de travail **Exclude**, le manifeste principal du bundle omet les entrées propres au paquet externe. `collectionproxy.get_resources()` lit les métadonnées des dépendances du manifeste sans vérifier que les données de chaque ressource référencée sont effectivement disponibles :
 
 * Avant le montage d'un manifeste de paquet contenant les entrées exclues du proxy, `collectionproxy.get_resources("#proxy")` renvoie une table vide `{}`.
 * Une fois le paquet concerné monté, cette fonction renvoie une table non vide de hachages de ressources pour ce proxy, par exemple :

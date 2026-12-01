@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-请注意用于声明扩展代码中各种入口点的宏 `DM_DECLARE_EXTENSION`。第一个参数 `symbol` 必须与 *ext.manifest* 中指定的名称匹配。对于这个简单的示例，不需要任何 `update` 或 `on_event` 入口点，因此在这些位置向宏提供了 `0`。
+`DM_DECLARE_EXTENSION` 的第一个参数必须与 *ext.manifest* 中的名称一致。注册函数负责设置扩展所需的回调。本例仅需一个初始化回调，因此将 `unregister_fn` 设为 `0`。
 
 现在只需构建项目（<kbd>Project ▸ Build</kbd>）。这将把扩展上传到扩展构建器，构建器将生成一个包含新扩展的自定义引擎。如果构建器遇到任何错误，将显示一个包含构建错误的对话框。
 
@@ -252,11 +236,11 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
 
 ## 扩展生命周期 {#extension-lifecycle}
 
-如上所述，`DM_DECLARE_EXTENSION` 宏用于声明扩展代码中的各种入口点：
+使用 `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)` 声明扩展。每次创建引擎时，注册回调都在应用初始化之前执行，用于设置生命周期回调和扩展可选的自有用户数据。每个成功注册的扩展都可以在应用完成清理后执行可选的 `unregister_fn` 回调，释放该数据。引擎重启时会再次执行注册。
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+现有扩展仍可使用八参数声明，但编译器会发出弃用警告。C 和 C++ API 参考资料见 [Defold SDK 手册](/manuals/extensions-defold-sdk/)。
 
-入口点将允许您在扩展生命周期的各个点运行代码：
+注册后，各回调的执行时机如下：
 
 * 引擎启动
   * 引擎系统正在启动
@@ -268,7 +252,7 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
     * 扩展 `update`
     * 脚本更新 - 脚本文件的 `update()` 函数被调用。
   * 引擎事件（窗口最小化/最大化等）
-    * 扩展 `on_event`
+    * 扩展事件回调
 * 引擎关闭（或重启）
   * 脚本最终 - 脚本文件的 `final()` 函数被调用。
   * 扩展 `final`

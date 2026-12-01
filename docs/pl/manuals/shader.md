@@ -361,6 +361,8 @@ Użyj dyrektywy preprocesora `#ifdef EDITOR`, aby warunkowo kompilować kod, kt�
 #endif
 ```
 
+Jeśli kompilacja lub konsolidacja shadera w widoku sceny się nie powiedzie, zajrzyj do panelu **Console** edytora. Komunikat zawiera ścieżkę materiału i błąd zgłoszony przez sterownik graficzny używany przez edytor.
+
 ## Proces renderowania
 
 Zanim dane tworzone dla gry trafią na ekran, przechodzą przez serię etapów:

@@ -24,7 +24,7 @@ Spielbare Werbeanzeigen sind je nach Werbenetzwerk üblicherweise auf 2 bis 5 MB
 ## Strategien zur Größenoptimierung {#size-optimization-strategies}
 Du kannst die Anwendungsgröße auf zwei Arten optimieren: indem du die Größe der Engine und/oder die Größe der Spiel-Assets reduzierst.
 
-Um besser zu verstehen, woraus sich die Größe deiner Anwendung zusammensetzt, kannst du bei der Bundle-Erstellung [einen Build-Bericht erzeugen](/manuals/bundling/#build-reports). Häufig machen Audiodateien und Grafiken den größten Teil der Größe eines Spiels aus.
+Um zu sehen, welche Inhalte zur Größe deiner Anwendung beitragen, [erstelle einen Bundle-Bericht](/manuals/bundling/#build-reports). Audiodateien und Grafiken machen oft den größten Teil des Downloads aus.
 
 ::: important
 Defold erstellt beim Erstellen von Builds und Bundles deiner Anwendung einen Abhängigkeitsbaum. Das Build-System beginnt bei der Startsammlung (bootstrap collection), die in der Datei *game.project* angegeben ist, und untersucht jede referenzierte Sammlung (collection), jedes Spielobjekt (game object) und jede Komponente (component), um eine Liste der verwendeten Assets zu erstellen. Nur diese Assets werden in das endgültige Anwendungsbundle aufgenommen. Alles, was nicht direkt referenziert wird, wird ausgeschlossen. Es ist zwar gut zu wissen, dass ungenutzte Assets nicht aufgenommen werden, dennoch musst du bei der Entwicklung berücksichtigen, was in die endgültige Anwendung gelangt, wie groß die einzelnen Assets sind und wie groß das Anwendungsbundle insgesamt ist. 
@@ -90,7 +90,7 @@ Deine Schriftarten werden kleiner, wenn du die verwendeten Zeichen festlegst und
 ### Inhalte für den Download bei Bedarf ausschließen {#exclude-content-for-download-on-demand}
 Eine weitere Möglichkeit, die anfängliche Anwendungsgröße zu reduzieren, besteht darin, Teile der Spielinhalte aus dem Anwendungsbundle auszuschließen und sie bei Bedarf herunterzuladen. Defold bietet ein System namens Live Update, mit dem sich Inhalte für den Download bei Bedarf ausschließen lassen.
 
-Ausgeschlossene Inhalte können von ganzen Levels bis zu freischaltbaren Charakteren, Skins, Waffen oder Fahrzeugen reichen. Wenn dein Spiel viele Inhalte hat, organisiere den Ladevorgang so, dass die Startsammlung und die Sammlung des ersten Levels nur die für dieses Level unbedingt erforderlichen Ressourcen enthalten. Das erreichst du mit Sammlungs-Proxys (collection proxies) oder Fabriken (factories), bei denen das Kontrollkästchen „Exclude“ aktiviert ist. Teile die Ressourcen entsprechend dem Spielfortschritt auf. Dieser Ansatz sorgt für ein effizientes Laden der Ressourcen und hält den anfänglichen Speicherverbrauch niedrig. Erfahre mehr im [Handbuch zu Live Update](/manuals/live-update/).
+Verwende ein [Archivmanifest](/manuals/archive-manifest/), um optionale Level, Figuren oder Skins in benannte Pakete auszulagern. Behalte die für den Spielstart benötigten Ressourcen in Base. Binde für spätere Inhalte zuerst die benötigten Pakete ein und lade die Inhalte dann über Sammlungs-Proxys.
 
 ## Android-spezifische Größenoptimierungen {#android-specific-size-optimizations}
 

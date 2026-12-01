@@ -47,6 +47,7 @@ Tüm kütüphaneler [API başvuru belgelerinde](/ref/go) açıklanmıştır.
 * [Lua ile programlama (ilk baskı)](http://www.lua.org/pil/contents.html) Sonraki baskılar basılı olarak bulunabilir.
 * [Lua 5.1 başvuru kılavuzu](http://www.lua.org/manual/5.1/)
 * [15 dakikada Lua öğrenin](http://tylerneylon.com/a/learn-lua/)
+* [Coddy Lua kursu](https://coddy.tech/landing/lua) Tarayıcıda çalışan ücretsiz etkileşimli dersler.
 * [Awesome Lua - öğreticiler bölümü](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### Kitaplar

@@ -89,7 +89,7 @@ A estimativa é calculada com o [bundletool](https://developer.android.com/tools
 
 ### Instalando um pacote de aplicativo Android
 
-#### Instalando um APK
+#### Instalando um APK {#installing-an-apk}
 
 Um arquivo *`.apk`* pode ser copiado para seu dispositivo com a ferramenta `adb` ou para o Google Play através do [console do desenvolvedor do Google Play](https://play.google.com/apps/publish/).
 
@@ -113,6 +113,10 @@ Para que este recurso funcione, você precisará ter o ADB instalado e a *Depura
 #### Instalando um AAB
 
 Um arquivo *.aab* pode ser enviado para o Google Play através do [console do desenvolvedor do Google Play](https://play.google.com/apps/publish/). Também é possível gerar um arquivo *`.apk`* a partir de um arquivo *.aab* para instalá-lo localmente usando o [Android bundletool](https://developer.android.com/studio/command-line/bundletool).
+
+## Rastreamento do desempenho do sistema {#system-performance-traces}
+
+Use uma build de depuração do Android para [gravar um rastreamento do sistema com o Perfetto](/manuals/profiling/#android-perfetto-system-traces) e examinar o escalonamento da CPU, os eventos gráficos e os dados de GPU disponíveis.
 
 ## Recortes na tela {#display-cutouts}
 
@@ -158,7 +162,7 @@ Ative **Generate debug symbols** no diálogo de empacotamento Android ou passe `
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

@@ -81,7 +81,7 @@ Es ist wichtig, dass du die zum Aufrufstapel passende Engine verwendest. Andernf
 * iOS - Der Ordner `dmengine.dSYM.zip` in `build/arm64-ios` enthält die Debug-Symbole für iOS-Builds.
 * macOS - Der Ordner `dmengine.dSYM.zip` in `build/x86_64-macos` enthält die Debug-Symbole für macOS-Builds.
 * Android - Der Ausgabeordner des Bundles `projecttitle.apk.symbols/lib/` enthält die Debug-Symbole für die Zielarchitekturen.
-* Linux - Die ausführbare Datei enthält die Debug-Symbole.
+* Linux – die ausführbare Datei mit Debug-Symbolen liegt neben dem Anwendungsverzeichnis unter dem Namen `<title>.x86_64.debug` oder `<title>.arm64.debug`. Bewahre sie für die Symbolauflösung auf. Bei der ausführbaren Datei im Anwendungsverzeichnis wurden die Debug-Symbole entfernt.
 * Windows - Die Datei `dmengine.pdb` in `build/x86_64-win32` enthält die Debug-Symbole für Windows-Builds.
 * HTML5 - Das Verzeichnis `<project_name>_symbols` neben dem HTML5-Bundle enthält `<project_name>_wasm.js.symbols` und, wenn die Architektur `wasm_pthread-web` ausgewählt ist, `<project_name>_pthread_wasm.js.symbols`.
 

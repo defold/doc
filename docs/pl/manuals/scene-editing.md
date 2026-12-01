@@ -84,6 +84,8 @@ Ponumerowane opcje paska od lewej do prawej:
 6. **Perspective camera** - Przełącza projekcję perspektywiczną i ortograficzną w 3D. Menu rozwijane otwiera ustawienia kamery.
 7. **Visibility filters** - Pokazuje lub ukrywa typy komponentów i linie pomocnicze w widoku sceny.
 
+Najedź kursorem na przycisk paska narzędzi, aby zobaczyć jego skrót klawiaturowy, również jeśli przypisano własny.
+
 ## Zaznaczanie i manipulowanie obiektami {#manipulating-objects}
 
 ### Zaznaczanie obiektów
@@ -156,6 +158,8 @@ Ustawienia obejmują:
   Ustawia odstęp między liniami siatki wzdłuż każdej osi. Użyj mniejszych wartości do precyzyjnego rozmieszczania małych obiektów albo większych wartości do szerszego przeglądu.
 - **Active plane (X/Y/Z)**
   Wybiera płaszczyznę, na której rysowana jest siatka. W przepływie pracy 2D jest to zwykle **Z**, czyli domyślna płaszczyzna X-Y. W przepływie pracy 3D często używa się **Y**, aby reprezentować podłoże.
+- **Align Plane to View**
+  Zmienia płaszczyznę siatki po kliknięciu osi na [manipulatorze osi](#axis-gizmo) 3D. Wyłącz tę opcję, aby zachować wybraną płaszczyznę podczas przełączania widoków.
 - **Grid color**
   Ustawia kolor linii siatki. Przydaje się do uzyskania kontrastu z różnymi tłami sceny.
 - **Grid opacity**

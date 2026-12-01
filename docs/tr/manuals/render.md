@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: `update()` işlevi her karede bir kez çağrılır. Görevi, altta yatan OpenGL ES API'lerini (OpenGL Embedded Systems API) çağırarak asıl çizimi gerçekleştirmektir. `update()` işlevinde neler olduğunu doğru anlamak için OpenGL'in nasıl çalıştığını anlamanız gerekir. OpenGL ES hakkında birçok iyi kaynak bulunur. Resmî site iyi bir başlangıç noktasıdır. Siteye https://www.khronos.org/opengles/ adresinden ulaşabilirsiniz.
+: `update()` işlevi her karede bir kez çağrılır. Motorun etkin grafik arka ucuyla yürüteceği işleme komutlarını kaydeder. Kameraları seçmek, işleme durumunu yapılandırmak ve işleme yüklemlerinin seçtiği öğeleri çizmek için bu işlevi kullanın.
 
   Bu örnek, 3B modelleri çizmek için gereken hazırlığı içerir. `init()` işlevi bir `self.predicates.model` yüklemi tanımlamıştır. Başka bir yerde "model" etiketine sahip bir materyal oluşturulmuştur. Bu materyali kullanan bazı model bileşenleri de vardır:
 
@@ -441,6 +441,24 @@ end
 ::: sidenote
 Şu anda bir kaynağın hangi dokuya işaret etmesi gerektiğini değiştirmenin bir yolu yoktur; ham tanıtıcıları bu şekilde yalnızca işleme betiğinde kullanabilirsiniz.
 :::
+
+## Çizim komutlarının kaydettiği değerler {#values-captured-by-draw-commands}
+
+Bir `render.draw()` komutu, kaydedildiği anda kendisine verilen sabit arabelleğinin değerlerini alır. Defold 1.13.2'de de bu davranış geçerlidir. İşleme betiğinde arabelleği daha sonra değiştirmek, önceden kaydedilmiş bir çizimi etkilemez. Böylece aynı sabit arabelleğini birden fazla geçişte kullanabilirsiniz:
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+Materyal `tint` sabitini kullanıyorsa ilk komut kırmızı, ikinci komut ise mavi renk tonunu kullanır. Her iki geçişin de görünür olması derinlik ve harmanlama durumuna da bağlıdır. Defold 1.14.2'den itibaren çizim komutları seçili kameranın değerlerini de kaydeder. İki çizim arasında seçili kamerayı değiştirmek yalnızca sonraki çizimleri etkiler. Önceki çizimlerin kaydettiği kamera değerleri korunur.
+
+Kaydedilenler çizim değerleridir. Doku içeriklerinin veya diğer GPU kaynaklarının kopyaları oluşturulmaz. Kaynakları değiştirirken veya silerken normal kaynak ömrü kurallarına uyun. Komut kaydı çok iş parçacıklı işlemeyi etkinleştirmez. 1.14.2'de üretim sürümünde işleme hâlâ çağrıyı yapan iş parçacığında yürütülür.
 
 ## Desteklenen grafik API'leri {#supported-graphics-apis}
 Defold işleme betiği API'si, işleme işlemlerini aşağıdaki grafik API'lerine dönüştürür:

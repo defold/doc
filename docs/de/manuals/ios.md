@@ -103,6 +103,19 @@ Klicke auf *Create Bundle*. Anschließend wirst du aufgefordert, den Speicherort
 
 Das Symbol für die App, das Storyboard für den Startbildschirm und weitere Angaben legst du in der Projekteinstellungsdatei *game.project* im [Abschnitt iOS](/manuals/project-settings/#ios) fest.
 
+### Hohe Bildwiederholraten {#high-refresh-rates}
+
+Aktiviere unter **iOS → Use High Refresh Rate** in *game.project* Bildwiederholraten über 60 Hz für unterstützte Displays. ProMotion-Geräte erreichen bis zu 120 Hz. Defold fordert den Wert aus **Display → Update Frequency** an. Setze ihn auf `0`, um die maximale Bildwiederholrate des Displays anzufordern. iOS kann eine nahe gelegene unterstützte Rate verwenden, etwa 80 Hz bei angeforderten 90 Hz.
+
+Defolds Standarddatei *Info.plist* setzt bei aktivierter Einstellung den für das iPhone erforderlichen Eintrag. Wenn du eine eigene *Info.plist* verwendest, füge Folgendes in ihr Haupt-Dictionary ein:
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+```
+
+Die Einstellung ist standardmäßig deaktiviert. Höhere Bildraten können den Energieverbrauch erhöhen.
+
 ### Verhalten des Home-Indikators {#home-indicator-behavior}
 
 Du kannst *Home Indicator Mode* im Abschnitt *iOS* von *game.project* auswählen. Der Standardwert *Deferred* schützt alle Bildschirmränder und erfordert zwei Wischgesten, um zum Home-Bildschirm zurückzukehren. Wähle *System* für normale Systemgesten, einschließlich einer einzelnen Wischgeste zum Home-Bildschirm.

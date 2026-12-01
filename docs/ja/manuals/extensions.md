@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-拡張コードへの各エントリーポイントを宣言するマクロ `DM_DECLARE_EXTENSION` に注目してください。最初の引数 `symbol` は、*ext.manifest* で指定した名前と一致する必要があります。この単純な例では、`update` と `on_event` のエントリーポイントは不要なので、マクロのそれらの位置には `0` を指定しています。
+`DM_DECLARE_EXTENSION` の第 1 引数は *ext.manifest* 内の名前と一致している必要があります。登録関数で拡張に必要なコールバックを設定します。この例では初期化コールバックだけを使うため、`unregister_fn` は `0` です。
 
 あとはプロジェクトをビルドするだけです（<kbd>Project ▸ Build</kbd>）。拡張が拡張ビルダーにアップロードされ、新しい拡張を組み込んだカスタムエンジンが生成されます。ビルダーでエラーが発生すると、ビルドエラーを表示するダイアログが開きます。
 
@@ -252,11 +236,11 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
 
 ## 拡張のライフサイクル {#extension-lifecycle}
 
-前述のとおり、`DM_DECLARE_EXTENSION` マクロは、拡張コードへの各エントリーポイントを宣言するために使います。
+拡張は `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)` で宣言します。登録コールバックはエンジンが作成されるたびに、アプリケーションの初期化前に実行されます。ここでライフサイクルのコールバックと、必要に応じて拡張が所有するユーザーデータを設定します。登録に成功した拡張では、アプリケーションの終了処理後に任意の `unregister_fn` コールバックが呼び出され、そのデータを解放できます。エンジンの再起動時には再度登録されます。
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+既存の拡張では 8 引数の宣言も引き続き使えますが、コンパイラーが非推奨の警告を出します。C と C++ の API リファレンスは [Defold SDK マニュアル](/manuals/extensions-defold-sdk/)を参照してください。
 
-これらのエントリーポイントを使うと、拡張のライフサイクルのさまざまな時点でコードを実行できます。
+登録後、コールバックは次のタイミングで実行されます。
 
 * エンジンの起動
   * エンジンの各システムが起動します。
@@ -268,7 +252,7 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
     * 拡張の `update`
     * スクリプトの更新 - スクリプトファイルの `update()` 関数が呼び出されます。
   * エンジンのイベント（ウィンドウの最小化、最大化など）
-    * 拡張の `on_event`
+    * 拡張のイベントコールバック
 * エンジンの終了（または再起動）
   * スクリプトの終了処理 - スクリプトファイルの `final()` 関数が呼び出されます。
   * 拡張の `final`

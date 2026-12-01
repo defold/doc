@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: A função `update()` é chamada uma vez a cada frame. Sua função é realizar o desenho propriamente dito chamando as APIs OpenGL ES subjacentes (OpenGL Embedded Systems API). Para entender corretamente o que acontece na função `update()`, você precisa entender como o OpenGL funciona. Há muitos ótimos recursos sobre OpenGL ES disponíveis. O site oficial é um bom ponto de partida. Você o encontra em https://www.khronos.org/opengles/
+: A função `update()` é chamada uma vez por quadro. Ela registra comandos de renderização que a engine executa com o backend gráfico ativo. Use-a para selecionar câmeras, configurar o estado de renderização e desenhar usando predicados.
 
   Este exemplo contém a configuração necessária para desenhar modelos 3D. A função `init()` definiu um predicado `self.predicates.model`. Em outro lugar, um material com a tag "model" foi criado. Também há alguns componentes de modelo que usam esse material:
 
@@ -441,6 +441,24 @@ end
 ::: sidenote
 Atualmente não há como alterar para qual textura um recurso deve apontar; você só pode usar handles brutos como este no script de renderização.
 :::
+
+## Valores capturados pelos comandos de desenho {#values-captured-by-draw-commands}
+
+O comando `render.draw()` captura os valores do buffer de constantes fornecido quando o comando é registrado. Esse comportamento já está disponível no Defold 1.13.2. Alterar o buffer posteriormente no script de renderização não muda uma chamada de desenho já registrada, o que permite reutilizar o buffer de constantes entre passes:
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+O primeiro comando usa a tonalidade vermelha e o segundo, a azul, desde que o material use uma constante `tint`. A visibilidade dos dois passes também depende das configurações de profundidade e de mistura. A partir do Defold 1.14.2, os comandos de desenho também capturam os valores da câmera selecionada. Modificar a câmera selecionada entre desenhos afeta os desenhos seguintes e preserva os valores de câmera capturados nos anteriores.
+
+A captura armazena os valores de desenho, sem copiar o conteúdo das texturas ou outros recursos da GPU. Ao substituir ou excluir recursos, respeite suas regras normais de tempo de vida. O registro de comandos não habilita a renderização em várias threads. Na versão 1.14.2, a renderização de produção continua ocorrendo na própria sequência de execução.
 
 ## APIs gráficas suportadas
 A API de script de renderização do Defold traduz operações de renderização para as seguintes APIs gráficas:

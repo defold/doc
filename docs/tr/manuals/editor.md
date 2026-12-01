@@ -232,6 +232,8 @@ Güncelleme indirildikten sonra mavi bağlantı `Restart to Update` olarak deği
 
 ![Güncellemek için yeniden başlatma](images/editor/restart_to_update.png)
 
+Yeni bir beta sürümü yayımlandığında düzenleyicide bir indirme bağlantısı görünür. Beta sürümüne dilediğiniz zaman <kbd>Help ▸ Try the Beta Version…</kbd> menüsünden de erişebilirsiniz.
+
 ## Tercihler {#preferences}
 
 Düzenleyicinin ayarlarını `Preferences` penceresinde değiştirebilirsiniz. Bu pencereyi açmak için `File ▸ Preferences…` seçeneğine tıklayın veya <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd> kısayolunu kullanın

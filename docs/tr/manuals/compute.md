@@ -223,6 +223,7 @@ end
 Defold şu anda aşağıdaki grafik bağdaştırıcılarında hesaplama gölgelendiricilerini destekler:
 
 - Vulkan
+- DirectX 12 (Windows)
 - Metal (MoltenVK aracılığıyla)
 - OpenGL 4.3+
 - OpenGL ES 3.1+
@@ -244,5 +245,15 @@ local compute_shaders_supported = has_context_feature(
     graphics.CONTEXT_FEATURE_COMPUTE_SHADER
 )
 ```
+
+Gölgelendirici depolama arabellekleri de kullanıyorsa aynı yardımcı işlevle `graphics.CONTEXT_FEATURE_STORAGE_BUFFER` özelliğini ayrıca kontrol edin. Hesaplama gölgelendiricisi desteği tek başına depolama arabelleği desteğini göstermez:
+
+```lua
+local storage_buffers_supported = has_context_feature(
+    graphics.CONTEXT_FEATURE_STORAGE_BUFFER
+)
+```
+
+Defold 1.14.2'den itibaren Windows DX12 bağdaştırıcısı depolama arabelleği desteğini bu özellik bayrağıyla bildirir.
 
 Diziye yalnızca desteklenen özellikler dahil edilir; bu yapı, anahtar olarak özellik sabitlerini kullanan bir tablo değildir. Oyun farklı grafik bağdaştırıcılarıyla veya sürücü desteği farklı cihazlarda çalışabiliyorsa, hesaplama gölgelendiricilerini kullanmadan önce her zaman bu kontrolü yapın. OpenGL ve OpenGL ES desteği API sürümüne ve sürücüye bağlıdır. Vulkan ve MoltenVK aracılığıyla Metal, 1.0 sürümünden itibaren hesaplama gölgelendiricilerini destekler. Vulkan'ın varsayılan grafik arka ucu olmadığı platformlarda Vulkan'ı seçmek için bir [uygulama bildirimi](/manuals/app-manifest) kullanın.

@@ -9,7 +9,9 @@ Windows 플랫폼용 Defold 어플리케이션 개발은 고려할 사항이 매
 
 ## 그래픽 백엔드 {#graphics-backends}
 
-Windows 빌드는 기본적으로 OpenGL을 사용합니다. [어플리케이션 메니페스트](/manuals/app-manifest/#graphics)의 **Graphics (Windows)**에서 OpenGL, Vulkan, DirectX 12(**DX12**)를 선택하세요. 우선하는 백엔드를 사용할 수 없을 때 대체하도록 여러 백엔드를 포함할 수 있습니다.
+Defold 1.14.2부터 Windows 빌드의 기본 백엔드는 DirectX 12(**DX12**)입니다. 1.14.1은 OpenGL을 사용합니다. [어플리케이션 메니페스트](/manuals/app-manifest/#graphics)의 **Graphics (Windows)**에서 OpenGL, Vulkan 또는 DX12를 선택할 수 있습니다. 기본 엔진에는 DX12만 포함됩니다. 대체 백엔드가 필요하면 **OpenGL & DX12** 같은 조합을 선택하고, 업그레이드 후에도 OpenGL을 사용하려면 **OpenGL**을 직접 선택하세요. 자동 선택 시에는 그래픽 초기화에 실패하면 엔진에 포함된 다른 백엔드를 시도할 수 있지만, `--graphics-adapter`로 백엔드를 강제하면 자동 전환이 비활성화됩니다.
+
+기본 DX12 엔진에는 Windows 10 이상과 DirectX 12를 지원하는 그래픽 디바이스 및 드라이버가 필요합니다. [엔진 런타임 지원 표](/faq/#q-what-platforms-does-defold-run-on)에 나오는 이전 Windows 버전에서는 **Graphics (Windows)**에서 **OpenGL**만 선택하고 게임을 다시 번들링하세요. 해당 시스템에서는 기본 DX12 전용 엔진을 사용할 수 없습니다. **OpenGL & DX12** 조합은 DX12 런타임이 있는 시스템에서 그래픽 디바이스에 따라 백엔드를 전환할 때 유용합니다. DX12 런타임이 없는 시스템에서는 OpenGL 전용 옵션을 사용하세요.
 
 ## 프로젝트 설정
 

@@ -24,7 +24,10 @@ GUI テキストノードで使用するフォントは、GUI コンポーネン
 : このプロパティには、表示するテキストを指定します。
 
 *Line Break*
-: テキストの揃え方はピボット（pivot）の設定に従います。このプロパティを設定すると、テキストを複数行にわたって表示できます。テキストの折り返し位置はノードの幅によって決まります。
+: テキストが利用可能な幅を超えたときに複数行に折り返します。幅はノードのサイズ、または適用中の円弧や曲線の長さで決まります。
+
+*Blend Mode*
+: テキストと背景の合成方法を指定します。テキストノードでは **Alpha**、**Add**、**Multiply**、**Screen** を使えます。
 
 ## ベクターフォントとカラー絵文字 {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ end
 : ピボットを `East` のいずれかのモードに設定すると、テキストは右揃えになります。
 
 ![テキストの揃え方](images/gui-text/align.png)
+
+## 円弧や曲線に沿ったテキスト {#text-on-an-arc-or-curve}
+
+エディターでテキストノードの **Arc Radius** と **Arc Angle** を設定するか、GUI スクリプトから次のようにプロパティを設定します。
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+ノードの原点が円の中心になります。独自のパスに沿ってテキストを曲げるには、ノードのローカル座標系で表した位置を [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) に渡します。
+パスを解除するには `gui.set_curve(node, nil)` を呼び出します。
+
+ノットの形式、折り返し、レイアウトの優先順位については[ラベルマニュアル](/manuals/label/#text-on-an-arc-or-curve)を参照してください。
 
 ## 実行時のテキストノードの変更 {#modifying-text-nodes-in-runtime}
 

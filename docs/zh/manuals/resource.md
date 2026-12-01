@@ -60,8 +60,4 @@ Defold 为所有资源保留引用计数器。如果资源的计数器达到零�
 
 ## 从包中排除资源
 
-使用集合代理，可以将组件引用的所有资源从打包过程中排除。如果您需要将包体大小保持在最小，这很有用。例如，当在网络上作为 HTML5 运行游戏时，浏览器会在执行游戏之前下载整个包。
-
-![Exclude](images/resource/exclude.png)
-
-通过将集合代理标记为*排除*，引用的资源将被排除在游戏包之外。相反，您可以将排除的集合存储在选定的云存储上。[实时更新手册](/manuals/live-update/)解释了此功能的工作原理。
+使用 [Live Update 资源包](/manuals/archive-manifest/)可将资源与应用分开分发。例如，将可选关卡放入具名包可缩小 HTML5 的首次下载体积，先挂载相应资源包，再加载其集合代理。[旧版流程](/manuals/live-update/#legacy-live-update-settings)使用代理的 *Exclude* 属性选择内容。

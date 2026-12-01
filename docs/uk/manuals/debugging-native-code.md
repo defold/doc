@@ -81,7 +81,7 @@ $ adb shell "run-as com.defold.example sh -c 'cat /data/data/com.defold.example/
 * iOS — папка `dmengine.dSYM.zip` у `build/arm64-ios` містить налагоджувальні символи для збірок iOS.
 * macOS — папка `dmengine.dSYM.zip` у `build/x86_64-macos` містить налагоджувальні символи для збірок macOS.
 * Android — вихідна папка пакета `projecttitle.apk.symbols/lib/` містить налагоджувальні символи для цільових архітектур.
-* Linux — виконуваний файл містить налагоджувальні символи.
+* Linux — виконуваний файл із налагоджувальними символами зберігається поруч із каталогом застосунку під назвою `<title>.x86_64.debug` або `<title>.arm64.debug`. Збережіть його для відновлення імен символів зі стека викликів. У виконуваному файлі всередині каталогу застосунку символи вилучено.
 * Windows — файл `dmengine.pdb` у `build/x86_64-win32` містить налагоджувальні символи для збірок Windows.
 * HTML5 — каталог `<project_name>_symbols` поруч із пакетом HTML5 містить `<project_name>_wasm.js.symbols`, а якщо вибрано архітектуру `wasm_pthread-web`, то й `<project_name>_pthread_wasm.js.symbols`.
 

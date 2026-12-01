@@ -232,6 +232,8 @@ Después de que se descargue la actualización, el enlace azul cambiará a `Rest
 
 ![Restart to update](images/editor/restart_to_update.png)
 
+Cuando haya una nueva beta disponible, verás un enlace de descarga en el editor. También puedes obtenerla en cualquier momento desde <kbd>Help ▸ Try the Beta Version…</kbd>.
+
 ## Preferencias {#preferences}
 
 Puedes modificar la configuración del editor en la ventana `Preferences`. Para abrirla, haz click en `File ▸ Preferences…` o usa el atajo <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>

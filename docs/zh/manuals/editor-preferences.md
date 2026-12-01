@@ -38,6 +38,8 @@ Engine Arguments
 --graphics-adapter=vulkan
 ```
 
+从 Defold 1.14.2 起，显式传入 `--graphics-adapter` 参数将禁用自动回退。引擎必须包含指定的后端，且系统必须支持它；如果后端无法初始化，启动就会失败。移除此参数可恢复自动选择后端。要选择引擎包含的后端，请在[应用清单](/manuals/app-manifest/#graphics)中设置。
+
 
 ## 代码 {#code}
 

@@ -9,6 +9,7 @@ Defold comprend des outils de profilage intégrés au moteur et à la chaîne de
 
 * Le profileur de base et le profileur visuel intégré au jeu sont disponibles sur toutes les plateformes.
 * Le [profileur Remotery](https://github.com/Celtoys/Remotery) et le profileur web interactif d'images sont disponibles sur les plateformes de bureau et mobiles.
+* Les builds de débogage Android peuvent enregistrer des [traces système Perfetto](#android-perfetto-system-traces).
 * Les builds de débogage macOS utilisant Metal peuvent enregistrer des [traces GPU](#metal-gpu-trace-capture) pour les inspecter dans Xcode.
 * Les builds HTML5 peuvent publier les zones de mesure de Defold dans l'API Web Performance du navigateur.
 
@@ -207,6 +208,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 Une capture en attente passe à `canceled`. Pour une capture active, `data.stop_requested` devient `true`, et la capture se termine après la soumission de l'image actuellement rendue. Continuez à interroger `GET` jusqu'à un état terminal. `DELETE` conserve toute trace déjà écrite sur le disque. Si aucune capture n'est en attente ou active, la réponse est HTTP 409 avec `error.code: "gputrace_inactive"`.
 
 
+## Traces système Perfetto sur Android {#android-perfetto-system-traces}
+
+Un build de débogage Android peut piloter une capture Perfetto via le [service du moteur](/manuals/engine-service/#android-perfetto-endpoints). La trace peut contenir l’ordonnancement et la fréquence du CPU, les événements graphiques Android et les données GPU que l’appareil et le pilote exposent. L’enregistrement utilise les outils intégrés d’Android et écrit la trace sur l’ordinateur qui exécute [ADB](/manuals/android/#installing-an-apk).
+
+1. Démarrez le jeu en mode débogage sur l’appareil connecté. Affectez à `ENGINE_URL` l’adresse et le port de son service moteur. Demandez un plan de capture, par exemple pour cinq secondes :
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. Téléchargez la configuration depuis l’URL `config_url` renvoyée par ce même service moteur et enregistrez-la localement sous le nom `config_filename`.
+3. Exécutez la commande `record_command` renvoyée depuis le dossier contenant la configuration. Sous Windows, utilisez l’invite de commandes (`cmd.exe`). Si plusieurs appareils sont connectés, ajoutez `-s <serial>` après `adb`.
+4. Pendant que l’enregistrement est en cours, envoyez une seconde requête depuis un autre terminal. Remplacez `CAPTURE_ID` par la valeur de `capture_id` renvoyée :
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. Attendez la fin de la commande d’enregistrement, vérifiez qu’elle a réussi et que le fichier produit contient des données. Ouvrez le fichier `.perfetto-trace` dans Android Studio ou [Perfetto](https://ui.perfetto.dev/).
+
+L’état `trigger_sent` confirme l’exécution de l’utilitaire de déclenchement d’Android. Vérifiez la fin de l’enregistrement à l’aide de la commande d’enregistrement et du fichier produit. Si l’enregistreur est toujours en attente et que le fichier est vide, renvoyez la demande de déclenchement avec le même identifiant de capture une fois que l’état a quitté `trigger_pending`. Consultez le [guide des traces Android](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces) pour plus de détails sur les états et les nouvelles tentatives.
+
 ## Chronologie des performances dans le navigateur en HTML5 {#html5-browser-performance-timeline}
 
 HTML5 utilise l'API Web Performance à la place de Remotery pour sa chronologie dans le navigateur. Pour enregistrer les zones de mesure de Defold :
@@ -219,21 +246,11 @@ HTML5 utilise l'API Web Performance à la place de Remotery pour sa chronologie 
 Cette chronologie du navigateur est distincte à la fois du profileur visuel intégré au jeu et du profileur web interactif Remotery.
 
 
-## Rapports de build {#build-reports}
-Lors de la création du bundle de votre jeu, une option vous permet de créer un rapport de build. Ce rapport est très utile pour connaître la taille de toutes les ressources qui font partie du bundle de votre jeu. Il suffit de cocher la case *Generate build report* lors de la création du bundle du jeu.
+## Rapports de build et de bundle {#build-reports}
 
-![Rapport de build](images/profiling/build_report.png)
+Activez **Generate bundle report** dans la boîte de dialogue de création du bundle de l’éditeur pour écrire `report.html` à côté du bundle. Ouvrez-le dans un navigateur pour examiner Base et les paquets exportés. Le rapport indique le nombre de ressources, les tailles compilées et la taille des fichiers ou dossiers de paquets générés. Sélectionnez un paquet ou recherchez les chemins des ressources et de leurs sources dans tous les paquets.
 
-L'outil de build produit un fichier nommé `report.html` à côté du bundle du jeu. Ouvrez ce fichier dans un navigateur web pour examiner le rapport :
-
-![Rapport de build](images/profiling/build_report_html.png)
-
-La section *Overview* fournit une vue d'ensemble de la répartition de la taille du projet par type de ressource.
-
-*Resources* affiche une liste détaillée de ressources que vous pouvez trier par taille, taux de compression, chiffrement, type et nom de répertoire. Utilisez le champ « search » pour filtrer les entrées de ressources affichées.
-
-La section *Structure* affiche les tailles en fonction de l'organisation des ressources dans l'arborescence des fichiers du projet. Les entrées sont colorées du vert (léger) au bleu (lourd) selon la taille relative du fichier et du contenu du répertoire.
-
+Avec [Bob](/manuals/bob/), utilisez `--bundle-report-html <file>` avec `bundle` pour générer le même rapport. Utilisez `--build-report-html <file>` ou `--build-report-json <file>` avec `build` pour examiner les ressources compilées avant la compression des fichiers et des conteneurs.
 
 ## Outils externes {#external-tools}
 En plus des outils intégrés, il existe un large choix d'outils de traçage et de profilage gratuits et de qualité. En voici une sélection :

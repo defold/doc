@@ -1,9 +1,13 @@
 ---
 title: Scripting con contenido de Live Update
-brief: Para usar el contenido de Live Update, necesitas descargar y montar los datos en tu juego. Aprende cómo usar scripts con Live Update en este manual.
+brief: Descarga y monta los paquetes con la API de Live update antes de cargar su contenido.
 ---
 
 # Scripting con Live Update
+
+::: sidenote
+Usa [manifiestos de archivo](/manuals/archive-manifest/) para crear paquetes con nombre. Los pasos de descarga y montaje de este manual sirven tanto para manifiestos de archivo como para la configuración antigua de Live update. Descarga y monta todos los paquetes necesarios antes de cargar su contenido.
+:::
 
 El flujo de montaje principal usa `liveupdate.add_mount()`, `liveupdate.remove_mount()` y `liveupdate.get_mounts()`. Consulta la [referencia completa de la API `liveupdate`](/ref/liveupdate/) para conocer todas las funciones disponibles.
 
@@ -17,7 +21,7 @@ end
 
 Esto solo informa sobre los metadatos del manifiesto de build. No significa que haya un archivo montado en ese momento ni que un recurso concreto esté disponible. Usa `liveupdate.get_mounts()` para inspeccionar los montajes activos y [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) para inspeccionar los hashes de recursos registrados en el manifiesto de un proxy de colección.
 
-El flujo recomendado consiste en descargar y montar un archivo Zip completo con una URI `zip:`.
+Descarga y monta un archivo ZIP completo mediante una URI `zip:`. Para el contenido creado con un [manifiesto de archivo](/manuals/archive-manifest/), lleva un registro de los paquetes que contienen cada nivel y sus dependencias, y móntalos todos antes de cargar el nivel.
 
 ## Obtener montajes
 
@@ -63,7 +67,7 @@ En el flujo de trabajo basado en archivos comprimidos de Live Update, por lo gen
 
 Después de montar un paquete, un proxy excluido y no cargado también puede redirigirse a otra colección compilada con `collectionproxy.set_collection()`. Consulta [Cambiar la colección de un proxy excluido](/manuals/collection-proxy/#changing-an-excluded-proxys-collection) para conocer las restricciones y la secuencia de carga.
 
-En una build basada en archivos comprimidos que publica contenido de Live Update, el manifiesto principal incluido en el bundle omite las entradas excluidas de Live Update, mientras que el manifiesto del paquete publicado las conserva. `collectionproxy.get_resources()` lee los metadatos de dependencias del manifiesto; no comprueba que todos los blobs de datos referenciados estén disponibles:
+En el flujo antiguo con **Exclude**, el manifiesto principal del bundle omite las entradas exclusivas del paquete externo. `collectionproxy.get_resources()` lee los metadatos de dependencias del manifiesto sin comprobar si están disponibles todos los bloques de datos a los que hace referencia:
 
 * Antes de montar un manifiesto de paquete que contenga las entradas excluidas del proxy, `collectionproxy.get_resources("#proxy")` devuelve una tabla vacía `{}`.
 * Después de montar el paquete correspondiente, devuelve una tabla no vacía de hashes de recursos para ese proxy, por ejemplo:

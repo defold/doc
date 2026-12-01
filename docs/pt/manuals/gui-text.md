@@ -24,7 +24,10 @@ Nodes de texto têm um conjunto de propriedades especiais:
 : Esta propriedade contém o texto exibido.
 
 *Line Break*
-: O alinhamento do texto segue a configuração de pivô, e definir esta propriedade permite que o texto flua por várias linhas. A largura do node determina onde o texto quebrará.
+: Permite quebrar o texto em várias linhas quando ele excede a largura disponível, definida pelo tamanho do nó ou pelo comprimento do arco ou da curva em uso.
+
+*Blend Mode*
+: Controla como o texto se mistura ao fundo. Os nós de texto aceitam **Alpha**, **Add**, **Multiply** e **Screen**.
 
 ## Fontes vetoriais e emojis coloridos {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ Ao definir o pivô do node, você pode alterar o modo de alinhamento do texto.
 : Se o pivô estiver definido como qualquer um dos modos `East`, o texto será alinhado à direita.
 
 ![Alinhamento de texto](images/gui-text/align.png)
+
+## Texto em arco ou curva {#text-on-an-arc-or-curve}
+
+Defina **Arc Radius** e **Arc Angle** no nó de texto pelo editor ou defina as propriedades em um script de GUI:
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+A origem do nó fica no centro do círculo. Para curvar o texto ao longo de um caminho personalizado, chame [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) com posições em coordenadas locais do nó.
+Chame `gui.set_curve(node, nil)` para remover o caminho.
+
+Consulte o [manual de labels](/manuals/label/#text-on-an-arc-or-curve) para obter detalhes sobre o formato dos pontos de controle, as quebras de linha e a prioridade entre os modos de layout.
 
 ## Modificando nodes de texto em runtime
 

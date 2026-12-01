@@ -223,6 +223,7 @@ end
 Defold は現在、次のグラフィックスアダプターでコンピュートシェーダーをサポートしています。
 
 - Vulkan
+- DirectX 12 (Windows)
 - Metal（MoltenVK 経由）
 - OpenGL 4.3+
 - OpenGL ES 3.1+
@@ -244,5 +245,15 @@ local compute_shaders_supported = has_context_feature(
     graphics.CONTEXT_FEATURE_COMPUTE_SHADER
 )
 ```
+
+シェーダーがストレージバッファーも使う場合は、同じヘルパーで `graphics.CONTEXT_FEATURE_STORAGE_BUFFER` を別途確認してください。コンピュートシェーダーに対応していても、ストレージバッファーに対応しているとは限りません。
+
+```lua
+local storage_buffers_supported = has_context_feature(
+    graphics.CONTEXT_FEATURE_STORAGE_BUFFER
+)
+```
+
+Defold 1.14.2 以降では、Windows の DX12 アダプターもこの機能フラグでストレージバッファーへの対応状況を報告します。
 
 配列にはサポートされている機能だけが含まれます。機能の定数をキーとするテーブルではありません。異なるグラフィックスアダプターや、ドライバーのサポート状況が異なるデバイスでゲームを実行できる場合は、コンピュートシェーダーを使用する前に必ずこの確認を行ってください。OpenGL と OpenGL ES のサポートは、API のバージョンとドライバーに依存します。Vulkan と MoltenVK 経由の Metal は、バージョン1.0からコンピュートシェーダーをサポートしています。Vulkan が既定のグラフィックスバックエンドではないプラットフォームでは、[アプリケーションマニフェスト](/manuals/app-manifest)を使って Vulkan を選択します。

@@ -74,6 +74,12 @@ stack traceback:
    /main/my_gui.gui_script:2: in function </main/my_gui.gui_script:1>
 ```
 
+### Dimensionner et ordonner les nœuds {#sizing-and-ordering-nodes}
+
+Pour définir la taille d’un nœud depuis un script, utilisez le mode de dimensionnement manuel. Un appel à `gui.set_size()` sur un nœud à taille automatique conserve sa taille et consigne dans le journal l’identité du nœud, l’URL du composant GUI et l’emplacement dans le code source Lua.
+
+Utilisez `gui.move_above()` ou `gui.move_below()` pour changer l’ordre des nœuds. Si vous tentez de déplacer un nœud par rapport à l’un de ses descendants, Defold signale une erreur Lua et conserve la hiérarchie existante.
+
 ## Échange de messages {#message-passing}
 
 Tout composant d'interface graphique auquel un script est attaché peut communiquer avec d'autres objets dans l'environnement d'exécution de votre jeu par échange de messages. Il se comporte comme n'importe quel autre composant script.

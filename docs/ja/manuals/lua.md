@@ -47,6 +47,7 @@ Defold には、[Lua 5.1 の標準ライブラリ](http://www.lua.org/manual/5.1
 * [Lua プログラミング（Programming in Lua、初版）](http://www.lua.org/pil/contents.html) それ以降の版は書籍として入手できます。
 * [Lua 5.1 リファレンスマニュアル](http://www.lua.org/manual/5.1/)
 * [15分で学ぶ Lua](http://tylerneylon.com/a/learn-lua/)
+* [Coddy の Lua コース](https://coddy.tech/landing/lua) ブラウザーで実習できる無料の対話式レッスンです。
 * [Awesome Lua のチュートリアルのセクション](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### 書籍 {#books}

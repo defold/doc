@@ -232,6 +232,8 @@ Tools ペインは、統合デバッガーの操作にも使用します。詳�
 
 ![再起動して更新](images/editor/restart_to_update.png)
 
+新しいベータ版が利用可能になると、エディターにダウンロードリンクが表示されます。<kbd>Help ▸ Try the Beta Version…</kbd> からもいつでも入手できます。
+
 ## 環境設定 {#preferences}
 
 `Preferences` ウィンドウでエディターの設定を変更できます。開くには、`File ▸ Preferences…` をクリックするか、ショートカット <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd> を使用します。

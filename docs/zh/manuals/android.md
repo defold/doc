@@ -114,6 +114,10 @@ Success
 
 *.aab* 文件可以通过 [Google Play 开发者控制台](https://play.google.com/apps/publish/) 上传到 Google Play。也可以使用 [Android bundletool](https://developer.android.com/studio/command-line/bundletool) 从 *.aab* 文件生成 *`.apk`* 文件，以便在本地安装。
 
+## 系统性能跟踪 {#system-performance-traces}
+
+使用 Android 调试构建[录制 Perfetto 系统跟踪](/manuals/profiling/#android-perfetto-system-traces)，查看 CPU 调度、图形事件以及设备支持的 GPU 数据。
+
 ## 屏幕缺口 {#display-cutouts}
 
 在 Android 9（API 级别 28）及更高版本上，`window.get_reserved_areas()` 返回屏幕缺口的矩形区域。需要安全布局矩形时，请使用 `window.get_safe_area()`。有关坐标单位、不支持的平台上的行为以及返回区域变化时如何刷新布局，请参阅[屏幕保留区域](/manuals/porting-guidelines/#reserved-screen-areas)。
@@ -158,7 +162,7 @@ Android 资源缩减也由同一个 **R8 Keep Rules** 设置启用，没有单�
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

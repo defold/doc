@@ -89,6 +89,8 @@ Estimated Play Store download size: 18.2 MB - 25.0 MB (arm64-v8a: 25.0 MB, armea
 
 ### Android 어플리케이션 번들 설치하기
 
+<a id="installing-an-apk"></a>
+
 #### APK 설치하기
 
 *`.apk`* 파일은 `adb` 도구를 사용해 기기에 복사하거나 [Google Play developer console](https://play.google.com/apps/publish/)을 통해 Google Play에 업로드할 수 있습니다.
@@ -113,6 +115,10 @@ Bundle 대화상자의 "Install on connected device" 및 "Launch installed app" 
 #### AAB 설치하기
 
 *.aab* 파일은 [Google Play developer console](https://play.google.com/apps/publish/)을 통해 Google Play에 업로드할 수 있습니다. 또한 [Android bundletool](https://developer.android.com/studio/command-line/bundletool)을 사용해 *.aab* 파일에서 *`.apk`* 파일을 생성하고 로컬에 설치할 수도 있습니다.
+
+## 시스템 성능 추적 {#system-performance-traces}
+
+Android 디버그 빌드에서 [Perfetto 시스템 트레이스를 기록](/manuals/profiling/#android-perfetto-system-traces)하여 CPU 스케줄링, 그래픽 이벤트, 지원되는 GPU 데이터를 확인할 수 있습니다.
 
 ## 디스플레이 컷아웃 {#display-cutouts}
 
@@ -158,7 +164,7 @@ Android 리소스 축소도 같은 **R8 Keep Rules** 설정으로 활성화하�
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

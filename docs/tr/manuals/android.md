@@ -114,6 +114,10 @@ Bu özelliğin çalışması için *ADB* kurulu olmalı ve bağlı cihazda *USB 
 
 Bir *.aab* dosyası [Google Play geliştirici konsolu](https://play.google.com/apps/publish/) üzerinden Google Play'e yüklenebilir. [Android bundletool](https://developer.android.com/studio/command-line/bundletool) kullanarak bir *.aab* dosyasından yerel olarak kurmak üzere bir *`.apk`* dosyası oluşturmak da mümkündür.
 
+## Sistem performansı izleri {#system-performance-traces}
+
+Android için hazırlanmış bir hata ayıklama derlemesiyle [Perfetto sistem izi kaydedebilir](/manuals/profiling/#android-perfetto-system-traces), CPU zamanlamasını, grafik olaylarını ve desteklenen GPU verilerini inceleyebilirsiniz.
+
 ## Ekran kesikleri {#display-cutouts}
 
 `window.get_reserved_areas()`, Android 9 (API düzeyi 28) ve sonraki sürümlerde ekran kesiklerinin dikdörtgenlerini bildirir. Güvenli bir yerleşim dikdörtgenine ihtiyaç duyduğunuzda `window.get_safe_area()` işlevini kullanın. Koordinat birimleri, desteklenmeyen platformlardaki davranış ve bildirilen alanlar değiştiğinde yerleşimi yenileme hakkında bilgi için [Ayrılmış ekran alanları](/manuals/porting-guidelines/#reserved-screen-areas) bölümüne bakın.
@@ -158,7 +162,7 @@ Derleme bir `mapping.txt` dosyası oluşturduğunda R8'in bu dosyasını saklama
 
 ```sh
 java -jar bob.jar --platform arm64-android --variant release \
-  --archive --with-symbols --bundle-output build/android \
+  --with-symbols --bundle-output build/android \
   resolve build bundle
 ```
 

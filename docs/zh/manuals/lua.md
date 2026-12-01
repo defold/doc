@@ -48,6 +48,7 @@ Defold 包含所有 [Lua 5.1 标准库](http://www.lua.org/manual/5.1/manual.htm
 * [Programming in Lua (第一版)](http://www.lua.org/pil/contents.html) 后续版本有印刷版。
 * [Lua 5.1 参考手册](http://www.lua.org/manual/5.1/)
 * [15 分钟学习 Lua](http://tylerneylon.com/a/learn-lua/)
+* [Coddy Lua 课程](https://coddy.tech/landing/lua)：可在浏览器中直接学习的免费互动课程。
 * [Awesome Lua - 教程部分](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### 书籍

@@ -78,6 +78,25 @@ curl -sS "$ENGINE_URL/state" | jq
 
 이러한 경로는 개발 인프라이며 엔진 구현에는 프로파일러 및 리소스 검사용 경로도 추가로 존재합니다.
 
+## 윈도우 크기 정보와 크기 조정 {#window-metrics-and-resizing}
+
+윈도우 서비스를 제공하는 디버그 엔진에서 `GET /window`는 클라이언트 영역의 크기, 픽셀 단위의 렌더링 영역 크기, 디스플레이 배율을 반환합니다. 사용 가능 여부는 `/openapi.json`에서 확인하세요. 윈도우가 있는 실행 중인 어플리케이션에는 `POST /window/resize`로 클라이언트 단위의 크기를 전달할 수 있습니다.
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+이 방법으로 윈도우의 크기를 조정해도 *game.project*의 설계 해상도는 바뀌지 않습니다. 요청이 성공하면 `202 Accepted` 응답의 `Location`에 처리 상태를 확인할 URL이 반환됩니다.
+
+윈도우 크기가 실제로 변경되는 시점을 확인하는 방법은 다음과 같습니다.
+1. `GET /state`에서 `engine_instance_id`를 가져옵니다.
+2. 크기 변경 요청을 보낼 때 이 값을 `X-Engine-Instance` 헤더에 넣습니다(처리 상태를 추적하지 않을 때는 생략 가능).
+3. 같은 헤더를 사용해 처리 상태 URL을 주기적으로 조회합니다(이때는 헤더 필수).
+
+처리 상태가 `state: "complete"`이면 클라이언트 영역의 크기가 요청한 값과 일치합니다. 오래된 인스턴스 ID를 보내면 서버가 `410 (stale_instance)`로 응답합니다.
+
 ## 녹화 엔드포인트 {#recording-endpoints}
 
 데스크톱 디버그 엔진은 다음 경로로 네이티브 MP4 녹화도 제공합니다. 릴리스, 헤드리스, 모바일, 웹 빌드와 [App Manifest](/manuals/app-manifest/#exclude-record)의 **Exclude Record**가 활성화된 빌드에서는 이 경로를 포함하지 않습니다.
@@ -106,6 +125,10 @@ macOS의 디버그 엔진은 Metal GPU 트레이스 캡처용 `/profiler/gputrac
 | `DELETE /profiler/gputrace` | 대기 중인 캡처를 취소하거나 현재 렌더링 프레임 이후 활성 캡처를 마칩니다. 디스크의 트레이스는 유지합니다. |
 
 수락된 요청은 `ok: true`와 `data` 오브젝트를 포함한 HTTP 200을 반환합니다. 캡처는 비동기로 진행되므로 `data.state`가 `complete`, `canceled`, `failed` 중 하나가 될 때까지 `GET`으로 조회하세요. 네이티브 시작 실패는 `data.error`로 보고됩니다. 트레이스는 엔진 호스트에 기록됩니다. 실행 명령, 지원 여부 확인, 캡처 예제, Xcode에서 결과를 여는 방법은 [Metal GPU 트레이스 캡처 가이드](/manuals/profiling/#metal-gpu-trace-capture)를 참고하세요.
+
+## Android Perfetto 엔드포인트 {#android-perfetto-endpoints}
+
+Android 디버그 빌드에서 `POST /profiler/perfetto` 요청을 보내 시스템 트레이스를 준비하거나 준비된 캡처를 시작할 수 있습니다. 준비 요청의 응답에는 구성 파일 URL과 호스트에서 실행할 ADB 명령이 들어 있습니다. `GET /profiler/perfetto`로 현재 계획과 트리거 상태도 확인할 수 있습니다. 트레이스를 기록하고 여는 전체 절차는 [Perfetto 캡처 절차](/manuals/profiling/#android-perfetto-system-traces)를 참고하세요.
 
 ## 익스텐션에서 정의한 런타임 경로 {#extension-defined-runtime-routes}
 

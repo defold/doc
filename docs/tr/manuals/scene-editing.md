@@ -84,6 +84,8 @@ Araç çubuğundaki numaralı seçenekler soldan sağa şöyledir:
 6. **Perspective camera** - 3B perspektif ve ortografik izdüşüm arasında geçiş yapar. Açılır menü kamera ayarlarını açar.
 7. **Visibility filters** - Sahne görünümünde bileşen türlerini ve kılavuzları gösterir veya gizler.
 
+Özel tuş atamaları dahil klavye kısayolunu görmek için işaretçiyi araç çubuğundaki düğmenin üzerine getirin.
+
 ## Nesneleri seçme ve değiştirme {#manipulating-objects}
 
 ### Nesneleri seçme {#selecting-objects}
@@ -156,6 +158,8 @@ Ayarlar şunları içerir:
   Her eksen boyunca ızgara çizgileri arasındaki aralığı ayarlar. Küçük nesneleri hassas biçimde yerleştirmek için daha küçük, daha geniş bir genel görünüm için daha büyük değerler kullanın.
 - **Active plane (X/Y/Z)**
   Izgaranın hangi düzlemde çizileceğini seçer. 2B iş akışlarında bu genellikle **Z** düzlemidir (varsayılan X-Y düzlemi). 3B iş akışlarında, zemin/taban düzlemini temsil etmek için yaygın olarak **Y** kullanılır.
+- **Align Plane to View**
+  3B [eksen aracı](#axis-gizmo) üzerindeki bir eksene tıkladığınızda ızgara düzlemini günceller. Görünümü değiştirirken seçili düzlemi korumak için bu seçeneği kapatın.
 - **Grid color**
   Izgara çizgilerinin rengini ayarlar. Farklı sahne arka planlarıyla karşıtlık oluşturmak için yararlıdır.
 - **Grid opacity**

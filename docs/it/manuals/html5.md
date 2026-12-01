@@ -118,6 +118,8 @@ Con *High Dpi* disabilitato, il rapporto rimane `1`, indipendentemente dai limit
 
 ## Verifica dei download {#download-verification}
 
+Il loader riusa un file di archivio salvato localmente solo se il suo hash SHA-1 corrisponde a quello del bundle. Se il bundle non contiene l'hash del file, il loader lo scarica nuovamente.
+
 Per impostazione predefinita, il loader HTML5 verifica le dimensioni dei file scaricati del motore e dell'archivio. Se una verifica fallisce, il download viene ritentato prima che il loader segnali un errore:
 
 * Gli errori di rete, gli stati HTTP di errore e le dimensioni non corrispondenti nel download JavaScript o WebAssembly del motore usano il limite di tentativi di `html5.retry_count`.

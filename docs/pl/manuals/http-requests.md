@@ -9,6 +9,8 @@ Defold może wykonywać zwykłe żądania HTTP za pomocą funkcji `http.request(
 
 ### HTTP GET
 
+W natywnych żądaniach HTTP GET łączna długość ścieżki URL i ciągu zapytania nie może przekraczać 3999 bajtów. Defold przeznacza na ten ciąg bufor o rozmiarze 4000 bajtów, z czego jeden bajt jest zarezerwowany. Dłuższe żądanie zakończy się błędem lub zostanie obcięte. Zmierz długość ostatecznego, zakodowanego ciągu, uwzględniając znaki zakodowane procentowo.
+
 To najbardziej podstawowe żądanie służące do pobrania danych z serwera. Przykład:
 
 ```lua

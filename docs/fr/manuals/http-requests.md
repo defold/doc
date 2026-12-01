@@ -9,6 +9,8 @@ Defold peut effectuer des requêtes HTTP classiques à l'aide de la fonction `ht
 
 ### Requêtes HTTP GET {#http-get}
 
+Pour une requête HTTP GET native, le chemin de l’URL et la chaîne de requête réunis ne doivent pas dépasser 3 999 octets. Defold alloue un tampon de 4 000 octets à cette chaîne et en réserve un octet. Toute requête plus longue échoue ou risque d’être tronquée. Mesurez la chaîne finale après encodage, y compris les caractères encodés en pourcentage.
+
 Il s'agit de la requête la plus simple pour récupérer des données du serveur. Exemple :
 
 ```lua

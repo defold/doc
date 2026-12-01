@@ -91,7 +91,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 ログシステムの最小ログレベルを指定します。このレベル以上のログのみが表示されます。
 
 #### Compress Archive
-バンドル作成時のアーカイブ圧縮を有効にします。現在、これは Android 以外のすべてのプラットフォームに適用されます。Android では、apk 内のすべてのデータがすでに圧縮されています。
+従来の方式でアーカイブ圧縮を有効にします。[アーカイブマニフェスト](/manuals/archive-manifest/)を使うプロジェクトでは、Base と各名前付きパッケージでファイル圧縮を設定します。
 
 #### Dependencies
 プロジェクトの *Library URL* の URL リストです。詳しくは、[ライブラリのマニュアル](/manuals/libraries/)を参照してください。
@@ -126,6 +126,13 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 
 #### Render
 レンダリングパイプラインを定義するレンダー設定ファイルを指定します。既定値は `/builtins/render/default.render` です。
+
+---
+
+### Archive
+
+#### Manifest {#archive-manifest}
+`archive.manifest` では、パッケージルール、圧縮プリセット、外部パッケージの出力ディレクトリを定義した `.archivemanifest` リソースを選択します。設定とバンドルの方法は[アーカイブマニフェストのマニュアル](/manuals/archive-manifest/)を参照してください。マニフェストを割り当てる前に、明示的に選択した `liveupdate.settings` を解除してください。
 
 ---
 
@@ -603,6 +610,9 @@ Box2D 3.x 物理ソルバーのサブステップ数です。
 
 ### iOS
 
+#### Use High Refresh Rate
+`ios.use_high_refresh_rate` を有効にすると、対応ディスプレイで 60 Hz を超えるリフレッシュレートをゲームから要求できます。既定では無効です。エンジンは [Display → Update Frequency](#update-frequency) の値を要求し、その値が `0` ならディスプレイの最大値を要求します。[iOS の高リフレッシュレート](/manuals/ios/#high-refresh-rates)を参照してください。
+
 #### Home Indicator Mode {#home-indicator-mode}
 `ios.home_indicator_mode` は、画面の端のシステムジェスチャーと、ゲームがホームインジケーターの自動非表示を要求するかどうかを制御します。
 
@@ -825,10 +835,10 @@ IAP トランザクションを自動的に完了する場合はチェックし�
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` は、実行時の Live Update システムを有効にします。既定で有効です。リソースの除外、ダウンロード、マウントの方法については、[Live Update のマニュアル](/manuals/live-update/)を参照してください。
+`liveupdate.enabled` は実行時の Live Update システムを有効にします。既定では有効です。[アーカイブマニフェスト](/manuals/archive-manifest/)でコンテンツをパッケージ化し、[Live Update のスクリプティング](/manuals/live-update-scripting/)でダウンロードしてマウントします。
 
 #### Settings
-バンドル作成時に使用する Live Update 設定リソースファイルです。
+非推奨です。`liveupdate.settings` はコレクションプロキシの **Exclude** プロパティで選んだコンテンツ用の従来の設定リソースを指定します。パッケージの設定には [Archive → Manifest](#archive-manifest) を使います。`liveupdate.settings` と `archive.manifest` の両方を明示的に選択するとエラーになります。
 
 ---
 

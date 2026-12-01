@@ -24,7 +24,10 @@ Metin düğümlerinin bir dizi özel özelliği vardır:
 : Bu özellik, görüntülenen metni içerir.
 
 *Line Break*
-: Metin hizalaması, dayanak noktası (pivot) ayarını izler ve bu özelliğin ayarlanması, metnin birden çok satıra yayılmasını sağlar. Düğümün genişliği, metnin nerede alt satıra kaydırılacağını belirler.
+: Metin, düğümün boyutuyla veya etkin yayın ya da eğrinin uzunluğuyla belirlenen kullanılabilir genişliği aşarsa birden fazla satıra bölünmesini sağlar.
+
+*Blend Mode*
+: Metnin arka planla nasıl harmanlanacağını belirler. Metin düğümleri **Alpha**, **Add**, **Multiply** ve **Screen** modlarını destekler.
 
 ## Vektör yazı tipleri ve renkli emoji {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ Düğümün dayanak noktasını ayarlayarak metnin hizalama modunu değiştirebi
 : Dayanak noktası `East` modlarından herhangi birine ayarlanırsa metin sağa hizalanır.
 
 ![Metin hizalaması](images/gui-text/align.png)
+
+## Yay veya eğri üzerinde metin {#text-on-an-arc-or-curve}
+
+Düzenleyicide metin düğümünün **Arc Radius** ve **Arc Angle** özelliklerini ayarlayın ya da özellikleri GUI betiğinden değiştirin:
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+Düğümün başlangıç noktası dairenin merkezidir. Metni özel bir yol boyunca bükmek için koordinatları düğümün yerel uzayında vererek [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) işlevini çağırın.
+Yolu kaldırmak için `gui.set_curve(node, nil)` çağrısı yapın.
+
+Düğüm noktalarının biçimi, satır kaydırma ve yerleşim önceliği hakkında ayrıntılar için [Etiket kılavuzuna](/manuals/label/#text-on-an-arc-or-curve) bakın.
 
 ## Çalışma sırasında metin düğümlerini değiştirme {#modifying-text-nodes-in-runtime}
 

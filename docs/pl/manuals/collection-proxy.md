@@ -15,11 +15,9 @@ Pełnomocniki kolekcji różnią się od [fabryk kolekcji](/manuals/collection-f
 
 1. Dodaj komponent Collection proxy do obiektu gry, klikając <kbd>prawym przyciskiem myszy</kbd> obiekt gry i wybierając <kbd>Add Component ▸ Collection Proxy</kbd> z menu kontekstowego.
 
-2. Ustaw właściwość *Collection* tak, aby wskazywała kolekcję, którą chcesz później dynamicznie wczytać w trakcie działania programu. Jest to statyczna zależność z czasu budowania: wskazana kolekcja i jej zależności są kompilowane. Jeśli opcja *Exclude* nie jest zaznaczona, trafiają do głównego bundla. Po zaznaczeniu *Exclude* zasoby wskazywane wyłącznie przez wykluczone pełnomocniki mogą zostać pominięte w głównym bundlu na potrzeby Live Update, a niewczytany pełnomocnik można w czasie działania przekierować do innej skompilowanej kolekcji, jak opisano poniżej.
+2. W polu *Collection* wskaż kolekcję, którą chcesz wczytywać podczas działania gry. To odwołanie jest zależnością na etapie budowania, więc Defold kompiluje kolekcję wraz z jej zależnościami. Aby udostępnić je osobno, przypisz kolekcję do pakietu w [manifeście archiwów](/manuals/archive-manifest/) lub zaznacz *Exclude*, jeśli używasz [starszych ustawień Live Update](/manuals/live-update/#legacy-live-update-settings).
 
 ![add proxy component](images/collection-proxy/create_proxy.png)
-
-(Możesz wyłączyć tę zawartość z kompilacji i pobrać ją później kodem, zaznaczając *Exclude* i używając funkcji [Live update](/manuals/live-update/).)
 
 ## Bootstrap
 

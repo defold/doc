@@ -43,6 +43,8 @@ Exporta u optimiza tu asset glTF 2.0 usando una de estas extensiones e impórtal
 
 Defold decodifica la geometría comprimida durante la importación y la build. El modelo resultante usa la representación geométrica normal de Defold en runtime. Esta compatibilidad no activa la compresión Draco o Meshopt en el motor en ejecución, y un archivo fuente más pequeño no garantiza un bundle de juego más pequeño.
 
+Si una primitiva glTF tiene un mapa de normales para la capa transparente (clearcoat), pero carece de mapa de normales base y de tangentes definidas en el modelo, Defold genera las tangentes a partir del conjunto de coordenadas UV del mapa de normales de clearcoat. Para renderizar el efecto de clearcoat se necesita un [shader PBR personalizado](/manuals/physically-based-rendering/).
+
 ### Explorar la escena importada {#browsing-the-imported-scene}
 
 Expande un archivo *.gltf* o *.glb* en el panel *Assets* para explorar sus mallas, materiales generados e imágenes integradas. Al abrir la escena se muestra una vista previa con sus materiales y texturas definidos. También puedes abrir una malla individual para previsualizarla.

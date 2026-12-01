@@ -103,6 +103,19 @@ Defold プロジェクトで同じバンドル識別子を使用する必要が�
 
 アプリに使用するアイコンや起動画面のストーリーボードなどは、プロジェクト設定ファイル *game.project* の [iOS セクション](/manuals/project-settings/#ios) で指定します。
 
+### 高リフレッシュレート {#high-refresh-rates}
+
+*game.project* で **iOS → Use High Refresh Rate** を有効にすると、対応ディスプレイで 60 Hz を超えるレートで描画できます。ProMotion デバイスでは最大 120 Hz です。Defold は **Display → Update Frequency** の値を要求します。ディスプレイの最大値を要求するには `0` を指定します。90 Hz を要求した場合に 80 Hz が使われるなど、iOS が近い対応レートを選択することがあります。
+
+Defold の既定の *Info.plist* は、この設定が有効な場合に iPhone での高リフレッシュレートを許可します。カスタム *Info.plist* を使う場合は、そのメイン辞書に次の項目を追加してください。
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+```
+
+既定では無効です。フレームレートを高くすると消費電力が増えることがあります。
+
 ### ホームインジケーターの動作 {#home-indicator-behavior}
 
 *game.project* の *iOS* セクションで *Home Indicator Mode* を選択できます。デフォルトの *Deferred* は、画面のすべての端を保護し、ホームに戻るには2回のスワイプが必要です。通常のシステムジェスチャーを使い、1回のスワイプでホームに戻るには、*System* を選択します。

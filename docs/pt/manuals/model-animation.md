@@ -15,7 +15,7 @@ Para detalhes sobre como importar dados 3D para um Model para animação, consul
 
 ## Reproduzindo animações
 
-Modelos são animados com a função [`model.play_anim()`](/ref/model#model.play_anim):
+Para animar modelos, use a função [`model.play_anim()`](/ref/model#model.play_anim). Sem a opção de camada, a animação é reproduzida na camada de base:
 
 ```lua
 function init(self)
@@ -42,7 +42,7 @@ function init(self)
 end
 ```
 
-Dados de morph target podem ser usados sozinhos ou junto com animação esquelética, mas um componente de modelo só pode reproduzir uma animação de modelo por vez. Isso significa que você não pode reproduzir uma animação esquelética e uma animação separada de morph target ao mesmo tempo usando `model.play_anim()`. Se um modelo tiver dados de animação, mas não tiver esqueleto, somente os dados de animação de morph target serão usados.
+Os dados de morph target podem ser usados sozinhos ou em conjunto com a animação esquelética. A camada de base anima os pesos de morph. As [camadas de animação adicionais](#playing-multiple-animations) afetam apenas o esqueleto e ignoram as trilhas de pesos de morph. Por isso, não é possível reproduzir clipes separados de morph target nessas camadas. Você pode reproduzir um clipe de morph target na camada de base enquanto reproduz clipes esqueléticos nas camadas adicionais. Se um modelo tiver dados de animação, mas não tiver esqueleto, apenas os dados de animação de morph target serão usados e as camadas adicionais ficarão indisponíveis.
 
 Você ainda pode combinar a reprodução de animação esquelética com mudanças de morph target vindas de outras fontes, por exemplo definindo pesos de morph target por script com `model.set_blend_weights()`.
 
@@ -195,9 +195,115 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
-## Callbacks de conclusão
+## Reprodução de várias animações {#playing-multiple-animations}
 
-A animação de modelo `model.play_anim()`) oferece suporte a uma função de callback Lua opcional como último argumento. Essa função será chamada quando a animação tiver sido reproduzida até o fim. A função nunca é chamada para animações em loop, nem quando uma animação é cancelada manualmente por `go.cancel_animations()`. O callback pode ser usado para disparar eventos ao concluir a animação ou para encadear várias animações.
+As camadas de animação permitem que um modelo reproduza várias animações esqueléticas ao mesmo tempo. Por exemplo, um personagem pode correr na camada de base enquanto acena em uma camada que afeta a parte superior do corpo. Cada camada tem sua própria animação, cursor, velocidade de reprodução e callback de conclusão.
+
+Crie uma definição de camada com [`model.animation_layer()`](/ref/model#model.animation_layer) e passe seu identificador numérico na opção `layer` de `model.play_anim()`. Criar a definição não inicia a reprodução nem associa a camada a um modelo.
+
+O exemplo abaixo pressupõe que o conjunto de animações do modelo inclua `run` e `wave` e que seu esqueleto tenha um osso chamado `spine`. Substitua esses nomes pelos dos seus assets:
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### Definições de camada e máscaras de ossos {#layer-definitions-and-bone-masks}
+
+O nome de uma camada pode ser uma string ou um hash. As opções passadas a `model.animation_layer()` descrevem como a camada afeta a pose:
+
+| Opção | Descrição |
+|---|---|
+| `order` | Número inteiro positivo obrigatório. A camada de base é avaliada primeiro, seguida pelas camadas adicionais em ordem crescente. |
+| `weight` | Influência de `0` a `1`, com padrão `1`. O peso `0` mantém a pose inalterada, mas a reprodução e a conclusão ocorrem normalmente. |
+| `bones` | Array opcional de nomes de ossos, como strings ou hashes. Cada osso listado e todos os seus descendentes são incluídos. Omita a opção ou use um array vazio para afetar todos os ossos. |
+
+As camadas associadas a um mesmo modelo precisam ter nomes distintos e valores de ordem distintos. Os nomes dos ossos devem existir no esqueleto desse modelo. Reproduzir outra animação com o mesmo identificador substitui a animação em reprodução nessa camada. Criar uma definição diferente com nome ou ordem conflitante e reproduzi-la no mesmo modelo gera um erro.
+
+A máscara de ossos seleciona as transformações locais dos ossos. Um osso selecionado continua herdando o movimento de seus pais, mesmo que estes sejam animados por outra camada. Para os canais incluídos na máscara e ausentes da animação da camada, são usadas as transformações da pose de repouso do esqueleto.
+
+Cada camada combina sua pose com o resultado das camadas inferiores. Com peso `1`, ela substitui completamente a pose dos ossos selecionados. Um peso menor interpola entre a pose subjacente e a pose da camada. Os pesos não são normalizados entre camadas e os deslocamentos das animações não são somados. Camadas avaliadas depois podem substituir as anteriores nos ossos em que as máscaras se sobrepõem.
+
+As definições são imutáveis. Alterar a tabela de opções após a criação não muda a camada. Você pode reutilizar um identificador em vários modelos, inclusive com esqueletos diferentes, desde que os ossos selecionados existam em cada um. Cada modelo mantém seu próprio estado de reprodução. Reproduzir uma animação, alterar o cursor ou cancelar a camada em um modelo não afeta os demais. Mantenha as definições compartilhadas enquanto algum código ainda precisar de seus identificadores.
+
+### Transições e conclusão {#blending-and-completion}
+
+Na primeira reprodução de uma camada, `blend_duration` aumenta gradualmente sua influência de zero até o peso configurado. Ao reproduzir outra animação na mesma camada, `blend_duration` controla a transição gradual entre os clipes. Substituir um clipe não reinicia a entrada gradual da camada. A animação de base e as outras camadas continuam em reprodução independentemente.
+
+Reproduzir uma animação sem a opção `layer` altera apenas a animação de base e preserva as camadas adicionais.
+
+Quando uma camada termina uma animação com reprodução única, ela mantém a pose final até você reproduzir outra animação nessa camada ou cancelá-la. A conclusão não remove a camada automaticamente. O exemplo acima cancela a camada do aceno no callback de conclusão, revelando de novo a animação de corrida. Consulte [Callbacks de conclusão](#completion-callbacks) para ver os campos da mensagem de conclusão.
+
+### Leitura e alteração da reprodução em uma camada {#reading-and-changing-layer-playback}
+
+Use o **hash do nome** da camada nas opções de `go.get()` e `go.set()`:
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+`animation` é somente leitura. `cursor` é normalizado de `0` a `1` e `playback_rate` é um multiplicador de velocidade. Um valor negativo é limitado a `0`. Essas propriedades descrevem a reprodução no modelo-alvo e são independentes da definição compartilhada da camada. Durante uma transição, elas se referem à animação que está entrando.
+
+Omita as opções para acessar a animação de base. O acesso às propriedades usa o nome da camada, enquanto `model.play_anim()` e `model.cancel()` usam o identificador numérico. Esse identificador não é uma chave válida de propriedade. Antes de acessar as propriedades, a camada deve estar associada ao modelo-alvo. Uma camada desconhecida ou cancelada gera um erro.
+
+### Cancelamento e destruição de camadas {#cancelling-and-destroying-layers}
+
+Cancele uma camada usando seu identificador:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+A contribuição da camada desaparece na próxima atualização da pose e dá lugar à camada de base e às camadas restantes. O callback de conclusão da camada cancelada não é chamado. O identificador continua válido e pode ser usado para reproduzir novamente a camada. Cancelar uma camada válida que não esteja associada ao modelo não tem efeito.
+
+Chame `model.cancel("#model")` sem indicar uma camada para cancelar todas as animações do modelo, congelar a pose de base e remover todas as camadas adicionais.
+
+Quando não precisar mais de uma definição, libere-a com [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer). Para remover sua contribuição na próxima atualização da pose, cancele a camada antes de destruir o identificador:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+Destruir o identificador o invalida inclusive para novas chamadas de reprodução, cancelamento ou destruição. A reprodução já iniciada nos modelos continua, pois eles mantêm a definição enquanto a camada estiver associada, inclusive quando ela mantém a pose de uma animação concluída. Também permanece possível acessar as propriedades pelo nome. Depois de destruir o identificador, você pode remover as camadas ainda associadas chamando `model.cancel()` sem indicar camada ou destruindo ou recarregando seus modelos.
+
+Descartar o identificador numérico ou executar o coletor de lixo do Lua não libera a definição. Destrua-a explicitamente, como na função `final()` do primeiro exemplo. As definições que não foram destruídas explicitamente são liberadas quando seu contexto de script é finalizado.
+
+## Callbacks de conclusão {#completion-callbacks}
+
+A função `model.play_anim()` aceita um callback Lua opcional como último argumento. Ele é chamado ao terminar uma animação de reprodução única. Animações em loop não o chamam. Cancelar uma animação com `model.cancel()` ou substituí-la por outra na mesma camada também não chama o callback anterior. Você pode usar o callback para disparar eventos ao término da animação ou encadear animações.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -206,6 +312,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+O callback recebe uma mensagem [`model_animation_done`](/ref/model#model_animation_done) com `animation_id` e `playback`. Para uma camada adicional, `message.layer` contém o hash do nome da camada, o que permite distinguir o mesmo clipe reproduzido em camadas diferentes. Para a animação de base, `message.layer` está ausente (`nil`).
+
+Se você omitir o callback, a mensagem será enviada ao script que iniciou a animação e poderá ser tratada em `on_message()`:
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

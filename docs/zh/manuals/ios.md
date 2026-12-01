@@ -103,6 +103,19 @@ iOS 要求 _所有_ 你想要在手机或平板电脑上运行的应用 _必须_
 
 你在 *game.project* 项目设置文件的 [iOS 部分](/manuals/project-settings/#ios) 中指定要使用的图标、启动屏幕故事板等。
 
+### 高刷新率 {#high-refresh-rates}
+
+在 *game.project* 中启用 **iOS → Use High Refresh Rate**，即可在支持的显示屏上以高于 60 Hz 的刷新率渲染，ProMotion 设备上最高可达 120 Hz。Defold 会请求 **Display → Update Frequency** 指定的频率；设为 `0` 表示请求显示屏的最高刷新率。iOS 可能采用一个接近且受支持的频率，例如请求 90 Hz 时使用 80 Hz。
+
+启用该设置时，Defold 默认的 *Info.plist* 会为 iPhone 启用高刷新率。如果使用自定义 *Info.plist*，请在主字典中添加以下内容：
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+```
+
+该设置默认关闭。较高的帧率可能增加耗电量。
+
 ### Home Indicator 行为 {#home-indicator-behavior}
 
 可以在 *game.project* 的 *iOS* 部分选择 *Home Indicator Mode*。默认值 *Deferred* 会保护所有屏幕边缘，返回主屏幕需要滑动两次。选择 *System* 则使用正常系统手势，包括一次滑动返回主屏幕。

@@ -48,9 +48,11 @@ Defold는 기본적으로 3D 엔진입니다. 2D 메터리얼만으로 작업하
 메터리얼에 따라 하나 이상의 텍스쳐 프로퍼티가 있습니다:
 
 *Texture*
-: 오브젝트에 적용할 텍스쳐 이미지를 지정합니다. 별도 프로젝트 에셋이나 *Assets* 창의 glTF 또는 GLB 파일 아래에 노출된 내장 이미지를 사용할 수 있습니다.
+: *Assets* 창에서 독립된 텍스쳐 또는 glTF나 GLB 파일에 포함된 이미지를 선택합니다. 독립된 Radiance `.hdr` 이미지도 여기에 할당할 수 있습니다. 미리보기 동작과 호환되는 프로파일은 [HDR 소스 텍스쳐](/manuals/texture-profiles/#hdr-source-textures)를 참고하세요.
 
 glTF 또는 GLB *Scene*을 선택하거나 *Mesh* 선택을 바꾸면 메터리얼과 텍스쳐 바인딩 채우기를 제안할 수 있습니다. <kbd>Auto Fill</kbd>은 기존 바인딩을 소스의 바인딩으로 교체하고, <kbd>Keep Current</kbd>는 새 씬이나 메쉬 선택을 적용하면서 기존 바인딩을 유지합니다. [모델 임포트 절차](/manuals/importing-models/#using-a-model)를 참고하세요.
+Defold는 빌드 시 모델 지오메트리를 준비합니다. 컴파일된 지오메트리가 동일한 모델은 각자의 트랜스폼, 메터리얼 바인딩, 메시 선택을 유지하면서 지오메트리 버퍼를 공유할 수 있습니다.
+
 
 ## 에디터 조작
 
@@ -70,6 +72,8 @@ Defold는 런타임에 애니메이션을 제어하는 강력한 지원을 제�
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+애니메이션 레이어를 사용하면 모델에서 여러 골격 애니메이션을 동시에 재생할 수 있습니다. 예를 들어 기본 레이어에서는 달리는 동작을, 상체에 마스크를 적용한 레이어에서는 손을 흔드는 동작을 재생할 수 있습니다. [`model.animation_layer()`](/ref/model#model.animation_layer)로 정의를 생성하고 핸들을 `model.play_anim()`의 `layer` 옵션에 전달합니다. 전체 예제, 본 마스크, 블렌딩, 레이어 정리 방법은 [여러 애니메이션 동시 재생](/manuals/model-animation#playing-multiple-animations)을 참고하세요.
 
 애니메이션 재생 커서는 직접 조작하거나 프로퍼티 애니메이션 시스템을 통해 애니메이션할 수 있습니다:
 
@@ -100,6 +104,15 @@ go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_LINEAR, 1
 
 `textureN`
 : N이 0-15인 모델 텍스쳐입니다(`hash`). `go.get()`으로 이 프로퍼티를 읽고, 텍스쳐 리소스 프로퍼티와 `go.set()`을 사용해 변경할 수 있습니다. Defold는 드로우마다 최대 16개의 텍스쳐를 지원하지만, 텍스쳐 sampler 제한이 더 작은 그래픽 어댑터에서는 쉐이더가 사용할 수 있는 수가 더 적을 수 있습니다.
+
+`animation`, `cursor`, `playback_rate` 프로퍼티는 기본적으로 기본 애니메이션을 가리킵니다. 추가 레이어에 접근하려면 이름 해시를 `key`로 사용하세요.
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+레이어는 이 모델에 연결되어 있어야 합니다. `go.PLAYBACK_NONE`으로 시작한 레이어도 자동으로 재생이 진행되지는 않지만 프로퍼티에 접근할 수 있습니다. 프로퍼티에는 `model.animation_layer()`가 반환한 핸들 대신 레이어 이름으로 접근합니다. [레이어 재생 상태 읽기와 변경](/manuals/model-animation#reading-and-changing-layer-playback)을 참고하세요.
 
 
 ## 메터리얼 {#material}

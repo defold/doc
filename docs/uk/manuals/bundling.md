@@ -19,11 +19,7 @@ brief: У цьому посібнику описано, як створити п
 
 ### Звіти про збирання {#build-reports}
 
-Під час пакування гри можна створити звіт про збирання. Він допомагає оцінити розмір усіх ресурсів, що входять до пакета гри. Просто встановіть прапорець *Generate build report* під час пакування гри.
-
-![звіт про збирання](images/profiling/build_report.png)
-
-Докладніше про звіти про збирання читайте в [посібнику з профілювання](/manuals/profiling/#build-reports).
+Увімкніть **Generate bundle report** у діалоговому вікні пакування, щоб перевірити ресурси та розміри Base й усіх експортованих [пакетів Live Update](/manuals/live-update/). Див. [звіти про збирання та пакування](/manuals/profiling/#build-reports).
 
 ### Android {#android}
 
@@ -73,8 +69,8 @@ brief: У цьому посібнику описано, як створити п
 За допомогою налаштування [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) можна вказати ресурси, які слід помістити в пакет без змін.
 Це можна налаштувати окремо для кожної платформи.
 
-Ресурси гри розташовані у файлі `game.arcd`, і кожен із них окремо стискається за допомогою LZ4.
-За допомогою налаштування [custom_resources](https://defold.com/manuals/project-settings/#custom-resources) можна вказати ресурси, які слід помістити (зі стисненням) у `game.arcd`.
+Базовий архів зберігає ресурси гри в `game.arcd`. Стиснення файлів визначає [маніфест архівів](/manuals/archive-manifest/#container-and-file-compression) або застарілий [параметр Compress Archive](/manuals/project-settings/#compress-archive).
+Скористайтеся [параметром Custom Resources](/manuals/project-settings/#custom-resources), щоб включити до архіву необроблені файли.
 Доступ до цих ресурсів можна отримати за допомогою функції [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource).
 
 ## Збірки випуску та налагоджувальні збірки {#release-vs-debug}

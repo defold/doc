@@ -24,7 +24,9 @@ Bob は、シェルまたはコマンドラインから `java`（Windows では 
 ```text
 $ java -jar bob.jar --help
 usage: bob [options] [commands]
- -a,--archive                            Build archive
+ -a,--archive                            DEPRECATED! Accepted and ignored
+    --all-packages                       Build or bundle Base and all
+                                         external packages
  -ar,--architectures <arg>               Comma separated list of
                                          architectures to include for the
                                          platform
@@ -44,6 +46,8 @@ usage: bob [options] [commands]
                                          report as HTML
  -brjson,--build-report-json <arg>       Filepath where to save a build
                                          report as JSON
+    --bundle-report-html <arg>           Filepath where to save a standalone
+                                         archive package report after bundling
     --build-artifacts <arg>              If left out, will default to
                                          build the engine. Choices:
                                          'engine', 'plugins', 'library'.
@@ -100,8 +104,8 @@ usage: bob [options] [commands]
                                          you want to use (Android)
  -ksp,--keystore-pass <arg>              Password of the deployment
                                          keystore (Android)
- -l,--liveupdate <arg>                   Yes if liveupdate content should
-                                         be published
+ -l,--liveupdate <arg>                   DEPRECATED! Use --all-packages or
+                                         --package instead
     --max-cpu-threads <arg>              Max count of threads that bob.jar
                                          can use
  -mp,--mobileprovisioning <arg>          mobileprovisioning profile (iOS)
@@ -112,6 +116,8 @@ usage: bob [options] [commands]
     --ne-output-name <arg>               Specify a library target name
  -o,--output <arg>                       Output directory. Default is
                                          "build/default"
+    --package <arg>                      Build or bundle a named package.
+                                         May be repeated
  -p,--platform <arg>                     Platform (when building and
                                          bundling)
  -pk,--private-key <arg>                 DEPRECATED! Use --keystore
@@ -172,10 +178,10 @@ usage: bob [options] [commands]
 : ビルドディレクトリ内のすべてのファイルを削除します。
 
 `build`
-: 選択したビルドルート（build root）から到達可能な依存関係グラフをビルドします。デフォルトの起点は `game.project` です。`--build-input` と `--build-input-file` で別の起点を指定できます。ファイルがプロジェクトのルートディレクトリ以下に存在するというだけでは、ビルドされません。`game.project` がビルドルートの場合は、`--archive` を追加すると、ビルドディレクトリ内にゲームデータのアーカイブをビルドします。
+: 選択したビルドルートからたどれるリソースをコンパイルし、その依存関係グラフをビルド出力ディレクトリの `game.graph.json` に保存します。既定のルートは `game.project` です。別のルートは `--build-input` または `--build-input-file` で指定します。[アーカイブマニフェスト](/manuals/archive-manifest/)を使うと、パッケージのルールでもリソースを選択できます。`build` が生成したコンパイル済みリソースを `bundle` がアーカイブにまとめます。
 
 `bundle`
-: プラットフォーム固有のアプリケーションバンドルを作成します。バンドルの作成には、ビルド済みのアーカイブが存在すること（`--archive` オプションを付けて `build` を実行）と、対象プラットフォームが指定されていること（`--platform` オプションで指定）が必要です。Bob は、`--bundle-output` オプションで別のディレクトリを指定しない限り、出力ディレクトリにバンドルを作成します。バンドルの名前は、*game.project* のプロジェクト名の設定に従います。`--variant` はバンドル作成時にビルドする実行ファイルの種類を指定し、`--strip-executable` オプションと組み合わせて `--debug` オプションの代わりになります。`--variant` を指定しない場合は、リリース版のエンジンが作成されます（Android と iOS ではシンボルが除去されます）。`--variant` を debug に設定し、`--strip-executable` を省略すると、以前の `--debug` と同じ種類の実行ファイルが作成されます。
+: コンパイル済みリソースからアーカイブを作成します。Base を選択すると、プラットフォーム固有のアプリケーションバンドルも生成します。対象は `--platform` で指定します。Bob はプロジェクトのタイトルをアプリケーション名とし、ビルド出力ディレクトリまたは `--bundle-output` で指定したディレクトリに配置します。エンジンバリアントの既定値は `release` です。デバッグ用実行ファイルには `--variant debug` を、コンテンツを含まないアプリケーションには `--exclude-archive` を使います。
 
 `resolve`
 : 外部ライブラリへの依存関係をすべて解決します。
@@ -218,28 +224,40 @@ $ java -jar bob.jar
 $
 ```
 
-コマンドを並べて指定すると、一連のタスクをまとめて実行できます。次の例では、ライブラリの依存関係を解決し、ビルドディレクトリの内容をすべて削除し、アーカイブデータをビルドして、macOS アプリケーションのバンドル（名前は *My Game.app*）を作成します。
+複数のコマンドをまとめて実行できます。次の例では、ライブラリを解決し、ビルド出力を消去してから、リソースをコンパイルして macOS アプリケーションをバンドルします。
 
 ```sh
-$ java -jar bob.jar --archive --platform x86_64-macos resolve distclean build bundle
-100%
-$ ls -al build/default/
-total 70784
-drwxr-xr-x   13 sicher  staff       442  1 Dec 10:15 .
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 ..
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 My Game.app
-drwxr-xr-x    8 sicher  staff       272  1 Dec 10:15 builtins
--rw-r--r--    1 sicher  staff    140459  1 Dec 10:15 digest_cache
-drwxr-xr-x    4 sicher  staff       136  1 Dec 10:15 fonts
--rw-r--r--    1 sicher  staff  35956340  1 Dec 10:15 game.darc
--rw-r--r--    1 sicher  staff       735  1 Dec 10:15 game.projectc
-drwxr-xr-x  223 sicher  staff      7582  1 Dec 10:15 graphics
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 input
-drwxr-xr-x   20 sicher  staff       680  1 Dec 10:15 logic
-drwxr-xr-x   27 sicher  staff       918  1 Dec 10:15 sound
--rw-r--r--    1 sicher  staff    131926  1 Dec 10:15 state
-$
+java -jar bob.jar --platform x86_64-macos resolve distclean build bundle
 ```
+
+### ビルドとバンドルの個別実行 {#separate-build-and-bundle-stages}
+
+別のプロセスや CI ステージでコマンドを実行する場合は、`game.graph.json` を含むビルド出力ディレクトリを保持してください。両方のコマンドで同じプロジェクト、ビルド出力ディレクトリ、プラットフォーム、アーキテクチャ、バリアント、コンパイラー設定を使います。バンドル時に Bob は現在のアーカイブマニフェストを読み込み、保存済みのグラフを使います。ソースアセットに変更があった場合や、マニフェストのルールでグラフに含まれていないリソースを選択した場合は、ビルドを再実行します。
+
+```sh
+java -jar bob.jar --platform x86_64-linux build
+java -jar bob.jar --platform x86_64-linux --bundle-output dist bundle
+```
+
+`--experimental-path-minification` を使う場合は両方のコマンドに指定し、ビルド出力と一緒に `minified_paths.json` を保持します。Bob は保存された対応関係を検証し、再ビルドが必要な場合はその旨を報告します。
+
+### アーカイブパッケージの選択 {#selecting-archive-packages}
+
+`build` と `bundle` を別々に実行する場合は、両方で同じパッケージを選択します。パッケージの定義方法は[アーカイブマニフェスト](/manuals/archive-manifest/)を参照してください。
+
+| 指定 | バンドルの出力 |
+| --- | --- |
+| 選択フラグなし | 外部パッケージの内容を Base に含む、単体で動作するアプリケーション。 |
+| `--all-packages` | 外部パッケージを分離した Base を含むアプリケーションと、すべての外部パッケージ。 |
+| `--package base` | 外部パッケージを分離した Base を含むアプリケーションのみ。起動に必要なリソースは Base に残ります。 |
+| `--package common --package halloween` | 指定した外部パッケージのみ。アプリケーションも必要な場合は `--package base` を追加します。 |
+
+`--all-packages` は値を取らず、単独で使います。パッケージを個別に選ぶ場合は `--package <name>` を繰り返し指定します。`--package` は `--all-packages`、`--build-input`、`--build-input-file` と併用できません。選択したパッケージだけをビルドしても、他のコンパイル結果は保持されます。バンドルは選択したパッケージを再作成し、他のパッケージの出力は保持します。
+
+`--archive`（`-a`）は非推奨で、指定しても無視されます。`--liveupdate yes` はすべてのパッケージを選択し、`--liveupdate no` は既定の選択を維持します。どちらの値でも非推奨の警告が表示されます。明示的なパッケージ選択が優先されます。従来の Live Update 設定を使うプロジェクトでは、`--package liveupdate` で外部コンテンツを選択できます。
+
+パッケージの内容と出力サイズを確認するには、`bundle` に `--bundle-report-html <file>` を指定します。`--build-report-html` と `--build-report-json` は `build` でコンパイルしたリソースについて報告します。[ビルドレポートとバンドルレポート](/manuals/profiling/#build-reports)を参照してください。
+
 
 ## ビルドサーバー {#build-server}
 
@@ -253,3 +271,26 @@ Bob は、その配布物のリリースチャンネルに応じて、ネイテ�
 `java -jar bob.jar --version` を実行すると、Bob のバージョンやビルド情報とともにリリースチャンネルを表示できます。`--variant` オプションはエンジンのビルドバリアントを指定するもので、このリリースチャンネルを変更しません。
 
 `--build-server <url>` を渡すと、[自分でホストする Extender サーバー](/manuals/extender-local-setup/)などのサーバーを明示的に選択できます。このオプションは、すべてのリリースチャンネルで既定値を上書きします。
+
+## カスタムシェーダーコンパイラーとの統合における HLSL 出力 {#hlsl-output-in-custom-shader-compiler-integrations}
+
+Bob のシェーダーコンパイルパイプラインを呼び出すツールでは、後段のコンパイラーで最終的なシェーダーバイナリを生成する場合に HLSL をプレーンテキストで出力できます。これはコンパイラー API のオプションです。Bob のコマンドラインには指定しません。既存の `--debug-output-hlsl` フラグはビルドの HLSL 出力を選択しますが、バイナリの代わりにプレーンテキストのソースを選択するものではありません。
+
+共通のコンパイラーファクトリーに `ShaderCompilePipeline.Options` を渡し、`hLSLOutputMode` を設定します。
+
+```java
+import com.dynamo.bob.Platform;
+import com.dynamo.bob.pipeline.Shaderc;
+import com.dynamo.bob.pipeline.ShaderCompilers;
+import com.dynamo.bob.pipeline.shader.ShaderCompilePipeline;
+
+ShaderCompilePipeline.Options options = new ShaderCompilePipeline.Options();
+options.hLSLOutputMode = Shaderc.HLSLOutputMode.HLSL_OUTPUT_MODE_SOURCE;
+var compiler = ShaderCompilers.GetCommonShaderCompiler(Platform.X86_64Win32, options);
+```
+
+返されたコンパイラーを通常のシェーダービルド処理で使います。既定値の `HLSL_OUTPUT_MODE_BINARY` は通常どおり HLSL をバイナリにコンパイルします。`HLSL_OUTPUT_MODE_SOURCE` はその段階を省略し、後段のコンパイラーに渡す HLSL テキストを返します。共通コンパイラーによるバイナリのルートシグネチャ生成も省略しますが、頂点ステージとフラグメントステージの間のインターフェースの正規化は維持します。このオプションは GLSL、MSL、WGSL、SPIR-V の出力には影響しません。
+
+低レベル API を使う場合は、Java で `Shaderc.ShaderCompilerOptions.hLSLOutputMode`、C++ で `dmShaderc::ShaderCompilerOptions::m_HLSLOutputMode` を設定します。これらのコンパイラー API はエンジンやビルドのツール群に含まれ、実行時の拡張 SDK とは別です。ソース出力を DX12 ランタイムが要求するバイナリの代わりに使うには、後段でコンパイルする必要があります。
+
+この変更で導入されたインターフェースについては、[シェーダーパイプラインのオプション](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/com.dynamo.cr/com.dynamo.cr.bob/src/com/dynamo/bob/pipeline/shader/ShaderCompilePipeline.java)と[ネイティブコンパイラーのオプション](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/engine/shaderc/src/shaderc.h)を参照してください。

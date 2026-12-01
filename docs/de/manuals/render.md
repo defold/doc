@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: Die Funktion `update()` wird einmal pro Frame aufgerufen. Ihre Aufgabe ist es, das eigentliche Zeichnen durch Aufrufe der zugrunde liegenden OpenGL-ES-APIs (OpenGL Embedded Systems API) auszuführen. Um genau zu verstehen, was in der Funktion `update()` passiert, musst du die Funktionsweise von OpenGL verstehen. Es gibt viele hilfreiche Informationsquellen zu OpenGL ES. Die offizielle Website ist ein guter Ausgangspunkt. Du findest sie unter https://www.khronos.org/opengles/
+: Die Funktion `update()` wird einmal pro Frame aufgerufen. Sie zeichnet Renderbefehle auf, die die Engine über das aktive Grafik-Backend ausführt. Verwende sie, um Kameras auszuwählen, den Renderzustand einzurichten und Prädikate zu zeichnen.
 
   Dieses Beispiel enthält die zum Zeichnen von 3D-Modellen notwendige Einrichtung. Die Funktion `init()` hat ein Prädikat `self.predicates.model` definiert. An anderer Stelle wurde ein Material mit dem Tag "model" erstellt. Außerdem gibt es einige Modellkomponenten, die dieses Material verwenden:
 
@@ -441,6 +441,24 @@ end
 ::: sidenote
 Derzeit lässt sich nicht ändern, auf welche Textur eine Ressource verweist. Solche direkten Handles kannst du nur im Render-Skript verwenden.
 :::
+
+## Von Zeichenbefehlen erfasste Werte {#values-captured-by-draw-commands}
+
+Ein `render.draw()`-Befehl erfasst die übergebenen Werte des Konstantenpuffers beim Aufzeichnen des Befehls. Dieses Verhalten steht bereits in Defold 1.13.2 zur Verfügung. Spätere Änderungen am Puffer im Render-Skript wirken sich nicht auf einen zuvor aufgezeichneten Zeichenbefehl aus. Du kannst daher einen Konstantenpuffer für mehrere Durchläufe wiederverwenden:
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+Der erste Befehl verwendet die rote und der zweite die blaue Färbung, sofern das Material eine Konstante namens `tint` verwendet. Ob beide Durchläufe sichtbar sind, hängt auch vom Tiefen- und Blending-Zustand ab. Ab Defold 1.14.2 erfassen Zeichenbefehle auch die Werte der ausgewählten Kamera. Wenn du eine ausgewählte Kamera zwischen zwei Zeichenaufrufen änderst, wirkt sich das nur auf die nachfolgenden Zeichenaufrufe aus.
+
+Erfasst werden die Werte für den Zeichenaufruf. Die Inhalte von Texturen oder anderen GPU-Ressourcen werden dabei nicht kopiert. Beachte beim Ersetzen oder Löschen von Ressourcen weiterhin die üblichen Regeln für ihre Lebensdauer. Die Befehlsaufzeichnung ermöglicht kein Multithread-Rendering. In 1.14.2 wird das Rendering im Produktivbetrieb weiterhin direkt im aufrufenden Thread ausgeführt.
 
 ## Unterstützte Grafik-APIs {#supported-graphics-apis}
 Die Render-Skript-API von Defold übersetzt Renderoperationen in die folgenden Grafik-APIs:

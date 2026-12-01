@@ -121,8 +121,20 @@ Puoi approfondire queste proprietà [nel manuale della GUI](/manuals/gui/#node-p
 Defold supporta GUI che si adattano automaticamente ai cambiamenti di orientamento dello schermo sui dispositivi mobili. Con questa funzionalità puoi progettare una GUI capace di adattarsi all'orientamento e al rapporto d'aspetto di schermi di varie dimensioni. Puoi anche creare layout corrispondenti a modelli di dispositivo specifici. Per approfondire questo sistema, consulta il [manuale dei layout della GUI](/manuals/gui-layouts/)
 
 
+### Densità dello schermo {#display-density}
+
+Usa [`window.get_display_density()`](/ref/window/#window.get_display_density) per ottenere una stima della densità in punti per pollice specifica della piattaforma. Se la piattaforma non fornisce una stima, la funzione restituisce `96`. Per scalare una dimensione progettata per una densità di riferimento, usa [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale). Il valore di riferimento deve essere positivo. Per esempio, per scalare una dimensione progettata per la densità di base di Android di 160 dpi:
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+Questa stima serve a dimensionare l'interfaccia. Usa `window.get_display_scale()` per ottenere il rapporto tra i pixel del framebuffer e i pixel logici della finestra.
+
 ## Provare schermi di dimensioni diverse {#testing-different-screen-sizes}
 
 Il menu *Debug* contiene un'opzione per simulare la risoluzione di uno specifico modello di dispositivo oppure una risoluzione personalizzata. Mentre l'applicazione è in esecuzione, puoi selezionare <kbd>Debug->Simulate Resolution</kbd> e scegliere uno dei modelli di dispositivo dall'elenco. La finestra dell'applicazione in esecuzione verrà ridimensionata e potrai vedere come appare il gioco a una risoluzione diversa o con un rapporto d'aspetto diverso.
+
+Quando cambi o ruoti il dispositivo simulato, Defold ridimensiona la finestra mantenendo la risoluzione di progetto definita in *game.project*. I layout della GUI e la proiezione con allungamento continuano a essere calcolati in base alle dimensioni originali. Gli strumenti esterni possono ridimensionare una finestra di debug tramite il [servizio del motore](/manuals/engine-service/#window-metrics-and-resizing).
 
 ![](images/screen_size/simulate-resolution.png)

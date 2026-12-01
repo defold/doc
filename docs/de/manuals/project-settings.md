@@ -91,7 +91,7 @@ Wenn du mehr als eine Instanz aus dem Editor ausführst, heißt die Datei *insta
 Gib die Mindestprotokollstufe für das Protokollierungssystem an. Es werden nur Meldungen dieser oder einer höheren Stufe angezeigt.
 
 #### Compress Archive
-Aktiviert die Komprimierung von Archiven bei der Bundle-Erstellung. Beachte, dass dies derzeit für alle Plattformen außer Android gilt, da die APK dort bereits alle Daten komprimiert enthält.
+Aktiviert die Archivkomprimierung beim bisherigen Verfahren. Projekte mit einem [Archivmanifest](/manuals/archive-manifest/) konfigurieren die Dateikomprimierung für Base und jedes benannte Paket.
 
 #### Dependencies
 Eine Liste der *Library URL*s des Projekts. Weitere Informationen findest du im [Handbuch zu Bibliotheken](/manuals/libraries/).
@@ -126,6 +126,13 @@ Dateireferenz auf die Sammlung (collection), die zum Starten der Anwendung verwe
 
 #### Render
 Die zu verwendende Render-Konfigurationsdatei, die die Rendering-Pipeline definiert; standardmäßig `/builtins/render/default.render`.
+
+---
+
+### Archive
+
+#### Manifest {#archive-manifest}
+`archive.manifest` wählt eine `.archivemanifest`-Ressource mit Paketregeln, Komprimierungsvorgaben und dem Ausgabeverzeichnis für externe Pakete aus. Einrichtung und Bundle-Erstellung beschreibt das [Handbuch für Archivmanifeste](/manuals/archive-manifest/). Entferne vor dem Zuweisen eines Manifests jede explizite Auswahl für `liveupdate.settings`.
 
 ---
 
@@ -603,6 +610,9 @@ Maximale Anzahl der Fabriken (factories) für Spielobjekte. [(Siehe Informatione
 
 ### iOS
 
+#### Use High Refresh Rate
+Mit `ios.use_high_refresh_rate` kann das Spiel auf unterstützten Displays Bildwiederholraten über 60 Hz anfordern. Die Einstellung ist standardmäßig deaktiviert. Die Engine fordert den Wert aus [Display → Update Frequency](#update-frequency) an. Bei `0` fordert sie die maximale Bildwiederholrate des Displays an. Siehe [hohe Bildwiederholraten unter iOS](/manuals/ios/#high-refresh-rates).
+
 #### Home Indicator Mode
 `ios.home_indicator_mode` steuert Systemgesten an den Bildschirmrändern und ob das Spiel das automatische Ausblenden des Home-Indikators anfordert.
 
@@ -825,10 +835,10 @@ Aktiviere diese Option, um IAP-Transaktionen automatisch abzuschließen. Ist sie
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` aktiviert das Live-Update-System zur Laufzeit. Standardmäßig aktiviert. Im [Handbuch zu Live Update](/manuals/live-update/) erfährst du, wie du Ressourcen ausschließt, herunterlädst und einbindest.
+`liveupdate.enabled` aktiviert das Live-Update-System zur Laufzeit. Es ist standardmäßig aktiviert. Verwende [Archivmanifeste](/manuals/archive-manifest/) zum Packen der Inhalte und [Live-Update-Skripte](/manuals/live-update-scripting/) zum Herunterladen und Einbinden.
 
 #### Settings
-Die Ressourcendatei mit Live-Update-Einstellungen, die bei der Bundle-Erstellung verwendet werden soll.
+Veraltet. `liveupdate.settings` wählt eine Einstellungsressource für das bisherige Verfahren aus, bei dem Sammlungs-Proxys die Inhalte über ihre Eigenschaft **Exclude** festlegen. Verwende [Archive → Manifest](#archive-manifest), um Pakete zu konfigurieren. Die explizite Auswahl von `liveupdate.settings` und `archive.manifest` zugleich führt zu einem Fehler.
 
 ---
 

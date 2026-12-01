@@ -24,7 +24,10 @@ I nodi di testo hanno alcune proprietà specifiche:
 : Questa proprietà contiene il testo visualizzato.
 
 *Line Break*
-: L'allineamento del testo segue l'impostazione del pivot; attivando questa proprietà, il testo può andare a capo su più righe. La larghezza del nodo determina il punto in cui il testo va a capo.
+: Consente di mandare a capo il testo quando supera la larghezza disponibile, definita dalle dimensioni del nodo oppure dalla lunghezza dell'arco o della curva attivi.
+
+*Blend Mode*
+: Controlla come il testo si fonde con lo sfondo. I nodi di testo supportano **Alpha**, **Add**, **Multiply** e **Screen**.
 
 ## Font vettoriali ed emoji a colori {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ Impostando il pivot del nodo puoi cambiare la modalità di allineamento del test
 : Se il pivot è impostato su una qualsiasi delle modalità `East`, il testo è allineato a destra.
 
 ![Allineamento del testo](images/gui-text/align.png)
+
+## Testo su un arco o una curva {#text-on-an-arc-or-curve}
+
+Imposta **Arc Radius** e **Arc Angle** sul nodo di testo nell'editor, oppure imposta le proprietà da uno script GUI:
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+L'origine del nodo si trova al centro del cerchio. Per disporre il testo lungo un percorso personalizzato, chiama [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) con posizioni nelle coordinate locali del nodo.
+Chiama `gui.set_curve(node, nil)` per rimuovere il percorso.
+
+Per informazioni sul formato dei nodi della curva, sul ritorno a capo e sulla precedenza dei layout, consulta il [manuale delle etichette](/manuals/label/#text-on-an-arc-or-curve).
 
 ## Modificare i nodi di testo a runtime {#modifying-text-nodes-in-runtime}
 

@@ -120,8 +120,20 @@ Mais detalhes sobre essas propriedades estão [no Manual de GUI](/manuals/gui/#n
 O Defold suporta GUIs que se adaptam automaticamente a mudanças de orientação em dispositivos móveis. Com isso, você pode criar uma GUI que se ajuste à orientação e proporção de vários tamanhos de tela. Também é possível criar layouts específicos para determinados modelos de dispositivos. Mais informações estão no [manual de Layouts de GUI](/manuals/gui-layouts/)
 
 
+### Densidade da tela {#display-density}
+
+Use [`window.get_display_density()`](/ref/window/#window.get_display_density) para obter uma estimativa em pontos por polegada específica da plataforma. A função retorna `96` nas plataformas sem estimativa. Para ajustar um tamanho definido para uma densidade de referência, use [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale). A referência deve ser positiva. Por exemplo, para ajustar um tamanho definido para a densidade de referência do Android, de 160 dpi:
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+Essa estimativa serve para dimensionar elementos da interface. Use `window.get_display_scale()` para obter a proporção entre os pixels do framebuffer e os pixels lógicos da janela.
+
 ## Testando diferentes tamanhos de tela
 
 O menu *Debug* contém uma opção para simular a resolução de um modelo de dispositivo específico ou de uma resolução personalizada. Com o aplicativo em execução, selecione <kbd>Debug ▸ Simulate Resolution</kbd> e escolha um modelo da lista. A janela do aplicativo será redimensionada e você poderá ver como o jogo se comporta em diferentes resoluções ou proporções de tela.
+
+Quando você troca ou gira o dispositivo simulado, o Defold redimensiona a janela e mantém a resolução de referência de *game.project*. Os layouts de GUI e a projeção com esticamento continuam a usar essas dimensões originais. Ferramentas externas podem redimensionar uma janela de depuração pelo [serviço da engine](/manuals/engine-service/#window-metrics-and-resizing).
 
 ![](images/screen_size/simulate-resolution.png)

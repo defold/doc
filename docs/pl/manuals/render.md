@@ -227,7 +227,7 @@ end
 ```
 
 update()
-: Funkcja `update()` jest wywoływana raz na każdą klatkę. Jej zadaniem jest wykonanie właściwego rysowania przez wywołanie niskopoziomowych interfejsów API OpenGL ES. Aby dobrze zrozumieć, co dzieje się w funkcji `update()`, trzeba znać zasady działania OpenGL. Dostępnych jest wiele świetnych materiałów o OpenGL ES. Oficjalna strona to dobre miejsce na start. Znajdziesz ją pod adresem https://www.khronos.org/opengles/
+: Funkcja `update()` jest wywoływana raz na klatkę. Rejestruje polecenia renderowania, które silnik wykonuje za pomocą aktywnego backendu graficznego. Użyj jej, aby wybrać kamery, skonfigurować stan renderowania i rysować obiekty wskazane przez predykaty.
 
   Ten przykład zawiera konfigurację potrzebną do rysowania modeli 3D. Funkcja `init()` zdefiniowała predykat `self.predicates.model`. Gdzie indziej został utworzony materiał z tagiem "model". Są też komponenty modelu, które używają tego materiału:
 
@@ -440,6 +440,24 @@ end
 ::: sidenote
 Obecnie nie ma możliwości zmiany tekstury, na którą ma wskazywać zasób; w skrypcie do renderowania można używać wyłącznie surowych uchwytów w taki sposób.
 :::
+
+## Wartości zapisywane przez polecenia rysowania {#values-captured-by-draw-commands}
+
+Polecenie `render.draw()` zapisuje przekazane wartości bufora stałych w chwili rejestrowania polecenia. To zachowanie jest dostępne już w wersji 1.13.2. Późniejsza zmiana bufora w skrypcie renderowania nie wpływa na wcześniej zarejestrowane polecenie, więc możesz ponownie wykorzystać bufor w kolejnych przebiegach:
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+Pierwsze polecenie używa czerwonego zabarwienia, a drugie niebieskiego, o ile materiał korzysta ze stałej `tint`. Widoczność obu przebiegów zależy również od stanu testu głębokości i mieszania. Od wersji 1.14.2 polecenia rysowania zapisują także wartości wybranej kamery. Zmiana wybranej kamery między wywołaniami rysowania wpływa na kolejne polecenia, zachowując wartości kamery zapisane we wcześniejszych.
+
+Zapisywane są wartości używane przy rysowaniu, bez kopiowania zawartości tekstur ani innych zasobów GPU. Przy zastępowaniu lub usuwaniu zasobów przestrzegaj zwykłych zasad zarządzania czasem ich życia. Rejestrowanie poleceń nie włącza renderowania wielowątkowego. W wersji 1.14.2 renderowanie produkcyjne nadal odbywa się w tym samym wątku.
 
 ## Obsługiwane API graficzne
 API skryptu do renderowania Defold tłumaczy operacje renderowania na następujące interfejsy graficzne:

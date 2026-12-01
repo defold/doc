@@ -13,6 +13,8 @@ In Defold erstellt jeder Sammlungs-Proxy (collection proxy) seine eigene separat
 
 Das bedeutet, dass der Listener für Physikereignisse innerhalb des Kontexts der Sammlung (collection) festgelegt werden muss, die der Proxy repräsentiert. Dadurch ordnest du den Listener direkt der entsprechenden Physikwelt zu, sodass er Physikereignisse korrekt verarbeiten kann.
 
+Wenn [Use Fixed Timestep](/manuals/project-settings/#use-fixed-timestep) aktiviert ist, erhält der Listener in jedem festen Physikschritt mit Ereignissen das Ereignispaket der entsprechenden Welt. Ein gerendertes Frame kann daher mehrere Ereignispakete liefern. In Box2D 3 wird jeder Kontakt zwischen Formen einmal verarbeitet und kann dennoch mehrere Kontaktpunkte beitragen. Verlasse dich nicht auf die Reihenfolge der Ereignisse.
+
 Hier ist ein Beispiel dafür, wie du einen Listener für die Physikwelt innerhalb eines Sammlungs-Proxys festlegst:
 
 ```lua

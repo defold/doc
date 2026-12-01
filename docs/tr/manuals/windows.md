@@ -9,7 +9,9 @@ Windows platformu için Defold uygulamaları geliştirmek, dikkat edilmesi gerek
 
 ## Grafik arka uçları {#graphics-backends}
 
-Windows derlemeleri varsayılan olarak OpenGL kullanır. OpenGL, Vulkan veya DirectX 12 (**DX12**) seçmek için [uygulama bildirimindeki](/manuals/app-manifest/#graphics) **Graphics (Windows)** alanını kullanın. Tercih edilen arka uç kullanılamadığında diğerine dönülebilmesi için birden çok arka uç ekleyebilirsiniz.
+Defold 1.14.2'den itibaren Windows derlemeleri varsayılan olarak DirectX 12 (**DX12**) kullanır. 1.14.1'de varsayılan OpenGL'dir. OpenGL, Vulkan veya DX12 seçmek için [uygulama bildirimindeki](/manuals/app-manifest/#graphics) **Graphics (Windows)** ayarını kullanın. Varsayılan yalnızca DX12 içerir. Bir yedek arka uç eklemek için **OpenGL & DX12** gibi birleşik bir seçenek belirleyin. Yükseltmeden sonra OpenGL kullanmayı sürdürmek için **OpenGL** seçeneğini açıkça seçin. Grafikler başlatılamazsa otomatik seçim mekanizması motora dahil edilmiş başka bir arka ucu deneyebilir. `--graphics-adapter` ile belirli bir arka ucu zorlamak bu geçişi devre dışı bırakır.
+
+Varsayılan DX12 motoru Windows 10 veya üstüyle birlikte DirectX 12'yi destekleyen bir grafik cihazı ve sürücüsü gerektirir. [Motorun çalışma zamanı destek tablosunda](/faq/#q-what-platforms-does-defold-run-on) listelenen daha eski Windows sürümleri için **Graphics (Windows)** ayarında yalnızca **OpenGL** seçeneğini belirleyin ve oyunun dağıtım paketini yeniden oluşturun. Bu sistemlerde yalnızca DX12 içeren varsayılan motor kullanılamaz. Birleşik **OpenGL & DX12** derlemesi, DX12 çalışma zamanını içeren sistemlerde grafik cihazı desteklemiyorsa diğer arka uca geçmek için yararlıdır. DX12 çalışma zamanının bulunmadığı sistemlerde yalnızca OpenGL içeren seçeneği kullanın.
 
 ## Proje ayarları {#project-settings}
 

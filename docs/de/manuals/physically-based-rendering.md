@@ -271,6 +271,20 @@ uniform PbrMaterial
 
 Lasse ungenutzte Funktionsmitglieder aus dem Block weg. Fehlen der Block oder die erkannten Felder einer Funktion, werden die entsprechenden Daten nicht bereitgestellt. Flags zum Vorhandensein von Texturen beschreiben die Texturreferenzen des Quellmaterials; ein eigenes Material benötigt weiterhin passende Samplerdeklarationen und Texturbindungen für die abgetasteten Texturen.
 
+### Uniform-Puffer und eigene Layouts {#uniform-buffers-and-custom-layouts}
+
+Ab Defold 1.14.2 verwenden kompatible `PbrMaterial`-Blöcke auf Grafik-Backends mit entsprechender Unterstützung persistente Uniform-Puffer. Importierte Materialwerte können dadurch einmal hochgeladen und für mehrere Zeichenaufrufe wiederverwendet werden. Das integrierte PBR-Layout und die oben gezeigten vollständigen Feature-Deklarationen sind für diesen Ablauf ausgelegt.
+
+Damit ein eigener Shader das optimierte Layout beibehält, müssen die vier gemeinsamen `vec4`-Felder am Anfang in der oben gezeigten Reihenfolge stehen. Behalte in jeder enthaltenen Feature-Struktur die vorgesehenen Feldnamen, Typen und die Reihenfolge bei. Verwende den zugehörigen Feldnamen im Block, etwa `pbrMetallicRoughness`. Nicht benötigte Feature-Strukturen kannst du vollständig weglassen. Lege zusätzliche eigene Parameter in einem separaten Uniform-Block ab.
+
+Eigene PBR-Layouts, die diesem Aufbau nicht entsprechen, erhalten erkannte Werte weiterhin über benannte Konstanten. Diesen Weg verwendet die Engine auch, wenn das Grafik-Backend keine Uniform-Puffer unterstützt. Bestehende eigene Shader bleiben somit auch ohne Anpassung ihres Layouts kompatibel.
+
+Änderst du beim Hot Reload das Layout eines PBR-Blocks, baue das Material zusammen mit seinen Shadern neu und lade beides erneut. Wenn du bei inkompatiblem Layout nur den Shader neu lädst, kann die Engine den betreffenden Zeichenaufruf überspringen und im Protokoll zum erneuten Bauen des Materials auffordern.
+
+### Batching
+
+Eine gemeinsam genutzte Defold-Ressource vom Typ `.material` allein garantiert nicht, dass die Modelle in einem Batch gezeichnet werden. Unterschiedliche importierte glTF-Materialwerte oder Materialindizes können Batches aufteilen, auch wenn die Meshes denselben Shader verwenden. Ein Zeichenaufruf verwendet jeweils ein importiertes PBR-Material. Die übrigen [Voraussetzungen für Modellinstanzen](/manuals/material/#instancing) gelten weiterhin, darunter übereinstimmende Texturen und Konstanten.
+
 ### Konstanten {#constants}
 
 Funktionsfelder verwenden Namen wie `pbrMetallicRoughness.baseColorFactor`; gemeinsame Felder verwenden Namen wie `pbrEmissiveFactorAndStrength`. Die Engine befüllt diese Konstanten aus dem importierten Material oder aus einem Standardmaterial, wenn das Modell keine Materialdaten besitzt. Standardwerte in der `.material`-Ressource überschreiben die importierten Werte nicht.

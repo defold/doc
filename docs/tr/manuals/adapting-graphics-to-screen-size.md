@@ -121,8 +121,20 @@ Bu özellikler hakkında daha fazla bilgiyi [GUI kılavuzunda](/manuals/gui/#nod
 Defold, mobil cihazlarda ekran yönelimi değişikliklerine otomatik olarak uyarlanan GUI'leri destekler. Bu özelliği kullanarak farklı ekran boyutlarının yönelimine ve en boy oranına uyarlanabilen bir GUI tasarlayabilirsiniz. Belirli cihaz modelleriyle eşleşen yerleşimler oluşturmak da mümkündür. Bu sistem hakkında daha fazla bilgiyi [GUI yerleşimleri kılavuzunda](/manuals/gui-layouts/) bulabilirsiniz.
 
 
+### Ekran yoğunluğu {#display-density}
+
+Ekran yoğunluğunun platforma özgü tahminini inç başına nokta cinsinden almak için [`window.get_display_density()`](/ref/window/#window.get_display_density) işlevini kullanın. Platform bu bilgiyi sağlamıyorsa işlev `96` döndürür. Belirli bir referans yoğunluğuna göre tasarladığınız boyutu ölçeklemek için [`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale) işlevini kullanın. Referans değeri pozitif olmalıdır. Örneğin Android'in 160 dpi temel yoğunluğu için tasarlanmış bir boyutu şöyle ölçekleyebilirsiniz:
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+Bu tahmin kullanıcı arayüzü öğelerinin boyutlandırılmasında kullanılır. Çerçeve arabelleğindeki piksel sayısının mantıksal pencere piksel sayısına oranını almak için `window.get_display_scale()` işlevini kullanın.
+
 ## Farklı ekran boyutlarını test etme {#testing-different-screen-sizes}
 
 *Debug* menüsü, belirli bir cihaz modelinin çözünürlüğünü veya özel bir çözünürlüğü benzetmek için bir seçenek içerir. Uygulama çalışırken <kbd>Debug->Simulate Resolution</kbd> seçeneğini seçip listeden cihaz modellerinden birini seçebilirsiniz. Çalışan uygulamanın penceresi yeniden boyutlandırılır ve oyununuzun farklı bir çözünürlükte veya farklı bir en boy oranıyla nasıl göründüğünü görebilirsiniz.
+
+Benzetimi yapılan cihazı değiştirdiğinizde veya döndürdüğünüzde Defold, *game.project* dosyasındaki tasarım çözünürlüğünü değiştirmeden pencereyi yeniden boyutlandırır. GUI yerleşimleri ve esnetme izdüşümü yine özgün boyutlara göre hesaplanır. Harici araçlar, [motor hizmeti](/manuals/engine-service/#window-metrics-and-resizing) aracılığıyla hata ayıklama penceresini yeniden boyutlandırabilir.
 
 ![](images/screen_size/simulate-resolution.png)

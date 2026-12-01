@@ -9,6 +9,7 @@ Defold, motorla ve proje derleme hattıyla bütünleşik profil çıkarma (profi
 
 * Temel profil çıkarıcı (profiler) ve oyun içi görsel profil çıkarıcı tüm platformlarda kullanılabilir.
 * [Remotery profil çıkarıcı](https://github.com/Celtoys/Remotery) ve etkileşimli web tabanlı kare (frame) profil çıkarıcısı masaüstü ve mobil platformlarda kullanılabilir.
+* Android hata ayıklama derlemeleri [Perfetto sistem izleri](#android-perfetto-system-traces) kaydedebilir.
 * Metal kullanan macOS hata ayıklama derlemeleri, Xcode'da incelemek üzere [GPU izlerini](#metal-gpu-trace-capture) kaydedebilir.
 * HTML5 derlemeleri, Defold kapsamlarını (scope) tarayıcının Web Performance API'sine yayımlayabilir.
 
@@ -207,6 +208,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 Bekleyen yakalama `canceled` durumuna geçer. Etkin yakalamada `data.stop_requested` değeri `true` olur ve yakalama, işlenen geçerli kare gönderildikten sonra biter. Son duruma ulaşana kadar `GET` ile sorgulamaya devam edin. `DELETE`, diske zaten yazılmış izleri bırakır. Bekleyen veya etkin yakalama yoksa `error.code: "gputrace_inactive"` ile HTTP 409 döndürür.
 
 
+## Android Perfetto sistem izleri {#android-perfetto-system-traces}
+
+Android hata ayıklama derlemelerinde [motor hizmeti](/manuals/engine-service/#android-perfetto-endpoints) üzerinden Perfetto kaydı yönetilebilir. İz, CPU zamanlamasını ve frekansını, Android grafik olaylarını ve cihazla sürücünün sağladığı GPU verilerini içerebilir. Kayıt Android'in yerleşik araçlarını kullanır ve izi [ADB'nin](/manuals/android/#installing-an-apk) çalıştığı bilgisayara yazar.
+
+1. Bağlı cihazda oyunun hata ayıklama sürümünü başlatın. `ENGINE_URL` değerini motor hizmetinin adresi ve bağlantı noktasına ayarlayın. Örneğin beş saniyelik bir kayıt planı isteyin:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. Döndürülen `config_url` adresinden, aynı motor hizmetine bağlanarak yapılandırmayı indirin ve yerel olarak `config_filename` adıyla kaydedin.
+3. Yapılandırmanın bulunduğu dizinde döndürülen `record_command` komutunu çalıştırın. Windows'ta Komut İstemi'ni (`cmd.exe`) kullanın. Birden fazla cihaz bağlıysa `adb` sonrasına `-s <serial>` ekleyin.
+4. Kayıt aracı çalışırken başka bir terminalden ikinci isteği gönderin. `CAPTURE_ID` yerine yanıtta aldığınız `capture_id` değerini yazın:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. Kayıt komutunun başarıyla tamamlanmasını bekleyin ve çıktı dosyasının veri içerdiğini doğrulayın. `.perfetto-trace` dosyasını Android Studio veya [Perfetto](https://ui.perfetto.dev/) ile açın.
+
+`trigger_sent` durumu Android'in kayıt tetikleme aracının çalıştığını doğrular. Kaydın tamamlandığını doğrulamak için kayıt komutunu ve çıktı dosyasını kontrol edin. Kayıt aracı hâlâ bekliyor ve çıktı boşsa durum `trigger_pending` olmaktan çıktıktan sonra aynı kayıt kimliğiyle tetiklemeyi yeniden deneyin. Durumlar ve yeniden deneme hakkında ayrıntılar için [Android iz kaydı kılavuzuna](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces) bakın.
+
 ## HTML5 tarayıcı performans zaman çizelgesi {#html5-browser-performance-timeline}
 
 HTML5, tarayıcı zaman çizelgesi için Remotery yerine Web Performance API'sini kullanır. Defold kapsamlarını kaydetmek için:
@@ -219,21 +246,11 @@ HTML5, tarayıcı zaman çizelgesi için Remotery yerine Web Performance API'sin
 Bu tarayıcı zaman çizelgesi, hem oyun içi görsel profil çıkarıcıdan hem de etkileşimli Remotery web profil çıkarıcısından ayrıdır.
 
 
-## Derleme raporları {#build-reports}
-Oyununuzu paketlerken bir derleme raporu oluşturma seçeneği vardır. Bu, oyun dağıtım paketinizin parçası olan tüm varlıkların (asset) boyutunu anlamak için çok yararlıdır. Oyunu paketlerken *Generate build report* onay kutusunu işaretlemeniz yeterlidir.
+## Derleme ve dağıtım paketi raporları {#build-reports}
 
-![Derleme raporu](images/profiling/build_report.png)
+Dağıtım paketinin yanına `report.html` yazmak için düzenleyicinin paketleme iletişim kutusunda **Generate bundle report** seçeneğini etkinleştirin. Base paketini ve dışa aktarılan paketleri incelemek için dosyayı bir tarayıcıda açın. Rapor kaynak sayılarını, derlenmiş boyutları ve üretilen paket dosyalarının veya klasörlerinin boyutlarını gösterir. Bir paket seçebilir veya tüm paketlerde kaynak yollarını ve kaynak dosya yollarını arayabilirsiniz.
 
-Derleme aracı, oyun dağıtım paketinin yanında `report.html` adlı bir dosya oluşturur. Raporu incelemek için dosyayı bir web tarayıcısında açın:
-
-![Derleme raporu](images/profiling/build_report_html.png)
-
-*Overview*, proje boyutunun kaynak türüne göre genel görsel dökümünü sunar.
-
-*Resources*, boyuta, sıkıştırma oranına, şifrelemeye, türe ve dizin adına göre sıralayabileceğiniz ayrıntılı bir kaynak listesi gösterir. Gösterilen kaynak girdilerini filtrelemek için "search" alanını kullanın.
-
-*Structure* bölümü, kaynakların proje dosya yapısında nasıl düzenlendiğine göre boyutları gösterir. Girdiler, dosyanın ve dizin içeriğinin göreli boyutuna göre yeşilden (hafif) maviye (ağır) doğru renklerle kodlanır.
-
+[Bob](/manuals/bob/) ile aynı raporu üretmek için `bundle` komutunda `--bundle-report-html <file>` kullanın. Arşiv ve kapsayıcı sıkıştırması uygulanmadan önce derlenmiş kaynakları incelemek için `build` komutunda `--build-report-html <file>` veya `--build-report-json <file>` kullanın.
 
 ## Harici araçlar {#external-tools}
 Yerleşik araçlara ek olarak, ücretsiz ve yüksek kaliteli çok çeşitli izleme ve profil çıkarma araçları mevcuttur. Bunlardan bazıları şunlardır:

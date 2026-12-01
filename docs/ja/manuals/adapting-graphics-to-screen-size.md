@@ -121,8 +121,20 @@ GUI 内の各 *ノード* には、ピボット点（pivot point）、水平方�
 Defold は、モバイルデバイスで画面の向きが変わったときに自動調整される GUI をサポートしています。この機能を使うと、さまざまな画面サイズの向きやアスペクト比に対応する GUI を設計できます。特定のデバイスモデルに合わせたレイアウトを作成することもできます。この仕組みについて詳しくは、[GUI レイアウトのマニュアル](/manuals/gui-layouts/)を参照してください。
 
 
+### ディスプレイの画素密度 {#display-density}
+
+[`window.get_display_density()`](/ref/window/#window.get_display_density) を使うと、プラットフォームに応じた画素密度の推定値を dpi（1 インチあたりのドット数）で取得できます。推定値が得られないプラットフォームでは `96` を返します。基準の画素密度に合わせて設計した寸法を拡大・縮小するには、[`window.get_display_density_scale(reference_dpi)`](/ref/window/#window.get_display_density_scale) を使います。基準値には正の数を指定します。たとえば、Android の基準である 160 dpi 向けの寸法は次のように調整します。
+
+```lua
+local size = 48 * window.get_display_density_scale(160)
+```
+
+この推定値は UI の寸法を決めるためのものです。ウィンドウの論理ピクセル数に対するフレームバッファーのピクセル数の比率を取得するには、`window.get_display_scale()` を使います。
+
 ## さまざまな画面サイズでのテスト {#testing-different-screen-sizes}
 
 *Debug* メニューには、特定のデバイスモデルの解像度またはカスタム解像度をシミュレートするオプションがあります。アプリケーションの実行中に <kbd>Debug->Simulate Resolution</kbd> を選択し、リストからデバイスモデルを1つ選べます。実行中のアプリケーションのウィンドウサイズが変更され、異なる解像度やアスペクト比でゲームがどのように見えるかを確認できます。
+
+シミュレーション対象のデバイスを切り替えたり回転させたりすると、Defold は *game.project* の設計解像度を変えずにウィンドウのサイズを変更します。GUI レイアウトとストレッチ投影の計算には引き続き元の寸法が使われます。外部ツールからは[エンジンサービス](/manuals/engine-service/#window-metrics-and-resizing)を介してデバッグウィンドウのサイズを変更できます。
 
 ![](images/screen_size/simulate-resolution.png)

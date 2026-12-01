@@ -1,9 +1,13 @@
 ---
-title: Defold에서 Live update 컨텐츠
-brief: Live update 기능은 빌드 시 의도적으로 번들에서 제외한 리소스를 런타임이 가져와 어플리케이션 번들에 저장할 수 있게 하는 메커니즘을 제공합니다. 이 매뉴얼은 그 동작 방식을 설명합니다.
+title: Live Update 설정 (사용 중단)
+brief: 현재 패키징에는 아카이브 메니페스트를 사용하세요. 이 매뉴얼은 기존 Live Update 설정과 두 방식의 공통 런타임 동작을 설명합니다.
 ---
 
 # Live update
+
+::: important
+**사용 중단.** 아래에서 설명하는 기존 `liveupdate.settings` 패키징 방식은 사용 중단되었습니다. 새 프로젝트에서는 [아카이브 메니페스트](/manuals/archive-manifest/)를 사용하세요. 런타임 Live Update API는 계속 지원되며 두 방식 중 어느 쪽으로 만든 컨텐츠든 마운트할 수 있습니다.
+:::
 
 게임을 번들링할 때 Defold는 모든 게임 리소스를 결과물인 플랫폼별 패키지에 묶습니다. 대부분의 경우 실행 중인 엔진이 모든 리소스에 즉시 액세스하고 스토리지에서 빠르게 로드할 수 있으므로 이 방식이 좋습니다. 하지만 리소스 로딩을 이후 단계로 미루고 싶을 때도 있습니다. 예를 들면 다음과 같습니다.
 
@@ -13,81 +17,19 @@ brief: Live update 기능은 빌드 시 의도적으로 번들에서 제외한 �
 
 Live update 기능은 컬렉션 프록시 개념을 확장하여, 빌드 시 의도적으로 번들에서 제외한 리소스를 런타임이 가져와 어플리케이션 번들에 저장할 수 있게 하는 메커니즘을 제공합니다.
 
-이 기능을 사용하면 컨텐츠를 여러 아카이브로 나눌 수 있습니다.
+## 아카이브 메니페스트 {#archive-manifests}
 
-* _기본 아카이브_
-* 레벨 공통 파일
-* 레벨 팩 1
-* 레벨 팩 2
-* ...
+패키지, 파일 선택, Add/Remove 규칙, 압축, 개별 패키지 출력은 [아카이브 메니페스트 매뉴얼](/manuals/archive-manifest/)을 참고하세요. 매뉴얼 마지막에는 스크린샷과 함께 에피소드 팩을 만드는 절차가 나옵니다. 두 패키징 방식은 같은 [런타임 다운로드 및 마운트 API](/manuals/live-update-scripting/)를 사용합니다.
 
-## Live update용 컨텐츠 준비
+## 기존 Live Update 설정 {#legacy-live-update-settings}
 
-크고 고해상도인 이미지 리소스를 포함하는 게임을 만든다고 가정해 봅시다. 이 게임은 게임 오브젝트와 이미지가 있는 스프라이트를 컬렉션에 두어 이미지를 관리합니다.
+기존 프로젝트에서는 `liveupdate.settings` 파일과 컬렉션 프록시의 **Exclude** 프로퍼티를 계속 사용할 수 있습니다. 이 방식은 사용 중단되었습니다. *game.project*의 **Live Update → Settings**에서 설정 파일을 선택합니다. 아카이브 메니페스트로 전환하려면 먼저 이 설정을 해제하세요.
 
-![Mona Lisa collection](images/live-update/mona-lisa.png)
+1. 컨텐츠를 별도로 게시할 컬렉션 프록시에서 **Exclude**를 선택합니다. Base에서도 필요한 리소스는 어플리케이션에 남습니다.
+2. <kbd>Project ▸ Live Update Settings...</kbd>를 열고 **Zip**(기본값) 또는 **Folder**를 선택합니다. 설정 파일에서 내보낼 경로를 지정합니다.
+3. 번들 다이얼로그에서 **Publish Live Update content**를 켭니다. 그러면 외부 패키지 하나를 내보냅니다. Bob에서는 `--package liveupdate`로 이 패키지를 선택할 수 있습니다. 기존 방식으로 게시한 `liveupdate.game.dmanifest`에는 배포에 필요한 리소스 목록이 유지되며 어플리케이션 메니페스트에서는 외부 패키지에만 있는 항목을 제외합니다.
 
-엔진이 이런 컬렉션을 동적으로 로드하게 하려면 컬렉션 프록시 컴포넌트를 추가하고 *`monalisa.collection`*을 가리키게 하면 됩니다. 그러면 게임은 컬렉션 프록시에 `load` 메세지를 보내 스토리지에 있는 컬렉션 컨텐츠를 언제 메모리로 로드할지 선택할 수 있습니다. 하지만 여기서는 한 단계 더 나아가 컬렉션 안에 포함된 리소스의 로딩까지 직접 제어하려고 합니다.
-
-이를 위해 컬렉션 프록시 프로퍼티에서 *Exclude* 체크박스를 선택하면 됩니다. 그러면 Defold는 어플리케이션 번들을 만들 때 *`monalisa.collection`* 안의 모든 컨텐츠를 제외합니다.
-
-::: important
-기본 게임 패키지가 참조하는 리소스는 제외되지 않습니다.
-:::
-
-![Collection proxy excluded](images/live-update/proxy-excluded.png)
-
-## Live update 설정
-
-Defold가 어플리케이션 번들을 만들 때는 제외된 리소스를 어딘가에 저장해야 합니다. Live update의 프로젝트 설정은 이 리소스들의 위치를 제어합니다. 설정은 <kbd>Project ▸ Live update Settings...</kbd> 아래에 있습니다. 설정 파일이 없으면 이 메뉴가 설정 파일을 생성합니다. 번들링할 때 사용할 live-update 설정 파일은 *game.project*에서 선택합니다. 이를 통해 live, QA, development 같은 환경별로 서로 다른 live-update 설정을 사용할 수 있습니다.
-
-![Live update settings](images/live-update/05-liveupdate-settings-zip.png)
-
-`Zip`
-: 이 옵션은 Defold가 제외된 리소스를 담은 Zip 아카이브 파일을 만들도록 지시합니다. 아카이브는 *Export path* 설정에 지정된 위치에 저장되며, 런타임에 `zip:` URI와 `liveupdate.add_mount()`를 사용해 마운트할 수 있습니다.
-
-`Folder`
-: 이 옵션은 Defold가 제외된 모든 리소스를 담은 폴더를 만들도록 지시합니다. 업로드나 패키징 전에 파일을 후처리할 때 유용합니다. 개별 컴파일 파일을 예상되는 리소스 경로에 배치한 폴더는 런타임에 `file:` URI로 마운트할 수 있습니다.
-
-## Live update로 번들링하기
-
-::: important
-에디터에서 빌드하고 실행하는 방식(<kbd>Project ▸ Build</kbd>)은 Live Update를 지원하지 않습니다. Live Update를 테스트하려면 프로젝트를 번들링해야 합니다.
-:::
-
-Live update로 번들링하는 과정은 간단합니다. <kbd>Project ▸ Bundle ▸ ...</kbd>를 선택한 다음 어플리케이션 번들을 만들 플랫폼을 선택합니다. 그러면 번들링 다이얼로그가 열립니다.
-
-![Bundle Live application](images/live-update/bundle-app.png)
-
-Live Update 컨텐츠를 게시하면 Defold는 Live Update 전용 항목을 번들된 `game.dmanifest`에서 자동으로 제거하고, 게시된 `liveupdate.game.dmanifest`에는 전체 리소스 목록을 유지합니다. 이를 통해 번들 크기와 런타임 메모리 사용량을 줄입니다. 기존 `liveupdate.exclude_entries_from_main_manifest` 설정은 제거되었으며 프로젝트에 남아 있는 항목은 무시됩니다.
-
-아카이브 기반 워크플로우에서는 관련 아카이브가 마운트될 때까지 `collectionproxy.get_resources()`가 `{}`를 반환합니다. 마운트 후에는 해당 프록시의 리소스 해쉬를 반환합니다.
-
-*Package*를 클릭하고 어플리케이션 번들의 위치를 선택합니다. 이제 어플리케이션을 시작하고 모든 것이 예상대로 동작하는지 확인할 수 있습니다.
-
-## .zip 아카이브
-
-live update .zip 파일에는 기본 게임 패키지에서 제외된 파일이 들어 있습니다.
-
-현재 파이프라인은 하나의 .zip 파일 생성만 지원하지만, 실제로는 그 zip 파일을 더 작은 .zip 파일들로 나눌 수 있습니다. 이를 통해 레벨 팩, 시즌 컨텐츠 등 게임의 다운로드 크기를 더 작게 만들 수 있습니다. 각 .zip 파일에는 .zip 파일 안에 포함된 각 리소스의 메타 데이터를 설명하는 메니페스트 파일도 들어 있습니다.
-
-## .zip 아카이브 분할
-
-리소스 사용을 더 세밀하게 제어하기 위해 제외된 컨텐츠를 여러 개의 더 작은 아카이브로 나누고 싶은 경우가 많습니다. 예를 들어 레벨 기반 게임을 여러 레벨 팩으로 나눌 수 있습니다. 또 다른 예로는 서로 다른 휴일 테마의 UI 장식을 별도 아카이브에 넣고, 달력상 현재 활성화된 테마만 로드하고 마운트할 수 있습니다.
-
-리소스 그래프는 `build/default/game.graph.json`에 저장되며 프로젝트를 번들링할 때마다 자동으로 생성됩니다. 생성된 파일에는 프로젝트의 모든 리소스 목록과 각 리소스의 종속성이 들어 있습니다. 예제 항목은 다음과 같습니다.
-
-```json
-{
-  "path" : "/game/player.goc",
-  "hexDigest" : "caa342ec99794de45b63735b203e83ba60d7e5a1",
-  "children" : [ "/game/ship.spritec", "/game/player.scriptc" ]
-}
-```
-
-각 항목에는 프로젝트 안에서 리소스의 유니크한 경로를 나타내는 `path`가 있습니다. `hexDigest`는 리소스의 암호학적 지문을 나타내며 liveupdate .zip 아카이브에서 사용할 파일명이 됩니다. 마지막으로 `children` 필드는 이 리소스가 의존하는 다른 종속성의 목록입니다. 위 예제에서 `/game/player.goc`는 스프라이트와 스크립트 컴포넌트에 종속성을 가집니다.
-
-`game.graph.json` 파일을 파싱하고 이 정보를 사용해 리소스 그래프의 항목 그룹을 식별한 뒤, 해당 리소스를 원래 메니페스트 파일과 함께 별도 아카이브에 저장할 수 있습니다. 메니페스트 파일은 런타임에 정리되어 아카이브 안의 파일만 포함하게 됩니다.
+패키지 배포를 테스트하려면 어플리케이션을 번들링한 후 실행하세요. <kbd>Project ▸ Build</kbd>는 에디터의 빌드 출력물에서 게임 컨텐츠를 실행합니다.
 
 ## Android에서 Live Update 사용
 

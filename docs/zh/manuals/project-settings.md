@@ -91,7 +91,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 指定日志系统的最低日志级别。只有在此级别或以上的日志才会显示。
 
 #### Compress Archive
-在打包时启用存档压缩。请注意，这目前适用于除 Android 以外的所有平台，因为 apk 已经包含所有压缩数据。
+在旧版流程中启用归档压缩。使用[归档清单](/manuals/archive-manifest/)的项目，应分别为 Base 和每个具名包设置文件压缩方式。
 
 #### Dependencies
 项目 *库 URL* 的 URL 列表。有关更多信息，请参阅[库手册](/manuals/libraries/)。
@@ -126,6 +126,13 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 
 #### Render
 要使用的渲染设置文件，它定义了渲染管道，默认为 `/builtins/render/default.render`。
+
+---
+
+### 归档 {#archive}
+
+#### 清单 {#archive-manifest}
+`archive.manifest` 用于选择一个 `.archivemanifest` 资源，其中包含分包规则、压缩预设和外部资源包的输出目录。配置和打包方法见[归档清单手册](/manuals/archive-manifest/)。指定清单前，请先清除任何显式选定的 `liveupdate.settings`。
 
 ---
 
@@ -603,6 +610,9 @@ Box2D 步骤计数。
 
 ### iOS
 
+#### Use High Refresh Rate
+`ios.use_high_refresh_rate` 允许游戏在支持的显示屏上请求高于 60 Hz 的刷新率，默认关闭。引擎会请求 [Display → Update Frequency](#update-frequency) 指定的刷新率，该值为 `0` 时请求显示屏的最高刷新率。请参阅 [iOS 高刷新率](/manuals/ios/#high-refresh-rates)。
+
 #### Home Indicator Mode
 `ios.home_indicator_mode` 控制屏幕边缘的系统手势，以及游戏是否请求自动隐藏 Home Indicator。
 
@@ -825,10 +835,10 @@ Emscripten 要使用的堆大小（以兆字节为单位）。
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` 在运行时启用实时更新系统。默认启用。有关如何排除、下载和挂载资源，请参阅[实时更新手册](/manuals/live-update/)。
+`liveupdate.enabled` 启用运行时的 Live Update 系统，默认开启。使用[归档清单](/manuals/archive-manifest/)打包内容，使用 [Live Update 脚本](/manuals/live-update-scripting/)下载并挂载。
 
 #### Settings
-在打包期间要使用的实时更新设置资源文件。
+已弃用。`liveupdate.settings` 选择旧版设置资源，分包内容由集合代理的 **Exclude** 属性指定。请通过 [Archive → Manifest](#archive-manifest) 配置资源包。如果同时显式选定 `liveupdate.settings` 和 `archive.manifest`，则会报错。
 
 ---
 

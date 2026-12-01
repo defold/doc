@@ -1,9 +1,13 @@
 ---
 title: Live Update コンテンツのスクリプティング
-brief: Live Update コンテンツを使うには、データをダウンロードしてゲームにマウントする必要があります。このマニュアルでは、Live Update をスクリプトで扱う方法を説明します。
+brief: Live Update API でパッケージをダウンロードしてマウントし、そのコンテンツをロードする方法を説明します。
 ---
 
 # Live Update のスクリプティング {#scripting-live-update}
+
+::: sidenote
+[アーカイブマニフェスト](/manuals/archive-manifest/)で名前付きパッケージを作成できます。ここで説明するダウンロードとマウントの手順は、アーカイブマニフェストと従来の Live Update 設定のどちらにも使えます。コンテンツをロードする前に、必要なパッケージをすべてダウンロードしてマウントしてください。
+:::
 
 マウント（mount）の基本的なワークフローでは、`liveupdate.add_mount()`、`liveupdate.remove_mount()`、`liveupdate.get_mounts()` を使います。利用できるすべての関数については、[`liveupdate` API リファレンス](/ref/liveupdate/)を参照してください。
 
@@ -17,7 +21,7 @@ end
 
 この関数が返すのは、ビルドマニフェストのメタデータに関する情報だけです。現在アーカイブがマウントされていることや、特定のリソース（resource）が利用できることを意味するものではありません。有効なマウントを調べるには `liveupdate.get_mounts()` を使い、コレクションプロキシ（collection proxy）に対してマニフェストに記録されたリソースのハッシュ値を調べるには [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) を使います。
 
-推奨するワークフローは、完全な Zip アーカイブをダウンロードし、`zip:` URI を使ってマウントする方法です。
+完全な ZIP アーカイブをダウンロードし、`zip:` URI でマウントします。[アーカイブマニフェスト](/manuals/archive-manifest/)でビルドしたコンテンツでは、レベルとその依存先を提供するパッケージをゲーム側で把握し、レベルをロードする前にすべてマウントしてください。
 
 ## マウントの取得 {#get-mounts}
 
@@ -63,7 +67,7 @@ end
 
 パッケージをマウントした後は、除外されていて未読み込みのプロキシの参照先を、`collectionproxy.set_collection()` で別のコンパイル済みコレクション（collection）に変更することもできます。制約と読み込み順序については、[除外したプロキシのコレクションを変更する](/manuals/collection-proxy/#changing-an-excluded-proxys-collection)を参照してください。
 
-Live Update コンテンツを公開するアーカイブビルドでは、バンドルに同梱されるメインマニフェストからは除外された Live Update のエントリーが省かれ、公開されるパッケージのマニフェストにはそれらが保持されます。`collectionproxy.get_resources()` はマニフェストの依存関係メタデータを読み取ります。参照先のすべてのデータブロブが利用できるかどうかを検証するものではありません。
+従来の **Exclude** を使う手順では、バンドルされるメインマニフェストには外部パッケージ専用のエントリーが含まれません。`collectionproxy.get_resources()` はマニフェストの依存関係メタデータを読み取りますが、参照先の実データがすべて利用可能かどうかは検証しません。
 
 * プロキシの除外されたエントリーを含むパッケージマニフェストがマウントされる前は、`collectionproxy.get_resources("#proxy")` は空のテーブル `{}` を返します。
 * 該当するパッケージがマウントされると、そのプロキシのリソースのハッシュ値を含む、空ではないテーブルを返します。たとえば、次のようになります。

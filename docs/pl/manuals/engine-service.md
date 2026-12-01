@@ -78,6 +78,25 @@ Trasa `/post` jest używana przez operacje programistyczne, takie jak szybkie pr
 
 Trasy te należą do infrastruktury programistycznej. Implementacja silnika zawiera też dodatkowe trasy profilera i sprawdzania zasobów.
 
+## Wymiary okna i zmiana rozmiaru {#window-metrics-and-resizing}
+
+W silniku debugowym z usługą okna żądanie `GET /window` zwraca rozmiar obszaru klienta, rozmiar obszaru rysowania w pikselach i skalę ekranu. Sprawdź dostępność usługi w `/openapi.json`. Aby zmienić rozmiar okna działającej aplikacji, podaj wymiary w jednostkach obszaru klienta w żądaniu `POST /window/resize`:
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Taka zmiana rozmiaru zachowuje rozdzielczość projektową z *game.project*. Po przyjęciu żądania otrzymasz odpowiedź `202 Accepted` z adresem URL potwierdzenia w nagłówku `Location`.
+
+Aby sprawdzić, kiedy rozmiar okna zostanie zmieniony:
+1. Pobierz `engine_instance_id` za pomocą `GET /state`.
+2. Dołącz go do nagłówka `X-Engine-Instance`, gdy wysyłasz żądanie zmiany rozmiaru (opcjonalne, jeśli nie chcesz śledzić żądania).
+3. Odpytuj adres URL potwierdzenia, używając tego samego nagłówka (tutaj jest wymagany).
+
+Gdy potwierdzenie zawiera `state: "complete"`, wymiary obszaru klienta odpowiadają żądaniu. Jeśli wyślesz nieaktualny identyfikator instancji, serwer odpowie kodem `410 (stale_instance)`.
+
 ## Punkty końcowe nagrywania {#recording-endpoints}
 
 Desktopowe silniki debug udostępniają również natywne nagrywanie MP4 przez poniższe trasy. Są one pomijane w buildach release, headless, mobilnych i webowych oraz po włączeniu **Exclude Record** w [manifeście aplikacji](/manuals/app-manifest/#exclude-record).
@@ -106,6 +125,10 @@ W systemie macOS silniki debug udostępniają `/profiler/gputrace` do przechwyty
 | `DELETE /profiler/gputrace` | Anulowanie oczekującego przechwytywania albo zakończenie aktywnego po bieżącej wyrenderowanej klatce; ślad pozostaje na dysku. |
 
 Przyjęte żądania zwracają HTTP 200 z `ok: true` i obiektem `data`. Przechwytywanie postępuje asynchronicznie: odpytuj `GET`, aż `data.state` przyjmie `complete`, `canceled` lub `failed`. Błędy natywnego uruchomienia są zgłaszane w `data.error`. Ślad jest zapisywany na hoście silnika. [Przewodnik przechwytywania śladów GPU Metal](/manuals/profiling/#metal-gpu-trace-capture) zawiera polecenia uruchomienia, wykrywanie obsługi, przykłady przechwytywania i otwieranie wyniku w Xcode.
+
+## Punkty końcowe Perfetto na Androidzie {#android-perfetto-endpoints}
+
+W kompilacji debugowej na Androida możesz wysłać żądanie `POST /profiler/perfetto`, aby przygotować ślad systemowy lub uruchomić przygotowane rejestrowanie. Odpowiedź na żądanie przygotowania zawiera adres URL konfiguracji i polecenie ADB do wykonania na komputerze. Żądaniem `GET /profiler/perfetto` możesz sprawdzić aktualny plan i stan wyzwalania. Pełną procedurę opisuje [instrukcja rejestrowania śladu Perfetto](/manuals/profiling/#android-perfetto-system-traces).
 
 ## Trasy czasu działania zdefiniowane przez rozszerzenia {#extension-defined-runtime-routes}
 

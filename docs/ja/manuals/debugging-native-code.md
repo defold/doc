@@ -81,7 +81,7 @@ iTunes では、アプリのコンテナーを表示したり、ダウンロー�
 * iOS - `build/arm64-ios` 内の `dmengine.dSYM.zip` フォルダーに、iOS ビルドのデバッグシンボルが含まれています。
 * macOS - `build/x86_64-macos` 内の `dmengine.dSYM.zip` フォルダーに、macOS ビルドのデバッグシンボルが含まれています。
 * Android - バンドル出力フォルダー `projecttitle.apk.symbols/lib/` に、対象アーキテクチャのデバッグシンボルが含まれています。
-* Linux - 実行ファイルにデバッグシンボルが含まれています。
+* Linux - シンボルを保持した実行ファイルが、アプリケーションディレクトリと同じ階層に `<title>.x86_64.debug` または `<title>.arm64.debug` として保存されます。シンボル化に使うため保管してください。アプリケーションディレクトリ内の実行ファイルからはシンボルが取り除かれます。
 * Windows - `build/x86_64-win32` 内の `dmengine.pdb` ファイルに、Windows ビルドのデバッグシンボルが含まれています。
 * HTML5 - HTML5 バンドルと同じ場所にある `<project_name>_symbols` ディレクトリには、`<project_name>_wasm.js.symbols` が含まれています。`wasm_pthread-web` アーキテクチャを選択した場合は、`<project_name>_pthread_wasm.js.symbols` も含まれます。
 

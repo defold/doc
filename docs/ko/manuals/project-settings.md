@@ -91,7 +91,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 로깅 시스템의 최소 로그 레벨을 지정합니다. 이 레벨 이상인 로그만 표시됩니다.
 
 #### Compress Archive
-번들링할 때 아카이브 압축을 활성화합니다. 현재 이 설정은 Android를 제외한 모든 플랫폼에 적용됩니다. Android에서는 apk가 이미 모든 데이터를 압축된 상태로 포함합니다.
+기존 패키징 방식에서 아카이브 압축을 켭니다. [아카이브 메니페스트](/manuals/archive-manifest/)를 사용하면 Base와 이름을 지정한 각 패키지에서 파일 압축 방식을 설정합니다.
 
 #### Dependencies
 프로젝트 *Library URL*들의 URL 목록입니다. 자세한 내용은 [Libraries 매뉴얼](/manuals/libraries/)을 참고하세요.
@@ -126,6 +126,13 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 
 #### Render
 렌더링 파이프라인을 정의하는 렌더 설정 파일입니다. 기본값은 `/builtins/render/default.render`입니다.
+
+---
+
+### Archive
+
+#### Manifest {#archive-manifest}
+`archive.manifest`는 패키지 규칙, 압축 프리셋, 외부 패키지 출력 디렉터리를 정의한 `.archivemanifest` 리소스를 지정합니다. 설정과 번들링 절차는 [아카이브 메니페스트 매뉴얼](/manuals/archive-manifest/)을 참고하세요. 메니페스트를 지정하기 전에 `liveupdate.settings`에 명시적으로 선택한 값을 해제하세요.
 
 ---
 
@@ -607,6 +614,9 @@ Box2D 3.x 물리 solver의 sub-step 수입니다.
 
 ### iOS
 
+#### Use High Refresh Rate
+`ios.use_high_refresh_rate`를 켜면 지원되는 디스플레이에서 게임이 60 Hz를 초과하는 재생률을 요청할 수 있습니다. 기본값은 꺼짐입니다. 엔진은 [Display → Update Frequency](#update-frequency)에 지정한 값을 요청합니다. 값이 `0`이면 디스플레이의 최대 재생률을 요청합니다. [iOS의 높은 화면 재생률](/manuals/ios/#high-refresh-rates)을 참고하세요.
+
 #### Home Indicator Mode {#home-indicator-mode}
 
 `ios.home_indicator_mode`는 화면 가장자리의 시스템 제스처와 게임이 홈 인디케이터 자동 숨김을 요청할지 여부를 제어합니다.
@@ -836,10 +846,10 @@ IAP 트랜잭션을 자동으로 완료하려면 체크합니다. 체크하지 �
 
 #### Enabled {#liveupdate-enabled}
 
-`liveupdate.enabled`는 런타임에 Live update 시스템을 활성화합니다. 기본적으로 활성화되어 있습니다. 리소스를 제외하고, 다운로드하고, 마운트하는 방법은 [Live update 매뉴얼](/manuals/live-update/)을 참고하세요.
+`liveupdate.enabled`는 런타임에 Live Update 시스템을 활성화합니다. 기본값은 켜짐입니다. [아카이브 메니페스트](/manuals/archive-manifest/)로 컨텐츠를 패키징하고 [Live Update 스크립팅](/manuals/live-update-scripting/)으로 다운로드하고 마운트하세요.
 
 #### Settings
-번들링 중 사용할 Liveupdate 설정 리소스 파일입니다.
+사용 중단된 설정입니다. `liveupdate.settings`는 컬렉션 프록시의 **Exclude** 프로퍼티로 선택한 컨텐츠에 적용할 기존 설정 리소스를 지정합니다. 패키지를 구성하려면 [Archive → Manifest](#archive-manifest)를 사용하세요. `liveupdate.settings`와 `archive.manifest`를 모두 명시적으로 지정하면 오류가 발생합니다.
 
 ---
 

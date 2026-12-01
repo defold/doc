@@ -15,7 +15,7 @@ Einzelheiten dazu, wie du 3D-Daten für die Animation in ein Modell importierst,
 
 ## Animationen abspielen {#playing-animations}
 
-Modelle werden mit der Funktion [`model.play_anim()`](/ref/model#model.play_anim) animiert:
+Modelle animierst du mit der Funktion [`model.play_anim()`](/ref/model#model.play_anim). Ohne die Option für eine Ebene wird die Animation auf der Basisebene abgespielt:
 
 ```lua
 function init(self)
@@ -42,7 +42,7 @@ function init(self)
 end
 ```
 
-Morph-Ziel-Daten können allein oder zusammen mit einer Skelettanimation verwendet werden, aber eine Modellkomponente kann jeweils nur eine Modellanimation abspielen. Das bedeutet, dass du mit `model.play_anim()` eine Skelettanimation und eine separate Morph-Ziel-Animation nicht gleichzeitig abspielen kannst. Wenn ein Modell Animationsdaten, aber kein Skelett besitzt, werden nur die Animationsdaten der Morph-Ziele verwendet.
+Morph-Ziel-Daten lassen sich allein oder zusammen mit einer Skelettanimation verwenden. Die Basisebene animiert die Gewichte der Morph-Ziele. [Zusätzliche Animationsebenen](#playing-multiple-animations) wirken nur auf das Skelett und ignorieren die Spuren für diese Gewichte. Separate Morph-Ziel-Clips lassen sich daher nicht auf zusätzlichen Ebenen abspielen. Du kannst einen Morph-Ziel-Clip auf der Basisebene und zugleich Skelettanimationen auf zusätzlichen Ebenen abspielen. Hat ein Modell Animationsdaten, aber kein Skelett, werden ausschließlich Morph-Ziel-Animationsdaten verwendet. Zusätzliche Ebenen stehen dann nicht zur Verfügung.
 
 Du kannst die Wiedergabe einer Skelettanimation dennoch mit Änderungen an Morph-Zielen aus anderen Quellen kombinieren, beispielsweise indem du die Gewichtungen der Morph-Ziele per Skript mit `model.set_blend_weights()` festlegst.
 
@@ -195,9 +195,115 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
+## Mehrere Animationen abspielen {#playing-multiple-animations}
+
+Mit Animationsebenen kann ein Modell mehrere Skelettanimationen gleichzeitig abspielen. Eine Figur kann beispielsweise auf der Basisebene laufen und auf einer auf den Oberkörper beschränkten Ebene winken. Jede Ebene hat eine eigene Animation, Wiedergabeposition, Wiedergabegeschwindigkeit und einen eigenen Abschluss-Callback.
+
+Erstelle mit [`model.animation_layer()`](/ref/model#model.animation_layer) eine Ebenendefinition und übergib ihr numerisches Handle in der Option `layer` an `model.play_anim()`. Das Erstellen der Definition startet weder die Wiedergabe noch verbindet es die Ebene mit einem Modell.
+
+Im folgenden Beispiel enthält der Animationssatz des Modells `run` und `wave`, und sein Skelett besitzt einen Knochen namens `spine`. Ersetze die Namen durch die aus deinen Assets:
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### Ebenendefinitionen und Knochenmasken {#layer-definitions-and-bone-masks}
+
+Der Name einer Ebene kann eine Zeichenfolge oder ein Hash sein. Die an `model.animation_layer()` übergebenen Optionen bestimmen, wie die Ebene die Pose beeinflusst:
+
+| Option | Beschreibung |
+|---|---|
+| `order` | Erforderliche positive Ganzzahl. Zuerst wird die Basisebene ausgewertet, danach die zusätzlichen Ebenen in aufsteigender Reihenfolge. |
+| `weight` | Einfluss von `0` bis `1`, standardmäßig `1`. Mit einem Gewicht von `0` bleibt die Pose unverändert. Die Animation wird trotzdem abgespielt und kann regulär enden. |
+| `bones` | Optionales Array mit Knochennamen als Zeichenfolgen oder Hashes. Jeder aufgeführte Knochen und alle seine Nachfahren sind enthalten. Lasse die Option weg oder verwende ein leeres Array, um alle Knochen einzubeziehen. |
+
+Für die Ebenen eines Modells müssen sowohl die Namen als auch die Reihenfolgenwerte jeweils eindeutig sein. Die angegebenen Knochen müssen im Skelett des Modells existieren. Spielst du eine andere Animation mit demselben Handle ab, ersetzt sie die Wiedergabe auf dieser Ebene. Erstellst du jedoch eine andere Definition mit einem bereits verwendeten Namen oder Reihenfolgenwert und spielst sie auf demselben Modell ab, wird ein Fehler ausgelöst.
+
+Die Knochenmaske wählt lokale Knochentransformationen aus. Ein ausgewählter Knochen erbt weiterhin die Bewegung seiner übergeordneten Knochen, selbst wenn eine andere Ebene diese animiert. Fehlen in der Animation einer Ebene Kanäle innerhalb der Maske, werden dafür die Transformationen der Ruhepose des Skeletts verwendet.
+
+Eine Ebene mischt ihre Pose mit dem Ergebnis der darunterliegenden Ebenen. Bei einem Gewicht von `1` überschreibt sie die ausgewählten Knochen vollständig. Bei einem geringeren Gewicht wird zwischen der darunterliegenden Pose und der Pose dieser Ebene interpoliert. Die Gewichte werden nicht über Ebenen hinweg normiert, und Animationsversätze werden nicht addiert. Wo sich Masken überschneiden, können spätere Ebenen frühere überschreiben.
+
+Definitionen sind unveränderlich. Änderungen an der Optionstabelle nach dem Erstellen wirken sich nicht auf die Ebene aus. Du kannst dasselbe Handle für mehrere Modelle verwenden, auch mit unterschiedlichen Skeletten, sofern alle ausgewählten Knochennamen in jedem Skelett vorkommen. Jedes Modell verwaltet seinen eigenen Wiedergabezustand. Das Abspielen, Verschieben der Wiedergabeposition oder Abbrechen der Ebene bei einem Modell wirkt sich daher nicht auf die übrigen Modelle aus. Behalte gemeinsam genutzte Definitionen, bis kein Code ihre Handles mehr benötigt.
+
+### Überblendung und Abschluss {#blending-and-completion}
+
+Wird eine Ebene erstmals abgespielt, blendet `blend_duration` ihren Einfluss von null bis zum eingestellten Gewicht ein. Spielst du auf derselben Ebene eine weitere Animation ab, bestimmt `blend_duration` die Überblendung zwischen den Clips dieser Ebene. Das Ersetzen eines Clips startet das anfängliche Einblenden der Ebene nicht erneut. Die Basisanimation und die übrigen Ebenen werden unabhängig davon weiter abgespielt.
+
+Spielst du eine Animation ohne die Option `layer` ab, ändert sich nur die Basisanimation. Zusätzliche Ebenen bleiben erhalten.
+
+Endet eine einmalig abgespielte Animation, behält die Ebene ihre letzte Pose, bis du auf ihr eine weitere Animation abspielst oder sie abbrichst. Der Abschluss entfernt die Ebene nicht automatisch. Im Beispiel oben bricht der Abschluss-Callback die Ebene mit der Winkbewegung ab, sodass die Laufanimation wieder sichtbar wird. Die Felder der Abschlussnachricht sind unter [Callbacks beim Abschluss](#completion-callbacks) beschrieben.
+
+### Wiedergabe einer Ebene abfragen und ändern {#reading-and-changing-layer-playback}
+
+Verwende den **Namens-Hash** der Ebene in den Optionen für `go.get()` und `go.set()`:
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+`animation` ist schreibgeschützt. `cursor` ist auf den Bereich `0` bis `1` normiert. `playback_rate` ist ein Geschwindigkeitsfaktor. Negative Werte werden auf `0` begrenzt. Diese Eigenschaften beschreiben die Wiedergabe auf dem Zielmodell. Die gemeinsam genutzte Ebenendefinition bleibt unverändert. Während einer Überblendung beziehen sie sich auf die neu einsetzende Animation.
+
+Lasse die Optionen weg, um auf die Basisanimation zuzugreifen. Für den Eigenschaftszugriff verwendest du den Ebenennamen, für `model.play_anim()` und `model.cancel()` das numerische Handle. Ein Handle ist kein gültiger Eigenschaftsschlüssel. Die Ebene muss mit dem Zielmodell verbunden sein, bevor du auf ihre Eigenschaften zugreifst. Bei einer unbekannten oder abgebrochenen Ebene wird ein Fehler ausgelöst.
+
+### Ebenen abbrechen und freigeben {#cancelling-and-destroying-layers}
+
+Brich eine einzelne Ebene über ihr Handle ab:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+Bei der nächsten Aktualisierung der Pose entfällt der Beitrag dieser Ebene. Die Basisebene und die übrigen Ebenen werden wieder sichtbar. Der Abschluss-Callback wird nicht aufgerufen. Das Handle bleibt gültig. Du kannst es verwenden, um die Ebene erneut abzuspielen. Das Abbrechen einer gültigen Ebene, die nicht mit dem Modell verbunden ist, hat keine Wirkung.
+
+Rufe `model.cancel("#model")` ohne Ebene auf, um alle Animationen dieses Modells abzubrechen, die Basispose einzufrieren und alle zusätzlichen Ebenen zu entfernen.
+
+Gib eine nicht mehr benötigte Definition mit [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer) frei. Soll ihr Beitrag bei der nächsten Aktualisierung der Pose verschwinden, brich die Ebene vor dem Freigeben des Handles ab:
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+Beim Freigeben wird das Handle ungültig, auch für weitere Aufrufe zum Abspielen, Abbrechen oder Freigeben. Die laufende Wiedergabe auf den Modellen endet dadurch nicht. Solange die Ebene mit einem Modell verbunden ist, behält es die Definition bei, auch wenn die Ebene die Endpose einer abgeschlossenen Animation hält. Der Eigenschaftszugriff über den Namen bleibt so lange möglich. Nach dem Freigeben des Handles kannst du verbleibende Ebenen mit `model.cancel()` ohne Ebenenangabe entfernen oder das zugehörige Modell löschen oder neu laden.
+
+Weder das Verwerfen des numerischen Handles noch die Garbage Collection von Lua gibt die Definition frei. Gib sie ausdrücklich frei, wie in der Funktion `final()` des ersten Beispiels. Nicht ausdrücklich freigegebene Definitionen werden bei der Finalisierung ihres Skriptkontexts freigegeben.
+
 ## Callbacks beim Abschluss {#completion-callbacks}
 
-Die Modellanimationsfunktion `model.play_anim()` unterstützt eine optionale Lua-Callback-Funktion als letztes Argument. Diese Funktion wird aufgerufen, wenn die Animation bis zum Ende abgespielt wurde. Die Funktion wird weder bei wiederholten Animationen noch beim manuellen Abbrechen einer Animation über `go.cancel_animations()` aufgerufen. Mit dem Callback kannst du beim Abschluss einer Animation Ereignisse auslösen oder mehrere Animationen miteinander verketten.
+Die Funktion `model.play_anim()` akzeptiert als letztes Argument einen optionalen Lua-Callback. Dieser wird aufgerufen, wenn eine einmalig abgespielte Animation endet. Bei Schleifenanimationen wird er nicht aufgerufen. Auch wenn du die Animation mit `model.cancel()` abbrichst oder sie auf derselben Ebene durch eine andere ersetzt, wird der bisherige Callback nicht aufgerufen. Du kannst damit beim Abschluss einer Animation Ereignisse auslösen oder Animationen nacheinander abspielen.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -206,6 +312,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+Der Callback erhält eine Nachricht vom Typ [`model_animation_done`](/ref/model#model_animation_done) mit `animation_id` und `playback`. Bei zusätzlichen Ebenen enthält `message.layer` den Namens-Hash der Ebene. So kannst du denselben Clip auf verschiedenen Ebenen unterscheiden. Bei der Basisanimation fehlt `message.layer` (`nil`).
+
+Wenn du den Callback weglässt, wird die Nachricht an das Skript gesendet, das die Animation gestartet hat. Du kannst sie in `on_message()` verarbeiten:
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

@@ -19,11 +19,7 @@ Project 메뉴의 Bundle 옵션에서 어플리케이션 번들을 만듭니다.
 
 ### 빌드 리포트 {#build-reports}
 
-게임을 번들링할 때 빌드 리포트를 만들 수 있는 옵션이 있습니다. 이 옵션은 게임 번들에 포함되는 모든 에셋의 크기를 파악하는 데 매우 유용합니다. 게임을 번들링할 때 *Generate build report* 체크박스를 선택하기만 하면 됩니다.
-
-![빌드 리포트](images/profiling/build_report.png)
-
-빌드 리포트에 대해 자세히 알아보려면 [프로파일링 매뉴얼](/manuals/profiling/#build-reports)을 참조하세요.
+번들 다이얼로그에서 **Generate bundle report**를 켜면 Base와 내보낸 [Live Update 패키지](/manuals/live-update/)의 리소스 및 크기를 확인할 수 있습니다. [빌드 및 번들 보고서](/manuals/profiling/#build-reports)를 참고하세요.
 
 ### Android
 
@@ -73,8 +69,8 @@ Facebook Instant Games 전용 HTML5 어플리케이션 번들의 특별 버전�
 [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) 설정을 사용하면 번들 안에 그대로 배치해야 하는 에셋을 구성할 수 있습니다.
 이는 플랫폼별로 제어할 수 있습니다.
 
-게임 에셋은 `game.arcd` 파일에 위치하며, LZ4 압축을 사용해 개별적으로 압축됩니다.
-[custom_resources](https://defold.com/manuals/project-settings/#custom-resources) 설정을 사용하면 `game.arcd` 안에 배치해야 하는 에셋을 구성할 수 있습니다(압축 적용).
+Base 아카이브는 게임 에셋을 `game.arcd`에 저장합니다. 파일 압축은 [아카이브 메니페스트](/manuals/archive-manifest/#container-and-file-compression) 또는 기존 [Compress Archive 설정](/manuals/project-settings/#compress-archive)에서 제어합니다.
+가공하지 않은 파일을 아카이브에 포함하려면 [Custom Resources 설정](/manuals/project-settings/#custom-resources)을 사용하세요.
 이 에셋들은 [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource) 함수를 통해 액세스할 수 있습니다.
 
 ## 릴리스 vs 디버그 {#release-vs-debug}

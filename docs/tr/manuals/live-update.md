@@ -1,9 +1,13 @@
 ---
-title: Defold'da Live Update içeriği
-brief: Live Update özelliği, derleme sırasında bilinçli olarak paket dışında bırakılan kaynakların çalışma zamanı ortamı tarafından getirilip uygulamanın dağıtım paketinde saklanmasını sağlayan bir mekanizma sunar. Bu kılavuz, bu mekanizmanın nasıl çalıştığını açıklar.
+title: Live Update ayarları (kullanımdan kaldırıldı)
+brief: Yeni paketler için arşiv bildirimlerini kullanın. Bu kılavuz eski Live Update ayarlarını ve her iki paketleme yönteminde ortak olan çalışma zamanı davranışını açıklar.
 ---
 
 # Live Update
+
+::: important
+**Kullanımdan kaldırıldı.** Aşağıda açıklanan eski `liveupdate.settings` paketleme yöntemi kullanımdan kaldırılmıştır. Yeni projelerde [arşiv bildirimlerini](/manuals/archive-manifest/) kullanın. Çalışma zamanı Live Update API'si desteklenmeye devam eder ve her iki yöntemle üretilen içeriği de bağlayabilir.
+:::
 
 Bir oyunun dağıtım paketi (bundle) oluşturulurken Defold, oyunun tüm kaynaklarını (resource) hedef platforma özgü pakete ekler. Çalışan motor tüm kaynaklara anında erişebildiği ve bunları depolama alanından hızla yükleyebildiği için çoğu durumda bu tercih edilir. Ancak bazı durumlarda kaynakların yüklenmesini daha sonraki bir aşamaya ertelemek isteyebilirsiniz. Örneğin:
 
@@ -13,81 +17,19 @@ Bir oyunun dağıtım paketi (bundle) oluşturulurken Defold, oyunun tüm kaynak
 
 Live Update özelliği, koleksiyon vekili (collection proxy) kavramını genişletir; derleme sırasında bilinçli olarak paket dışında bırakılan kaynakların çalışma zamanı ortamı tarafından getirilip uygulamanın dağıtım paketinde saklanmasını sağlayan bir mekanizma ekler.
 
-Bu sayede içeriğinizi birden fazla arşive ayırabilirsiniz:
+## Arşiv bildirimleri {#archive-manifests}
 
-* _Temel arşiv_
-* Seviyelerin ortak dosyaları
-* Seviye paketi 1
-* Seviye paketi 2
-* ...
+Paketler, dosya seçimi, Add/Remove kuralları, sıkıştırma ve ayrı paket çıktıları için [Arşiv bildirimleri kılavuzuna](/manuals/archive-manifest/) bakın. Kılavuzun sonunda bir bölüm paketinin nasıl oluşturulduğu ekran görüntüleriyle açıklanır. Her iki paketleme yöntemi de aynı [çalışma zamanı indirme ve bağlama API'sini](/manuals/live-update-scripting/) kullanır.
 
-## İçeriği Live Update için hazırlama
+## Eski Live Update ayarları {#legacy-live-update-settings}
 
-Büyük ve yüksek çözünürlüklü görüntü kaynakları içeren bir oyun yaptığımızı varsayalım. Oyun, bu görüntüleri bir oyun nesnesi (game object) ve görüntüyü içeren bir sprite bileşeni (sprite component) bulunan koleksiyonlarda (collection) tutar:
+Projeler eski bir `liveupdate.settings` dosyasıyla koleksiyon vekillerinin **Exclude** özelliğini hâlâ kullanabilir. Bu yöntem kullanımdan kaldırılmıştır. *game.project* dosyasında **Live Update → Settings** altında ayarlar dosyasını seçin. Bir arşiv bildirimi seçmeden önce bu ayarı temizleyin.
 
-![Mona Lisa koleksiyonu](images/live-update/mona-lisa.png)
+1. İçeriğini ayrı yayımlamak istediğiniz koleksiyon vekillerinde **Exclude** kutusunu işaretleyin. Base paketinin de ihtiyaç duyduğu kaynaklar uygulamada kalır.
+2. <kbd>Project ▸ Live Update Settings...</kbd> menüsünü açıp **Zip** (varsayılan) veya **Folder** seçin. Dışa aktarma yolunu ayarlar dosyasında belirtin.
+3. Paketleme iletişim kutusunda **Publish Live Update content** seçeneğini etkinleştirin. Böylece tek bir harici paket dışa aktarılır. Bob'da aynı paketi `--package liveupdate` ile seçebilirsiniz. Eski yöntemle yayımlanan `liveupdate.game.dmanifest` dağıtım için gerekli kaynak listesini korur. Yalnızca harici pakette bulunan kaynakların kayıtları uygulamanın bildirimine dahil edilmez.
 
-Motorun böyle bir koleksiyonu dinamik olarak yüklemesi için bir koleksiyon vekili bileşeni (component) ekleyip onu *`monalisa.collection`* dosyasına yönlendirmemiz yeterlidir. Artık oyun, koleksiyon vekiline bir `load` iletisi göndererek koleksiyondaki içeriğin depolama alanından belleğe ne zaman yükleneceğini seçebilir. Ancak biz daha ileri gidip koleksiyonda bulunan kaynakların yüklenmesini kendimiz kontrol etmek istiyoruz.
-
-Bunun için koleksiyon vekilinin özelliklerindeki *Exclude* onay kutusunu işaretlemek yeterlidir. Bu, Defold'a uygulamanın dağıtım paketini oluştururken *`monalisa.collection`* içindeki tüm içeriği paket dışında bırakmasını söyler.
-
-::: important
-Temel oyun paketinin başvurduğu hiçbir kaynak paket dışında bırakılmaz.
-:::
-
-![Paket dışında bırakılan koleksiyon vekili](images/live-update/proxy-excluded.png)
-
-## Live Update ayarları
-
-Defold, uygulamanın dağıtım paketini oluştururken paket dışında bırakılan kaynakları bir yerde saklamalıdır. Live Update için proje ayarları bu kaynakların konumunu belirler. Ayarlara <kbd>Project ▸ Live update Settings...</kbd> seçeneğinden erişilir. Henüz bir ayar dosyası yoksa bu işlem bir tane oluşturur. *game.project* içinde, paketleme sırasında hangi Live Update ayar dosyasının kullanılacağını seçin. Böylece canlı ortam, kalite güvencesi (QA), geliştirme gibi farklı ortamlar için farklı Live Update ayarları kullanabilirsiniz.
-
-![Live Update ayarları](images/live-update/05-liveupdate-settings-zip.png)
-
-`Zip`
-: Bu seçenek, Defold'a paket dışında bırakılan kaynakları içeren bir Zip arşiv dosyası oluşturmasını söyler. Arşiv, *Export path* ayarında belirtilen konuma kaydedilir ve çalışma sırasında bir `zip:` URI'si ve `liveupdate.add_mount()` kullanılarak bağlanabilir (mount).
-
-`Folder`  
-: Bu seçenek, Defold'a paket dışında bırakılan tüm kaynakları içeren bir klasör oluşturmasını söyler. Dosyaları yüklemeden veya paketlemeden önce üzerlerinde sonradan işlem yapmanız gerektiğinde yararlıdır. Tek tek derlenmiş dosyaların beklenen kaynak yollarına yerleştirildiği bir klasör, çalışma sırasında bir `file:` URI'si kullanılarak bağlanabilir.
-
-## Live Update ile paketleme
-
-::: important
-Düzenleyiciden derleyip çalıştırma (<kbd>Project ▸ Build</kbd>) Live Update özelliğini desteklemez. Live Update özelliğini test etmek için projenin dağıtım paketini oluşturmanız gerekir.
-:::
-
-Live Update ile dağıtım paketi oluşturmak kolaydır. <kbd>Project ▸ Bundle ▸ ...</kbd> seçeneğini, ardından uygulamanın dağıtım paketini oluşturmak istediğiniz platformu seçin. Bu, paketleme iletişim kutusunu açar:
-
-![Live Update uygulamasının dağıtım paketini oluşturma](images/live-update/bundle-app.png)
-
-Live Update içeriği yayımlanırken Defold, dağıtım paketindeki `game.dmanifest` dosyasından yalnızca Live Update için kullanılan kayıtları otomatik olarak kaldırır; yayımlanan `liveupdate.game.dmanifest` dosyası ise kaynak listesinin tamamını korur. Bu, dağıtım paketinin boyutunu ve çalışma sırasındaki bellek kullanımını azaltır. Eski `liveupdate.exclude_entries_from_main_manifest` ayarı kaldırılmıştır; projede bu ayara ait bir kayıt kaldıysa yok sayılır.
-
-Arşiv tabanlı iş akışında `collectionproxy.get_resources()`, ilgili arşiv bağlanana kadar `{}` döndürür. Bağlama işleminden sonra, söz konusu vekilin kaynak karma değerlerini döndürür.
-
-*Package* seçeneğine tıklayın ve uygulamanın dağıtım paketi için bir konum seçin. Artık uygulamayı başlatıp her şeyin beklendiği gibi çalıştığını kontrol edebilirsiniz.
-
-## .zip arşivleri
-
-Bir Live Update .zip dosyası, temel oyun paketinin dışında bırakılan dosyaları içerir.
-
-Mevcut işlem hattımız yalnızca tek bir .zip dosyası oluşturmayı desteklese de bu zip dosyasını daha küçük .zip dosyalarına bölmek mümkündür. Böylece seviye paketleri, sezonluk içerikler vb. oyun içerikleri daha küçük parçalar halinde indirilebilir. Her .zip dosyası, içindeki her kaynağın üst verilerini (metadata) açıklayan bir bildirim dosyası (manifest) da içerir.
-
-## .zip arşivlerini bölme
-
-Kaynak kullanımı üzerinde daha ayrıntılı kontrol sağlamak için paket dışında bırakılan içeriği birkaç küçük arşive bölmek çoğu zaman tercih edilir. Seviyelerden oluşan bir oyunu birden fazla seviye paketine bölmek buna bir örnektir. Bir başka örnek de farklı bayram ve tatil temalı arayüz süslemelerini ayrı arşivlere koyup yalnızca takvimde o anda geçerli olan temayı yüklemek ve bağlamaktır.
-
-Kaynak grafı (resource graph), `build/default/game.graph.json` dosyasında saklanır ve projenin dağıtım paketi her oluşturulduğunda otomatik olarak üretilir. Oluşturulan dosya, projedeki tüm kaynakların listesini ve her kaynağın bağımlılıklarını içerir. Örnek kayıt:
-
-```json
-{
-  "path" : "/game/player.goc",
-  "hexDigest" : "caa342ec99794de45b63735b203e83ba60d7e5a1",
-  "children" : [ "/game/ship.spritec", "/game/player.scriptc" ]
-}
-```
-
-Her kaydın, kaynağın proje içindeki benzersiz yolunu temsil eden bir `path` alanı vardır. `hexDigest`, kaynağın kriptografik parmak izini temsil eder ve Live Update .zip arşivinde kullanılan dosya adı olur. Son olarak `children` alanı, bu kaynağın bağlı olduğu diğer bağımlılıkların listesidir. Yukarıdaki örnekte `/game/player.goc`, bir sprite bileşenine ve bir betik bileşenine bağımlıdır.
-
-`game.graph.json` dosyasını ayrıştırıp bu bilgileri kullanarak kaynak grafındaki kayıt gruplarını belirleyebilir ve bunlara karşılık gelen kaynakları özgün bildirim dosyasıyla birlikte ayrı arşivlerde saklayabilirsiniz (bildirim dosyası, çalışma sırasında yalnızca arşivdeki dosyaları içerecek şekilde budanır).
+Paketlerin dağıtımını sınamak için uygulamanın dağıtım paketini oluşturup çalıştırın. <kbd>Project ▸ Build</kbd> oyun içeriğini düzenleyicinin derleme çıktısından çalıştırır.
 
 ## Android'de Live Update
 

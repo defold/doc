@@ -109,13 +109,15 @@ A: Obsługiwane są następujące platformy:
   | System             | Wersja             | Architektury       |
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
-  | Windows            | Vista              | `x86-64`           |
+  | Windows (3)        | Vista              | `x86-64`           |
   | Linux (2)          | Dowolna            | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (poziom API 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
   (2 Środowisko uruchomieniowe silnika powinno działać na większości 64-bitowych dystrybucji Linuksa, o ile sterowniki graficzne są aktualne. Więcej informacji znajdziesz poniżej, w sekcji o API graficznych.)
+
+  (3 Od wersji Defold 1.14.2 domyślny silnik dla systemu Windows korzysta z DX12 i wymaga systemu Windows 10 lub nowszego oraz zgodnego urządzenia graficznego i sterownika. Aby obsługiwać starsze wersje systemu Windows, w ustawieniu **Graphics (Windows)** manifestu aplikacji wybierz wyłącznie **OpenGL** i ponownie utwórz pakiet. Podana w tabeli minimalna wersja Vista dotyczy backendu OpenGL. Domyślny silnik korzysta wyłącznie z DX12. Zobacz [backendy graficzne w systemie Windows](/manuals/windows/#graphics-backends).)
 
 
 #### P: Na jakie platformy docelowe mogę tworzyć gry z Defold?

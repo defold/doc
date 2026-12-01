@@ -78,6 +78,25 @@ La ruta `/post` se utiliza para operaciones de desarrollo como hot reload, reini
 
 Estas rutas son infraestructura de desarrollo, y existen rutas adicionales de profiler e inspección de recursos en la implementación del motor.
 
+## Medidas y cambio de tamaño de la ventana {#window-metrics-and-resizing}
+
+En los motores de depuración con el servicio de ventana, `GET /window` devuelve el tamaño del área cliente, el tamaño del área de dibujo en píxeles y el factor de escala de la pantalla. Consulta `/openapi.json` para comprobar la disponibilidad del servicio. Si la aplicación está en ejecución y tiene ventana, envía el tamaño en unidades del área cliente con `POST /window/resize`:
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Cambiar la ventana de este modo conserva la resolución de diseño de *game.project*. Si la solicitud se acepta, recibirás una respuesta `202 Accepted` con la URL del recibo en `Location`.
+
+Para comprobar cuándo ha cambiado el tamaño de la ventana:
+1. Obtén el `engine_instance_id` de `GET /state`.
+2. Inclúyelo en la cabecera `X-Engine-Instance` al enviar la solicitud de cambio de tamaño. Puedes omitirlo si no necesitas seguir el estado de la operación.
+3. Consulta periódicamente la URL del recibo con la misma cabecera, que en este paso es obligatoria.
+
+Cuando el recibo indique `state: "complete"`, el área cliente tendrá las dimensiones solicitadas. Si envías un identificador de instancia desactualizado, el servidor responderá con `410 (stale_instance)`.
+
 ## Endpoints de grabación {#recording-endpoints}
 
 Los motores de depuración de escritorio también exponen la grabación nativa de MP4 mediante las siguientes rutas. Se omiten en builds release, headless, móviles y web, y cuando **Exclude Record** está activado en [App Manifest](/manuals/app-manifest/#exclude-record).
@@ -106,6 +125,10 @@ En macOS, los motores de depuración exponen `/profiler/gputrace` para capturar 
 | `DELETE /profiler/gputrace` | Cancelar una captura pendiente o terminar una captura activa después del frame que se está renderizando; conservar la traza en disco. |
 
 Las solicitudes aceptadas devuelven HTTP 200 con `ok: true` y un objeto `data`. La captura avanza de forma asíncrona: consulta `GET` hasta que `data.state` sea `complete`, `canceled` o `failed`. Los fallos del inicio nativo se notifican en `data.error`. La traza se escribe en el host del motor. Consulta la [guía de captura de trazas de GPU Metal](/manuals/profiling/#metal-gpu-trace-capture) para ver comandos de lanzamiento, descubrimiento de compatibilidad, ejemplos de captura y cómo abrir el resultado en Xcode.
+
+## Endpoints de Perfetto en Android {#android-perfetto-endpoints}
+
+En las builds de depuración para Android, puedes enviar una solicitud `POST /profiler/perfetto` para preparar una traza del sistema o iniciar una captura ya preparada. La respuesta a la preparación proporciona una URL de configuración y el comando ADB que debes ejecutar en la computadora. También puedes enviar `GET /profiler/perfetto` para consultar el plan actual y el estado del disparador. Para ver cómo grabar y abrir una traza, consulta el [procedimiento de captura con Perfetto](/manuals/profiling/#android-perfetto-system-traces).
 
 ## Rutas de runtime definidas por extensiones {#extension-defined-runtime-routes}
 

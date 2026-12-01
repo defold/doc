@@ -15,11 +15,9 @@ Defold는 모든 게임 오브젝트를 컬렉션 안에 구성합니다. 컬렉
 
 1. 게임 오브젝트를 <kbd>오른쪽 클릭</kbd>하고 컨텍스트 메뉴에서 <kbd>Add Component ▸ Collection Proxy</kbd>를 선택하여 게임 오브젝트에 컬렉션 프록시 컴포넌트를 추가합니다.
 
-2. *Collection* 프로퍼티를 나중에 런타임에 동적으로 로드하려는 컬렉션을 참조하도록 설정합니다. 이는 정적인 빌드 타임 종속성이므로 참조된 컬렉션과 그 종속성이 컴파일됩니다. *Exclude*를 체크하지 않으면 메인 번들에 포함됩니다. *Exclude*를 체크하면 제외된 프록시를 통해서만 참조되는 리소스를 Live Update를 위해 메인 번들에서 생략할 수 있으며, 아래 설명처럼 로드되지 않은 프록시를 런타임에 다른 컴파일된 컬렉션으로 전환할 수도 있습니다.
+2. *Collection* 프로퍼티가 런타임에 로드할 컬렉션을 가리키도록 설정합니다. 이 참조는 빌드 시 종속성이므로 Defold가 컬렉션과 그 종속성을 컴파일합니다. 별도로 배포하려면 [아카이브 메니페스트](/manuals/archive-manifest/)에서 컬렉션을 패키지에 할당하거나, [기존 Live Update 설정](/manuals/live-update/#legacy-live-update-settings)을 사용할 경우 *Exclude*를 선택합니다.
 
 ![프록시 컴포넌트 추가](images/collection-proxy/create_proxy.png)
-
-(*Exclude* 박스를 체크하고 [Live update 기능](/manuals/live-update/)을 사용하면 빌드에서 컨텐츠를 제외하고 대신 코드로 다운로드할 수 있습니다.)
 
 ## 부트스트랩
 

@@ -81,7 +81,7 @@ Bir `_crash` dosyasından veya bir [günlük dosyasından](/manuals/debugging-ga
 * iOS - `dmengine.dSYM.zip` klasörü, `build/arm64-ios` içinde bulunur ve iOS derlemelerinin hata ayıklama sembollerini içerir.
 * macOS - `dmengine.dSYM.zip` klasörü, `build/x86_64-macos` içinde bulunur ve macOS derlemelerinin hata ayıklama sembollerini içerir.
 * Android - `projecttitle.apk.symbols/lib/` dağıtım paketi çıktı klasörü, hedef mimarilerin hata ayıklama sembollerini içerir.
-* Linux - yürütülebilir dosya, hata ayıklama sembollerini içerir.
+* Linux - Simgeleri içeren, ayıklanmamış yürütülebilir dosya uygulama dizininin yanına `<title>.x86_64.debug` veya `<title>.arm64.debug` adıyla kaydedilir. Adresleri simgelerle eşleştirmek için bu dosyayı saklayın. Uygulama dizininin içindeki yürütülebilir dosyadan simgeler ayıklanmıştır.
 * Windows - `dmengine.pdb` dosyası, `build/x86_64-win32` içinde bulunur ve Windows derlemelerinin hata ayıklama sembollerini içerir.
 * HTML5 - HTML5 dağıtım paketinin yanındaki `<project_name>_symbols` dizini, `<project_name>_wasm.js.symbols` dosyasını ve `wasm_pthread-web` mimarisi seçildiğinde `<project_name>_pthread_wasm.js.symbols` dosyasını içerir.
 

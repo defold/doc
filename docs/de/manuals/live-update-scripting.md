@@ -1,9 +1,13 @@
 ---
 title: Live-Update-Inhalte per Skript verwenden
-brief: Um Live-Update-Inhalte zu verwenden, musst du die Daten herunterladen und in dein Spiel einbinden. In diesem Handbuch erfährst du, wie du Live Update in Skripten verwendest.
+brief: Lade Pakete mit der Live-Update-API herunter und binde sie ein, bevor du ihre Inhalte lädst.
 ---
 
 # Live Update per Skript verwenden {#scripting-live-update}
+
+::: sidenote
+Erstelle benannte Pakete mit [Archivmanifesten](/manuals/archive-manifest/). Der hier beschriebene Ablauf zum Herunterladen und Einbinden unterstützt sowohl Archivmanifeste als auch die bisherigen Live-Update-Einstellungen. Lade alle benötigten Pakete herunter und binde sie ein, bevor du ihre Inhalte lädst.
+:::
 
 Der grundlegende Arbeitsablauf für Einbindungen (mounts) verwendet `liveupdate.add_mount()`, `liveupdate.remove_mount()` und `liveupdate.get_mounts()`. Alle verfügbaren Funktionen findest du in der vollständigen [API-Referenz zu `liveupdate`](/ref/liveupdate/).
 
@@ -17,7 +21,7 @@ end
 
 Dies gibt nur Metadaten des Build-Manifests zurück. Es bedeutet nicht, dass derzeit ein Archiv eingebunden ist oder eine bestimmte Ressource verfügbar ist. Verwende `liveupdate.get_mounts()`, um aktive Einbindungen zu untersuchen, und [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources), um die im Manifest verzeichneten Ressourcen-Hashwerte für einen Sammlungs-Proxy (collection proxy) zu untersuchen.
 
-Der empfohlene Arbeitsablauf besteht darin, ein vollständiges ZIP-Archiv herunterzuladen und über eine URI mit `zip:` einzubinden.
+Lade ein vollständiges ZIP-Archiv herunter und binde es mit einer `zip:`-URI ein. Wenn du die Inhalte mit einem [Archivmanifest](/manuals/archive-manifest/) erstellt hast, halte fest, welche Pakete ein Level und seine Abhängigkeiten bereitstellen. Binde sie alle ein, bevor du das Level lädst.
 
 ## Einbindungen abrufen {#get-mounts}
 
@@ -63,7 +67,7 @@ Beim Arbeitsablauf mit Archiven legst du in der Regel im Voraus fest, welche Arc
 
 Nachdem ein Paket eingebunden wurde, kann ein ausgeschlossener und entladener Proxy mit `collectionproxy.set_collection()` auch auf eine andere kompilierte Sammlung (collection) umgeleitet werden. Die Einschränkungen und die Ladereihenfolge findest du unter [Die Sammlung eines ausgeschlossenen Proxys ändern](/manuals/collection-proxy/#changing-an-excluded-proxys-collection).
 
-Bei einem Archiv-Build, der Live-Update-Inhalte veröffentlicht, lässt das im Bundle enthaltene Hauptmanifest ausgeschlossene Live-Update-Einträge aus, während das veröffentlichte Paketmanifest sie beibehält. `collectionproxy.get_resources()` liest die Abhängigkeitsmetadaten des Manifests; es überprüft nicht, ob jeder referenzierte Datenblock verfügbar ist:
+Beim bisherigen Verfahren mit **Exclude** lässt das mitgelieferte Hauptmanifest Einträge weg, die ausschließlich zum externen Paket gehören. `collectionproxy.get_resources()` liest Abhängigkeitsmetadaten aus dem Manifest. Die Funktion prüft nicht, ob die Daten zu jeder referenzierten Ressource verfügbar sind:
 
 * Bevor ein Paketmanifest mit den ausgeschlossenen Einträgen des Proxys eingebunden wird, gibt `collectionproxy.get_resources("#proxy")` eine leere Tabelle `{}` zurück.
 * Nachdem das entsprechende Paket eingebunden wurde, gibt die Funktion eine nicht leere Tabelle mit Ressourcen-Hashwerten für diesen Proxy zurück, zum Beispiel:

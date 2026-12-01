@@ -38,6 +38,8 @@ Engine Arguments
 --graphics-adapter=vulkan
 ```
 
+Da Defold 1.14.2, l'argomento esplicito `--graphics-adapter` disabilita il passaggio automatico a un backend alternativo. Il backend richiesto deve essere incluso nel motore e supportato dal sistema. Se l'inizializzazione fallisce, l'avvio si interrompe. Rimuovi l'argomento per usare la selezione automatica del backend. Seleziona i backend da includere nel [manifest dell'applicazione](/manuals/app-manifest/#graphics).
+
 
 ## Codice {#code}
 

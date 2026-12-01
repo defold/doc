@@ -47,6 +47,7 @@ Toutes les bibliothèques sont décrites dans la [documentation de référence d
 * [Programming in Lua (première édition)](http://www.lua.org/pil/contents.html) Les éditions ultérieures sont disponibles au format papier.
 * [Manuel de référence de Lua 5.1](http://www.lua.org/manual/5.1/)
 * [Apprendre Lua en 15 minutes](http://tylerneylon.com/a/learn-lua/)
+* [Cours de Lua de Coddy](https://coddy.tech/landing/lua) : des leçons interactives gratuites à suivre dans le navigateur.
 * [Awesome Lua - section des tutoriels](https://github.com/LewisJEllis/awesome-lua#tutorials)
 
 ### Livres {#books}

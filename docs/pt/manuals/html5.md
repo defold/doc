@@ -118,6 +118,8 @@ Com *High Dpi* desabilitado, a proporção permanece em `1`, independentemente d
 
 ## Verificação de downloads {#download-verification}
 
+O carregador só reutiliza um arquivo de dados salvo localmente quando seu SHA-1 corresponde ao hash fornecido pelo pacote da aplicação. Se o pacote não fornecer um hash para esse arquivo, o carregador o baixará novamente.
+
 Por padrão, o carregador HTML5 verifica os tamanhos dos arquivos baixados da engine e do arquivo de jogo. Falhas nas verificações provocam novas tentativas de download antes de o carregador informar um erro:
 
 * Erros de rede, status HTTP de falha e divergências de tamanho no download do JavaScript ou WebAssembly da engine usam o limite de novas tentativas definido em `html5.retry_count`.

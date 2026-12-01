@@ -38,6 +38,8 @@ Engine Arguments
 --graphics-adapter=vulkan
 ```
 
+Defold 1.14.2부터 `--graphics-adapter` 인자를 지정하면 자동 전환이 비활성화됩니다. 요청한 백엔드가 엔진에 포함되어 있고 시스템에서 지원되어야 하며, 초기화할 수 없으면 시작에 실패합니다. 자동 선택을 사용하려면 이 인자를 제거하세요. 포함할 백엔드는 [어플리케이션 메니페스트](/manuals/app-manifest/#graphics)에서 선택합니다.
+
 
 ## Code
 

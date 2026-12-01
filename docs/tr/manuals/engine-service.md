@@ -78,6 +78,25 @@ curl -sS "$ENGINE_URL/state" | jq
 
 Bu rotalar geliştirme altyapısını oluşturur; motorun kodunda ek profil çıkarıcı ve kaynak inceleme rotaları da bulunur.
 
+## Pencere ölçüleri ve yeniden boyutlandırma {#window-metrics-and-resizing}
+
+Pencere hizmetini içeren hata ayıklama motorlarında `GET /window`, pencerenin istemci alanı boyutlarını, çizilebilir alanın piksel cinsinden boyutlarını ve ekran ölçeğini döndürür. Bu uç noktanın kullanılabilirliğini `/openapi.json` üzerinden kontrol edin. Penceresi olan ve çalışmakta olan bir uygulamada boyutları değiştirmek için istemci alanı birimleriyle ifade edilen değerleri `POST /window/resize` ile gönderin:
+
+```sh
+curl -i "$ENGINE_URL/window/resize" \
+  -H 'Content-Type: application/json' \
+  -d '{"width":640,"height":360}'
+```
+
+Pencereyi bu şekilde yeniden boyutlandırmak *game.project* dosyasındaki tasarım çözünürlüğünü değiştirmez. İstek başarılı olursa `202 Accepted` yanıtı alırsınız. Yanıtın `Location` başlığı işlem kaydının URL'sini içerir.
+
+Pencerenin ne zaman yeniden boyutlandırıldığını izlemek için:
+1. `GET /state` ile `engine_instance_id` değerini alın.
+2. Yeniden boyutlandırma isteğini gönderirken bu değeri `X-Engine-Instance` başlığına ekleyin (işlemi izlemeyecekseniz bu adım isteğe bağlıdır).
+3. Aynı başlıkla işlem kaydının URL'sini düzenli aralıklarla sorgulayın (bu adımda başlık zorunludur).
+
+İşlem kaydı `state: "complete"` gösterdiğinde istemci alanının boyutları isteğinizle eşleşir. Geçerliliğini yitirmiş bir örnek kimliği gönderirseniz sunucu `410 (stale_instance)` yanıtını verir.
+
 ## Kayıt uç noktaları {#recording-endpoints}
 
 Masaüstü hata ayıklama motorları, aşağıdaki rotalar üzerinden yerel MP4 kaydı da sunar. Bu rotalar yayıma yönelik, görüntüsüz, mobil ve web derlemelerinde ve [Uygulama bildiriminde](/manuals/app-manifest/#exclude-record) **Exclude Record** etkin olduğunda bulunmaz.
@@ -106,6 +125,10 @@ macOS'ta hata ayıklama motorları, Metal GPU izlerini yakalamak için `/profile
 | `DELETE /profiler/gputrace` | Bekleyen yakalamayı iptal etmek veya etkin yakalamayı işlenen geçerli kareden sonra bitirmek; izi diskte tutmak. |
 
 Kabul edilen istekler `ok: true` ve bir `data` nesnesiyle HTTP 200 döndürür. Yakalama eşzamansız ilerler: `data.state` değeri `complete`, `canceled` veya `failed` olana kadar `GET` ile sorgulayın. Yerel başlatma hataları `data.error` içinde bildirilir. İz, motorun çalıştığı makineye yazılır. Başlatma komutları, destek keşfi, yakalama örnekleri ve sonucu Xcode'da açma hakkında bilgi için [Metal GPU izi yakalama kılavuzuna](/manuals/profiling/#metal-gpu-trace-capture) bakın.
+
+## Android Perfetto uç noktaları {#android-perfetto-endpoints}
+
+Android hata ayıklama derlemelerinde bir sistem izi için hazırlık yapmak veya hazırlanmış kaydı tetiklemek üzere `POST /profiler/perfetto` isteği gönderebilirsiniz. Hazırlık yanıtı bir yapılandırma URL'si ve ana makinede çalıştırmanız gereken ADB komutunu içerir. Geçerli planı ve tetikleme durumunu incelemek için `GET /profiler/perfetto` isteği de gönderebilirsiniz. İz kaydetme ve açma adımları için [Perfetto ile kayıt iş akışına](/manuals/profiling/#android-perfetto-system-traces) bakın.
 
 ## Eklentilerin tanımladığı çalışma zamanı rotaları {#extension-defined-runtime-routes}
 

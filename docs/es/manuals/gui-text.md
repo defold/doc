@@ -24,7 +24,10 @@ Los nodos de texto tienen un conjunto de propiedades especiales:
 : Esta propiedad contiene el texto mostrado.
 
 *Line Break*
-: La alineación del texto sigue la configuración del pivote y activar esta propiedad permite que el texto fluya en varias líneas. El ancho del nodo determina dónde se ajustará el texto.
+: Permite distribuir el texto en varias líneas cuando supera el ancho disponible. Este viene dado por el tamaño del nodo o por la longitud del arco o de la curva activos.
+
+*Blend Mode*
+: Controla cómo se mezcla el texto con el fondo. Los nodos de texto admiten **Alpha**, **Add**, **Multiply** y **Screen**.
 
 ## Fuentes vectoriales y emoji a color {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ Al configurar el pivote del nodo puedes cambiar el modo de alineación del texto
 : Si el pivote está establecido en cualquiera de los modos `East`, el texto se alinea a la derecha.
 
 ![Text alignment](images/gui-text/align.png)
+
+## Texto sobre un arco o una curva {#text-on-an-arc-or-curve}
+
+Establece **Arc Radius** y **Arc Angle** en el nodo de texto del editor o configura las propiedades desde un script GUI:
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+El origen del nodo se encuentra en el centro del círculo. Para curvar el texto siguiendo un trazado personalizado, llama a [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve) con posiciones expresadas en coordenadas locales del nodo.
+Llama a `gui.set_curve(node, nil)` para eliminar el trazado.
+
+Consulta el [manual de etiquetas](/manuals/label/#text-on-an-arc-or-curve) para conocer el formato de los puntos de control, el ajuste de línea y la prioridad de las opciones de disposición.
 
 ## Modificar nodos de texto en runtime {#modifying-text-nodes-in-runtime}
 

@@ -200,6 +200,8 @@ Lua에 폰트 경로를 작성하는 것만으로 폰트 파일이 번들에 포
 생성된 *`.fnt`*와 *`.png`* 파일을 Defold 프로젝트에 추가합니다. 두 파일은 같은 폴더에 있어야 합니다. 새 폰트 파일을 만들고 *Font* 프로퍼티를 *`.fnt`* 파일로 설정합니다. Defold는 제공된 비트맵을 사용하고 `.fnt` 파일에서 크기를 읽습니다. BMFont 소스에는 *Mode*와 *Glyph Generation*이 표시되지 않습니다.
 
 ::: sidenote
+**Match char height**를 켜면 Defold는 AngelCode BMFont가 기록하는 음수 크기 값을 허용합니다.
+
 BMFont를 만들려면 적절한 파일을 생성할 수 있는 도구를 사용해야 합니다. 여러 선택지가 있습니다.
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/), AngelCode에서 제공하는 Windows 전용 도구입니다.

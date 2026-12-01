@@ -19,11 +19,7 @@ Wenn du eine der Menüoptionen auswählst, öffnet sich das Dialogfeld Bundle f�
 
 ### Build-Berichte {#build-reports}
 
-Beim Erstellen eines Bundles für dein Spiel kannst du einen Build-Bericht erstellen lassen. Damit verschaffst du dir einen guten Überblick über die Größe aller Assets, die in deinem Spiel-Bundle enthalten sind. Aktiviere dazu beim Erstellen des Bundles einfach das Kontrollkästchen *Generate build report*.
-
-![Build-Bericht](images/profiling/build_report.png)
-
-Weitere Informationen zu Build-Berichten findest du im [Handbuch zum Profiling](/manuals/profiling/#build-reports).
+Aktiviere im Bundle-Dialog **Generate bundle report**, um Ressourcen und Größen von Base und allen exportierten [Live-Update-Paketen](/manuals/live-update/) zu prüfen. Siehe [Build- und Bundle-Berichte](/manuals/profiling/#build-reports).
 
 ### Android
 
@@ -73,8 +69,8 @@ Neben den ausführbaren Dateien stellt unser Vorgang zur Bundle-Erstellung auch 
 Mit der Einstellung [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) kannst du Assets festlegen, die unverändert in das Bundle aufgenommen werden sollen.
 Das kannst du für jede Plattform einzeln steuern.
 
-Die Spiel-Assets befinden sich in der Datei `game.arcd` und werden einzeln mit LZ4 komprimiert.
-Mit der Einstellung [custom_resources](https://defold.com/manuals/project-settings/#custom-resources) kannst du Assets festlegen, die (komprimiert) in die Datei `game.arcd` aufgenommen werden sollen.
+Das Base-Archiv speichert Spiel-Assets in `game.arcd`. Die Dateikomprimierung steuerst du über das [Archivmanifest](/manuals/archive-manifest/#container-and-file-compression) oder die bisherige [Einstellung Compress Archive](/manuals/project-settings/#compress-archive).
+Mit der [Einstellung Custom Resources](/manuals/project-settings/#custom-resources) kannst du unverarbeitete Dateien in das Archiv aufnehmen.
 Auf diese Assets kannst du mit der Funktion [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource) zugreifen.
 
 ## Release- und Debug-Bundles {#release-vs-debug}

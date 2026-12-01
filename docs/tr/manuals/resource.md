@@ -60,8 +60,4 @@ Defold, tüm kaynaklar için başvuru sayaçları tutar. Bir kaynağın sayacı 
 
 ## Kaynakları dağıtım paketinden hariç tutma
 
-Koleksiyon vekilleriyle, bileşenin başvurduğu tüm kaynakları paketleme işleminin dışında tutmak mümkündür. Bu, dağıtım paketi boyutunu en düşük düzeyde tutmanız gerektiğinde yararlıdır. Örneğin, oyunları web üzerinde HTML5 olarak çalıştırırken tarayıcı oyunu yürütmeden önce dağıtım paketinin tamamını indirir.
-
-![Hariç tutma](images/resource/exclude.png)
-
-Bir koleksiyon vekilinde *Exclude* seçeneğini işaretlediğinizde başvurulan kaynak oyunun dağıtım paketinin dışında tutulur. Bunun yerine, hariç tutulan koleksiyonları seçtiğiniz bir bulut depolama hizmetinde saklayabilirsiniz. [Live Update kılavuzu](/manuals/live-update/) bu özelliğin nasıl çalıştığını açıklar.
+Kaynakları uygulamadan ayrı dağıtmak için [Live Update paketlerini](/manuals/archive-manifest/) kullanın. Örneğin isteğe bağlı bölümleri adlandırılmış paketlere koyarak HTML5'te ilk indirme boyutunu azaltabilir, ardından koleksiyon vekilini yüklemeden önce ilgili paketi bağlayabilirsiniz. [Eski iş akışında](/manuals/live-update/#legacy-live-update-settings) içerik, vekilin *Exclude* özelliğiyle seçilir.

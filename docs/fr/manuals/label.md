@@ -82,7 +82,10 @@ Notez que le rendu de l'ombre est désactivé dans le matériau par défaut pour
 : Le mode de fusion à utiliser pour le rendu du libellé.
 
 *Line Break*
-: L'alignement du texte suit le réglage du pivot et l'activation de cette propriété permet au texte de s'étendre sur plusieurs lignes. La largeur du composant détermine l'endroit où le texte passe à la ligne. Notez que le texte doit contenir une espace pour pouvoir passer à la ligne.
+: Lorsque cette option est activée, Defold répartit le texte sur plusieurs lignes s’il dépasse l’espace disponible. Par défaut, Defold utilise la largeur définie par la propriété *Size*, ou la longueur de l’arc si le texte suit [un arc ou une courbe](#text-on-an-arc-or-curve).
+
+*Arc Radius* et *Arc Angle*
+: Utilisez ces propriétés pour disposer le texte le long d’un arc de cercle. Si Arc Angle vaut `0`, Defold dispose le texte dans un cadre rectiligne ordinaire.
 
 *Font*
 : La ressource de police à utiliser pour ce libellé.
@@ -107,6 +110,29 @@ La propriété *Pivot* vous permet de modifier le mode d'alignement du texte.
 : Si le pivot est défini sur l'un des modes `East`, le texte est aligné à droite.
 
 ![Alignement du texte](images/label/align.png)
+
+## Texte sur un arc ou une courbe {#text-on-an-arc-or-curve}
+
+Les labels et les [nœuds de texte GUI](/manuals/gui-text/#text-on-an-arc-or-curve) permettent de disposer le texte sur un cercle ou sur une courbe de Bézier 3D définie par script. Defold peut toujours appliquer la mise en forme des glyphes, le formatage du texte enrichi et les retours à la ligne au texte courbe.
+
+Pour un cercle, définissez **Arc Radius** et **Arc Angle** dans l’éditeur ou utilisez les propriétés `arc_radius` et `arc_angle` à l’exécution. L’origine du label est le centre du cercle, et le rayon signé positionne la première ligne de base en unités locales. L’angle est exprimé en degrés, de `0` (disposition ordinaire) à `360` (cercle complet). Lorsque **Line Break** est activé, la longueur de l’arc détermine les retours à la ligne. L’arc actif a priorité sur **Size**.
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+Pour définir un tracé personnalisé, transmettez au moins deux points de contrôle ordonnés à [`label.set_curve()`](/ref/label/#label.set_curve). Chaque point possède une `position` locale. Les vecteurs facultatifs `in_handle` et `out_handle` sont des décalages par rapport à ce point. Le vecteur `up` du premier point définit l’orientation initiale du texte. Chaque point peut aussi définir un angle `roll_degrees` et une échelle uniforme `scale`.
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+Une courbe a priorité sur l’arc et sur **Size**. Lorsque **Line Break** est activé, la longueur du tracé détermine les retours à la ligne. Chaque ligne suit la même courbe avec son propre décalage de ligne de base. Si le texte dépasse une extrémité ouverte, il suit la tangente à cette extrémité. Passez `{ closed = true }` comme troisième argument pour fermer la courbe. Utilisez `label.set_curve("#label", nil)` pour revenir à une disposition sur un arc ou dans un cadre de texte.
 
 ## Manipulation à l'exécution {#runtime-manipulation}
 

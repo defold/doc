@@ -361,6 +361,8 @@ Verwende die Präprozessordirektive `#ifdef EDITOR`, um Code bedingt zu kompilie
 #endif
 ```
 
+Wenn ein Shader in der Szenenansicht nicht kompiliert oder gelinkt werden kann, prüfe die **Console** des Editors. Die Meldung enthält den Materialpfad und den Fehler des vom Editor verwendeten Grafiktreibers.
+
 ## Der Rendering-Vorgang {#the-rendering-process}
 
 Bevor die Daten, die du für dein Spiel erstellst, auf dem Bildschirm erscheinen, durchlaufen sie eine Reihe von Schritten:

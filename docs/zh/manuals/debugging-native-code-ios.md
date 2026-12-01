@@ -14,7 +14,7 @@ brief: 本手册描述了如何使用 Xcode 调试构建版本。
 ```sh
 $ cd myproject
 $ wget http://d.defold.com/archive/<sha1>/bob/bob.jar
-$ java -jar bob.jar --platform armv7-darwin build --with-symbols --variant debug --archive bundle -bo build/ios -mp <app>.mobileprovision --identity "iPhone Developer: Your Name (ID)"
+$ java -jar bob.jar --platform arm64-ios --with-symbols --variant debug --bundle-output build/ios --mobileprovisioning "MyApp.mobileprovision" --identity "iPhone Developer: Your Name (ID)" build bundle
 ```
 
 * 安装应用，可以通过 `Xcode`、`iTunes` 或 [ios-deploy](https://github.com/ios-control/ios-deploy)

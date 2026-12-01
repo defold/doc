@@ -223,6 +223,7 @@ end
 Defold는 현재 다음 그래픽 어댑터에서 컴퓨트 쉐이더를 지원합니다.
 
 - Vulkan
+- DirectX 12 (Windows)
 - Metal (via MoltenVK)
 - OpenGL 4.3+
 - OpenGL ES 3.1+
@@ -244,5 +245,15 @@ local compute_shaders_supported = has_context_feature(
     graphics.CONTEXT_FEATURE_COMPUTE_SHADER
 )
 ```
+
+쉐이더에서 스토리지 버퍼도 사용한다면 같은 헬퍼 함수로 `graphics.CONTEXT_FEATURE_STORAGE_BUFFER`를 별도로 확인하세요. 컴퓨트 쉐이더가 지원되더라도 스토리지 버퍼가 지원된다고 단정할 수 없습니다.
+
+```lua
+local storage_buffers_supported = has_context_feature(
+    graphics.CONTEXT_FEATURE_STORAGE_BUFFER
+)
+```
+
+Defold 1.14.2부터 Windows DX12 어댑터는 이 기능 플래그로 스토리지 버퍼 지원 여부를 알립니다.
 
 배열에는 지원되는 기능만 포함되며 기능 상수를 키로 사용하는 테이블이 아닙니다. 게임을 여러 그래픽 어댑터에서 실행할 수 있거나 드라이버 지원이 서로 다른 기기에서 실행할 수 있다면 컴퓨트 쉐이더를 사용하기 전에 항상 이 검사를 수행하십시오. OpenGL 및 OpenGL ES 지원 여부는 API 버전과 드라이버에 따라 달라집니다. Vulkan과 MoltenVK를 통한 Metal은 버전 1.0부터 컴퓨트 쉐이더를 지원합니다. Vulkan이 아직 기본 그래픽 백엔드가 아닌 플랫폼에서 Vulkan을 선택하려면 [애플리케이션 매니페스트](/manuals/app-manifest)를 사용하십시오.

@@ -228,7 +228,7 @@ end
 ```
 
 update()
-: La fonction `update()` est appelée une fois par image. Elle effectue le dessin proprement dit en appelant les API OpenGL ES sous-jacentes (OpenGL Embedded Systems API). Pour bien comprendre ce qui se passe dans la fonction `update()`, vous devez comprendre le fonctionnement d'OpenGL. Il existe de nombreuses ressources de qualité sur OpenGL ES. Le site officiel est un bon point de départ. Vous le trouverez à l'adresse https://www.khronos.org/opengles/
+: La fonction `update()` est appelée à chaque image. Elle enregistre les commandes de rendu que le moteur exécute avec le backend graphique actif. Utilisez-la pour sélectionner les caméras, configurer l’état du rendu et dessiner les éléments sélectionnés par les prédicats.
 
   Cet exemple contient la configuration nécessaire pour dessiner des modèles 3D. La fonction `init()` a défini un prédicat `self.predicates.model`. Ailleurs, un matériau portant l'étiquette "model" a été créé. Certains composants de modèle utilisent également ce matériau :
 
@@ -441,6 +441,24 @@ end
 ::: sidenote
 Il n'existe actuellement aucun moyen de changer la texture vers laquelle une ressource doit pointer ; vous pouvez uniquement utiliser des identifiants bruts de cette manière dans le script de rendu.
 :::
+
+## Valeurs enregistrées par les commandes de dessin {#values-captured-by-draw-commands}
+
+Une commande `render.draw()` capture les valeurs de son tampon de constantes au moment de son enregistrement. Ce comportement existe déjà dans Defold 1.13.2. Les modifications apportées ultérieurement au tampon dans le script de rendu n’affectent pas les appels de dessin déjà enregistrés. Vous pouvez ainsi réutiliser un tampon de constantes d’une passe à l’autre :
+
+```lua
+-- self.scene_predicate was created with render.predicate() in init().
+local constants = render.constant_buffer()
+constants.tint = vmath.vector4(1, 0, 0, 1)
+render.draw(self.scene_predicate, { constants = constants })
+
+constants.tint = vmath.vector4(0, 0, 1, 1)
+render.draw(self.scene_predicate, { constants = constants })
+```
+
+Si le matériau utilise une constante `tint`, la première commande utilise la teinte rouge et la seconde la bleue. La visibilité des deux passes dépend aussi des paramètres de profondeur et de fusion. À partir de Defold 1.14.2, les commandes de dessin capturent également les valeurs de la caméra sélectionnée. Modifier cette caméra entre deux appels affecte les appels suivants, tout en conservant les valeurs enregistrées pour les précédents.
+
+Seules les valeurs de dessin sont capturées. Le contenu des textures et des autres ressources GPU n’est pas copié. Respectez les règles habituelles de durée de vie lorsque vous remplacez ou supprimez des ressources. L’enregistrement des commandes n’active pas le rendu multithread : en production, le rendu de la version 1.14.2 s’exécute toujours directement sur le même thread.
 
 ## API graphiques prises en charge {#supported-graphics-apis}
 L'API des scripts de rendu de Defold traduit les opérations de rendu vers les API graphiques suivantes :

@@ -24,7 +24,7 @@ Oynanabilir reklamlar, reklam ağına bağlı olarak genellikle 2 ile 5 MB aras�
 ## Boyut optimizasyonu stratejileri {#size-optimization-strategies}
 Uygulama boyutunu iki şekilde optimize edebilirsiniz: motorun boyutunu ve/veya oyun varlıklarının (assets) boyutunu küçülterek.
 
-Uygulamanızın boyutunu hangi öğelerin oluşturduğunu daha iyi anlamak için paketleme sırasında [bir derleme raporu oluşturabilirsiniz](/manuals/bundling/#build-reports). Oyun boyutunun büyük bölümünü seslerin ve grafiklerin oluşturması oldukça yaygındır.
+Uygulamanızda hangi varlıkların ne kadar yer tuttuğunu görmek için [bir dağıtım paketi raporu oluşturun](/manuals/bundling/#build-reports). İndirme boyutunun büyük bölümünü çoğunlukla ses ve grafik dosyaları oluşturur.
 
 ::: important
 Defold, uygulamanızı derlerken ve paketlerken bir bağımlılık ağacı oluşturur. Derleme sistemi, *game.project* dosyasında belirtilen başlangıç koleksiyonundan (bootstrap collection) başlayarak başvurulan her koleksiyonu (collection), oyun nesnesini (game object) ve bileşeni (component) inceler ve kullanılan varlıkların bir listesini oluşturur. Son uygulama dağıtım paketine yalnızca bu varlıklar dahil edilir. Doğrudan başvurulmayan her şey dışarıda bırakılır. Kullanılmayan varlıkların dahil edilmeyeceğini bilmek yararlı olsa da geliştirici olarak son uygulamaya nelerin dahil edildiğini, tek tek varlıkların boyutlarını ve uygulama dağıtım paketinin toplam boyutunu yine de göz önünde bulundurmanız gerekir. 
@@ -90,7 +90,7 @@ Kullanacağınız simgeleri belirleyip All Chars onay kutusunu kullanmak yerine 
 ### Gerektiğinde indirmek üzere içeriği dışarıda bırakma {#exclude-content-for-download-on-demand}
 Uygulamanın başlangıç boyutunu küçültmenin bir başka yolu, oyun içeriğinin bazı bölümlerini uygulama dağıtım paketinin dışında bırakıp gerektiğinde indirmektir. Defold, gerektiğinde indirmek üzere içeriği dışarıda bırakmak için Live Update adlı bir sistem sunar.
 
-Dışarıda bırakılan içerik, bölümlerin tamamından kilidi açılabilen karakterlere, görünümlere, silahlara veya araçlara kadar her şey olabilir. Oyununuz çok fazla içerik barındırıyorsa yükleme sürecini, başlangıç koleksiyonu ve ilk bölümün koleksiyonu yalnızca o bölüm için gereken asgari kaynakları içerecek şekilde düzenleyin. Bunu, "Exclude" onay kutusu etkinleştirilmiş koleksiyon vekilleri (collection proxy) veya fabrikalar (factory) kullanarak yapabilirsiniz. Kaynakları oyuncunun ilerlemesine göre ayırın. Bu yaklaşım, kaynakların verimli yüklenmesini sağlar ve başlangıçtaki bellek kullanımını düşük tutar. Daha fazla bilgi için [Live Update kılavuzuna](/manuals/live-update/) bakın.
+İsteğe bağlı bölümleri, karakterleri veya görünümleri adlandırılmış paketlere yerleştirmek için bir [arşiv bildirimi](/manuals/archive-manifest/) kullanın. Oyunu başlatmak için gerekli kaynakları Base paketinde tutun. Daha sonra gereken içeriği, ilgili paketleri bağladıktan sonra koleksiyon vekilleri aracılığıyla yükleyin.
 
 ## Android'e özgü boyut optimizasyonları {#android-specific-size-optimizations}
 

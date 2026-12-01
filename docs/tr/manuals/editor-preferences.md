@@ -38,6 +38,8 @@ Engine Arguments
 --graphics-adapter=vulkan
 ```
 
+Defold 1.14.2'den itibaren `--graphics-adapter` argümanını açıkça belirtmek, diğer arka uçlara otomatik geçişi kapatır. İstenen arka uç hem motora dahil edilmiş hem de sistem tarafından destekleniyor olmalıdır. Başlatılamazsa motor açılmaz. Arka ucun otomatik seçilmesini istiyorsanız bu argümanı kaldırın. Motora dahil edilecek arka uçları [uygulama bildiriminden](/manuals/app-manifest/#graphics) seçin.
+
 
 ## Code
 

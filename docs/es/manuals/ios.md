@@ -103,6 +103,19 @@ Pulsa *Create Bundle* y se te pedirá que especifiques en qué lugar de tu compu
 
 Puedes especificar qué icono usar para la app, el storyboard de pantalla de lanzamiento, etc. en el archivo de configuración del proyecto *game.project*, en la [sección iOS](/manuals/project-settings/#ios).
 
+### Frecuencias de actualización altas {#high-refresh-rates}
+
+Activa **iOS → Use High Refresh Rate** en *game.project* para renderizar a más de 60 Hz en pantallas compatibles y hasta 120 Hz en dispositivos ProMotion. Defold solicita la frecuencia de **Display → Update Frequency**. Establécela en `0` para solicitar el máximo de la pantalla. iOS puede usar una frecuencia compatible cercana, por ejemplo 80 Hz para una solicitud de 90 Hz.
+
+El *Info.plist* predeterminado de Defold activa esta función en el iPhone cuando habilitas el ajuste. Si usas un *Info.plist* personalizado, agrega lo siguiente a su diccionario principal:
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+```
+
+El ajuste está desactivado por defecto. Las frecuencias de fotogramas más altas pueden aumentar el consumo de energía.
+
 ### Comportamiento del indicador de inicio {#home-indicator-behavior}
 
 Puedes elegir *Home Indicator Mode* en la sección *iOS* de *game.project*. El valor predeterminado, *Deferred*, protege todos los bordes de la pantalla y requiere dos deslizamientos para volver al inicio. Elige *System* para usar los gestos normales del sistema, incluido un solo deslizamiento para volver al inicio.

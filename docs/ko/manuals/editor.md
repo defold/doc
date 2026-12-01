@@ -232,6 +232,8 @@ Tools pane은 통합 디버거와 상호작용하는 데에도 사용됩니다. 
 
 ![업데이트를 위해 다시 시작](images/editor/restart_to_update.png)
 
+새 베타 버전이 나오면 에디터에 다운로드 링크가 표시됩니다. <kbd>Help ▸ Try the Beta Version…</kbd>에서도 언제든지 받을 수 있습니다.
+
 ## Preferences
 
 `Preferences` 창에서 에디터 설정을 수정할 수 있습니다. 창을 열려면 `File ▸ Preferences…`를 클릭하거나 단축키 <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>를 사용하세요.

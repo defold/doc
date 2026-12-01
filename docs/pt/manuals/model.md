@@ -48,9 +48,11 @@ Além das propriedades acima, também haverá um campo para atribuir um material
 Dependendo do material, haverá uma ou mais propriedades de textura:
 
 *Texture*
-: Esta propriedade deve apontar para a imagem de textura que você deseja aplicar ao objeto. Pode ser um asset separado do projeto ou uma imagem incorporada exposta sob um arquivo glTF ou GLB no painel *Assets*.
+: Selecione no painel *Assets* uma textura independente ou uma imagem incorporada em um arquivo glTF ou GLB. Você também pode atribuir imagens Radiance `.hdr` independentes. Consulte [Texturas de origem HDR](/manuals/texture-profiles/#hdr-source-textures) para saber como funciona a prévia e quais perfis são compatíveis.
 
 Selecionar uma *Scene* glTF ou GLB ou alterar sua seleção de *Mesh* pode oferecer o preenchimento dos vínculos de materiais e texturas. <kbd>Auto Fill</kbd> substitui os vínculos existentes pelos da origem; <kbd>Keep Current</kbd> preserva seus vínculos ao aplicar a nova seleção de cena ou malha. Consulte o [fluxo de importação de modelos](/manuals/importing-models/#using-a-model).
+
+O Defold prepara a geometria dos modelos durante a build. Modelos com geometria compilada idêntica podem compartilhar buffers de geometria, mantendo suas próprias transformações, associações de materiais e seleção de malhas.
 
 
 ## Manipulação no editor
@@ -71,6 +73,8 @@ O Defold oferece suporte poderoso para controlar animação em tempo de execuç�
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+Os modelos podem reproduzir várias animações esqueléticas ao mesmo tempo por meio de camadas de animação. Por exemplo, reproduza uma animação de corrida na camada de base e uma de aceno em uma camada com uma máscara para a parte superior do corpo. Crie uma definição com [`model.animation_layer()`](/ref/model#model.animation_layer) e passe o identificador na opção `layer` de `model.play_anim()`. Consulte [Reprodução de várias animações](/manuals/model-animation#playing-multiple-animations) para ver um exemplo completo e saber mais sobre máscaras de ossos, transições e liberação das camadas.
 
 O cursor de reprodução da animação pode ser animado manualmente ou pelo sistema de animação de propriedades:
 
@@ -101,6 +105,15 @@ Um modelo também tem várias propriedades diferentes que podem ser manipuladas 
 
 `textureN`
 : As texturas do modelo, onde N é 0-15 (`hash`). Você pode ler essas propriedades com `go.get()` e alterá-las usando uma propriedade de recurso de textura e `go.set()`. O Defold oferece suporte a no máximo 16 texturas por draw, mas um shader pode usar menos em adaptadores gráficos com um limite menor de samplers de textura.
+
+Por padrão, as propriedades `animation`, `cursor` e `playback_rate` se referem à animação de base. Para acessar uma camada adicional, use o hash do nome dela como `key`:
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+A camada deve estar associada a este modelo. Isso inclui as camadas iniciadas com `go.PLAYBACK_NONE`, cujas propriedades permanecem acessíveis mesmo quando a reprodução não avança automaticamente. O acesso às propriedades usa o nome da camada em vez do identificador retornado por `model.animation_layer()`. Consulte [Leitura e alteração da reprodução em uma camada](/manuals/model-animation#reading-and-changing-layer-playback).
 
 
 ## Material

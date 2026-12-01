@@ -19,11 +19,7 @@ Sélectionnez l'une des options du menu pour ouvrir la boîte de dialogue Bundle
 
 ### Rapports de build {#build-reports}
 
-Lors de la création d'un bundle de votre jeu, une option vous permet de créer un rapport de build. Celui-ci est très utile pour connaître la taille de toutes les ressources qui composent le bundle de votre jeu. Il vous suffit de cocher la case *Generate build report* lors de la création du bundle du jeu.
-
-![rapport de build](images/profiling/build_report.png)
-
-Pour en savoir plus sur les rapports de build, consultez le [manuel de profilage](/manuals/profiling/#build-reports).
+Activez **Generate bundle report** dans la boîte de dialogue de création du bundle pour examiner les ressources et les tailles de Base et des [paquets Live Update](/manuals/live-update/) exportés. Consultez les [rapports de build et de bundle](/manuals/profiling/#build-reports).
 
 ### Android {#android}
 
@@ -73,8 +69,8 @@ En plus des fichiers exécutables, notre processus de création de bundles rasse
 Le paramètre [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) vous permet de configurer les ressources à placer telles quelles dans le bundle.
 Vous pouvez définir cela pour chaque plateforme.
 
-Les ressources du jeu se trouvent dans le fichier `game.arcd` et sont compressées individuellement avec la compression LZ4.
-Le paramètre [custom_resources](https://defold.com/manuals/project-settings/#custom-resources) vous permet de configurer les ressources à placer (avec compression) dans le fichier `game.arcd`.
+L’archive Base stocke les ressources du jeu dans `game.arcd`. La compression des fichiers est déterminée par le [manifeste d’archives](/manuals/archive-manifest/#container-and-file-compression) ou par l’ancien [paramètre Compress Archive](/manuals/project-settings/#compress-archive).
+Utilisez le [paramètre Custom Resources](/manuals/project-settings/#custom-resources) pour inclure des fichiers bruts dans l’archive.
 Vous pouvez accéder à ces ressources à l'aide de la fonction [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource).
 
 ## Différences entre Release et Debug {#release-vs-debug}

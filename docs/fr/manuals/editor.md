@@ -232,6 +232,8 @@ Une fois la mise à jour téléchargée, le lien bleu devient `Restart to Update
 
 ![Redémarrage pour la mise à jour](images/editor/restart_to_update.png)
 
+Lorsqu’une nouvelle bêta est disponible, un lien de téléchargement apparaît dans l’éditeur. Vous pouvez aussi la télécharger à tout moment via <kbd>Help ▸ Try the Beta Version…</kbd>.
+
 ## Préférences {#preferences}
 
 Vous pouvez modifier les réglages de l'éditeur dans la fenêtre `Preferences`. Pour l'ouvrir, cliquez sur `File ▸ Preferences…` ou utilisez le raccourci <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>

@@ -67,7 +67,7 @@ ASTC는 좋은 결과를 제공하지만 모든 그래픽 카드에서 지원되
 
 ## 텍스쳐 프로파일
 
-각 프로젝트에는 텍스쳐를 압축할 때 사용할 구성을 담은 특정 *.texture_profiles* 파일이 포함됩니다. 기본적으로 이 파일은 *builtins/graphics/default.texture_profiles*이며, 하드웨어 텍스쳐 압축 없이 RGBA를 사용하고 기본 ZLib 파일 압축을 사용하는 프로파일에 모든 텍스쳐 리소스를 일치시키는 구성을 가지고 있습니다.
+프로젝트마다 텍스쳐 인코딩을 제어하는 *.texture_profiles* 파일을 선택합니다. 내장 *builtins/graphics/default.texture_profiles*는 HDR 소스를 비압축 **RGBA32F**로, 다른 텍스쳐를 하드웨어 텍스쳐 압축을 적용하지 않은 **RGBA**로 매핑합니다.
 
 텍스쳐 압축을 추가하려면:
 
@@ -160,6 +160,16 @@ ASTC는 좋은 결과를 제공하지만 모든 그래픽 카드에서 지원되
 `uncompressed` compressor에는 `uncompressed`라는 프리셋 하나만 있으며, 이는 텍스쳐에 압축이 적용되지 않음을 의미합니다.
 사용 가능한 compressor 목록은 [Compressors](#compressors)를 참고하세요.
 
+잘못된 압축기나 프리셋 설정은 에디터에 표시됩니다. Bob은 이를 텍스쳐 프로파일 리소스의 빌드 오류로 보고합니다.
+
+## HDR 소스 텍스쳐 {#hdr-source-textures}
+
+Radiance `.hdr` 파일을 [모델 텍스쳐](/manuals/model/#model-properties)로 사용할 수 있습니다. 에디터에서 HDR 이미지를 열면 톤 매핑된 미리보기가 표시됩니다. 컴파일한 텍스쳐는 메터리얼에서 사용할 수 있도록 원래의 넓은 다이내믹 레인지를 유지합니다.
+
+내장 프로파일은 모든 파일에 적용되는 규칙보다 먼저 `**/*.hdr` 패턴을 검사합니다. 커스텀 프로파일을 사용하면 더 넓은 패턴보다 앞에 HDR 규칙을 추가하고 **Uncompressed** 압축기와 **RGBA16F**(채널당 16비트 부동소수점) 또는 **RGBA32F**(채널당 32비트 부동소수점)를 사용하세요. 기본값은 **RGBA32F**입니다. 타겟 그래픽 어댑터에서 해당 형식을 지원하는지 확인하세요.
+
+HDR 텍스쳐를 압축하려면 **ASTC** 압축기와 ASTC 형식을 사용하고, 타겟 디바이스와 그래픽 어댑터가 HDR ASTC를 지원하는지 확인하세요. 텍스쳐 압축을 끄면 HDR ASTC 프로파일은 비압축 **RGBA32F**를 출력합니다.
+
 ## KTX2 원본 텍스쳐 {#ktx2-source-textures}
 
 텍스쳐 프로파일은 독립적인 *.ktx2* 파일과 glTF 또는 GLB 파일에 내장된 KTX2 이미지에 적용됩니다. 경로 설정은 내장 이미지의 `/models/robot.glb/images/0.ktx2` 같은 가상 경로를 포함하여 원본 이미지 경로와 일치시킵니다. 구체적인 KTX2 경로 설정을 더 넓은 범위의 패턴보다 앞에 배치하세요.
@@ -201,7 +211,7 @@ Basis Universal 압축 트랜스코딩은 장치의 GPU 기능에 따라 달라�
 
 Basis Universal transcoder는 `ASTC4x4`, `BCx`, `ETC2`, `ETC1`, `PVRTC1` 같은 여러 출력 포멧을 지원합니다.
 
-현재 지원되는 손실 압축 포멧은 다음과 같습니다.
+지원하는 비압축 형식은 다음과 같습니다.
 
 | 포멧                              | 압축        | 세부 정보  |
 | --------------------------------- | ----------- | -------------------------------- |
@@ -211,6 +221,8 @@ Basis Universal transcoder는 `ASTC4x4`, `BCx`, `ETC2`, `ETC1`, `PVRTC1` 같은 
 | `TEXTURE_FORMAT_RGBA_16BPP`       | none        | 3채널 색상과 전체 alpha. 4+4+4+4비트. |
 | `TEXTURE_FORMAT_LUMINANCE`        | none        | 1채널 회색조, alpha 없음. RGB 채널이 하나로 곱해집니다. Alpha는 버려집니다. |
 | `TEXTURE_FORMAT_LUMINANCE_ALPHA`  | none        | 1채널 회색조와 전체 alpha. RGB 채널이 하나로 곱해집니다. |
+| `TEXTURE_FORMAT_RGBA16F`          | 없음        | 채널당 16비트 부동소수점인 RGBA입니다. |
+| `TEXTURE_FORMAT_RGBA32F`          | 없음        | 채널당 32비트 부동소수점인 RGBA입니다. |
 
 ASTC의 경우 채널 수는 항상 4(RGB + alpha)이며, 포멧 자체가 블록 압축의 크기를 정의합니다.
 이 포멧들은 ASTC compressor와만 호환됩니다. 다른 조합은 빌드 오류를 발생시킵니다.

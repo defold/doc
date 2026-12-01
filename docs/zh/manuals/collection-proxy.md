@@ -15,11 +15,9 @@ Defold将所有游戏对象组织在集合中。一个集合可以包含游戏�
 
 1. 通过<kbd>右键点击</kbd>游戏对象并从上下文菜单中选择<kbd>Add Component ▸ Collection Proxy</kbd>，将集合代理组件添加到游戏对象。
 
-2. 将 *Collection* 属性设置为您希望稍后动态加载到运行时中的集合的引用。这是一项构建时静态依赖：引用的集合及其依赖项会被编译。除非勾选 *Exclude*，否则它们会包含在主包中。勾选 *Exclude* 后，仅通过被排除代理引用的资源可以在 Live Update 流程中从主包省略，并且可以在运行时将未加载的代理重定向到另一个已编译集合，如下文所述。
+2. 将 *Collection* 属性设为运行时需要加载的集合。此引用构成构建时依赖，因此 Defold 会编译该集合及其依赖项。要单独分发这些内容，请在[归档清单](/manuals/archive-manifest/)中将集合分配给一个资源包，或在使用[旧版 Live Update 设置](/manuals/live-update/#legacy-live-update-settings)时勾选 *Exclude*。
 
 ![add proxy component](images/collection-proxy/create_proxy.png)
-
-（您可以通过勾选*Exclude*框并使用[实时更新功能](/manuals/live-update/)在构建中排除内容，然后通过代码下载。）
 
 ## 引导集合
 

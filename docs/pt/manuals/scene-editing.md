@@ -84,6 +84,8 @@ Opções numeradas da barra da esquerda para a direita:
 6. **Perspective camera** - Alterna entre projeção em perspectiva e ortográfica em 3D. O menu abre as configurações da câmera.
 7. **Visibility filters** - Mostra ou oculta tipos de componentes e guias na visualização de cena.
 
+Passe o ponteiro sobre um botão da barra de ferramentas para ver seu atalho de teclado, incluindo atalhos personalizados.
+
 ## Selecionando e manipulando objetos {#manipulating-objects}
 
 ### Selecionando objetos
@@ -156,6 +158,8 @@ As configurações incluem:
   Define o espaçamento entre as linhas da grade ao longo de cada eixo. Use valores menores para posicionamento preciso de objetos pequenos, ou valores maiores para uma visão geral mais ampla.
 - **Active plane (X/Y/Z)**
   Seleciona em qual plano a grade é desenhada. Em fluxos de trabalho 2D, normalmente é **Z** (o plano X-Y padrão). Em fluxos 3D, **Y** é comum para representar um plano de chão/piso.
+- **Align Plane to View**
+  Atualiza o plano da grade quando você clica em um eixo no [gizmo de eixos](#axis-gizmo) 3D. Desabilite essa opção para manter o plano escolhido ao alternar entre vistas.
 - **Grid color**
   Define a cor das linhas da grade. Útil para contraste contra diferentes fundos de cena.
 - **Grid opacity**

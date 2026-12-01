@@ -1,9 +1,13 @@
 ---
 title: Programando conteúdo Live Update
-brief: Para usar o conteúdo live update, você precisa baixar e montar os dados no seu jogo. Aprenda como programar com live update neste manual.
+brief: Baixe e monte pacotes com a API de Live Update antes de carregar seu conteúdo.
 ---
 
 # Programando Live Update
+
+::: sidenote
+Use [manifestos de arquivo](/manuals/archive-manifest/) para criar pacotes nomeados. O fluxo de download e montagem descrito aqui funciona tanto com manifestos de arquivo quanto com configurações legadas de Live Update. Baixe e monte todos os pacotes necessários antes de carregar seu conteúdo.
+:::
 
 O fluxo principal de montagem usa `liveupdate.add_mount()`, `liveupdate.remove_mount()` e `liveupdate.get_mounts()`. Consulte a [referência completa da API `liveupdate`](/ref/liveupdate/) para conhecer todas as funções disponíveis.
 
@@ -17,7 +21,7 @@ end
 
 Essa função informa apenas os metadados do manifesto de build. Ela não significa que um arquivo está montado no momento nem que um recurso específico está disponível. Use `liveupdate.get_mounts()` para inspecionar mounts ativos e [`collectionproxy.get_resources()`](/ref/collectionproxy/#collectionproxy.get_resources) para inspecionar os hashes de recursos registrados no manifesto de um proxy de coleção.
 
-O fluxo recomendado é baixar e montar um arquivo Zip completo usando uma URI `zip:`.
+Baixe e monte um arquivo ZIP completo usando uma URI `zip:`. Para conteúdo criado com um [manifesto de arquivo](/manuals/archive-manifest/), acompanhe quais pacotes fornecem uma fase e suas dependências e monte todos eles antes de carregar a fase.
 
 ## Obter mounts
 
@@ -63,7 +67,7 @@ No fluxo baseado em arquivos, você geralmente decide com antecedência de qual 
 
 Depois que um pacote for montado, um proxy excluído e descarregado também pode ser redirecionado para outra coleção compilada com `collectionproxy.set_collection()`. Consulte [Alterando a coleção de um proxy excluído](/manuals/collection-proxy/#changing-an-excluded-proxys-collection) para conhecer as restrições e a sequência de carregamento.
 
-Em um build baseado em arquivos que publica conteúdo Live Update, o manifesto principal empacotado omite as entradas de Live Update excluídas, enquanto o manifesto do pacote publicado as mantém. `collectionproxy.get_resources()` lê metadados de dependência do manifesto; ela não verifica se todos os blobs de dados referenciados estão disponíveis:
+No fluxo legado com **Exclude**, o manifesto principal incluído na aplicação omite as entradas exclusivas do pacote externo. `collectionproxy.get_resources()` lê os metadados de dependências do manifesto. A função não verifica se todos os blocos de dados referenciados estão disponíveis:
 
 * Antes que um manifesto de pacote contendo as entradas excluídas do proxy seja montado, `collectionproxy.get_resources("#proxy")` retorna uma tabela vazia `{}`.
 * Depois que o pacote relevante é montado, ela retorna uma tabela não vazia de hashes de recursos para esse proxy, por exemplo:

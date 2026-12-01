@@ -69,7 +69,7 @@ Apart from the executable files, our bundling process also collects the required
 Using the [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) setting, you can configure assets that should be placed within the bundle as-is.
 You can control this per platform.
 
-The Base archive stores game assets in `game.arcd`. File compression is controlled by the [archive manifest](/manuals/live-update/#package-output-and-compression) or the legacy [Compress Archive setting](/manuals/project-settings/#compress-archive).
+The Base archive stores game assets in `game.arcd`. File compression is controlled by the [archive manifest](/manuals/archive-manifest/#container-and-file-compression) or the legacy [Compress Archive setting](/manuals/project-settings/#compress-archive).
 Use the [Custom Resources setting](/manuals/project-settings/#custom-resources) to include raw files in the archive.
 These assets can be accessed via the [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource) function.
 

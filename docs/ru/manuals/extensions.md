@@ -201,11 +201,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -214,27 +209,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-Обратите внимание на макрос `DM_DECLARE_EXTENSION`, который используется для объявления различных точек входа в код расширения. Первый аргумент `symbol` должен соответствовать имени, указанному в *ext.manifest*. Для этого простого примера нет необходимости в точках входа `update` или `on_event`, поэтому в этих местах макросу присваивается `0`.
+Первый аргумент `DM_DECLARE_EXTENSION` должен совпадать с именем в *ext.manifest*. Функция регистрации задаёт колбэки, необходимые расширению. В этом примере нужен только колбэк инициализации, поэтому для `unregister_fn` указано `0`.
 
 Теперь осталось только создать проект (<kbd>Project ▸ Build</kbd>). Это загрузит расширение в конструктор расширений, который запустит движок с включенным в него новым расширением. Если сборщик столкнется с какими-либо ошибками, появится диалог с ошибками сборки.
 
@@ -251,11 +235,11 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
 
 ## Жизненный цикл расширения {#extension-lifecycle}
 
-Как мы видели выше, макрос `DM_DECLARE_EXTENSION` используется для объявления различных точек входа в код расширения:
+Объявите расширение с помощью `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)`. Колбэк регистрации вызывается при каждом создании движка до инициализации приложения. В нём задаются колбэки жизненного цикла и, при необходимости, пользовательские данные расширения. Необязательный колбэк `unregister_fn` вызывается для каждого успешно зарегистрированного расширения после завершения работы приложения и может освободить эти данные. При перезапуске движка регистрация выполняется снова.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+Объявление с восемью аргументами по-прежнему поддерживается для существующих расширений и вызывает предупреждение компилятора об устаревшем интерфейсе. Ссылки на API для C и C++ см. в [руководстве по Defold SDK](/manuals/extensions-defold-sdk/).
 
-Точки входа позволят вам запускать код в различных точках жизненного цикла расширения:
+После регистрации колбэки вызываются в следующие моменты:
 
 * Запуск движка
   * Запуск систем движка
@@ -267,7 +251,7 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
     * Расширение `update`
     * Обновление скрипта - Вызывается функция `update()` файлов скриптов.
   * События движка (window minimize/maximize etc)
-    * Расширение `on_event`
+    * Колбэк событий расширения
 * Выключение движка (или перезагрузка)
   * Завершения скрипта - Вызывается функция `final()` файлов скриптов.
   * Расширение `final`

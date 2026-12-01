@@ -24,7 +24,9 @@ Bob, bir kabuktan veya komut satırından `java` (Windows'ta `java.exe`) çağr�
 ```text
 $ java -jar bob.jar --help
 usage: bob [options] [commands]
- -a,--archive                            Build archive
+ -a,--archive                            DEPRECATED! Accepted and ignored
+    --all-packages                       Build or bundle Base and all
+                                         external packages
  -ar,--architectures <arg>               Comma separated list of
                                          architectures to include for the
                                          platform
@@ -44,6 +46,8 @@ usage: bob [options] [commands]
                                          report as HTML
  -brjson,--build-report-json <arg>       Filepath where to save a build
                                          report as JSON
+    --bundle-report-html <arg>           Filepath where to save a standalone
+                                         archive package report after bundling
     --build-artifacts <arg>              If left out, will default to
                                          build the engine. Choices:
                                          'engine', 'plugins', 'library'.
@@ -100,8 +104,8 @@ usage: bob [options] [commands]
                                          you want to use (Android)
  -ksp,--keystore-pass <arg>              Password of the deployment
                                          keystore (Android)
- -l,--liveupdate <arg>                   Yes if liveupdate content should
-                                         be published
+ -l,--liveupdate <arg>                   DEPRECATED! Use --all-packages or
+                                         --package instead
     --max-cpu-threads <arg>              Max count of threads that bob.jar
                                          can use
  -mp,--mobileprovisioning <arg>          mobileprovisioning profile (iOS)
@@ -112,6 +116,8 @@ usage: bob [options] [commands]
     --ne-output-name <arg>               Specify a library target name
  -o,--output <arg>                       Output directory. Default is
                                          "build/default"
+    --package <arg>                      Build or bundle a named package.
+                                         May be repeated
  -p,--platform <arg>                     Platform (when building and
                                          bundling)
  -pk,--private-key <arg>                 DEPRECATED! Use --keystore
@@ -172,10 +178,10 @@ Kullanılabilir komutlar:
 : Derleme dizinindeki tüm dosyaları siler.
 
 `build`
-: Seçilen derleme köklerinden (build root) erişilebilen bağımlılık grafını derler. Varsayılan kök `game.project` dosyasıdır; `--build-input` ve `--build-input-file` alternatif kökler belirtmek için kullanılabilir. Dosyalar, yalnızca projenin kök dizini altında bulundukları için derlenmez. `game.project` bir derleme kökü olduğunda, oyun verisi arşivini derleme dizininde oluşturmak için `--archive` seçeneğini ekleyin.
+: Seçili derleme köklerinden erişilebilen kaynakları derler ve bağımlılık grafiğini derleme çıktı dizinine `game.graph.json` olarak kaydeder. Varsayılan kök `game.project` dosyasıdır. Başka kökler belirtmek için `--build-input` veya `--build-input-file` kullanın. Bir [arşiv bildirimi](/manuals/archive-manifest/) kullanıyorsanız paket kuralları da kaynak seçebilir. `build` komutu, `bundle` komutunun arşivleyeceği derlenmiş kaynakları üretir.
 
 `bundle`
-: Platforma özgü bir uygulama dağıtım paketi oluşturur. Paketleme için derlenmiş bir arşivin bulunması (`build` komutu `--archive` seçeneğiyle çalıştırılarak) ve bir hedef platformun belirtilmesi (`--platform` seçeneğiyle) gerekir. Bob, `--bundle-output` seçeneğiyle farklı bir dizin belirtilmedikçe dağıtım paketini çıktı dizininde oluşturur. Dağıtım paketi, *game.project* dosyasındaki proje adı ayarına göre adlandırılır. `--variant`, paketleme sırasında hangi tür yürütülebilir dosyanın derleneceğini belirtir ve `--strip-executable` seçeneğiyle birlikte `--debug` seçeneğinin yerini alır. `--variant` belirtilmezse motorun yayıma yönelik bir sürümünü elde edersiniz (Android ve iOS'ta sembolleri çıkarılmış olarak). `--variant` değerini debug olarak ayarlayıp `--strip-executable` seçeneğini kullanmamak, `--debug` seçeneğinin eskiden ürettiği türde bir yürütülebilir dosya verir.
+: Derlenmiş kaynaklardan arşivler oluşturur ve Base seçiliyse platforma özgü bir uygulama dağıtım paketi üretir. Hedefi `--platform` ile belirtin. Bob, uygulamaya proje başlığını ad olarak verir ve uygulamayı derleme çıktı dizinine ya da `--bundle-output` ile belirtilen dizine yerleştirir. Varsayılan motor çeşidi `release` değeridir. Hata ayıklanabilir bir yürütülebilir dosya için `--variant debug`, içeriksiz bir uygulama için `--exclude-archive` kullanın.
 
 `resolve`
 : Tüm harici kütüphane bağımlılıklarını çözümler.
@@ -218,28 +224,40 @@ $ java -jar bob.jar
 $
 ```
 
-Bir dizi görevi tek seferde gerçekleştirmek için komutları art arda yazabilirsiniz. Aşağıdaki örnek kütüphaneleri çözümler, derleme dizinini temizler, arşiv verilerini derler ve (*My Game.app* adlı) bir macOS uygulaması için dağıtım paketi oluşturur:
+Birden fazla komutu birlikte çalıştırabilirsiniz. Bu örnek kitaplıkları çözümler, derleme çıktısını temizler, kaynakları derler ve macOS için uygulamanın dağıtım paketini oluşturur:
 
 ```sh
-$ java -jar bob.jar --archive --platform x86_64-macos resolve distclean build bundle
-100%
-$ ls -al build/default/
-total 70784
-drwxr-xr-x   13 sicher  staff       442  1 Dec 10:15 .
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 ..
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 My Game.app
-drwxr-xr-x    8 sicher  staff       272  1 Dec 10:15 builtins
--rw-r--r--    1 sicher  staff    140459  1 Dec 10:15 digest_cache
-drwxr-xr-x    4 sicher  staff       136  1 Dec 10:15 fonts
--rw-r--r--    1 sicher  staff  35956340  1 Dec 10:15 game.darc
--rw-r--r--    1 sicher  staff       735  1 Dec 10:15 game.projectc
-drwxr-xr-x  223 sicher  staff      7582  1 Dec 10:15 graphics
-drwxr-xr-x    3 sicher  staff       102  1 Dec 10:15 input
-drwxr-xr-x   20 sicher  staff       680  1 Dec 10:15 logic
-drwxr-xr-x   27 sicher  staff       918  1 Dec 10:15 sound
--rw-r--r--    1 sicher  staff    131926  1 Dec 10:15 state
-$
+java -jar bob.jar --platform x86_64-macos resolve distclean build bundle
 ```
+
+### Derleme ve paketleme aşamalarını ayrı çalıştırma {#separate-build-and-bundle-stages}
+
+Komutları ayrı süreçlerde veya CI aşamalarında çalıştırırken `game.graph.json` dahil derleme çıktı dizinini saklayın. Her iki komutta da aynı projeyi, derleme çıktı dizinini, platformu, mimarileri, motor çeşidini ve derleyici ayarlarını kullanın. Paketleme sırasında Bob geçerli arşiv bildirimini okur ve kaydedilmiş grafiği kullanır. Kaynak varlıklar değişirse veya bildirim kuralları henüz grafikte yer almayan kaynakları seçerse derlemeyi yeniden çalıştırın.
+
+```sh
+java -jar bob.jar --platform x86_64-linux build
+java -jar bob.jar --platform x86_64-linux --bundle-output dist bundle
+```
+
+`--experimental-path-minification` kullanıyorsanız bu seçeneği her iki komuta da verin ve `minified_paths.json` dosyasını derleme çıktısıyla birlikte saklayın. Bob kaydedilen eşlemeyi doğrular ve yeniden derleme gerektiğinde bunu bildirir.
+
+### Arşiv paketlerini seçme {#selecting-archive-packages}
+
+`build` ve `bundle` komutlarını ayrı ayrı çalıştırırken her ikisinde de aynı paketleri seçin. Paketlerin nasıl tanımlandığını öğrenmek için [Arşiv bildirimleri](/manuals/archive-manifest/) kılavuzuna bakın.
+
+| Seçim | Dağıtım çıktısı |
+| --- | --- |
+| Seçim bayrağı yok | Base paketi harici paketlerin içeriğini de kapsayan, kendi kendine yeten bir uygulama. |
+| `--all-packages` | Harici paketlerden ayrılmış Base paketini içeren uygulama ve tüm harici paketler. |
+| `--package base` | Yalnızca harici paketlerden ayrılmış Base paketini içeren uygulama. Başlangıçta gerekli kaynaklar Base paketinde kalır. |
+| `--package common --package halloween` | Yalnızca adı verilen harici paketler. Uygulama da gerekiyorsa `--package base` ekleyin. |
+
+`--all-packages` değer almaz. Ya bu seçeneği tek başına kullanın ya da paketleri seçmek için `--package <name>` seçeneğini tekrarlayın. `--package` ile `--all-packages`, `--build-input` veya `--build-input-file` birlikte kullanılamaz. Seçili paketler derlendiğinde diğer derleme sonuçları korunur. Paketleme aşaması seçili paketleri yeniden oluşturur, diğer paketlerin çıktılarını korur.
+
+`--archive` (`-a`) kullanımdan kaldırılmıştır ve yok sayılır. `--liveupdate yes` tüm paketleri seçer, `--liveupdate no` ise varsayılan seçimi korur. Her iki değer de seçeneğin kullanımdan kaldırıldığına ilişkin bir uyarı üretir. Açıkça belirtilen paket seçimi önceliklidir. Eski Live Update ayarlarını kullanan projeler harici içeriklerini `--package liveupdate` ile seçebilir.
+
+Paket içeriklerini ve çıktı boyutlarını görmek için `bundle` komutuyla `--bundle-report-html <file>` kullanın. `--build-report-html` ve `--build-report-json`, `build` sırasında derlenen kaynakları raporlar. [Derleme ve dağıtım paketi raporlarına](/manuals/profiling/#build-reports) bakın.
+
 
 ## Derleme sunucusu {#build-server}
 
@@ -253,3 +271,26 @@ Bob, yerel kod eklentileri için varsayılan derleme sunucusunu dağıtımının
 Bob'un sürüm ve derleme bilgileriyle birlikte sürüm kanalını görüntülemek için `java -jar bob.jar --version` komutunu çalıştırın. `--variant` seçeneği, motorun derleme varyantını denetler ve bu sürüm kanalını değiştirmez.
 
 [Kendi barındırdığınız bir Extender sunucusu](/manuals/extender-local-setup/) dahil olmak üzere bir sunucuyu açıkça seçmek için `--build-server <url>` seçeneğini geçirin. Bu seçenek, her sürüm kanalı için varsayılan sunucunun yerine geçer.
+
+## Özel gölgelendirici derleyicisi tümleştirmelerinde HLSL çıktısı {#hlsl-output-in-custom-shader-compiler-integrations}
+
+Bob'un gölgelendirici derleme hattını çağıran araçlar, nihai ikili gölgelendirici dosyasını sonraki bir derleyici üretecekse düz metin HLSL çıktısını seçebilir. Bu, derleyici API'sinin bir seçeneğidir. Bob'un komut satırında sunulmaz. Mevcut `--debug-output-hlsl` bayrağı derleme için HLSL çıktısını seçer. İkili çıktı yerine düz metin kaynak kodu istemek için kullanılmaz.
+
+Ortak derleyici fabrikasına `ShaderCompilePipeline.Options` iletin ve `hLSLOutputMode` değerini ayarlayın:
+
+```java
+import com.dynamo.bob.Platform;
+import com.dynamo.bob.pipeline.Shaderc;
+import com.dynamo.bob.pipeline.ShaderCompilers;
+import com.dynamo.bob.pipeline.shader.ShaderCompilePipeline;
+
+ShaderCompilePipeline.Options options = new ShaderCompilePipeline.Options();
+options.hLSLOutputMode = Shaderc.HLSLOutputMode.HLSL_OUTPUT_MODE_SOURCE;
+var compiler = ShaderCompilers.GetCommonShaderCompiler(Platform.X86_64Win32, options);
+```
+
+Döndürülen derleyiciyi normal gölgelendirici derleme sürecinde kullanın. Varsayılan `HLSL_OUTPUT_MODE_BINARY` normal ikili HLSL derleme yolunu korur. `HLSL_OUTPUT_MODE_SOURCE` ikili derleme aşamasını atlar ve sonraki derleyiciye iletilmek üzere HLSL metni döndürür. Bu seçenek, ortak derleyicide ikili kök imzası üretimini de atlar ancak köşe ve parça aşamaları arasındaki arayüzün normalleştirilmesini korur. GLSL, MSL, WGSL ve SPIR-V çıktıları değişmez.
+
+Daha alt düzey API'leri kullanan araçlarda Java'da `Shaderc.ShaderCompilerOptions.hLSLOutputMode`, C++'ta `dmShaderc::ShaderCompilerOptions::m_HLSLOutputMode` değerini ayarlayın. Bu derleyici API'leri motor ve derleme araçlarının parçasıdır. Çalışma zamanı için kullanılan eklenti SDK'sından ayrıdır. Kaynak çıktısının DX12 çalışma zamanının beklediği ikili dosyanın yerini alabilmesi için sonraki bir aşamada derlenmesi gerekir.
+
+Bu değişiklikle eklenen arayüzler için [gölgelendirici derleme hattının seçeneklerine](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/com.dynamo.cr/com.dynamo.cr.bob/src/com/dynamo/bob/pipeline/shader/ShaderCompilePipeline.java) ve [yerel derleyicinin seçeneklerine](https://github.com/defold/defold/blob/6cdae55239d20fe3fe6918bf7ffb11aa0917fd4f/engine/shaderc/src/shaderc.h) bakın.

@@ -15,7 +15,7 @@ Pour savoir comment importer des données 3D dans un composant Model afin de l�
 
 ## Lecture des animations {#playing-animations}
 
-Les modèles sont animés à l’aide de la fonction [`model.play_anim()`](/ref/model#model.play_anim) :
+Animez les modèles avec la fonction [`model.play_anim()`](/ref/model#model.play_anim). Sans option de couche, l’animation se joue sur la couche de base :
 
 ```lua
 function init(self)
@@ -42,7 +42,7 @@ function init(self)
 end
 ```
 
-Les données des cibles de morphing peuvent être utilisées seules ou avec une animation squelettique, mais un composant de modèle ne peut lire qu’une seule animation de modèle à la fois. Vous ne pouvez donc pas lire simultanément une animation squelettique et une animation distincte par cibles de morphing avec `model.play_anim()`. Si un modèle possède des données d’animation mais aucun squelette, seules les données d’animation par cibles de morphing seront utilisées.
+Les données de cibles de morphing peuvent être utilisées seules ou avec l’animation squelettique. La couche de base anime les poids de morphing. Les [couches d’animation supplémentaires](#playing-multiple-animations) n’agissent que sur le squelette et ignorent les pistes de poids de morphing. Vous ne pouvez donc pas jouer de clips de morphing indépendants sur ces couches. Vous pouvez toutefois jouer un clip de morphing sur la couche de base pendant que des clips squelettiques se jouent sur les couches supplémentaires. Si le modèle contient des données d’animation mais aucun squelette, seules les données de morphing sont utilisées et les couches supplémentaires sont indisponibles.
 
 Vous pouvez toutefois combiner la lecture d’une animation squelettique avec des modifications de cibles de morphing provenant d’autres sources, par exemple en définissant les poids des cibles de morphing depuis un script avec `model.set_blend_weights()`.
 
@@ -195,9 +195,115 @@ go.set("#model", "cursor", 0)
 go.animate("#model", "cursor", go.PLAYBACK_LOOP_PINGPONG, 1, go.EASING_INOUTQUAD, 3)
 ```
 
+## Jouer plusieurs animations {#playing-multiple-animations}
+
+Les couches d’animation permettent à un modèle de jouer plusieurs animations squelettiques simultanément. Un personnage peut par exemple courir sur la couche de base et saluer de la main sur une couche réservée au haut du corps. Chaque couche possède sa propre animation, son curseur, sa vitesse de lecture et son callback de fin.
+
+Créez une définition de couche avec [`model.animation_layer()`](/ref/model#model.animation_layer), puis transmettez son identifiant numérique (handle) à l’option `layer` de `model.play_anim()`. La création de la définition ne lance pas la lecture et ne rattache la couche à aucun modèle.
+
+L’exemple suivant suppose que le jeu d’animations du modèle contient `run` et `wave` et que son squelette comprend un os nommé `spine`. Remplacez ces noms par ceux de vos ressources :
+
+```lua
+local function wave_done(self, message_id, message, sender)
+    if message.layer == hash("upper_body") then
+        -- Reveal the running animation beneath the upper-body layer.
+        model.cancel("#model", { layer = self.upper_body })
+    end
+end
+
+function init(self)
+    self.upper_body = model.animation_layer("upper_body", {
+        order = 1,
+        weight = 1,
+        bones = { "spine" }
+    })
+
+    -- Run on the base layer.
+    model.play_anim("#model", "run", go.PLAYBACK_LOOP_FORWARD)
+
+    -- Wave with the spine and its descendants while the legs keep running.
+    model.play_anim("#model", "wave", go.PLAYBACK_ONCE_FORWARD, {
+        layer = self.upper_body,
+        blend_duration = 0.15
+    }, wave_done)
+end
+
+function final(self)
+    model.destroy_animation_layer(self.upper_body)
+end
+```
+
+### Définitions de couches et masques d’os {#layer-definitions-and-bone-masks}
+
+Un nom de couche peut être une chaîne de caractères ou un hachage. Les options passées à `model.animation_layer()` décrivent comment la couche agit sur la pose :
+
+| Option | Description |
+|---|---|
+| `order` | Entier strictement positif obligatoire. La couche de base est évaluée en premier, suivie des couches supplémentaires par ordre croissant. |
+| `weight` | Influence comprise entre `0` et `1`, avec `1` par défaut. Un poids de `0` laisse la pose inchangée, mais la lecture se poursuit et peut atteindre sa fin. |
+| `bones` | Tableau facultatif de noms d’os, sous forme de chaînes ou de hachages. Chaque os de la liste et tous ses descendants sont inclus. Omettez l’option ou utilisez un tableau vide pour agir sur tous les os. |
+
+Chaque couche rattachée à un modèle donné doit avoir un nom et un ordre uniques. Les os nommés doivent exister dans le squelette du modèle. Jouer une autre animation avec le même identifiant remplace la lecture sur cette couche. Créer une autre définition avec un nom ou un ordre déjà utilisé, puis la jouer sur le même modèle, provoque une erreur.
+
+Le masque d’os sélectionne les transformations locales des os. Un os sélectionné hérite toujours du mouvement de ses parents, même si ces derniers sont animés par une autre couche. Dans le masque, les canaux absents de l’animation de la couche utilisent les transformations de repos du squelette.
+
+La pose de chaque couche se combine avec le résultat des couches inférieures. Avec un poids de `1`, elle remplace entièrement leur pose sur les os sélectionnés. Une valeur inférieure produit un mélange entre la pose sous-jacente et celle de la couche. Les poids ne sont pas normalisés entre les couches et les décalages d’animation ne s’additionnent pas. Les couches suivantes peuvent remplacer les précédentes là où leurs masques se recouvrent.
+
+Une définition est immuable : modifier la table d’options après sa création ne modifie pas la couche. Vous pouvez réutiliser un identifiant sur plusieurs modèles, même avec des squelettes différents si les os sélectionnés existent sur chacun. Chaque modèle conserve son propre état de lecture. Jouer la couche, modifier son curseur ou l’annuler sur un modèle n’affecte pas les autres. Conservez les définitions partagées tant que du code utilise encore leurs identifiants.
+
+### Fondu et fin de lecture {#blending-and-completion}
+
+Au premier lancement d’une couche, `blend_duration` fait progressivement passer son influence de zéro au poids défini. Si vous jouez une autre animation sur la même couche, `blend_duration` règle la durée du fondu enchaîné entre ses clips. Remplacer un clip ne relance pas le fondu d’entrée initial de la couche. L’animation de base et les autres couches poursuivent leur lecture indépendamment.
+
+Jouer une animation sans l’option `layer` modifie uniquement l’animation de base. Les couches supplémentaires restent en place.
+
+Lorsqu’une animation à lecture unique se termine, la couche conserve sa pose finale jusqu’à ce que vous y jouiez une autre animation ou que vous l’annuliez. La fin de lecture ne supprime pas automatiquement la couche. Dans l’exemple ci-dessus, le callback de fin annule la couche du salut de la main pour laisser à nouveau apparaître l’animation de course. Consultez les [callbacks de fin](#completion-callbacks) pour connaître les champs du message de fin.
+
+### Lire et modifier l’état de lecture d’une couche {#reading-and-changing-layer-playback}
+
+Utilisez le **hachage du nom** de la couche dans les options de `go.get()` et de `go.set()` :
+
+```lua
+local options = { key = hash("upper_body") }
+local animation = go.get("#model", "animation", options)
+local cursor = go.get("#model", "cursor", options)
+local playback_rate = go.get("#model", "playback_rate", options)
+
+go.set("#model", "cursor", 0.5, options)
+go.set("#model", "playback_rate", 0.5, options)
+```
+
+`animation` est en lecture seule. `cursor` est normalisé entre `0` et `1`, et `playback_rate` est un multiplicateur de vitesse. Une valeur négative est ramenée à `0`. Ces propriétés décrivent la lecture sur le modèle cible, indépendamment de la définition partagée de la couche. Pendant un fondu enchaîné, elles s’appliquent à l’animation entrante.
+
+Omettez les options pour accéder à l’animation de base. L’accès aux propriétés utilise le nom de la couche, tandis que `model.play_anim()` et `model.cancel()` utilisent son identifiant numérique. Cet identifiant ne constitue pas une clé de propriété valide. La couche doit être rattachée au modèle cible avant que vous accédiez à ses propriétés. Une couche inconnue ou annulée provoque une erreur.
+
+### Annuler et détruire des couches {#cancelling-and-destroying-layers}
+
+Pour annuler une seule couche, utilisez son identifiant :
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+```
+
+La contribution de la couche disparaît à la mise à jour suivante de la pose, laissant apparaître la base et les couches restantes. Son callback de fin n’est pas appelé. L’identifiant reste valide et permet de rejouer la couche. Annuler une couche valide qui n’est pas rattachée au modèle n’a aucun effet.
+
+Appelez `model.cancel("#model")` sans préciser de couche pour annuler toutes les animations de ce modèle, figer la pose de base et supprimer toutes les couches supplémentaires.
+
+Lorsque vous n’avez plus besoin d’une définition, libérez-la avec [`model.destroy_animation_layer()`](/ref/model#model.destroy_animation_layer). Pour supprimer sa contribution à la mise à jour suivante de la pose, annulez la couche avant de détruire son identifiant :
+
+```lua
+model.cancel("#model", { layer = self.upper_body })
+model.destroy_animation_layer(self.upper_body)
+self.upper_body = nil
+```
+
+Une fois détruit, l’identifiant est invalide pour tout nouvel appel de lecture, d’annulation ou de destruction. Les lectures en cours sur les modèles continuent : chaque modèle conserve la définition tant que la couche lui est rattachée, même lorsqu’elle maintient une pose finale. Les propriétés restent accessibles par le nom tant que la couche est rattachée. Après la destruction de l’identifiant, utilisez `model.cancel()` sans préciser de couche pour supprimer les couches conservées, ou détruisez ou rechargez leur modèle.
+
+Abandonner l’identifiant numérique ou exécuter le ramasse-miettes de Lua ne libère pas la définition. Détruisez-la explicitement, comme dans la fonction `final()` du premier exemple. Les définitions qui n’ont pas été détruites explicitement sont libérées à la finalisation de leur contexte de script.
+
 ## Callbacks de fin d’animation {#completion-callbacks}
 
-La fonction d’animation de modèle `model.play_anim()` accepte une fonction de rappel Lua facultative comme dernier argument. Cette fonction est appelée lorsque l’animation a été lue jusqu’à la fin. Elle n’est jamais appelée pour les animations en boucle, ni lorsqu’une animation est annulée manuellement avec `go.cancel_animations()`. Ce callback peut servir à déclencher des événements à la fin d’une animation ou à enchaîner plusieurs animations.
+La fonction `model.play_anim()` accepte en dernier argument un callback Lua facultatif. Il est appelé à la fin d’une animation à lecture unique. Les animations en boucle ne l’appellent pas. Annuler une animation avec `model.cancel()` ou la remplacer par une autre sur la même couche n’appelle pas non plus son ancien callback. Vous pouvez utiliser ce callback pour déclencher un événement en fin de lecture ou pour enchaîner des animations.
 
 ```lua
 local function wiggle_done(self, message_id, message, sender)
@@ -206,6 +312,22 @@ end
 
 function init(self)
     model.play_anim("#model", "wiggle", go.PLAYBACK_ONCE_FORWARD, nil, wiggle_done)
+end
+```
+
+Le callback reçoit un message [`model_animation_done`](/ref/model#model_animation_done) contenant `animation_id` et `playback`. Pour une couche supplémentaire, `message.layer` contient le hachage du nom de la couche. Vous pouvez ainsi distinguer le même clip joué sur plusieurs couches. Pour l’animation de base, `message.layer` est absent (`nil`).
+
+Si vous omettez le callback, le message est envoyé au script qui a lancé l’animation. Vous pouvez le traiter dans `on_message()` :
+
+```lua
+function on_message(self, message_id, message, sender)
+    if message_id == hash("model_animation_done") then
+        if message.layer == hash("upper_body") then
+            -- A once-mode animation finished on the upper-body layer.
+        elseif message.layer == nil then
+            -- A once-mode animation finished on the base layer.
+        end
+    end
 end
 ```
 

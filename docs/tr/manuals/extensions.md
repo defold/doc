@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-Eklenti kodundaki çeşitli giriş noktalarını tanımlamak için kullanılan `DM_DECLARE_EXTENSION` makrosuna dikkat edin. İlk bağımsız değişken olan `symbol`, *ext.manifest* dosyasında belirtilen adla eşleşmelidir. Bu basit örnekte `update` veya `on_event` giriş noktalarına gerek olmadığından, makroya bu konumlarda `0` verilir.
+`DM_DECLARE_EXTENSION` bildirimindeki ilk argüman *ext.manifest* dosyasındaki adla eşleşmelidir. Kayıt işlevi eklentinin ihtiyaç duyduğu geri çağırımları ayarlar. Bu örnek yalnızca bir başlatma geri çağırımı gerektirdiği için `unregister_fn` değeri `0` olur.
 
 Şimdi geriye yalnızca projeyi derlemek kalıyor (<kbd>Project ▸ Build</kbd>). Bu işlem, eklentiyi eklenti derleme aracına gönderir; araç da yeni eklentiyi içeren özel bir motor üretir. Derleme aracı herhangi bir hatayla karşılaşırsa derleme hatalarını içeren bir iletişim kutusu gösterilir.
 
@@ -252,11 +236,11 @@ print(reverse_s) --> ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba
 
 ## Eklentinin yaşam döngüsü {#extension-lifecycle}
 
-Yukarıda gördüğümüz gibi, `DM_DECLARE_EXTENSION` makrosu eklenti kodundaki çeşitli giriş noktalarını tanımlamak için kullanılır:
+Bir eklentiyi `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)` ile bildirin. Kayıt geri çağırımı her motor örneği oluşturulduğunda, uygulama başlatılmadan önce çalışır. Yaşam döngüsü geri çağırımlarını ve isteğe bağlı olarak eklentinin sahip olduğu kullanıcı verilerini burada ayarlayın. İsteğe bağlı `unregister_fn` geri çağırımı, başarıyla kaydedilen her eklenti için uygulama sonlandırıldıktan sonra çalışır ve bu verileri serbest bırakabilir. Motor yeniden başlatıldığında kayıt işlemi tekrarlanır.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+Sekiz argümanlı bildirim mevcut eklentiler için desteklenmeye devam eder ancak derleyici kullanımdan kaldırma uyarısı verir. C ve C++ API başvuruları için [Defold SDK kılavuzuna](/manuals/extensions-defold-sdk/) bakın.
 
-Giriş noktaları, eklentinin yaşam döngüsünün çeşitli aşamalarında kod çalıştırmanıza olanak tanır:
+Kayıttan sonra geri çağırımlar şu noktalarda çalışır:
 
 * Motorun başlatılması
   * Motor sistemleri başlatılır
@@ -268,7 +252,7 @@ Giriş noktaları, eklentinin yaşam döngüsünün çeşitli aşamalarında kod
     * Eklentinin `update` giriş noktası
     * Betiğin güncellenmesi - Betik dosyalarının `update()` işlevi çağrılır.
   * Motor olayları (pencereyi küçültme/büyütme vb.)
-    * Eklentinin `on_event` giriş noktası
+    * Eklenti olayı geri çağırımı
 * Motorun kapatılması (veya yeniden başlatılması)
   * Betiğin sonlandırma işlemleri - Betik dosyalarının `final()` işlevi çağrılır.
   * Eklentinin `final` giriş noktası

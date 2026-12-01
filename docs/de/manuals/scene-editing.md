@@ -84,6 +84,8 @@ Die nummerierten Optionen der Werkzeugleiste von links nach rechts:
 6. **Perspective camera** - Zwischen perspektivischer und orthografischer Projektion in 3D wechseln. Das Dropdown öffnet die Kameraeinstellungen.
 7. **Visibility filters** - Komponententypen und Hilfslinien in der Szenenansicht ein- oder ausblenden.
 
+Bewege den Mauszeiger über eine Schaltfläche in der Werkzeugleiste, um ihr Tastenkürzel anzuzeigen. Das gilt auch für selbst zugewiesene Kürzel.
+
 ## Objekte auswählen und verändern {#manipulating-objects}
 
 ### Objekte auswählen {#selecting-objects}
@@ -156,6 +158,8 @@ Die Einstellungen umfassen:
   Legt den Abstand zwischen den Rasterlinien entlang jeder Achse fest. Verwende kleinere Werte, um kleine Objekte präzise zu platzieren, oder größere Werte für einen umfassenderen Überblick.
 - **Active plane (X/Y/Z)**
   Wählt die Ebene aus, auf der das Raster gezeichnet wird. Bei der Arbeit in 2D ist dies normalerweise **Z** (die standardmäßige X-Y-Ebene). In 3D ist **Y** üblich, um eine Bodenebene darzustellen.
+- **Align Plane to View**
+  Aktualisiert die Rasterebene, wenn du am [3D-Achsen-Gizmo](#axis-gizmo) auf eine Achse klickst. Deaktiviere diese Option, um die gewählte Ebene beim Ansichtswechsel beizubehalten.
 - **Grid color**
   Legt die Farbe der Rasterlinien fest. Dies ist nützlich, um einen Kontrast zu verschiedenen Szenenhintergründen zu schaffen.
 - **Grid opacity**

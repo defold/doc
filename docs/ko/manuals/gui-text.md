@@ -24,7 +24,10 @@ GUI 텍스트 노드에서 사용하려는 폰트는 GUI 컴포넌트에 추가�
 : 이 프로퍼티에는 표시되는 텍스트가 들어 있습니다.
 
 *Line Break*
-: 텍스트 정렬은 피벗 설정을 따르며, 이 프로퍼티를 설정하면 텍스트가 여러 줄로 이어질 수 있습니다. 노드의 너비가 텍스트가 줄바꿈되는 위치를 결정합니다.
+: 텍스트가 사용 가능한 너비를 초과하면 여러 줄로 줄바꿈합니다. 사용 가능한 너비는 노드의 크기 또는 활성화된 원호나 곡선의 길이로 정해집니다.
+
+*Blend Mode*
+: 텍스트와 배경의 블렌딩 방식을 설정합니다. 텍스트 노드는 **Alpha**, **Add**, **Multiply**, **Screen**을 지원합니다.
 
 ## 벡터 폰트와 컬러 이모지 {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ end
 : 피벗이 `East` 모드 중 하나로 설정되어 있으면 텍스트가 오른쪽 정렬됩니다.
 
 ![Text alignment](images/gui-text/align.png)
+
+## 원호나 곡선을 따르는 텍스트 {#text-on-an-arc-or-curve}
+
+에디터에서 텍스트 노드의 **Arc Radius**와 **Arc Angle**을 설정하거나 GUI 스크립트에서 다음과 같이 프로퍼티를 설정합니다.
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+노드의 원점은 원의 중심입니다. 커스텀 경로를 따라 텍스트를 배치하려면 노드 로컬 좌표로 위치를 지정하여 [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve)를 호출하세요.
+경로를 해제하려면 `gui.set_curve(node, nil)`을 호출합니다.
+
+매듭점 형식, 줄바꿈, 레이아웃의 우선순위는 [라벨 매뉴얼](/manuals/label/#text-on-an-arc-or-curve)을 참고하세요.
 
 ## 런타임에 텍스트 노드 수정하기
 

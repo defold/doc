@@ -19,11 +19,7 @@ Menü seçeneklerinden herhangi birini seçtiğinizde, ilgili platforma ait Bund
 
 ### Derleme raporları {#build-reports}
 
-Oyununuzu paketlerken bir derleme raporu (build report) oluşturma seçeneği bulunur. Bu, oyununuzun dağıtım paketindeki tüm varlıkların (asset) boyutlarını anlamak için çok yararlıdır. Oyunu paketlerken *Generate build report* onay kutusunu işaretlemeniz yeterlidir.
-
-![derleme raporu](images/profiling/build_report.png)
-
-Derleme raporları hakkında daha fazla bilgi edinmek için [Profil çıkarma kılavuzuna](/manuals/profiling/#build-reports) bakın.
+Base paketinin ve dışa aktarılan [Live Update paketlerinin](/manuals/live-update/) kaynaklarını ve boyutlarını incelemek için paketleme iletişim kutusunda **Generate bundle report** seçeneğini etkinleştirin. [Derleme ve dağıtım paketi raporlarına](/manuals/profiling/#build-reports) bakın.
 
 ### Android
 
@@ -73,8 +69,8 @@ Paketleme sürecimiz, yürütülebilir dosyaların yanı sıra platform için ge
 [bundle_resources](https://defold.com/manuals/project-settings/#bundle-resources) ayarını kullanarak, dağıtım paketine olduğu gibi yerleştirilmesi gereken varlıkları yapılandırabilirsiniz.
 Bunu her platform için ayrı ayrı kontrol edebilirsiniz.
 
-Oyun varlıkları `game.arcd` dosyasında bulunur ve LZ4 sıkıştırması kullanılarak ayrı ayrı sıkıştırılır.
-[custom_resources](https://defold.com/manuals/project-settings/#custom-resources) ayarını kullanarak, `game.arcd` dosyasına (sıkıştırılarak) yerleştirilmesi gereken varlıkları yapılandırabilirsiniz.
+Base arşivi oyun varlıklarını `game.arcd` dosyasında saklar. Dosya sıkıştırmasını [arşiv bildirimi](/manuals/archive-manifest/#container-and-file-compression) veya eski [Compress Archive ayarı](/manuals/project-settings/#compress-archive) belirler.
+Ham dosyaları arşive dahil etmek için [Custom Resources ayarını](/manuals/project-settings/#custom-resources) kullanın.
 Bu varlıklara [`sys.load_resource()`](https://defold.com/ref/sys/#sys.load_resource) işlevi aracılığıyla erişilebilir.
 
 ## Yayıma yönelik paketler ve hata ayıklama paketleri {#release-vs-debug}

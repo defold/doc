@@ -9,6 +9,7 @@ Defold zawiera narzędzia profilujące zintegrowane z silnikiem i procesem budow
 
 * Podstawowy profiler i wizualny profiler w grze są dostępne na wszystkich platformach.
 * [Profiler Remotery](https://github.com/Celtoys/Remotery) i interaktywny webowy profiler klatek są dostępne na platformach komputerowych i mobilnych.
+* Kompilacje debugowe na Androida mogą rejestrować [ślady systemowe Perfetto](#android-perfetto-system-traces).
 * Buildy HTML5 mogą publikować zakresy silnika Defold w Web Performance API przeglądarki.
 * Buildy debug dla macOS korzystające z Metal mogą zapisywać [ślady GPU](#metal-gpu-trace-capture) do analizy w Xcode.
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 Oczekujące przechwytywanie przechodzi do `canceled`. Dla aktywnego `data.stop_requested` przyjmuje `true`, a przechwytywanie kończy się po przesłaniu bieżącej renderowanej klatki. Odpytuj `GET` do osiągnięcia stanu końcowego. `DELETE` pozostawia ślad już zapisany na dysku. Jeśli żadne przechwytywanie nie oczekuje ani nie trwa, zwraca HTTP 409 z `error.code: "gputrace_inactive"`.
 
+## Ślady systemowe Perfetto na Androidzie {#android-perfetto-system-traces}
+
+Kompilacje debugowe na Androida mogą koordynować rejestrowanie śladu Perfetto za pomocą [usługi silnika](/manuals/engine-service/#android-perfetto-endpoints). Ślad może zawierać dane o przydziale czasu CPU i częstotliwości jego pracy, zdarzenia graficzne Androida i dane GPU udostępniane przez urządzenie i sterownik. Rejestrowanie korzysta z wbudowanych narzędzi Androida i zapisuje ślad na komputerze z uruchomionym [ADB](/manuals/android/#installing-an-apk).
+
+1. Uruchom grę w wersji debugowej na podłączonym urządzeniu. Ustaw `ENGINE_URL` na adres i port jej usługi silnika. Zażądaj planu rejestrowania, na przykład na pięć sekund:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. Pobierz konfigurację z adresu `config_url` zwróconego przez tę samą usługę silnika i zapisz ją lokalnie pod nazwą `config_filename`.
+3. Uruchom zwrócone polecenie `record_command` w katalogu zawierającym konfigurację. W systemie Windows użyj wiersza poleceń (`cmd.exe`). Jeśli podłączono kilka urządzeń, dodaj `-s <serial>` po `adb`.
+4. Podczas rejestrowania wyślij drugie żądanie z innego terminala. Zastąp `CAPTURE_ID` zwróconą wartością `capture_id`:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. Poczekaj na pomyślne zakończenie polecenia rejestracji i upewnij się, że plik wynikowy zawiera dane. Otwórz plik `.perfetto-trace` w Android Studio lub w [Perfetto](https://ui.perfetto.dev/).
+
+Stan `trigger_sent` potwierdza uruchomienie programu wyzwalającego Androida. Zakończenie rejestrowania sprawdź na podstawie wyniku polecenia i zawartości pliku. Jeśli rejestrator nadal czeka, a plik jest pusty, ponów żądanie wyzwolenia z tym samym identyfikatorem po zmianie stanu z `trigger_pending`. Szczegóły stanów i ponawiania opisuje [instrukcja rejestrowania śladów na Androidzie](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces).
+
 ## Oś czasu wydajności przeglądarki HTML5
 
 HTML5 używa Web Performance API zamiast Remotery dla osi czasu przeglądarki. Aby rejestrować zakresy silnika Defold:
@@ -218,21 +245,11 @@ HTML5 używa Web Performance API zamiast Remotery dla osi czasu przeglądarki. A
 Ta oś czasu przeglądarki jest niezależna zarówno od wizualnego profilera w grze, jak i interaktywnego webowego profilera Remotery.
 
 
-## Raporty budowania {#build-reports}
-Podczas bundlowania gry możesz utworzyć raport budowania. Jest to bardzo przydatne, jeśli chcesz dobrze zorientować się w rozmiarze wszystkich zasobów, które wchodzą w skład bundla gry. Po prostu zaznacz pole *Generate build report* podczas bundlowania gry.
+## Raporty budowania i pakowania {#build-reports}
 
-![build report](images/profiling/build_report.png)
+Włącz **Generate bundle report** w oknie pakowania edytora, aby zapisać `report.html` obok paczki aplikacji. Otwórz raport w przeglądarce, aby sprawdzić Base i wyeksportowane pakiety. Raport pokazuje liczbę zasobów, ich skompilowane rozmiary oraz rozmiary wygenerowanych plików lub folderów pakietów. Wybierz pakiet albo wyszukaj ścieżki zasobów i plików źródłowych w różnych pakietach.
 
-Narzędzie do budowania utworzy plik o nazwie `report.html` obok bundla gry. Otwórz ten plik w przeglądarce internetowej, aby przejrzeć raport:
-
-![build report](images/profiling/build_report_html.png)
-
-Sekcja *Overview* pokazuje ogólny podział rozmiaru projektu według typu zasobu.
-
-*Resources* pokazuje szczegółową listę zasobów, którą możesz sortować według rozmiaru, współczynnika kompresji, szyfrowania, typu i nazwy katalogu. Użyj pola "search", aby filtrować wyświetlane wpisy zasobów.
-
-Sekcja *Structure* pokazuje rozmiary na podstawie tego, jak zasoby są zorganizowane w strukturze plików projektu. Wpisy są kolorowane od zielonego (lekkie) do niebieskiego (ciężkie) zgodnie ze względnym rozmiarem zawartości pliku i katalogu.
-
+W narzędziu [Bob](/manuals/bob/) użyj `--bundle-report-html <file>` z poleceniem `bundle`, aby wygenerować ten sam raport. Użyj `--build-report-html <file>` lub `--build-report-json <file>` z poleceniem `build`, aby sprawdzić skompilowane zasoby przed kompresją plików i kontenera.
 
 ## Narzędzia zewnętrzne
 Oprócz wbudowanych narzędzi dostępny jest szeroki wybór darmowych, wysokiej jakości narzędzi do śledzenia i profilowania. Oto kilka z nich:

@@ -9,6 +9,7 @@ Defold enthält Profiling-Werkzeuge, die in die Engine und die Build-Pipeline in
 
 * Der grundlegende Profiler und der visuelle Profiler im Spiel sind auf allen Plattformen verfügbar.
 * Der [Remotery-Profiler](https://github.com/Celtoys/Remotery) und der interaktive Web-Frame-Profiler sind auf Desktop- und Mobilplattformen verfügbar.
+* Android-Debug-Builds können [System-Traces mit Perfetto](#android-perfetto-system-traces) aufzeichnen.
 * macOS-Debug-Builds mit Metal können [GPU-Traces](#metal-gpu-trace-capture) zur Untersuchung in Xcode speichern.
 * HTML5-Builds können Defold-Messbereiche (Scopes) an die Web Performance API des Browsers übergeben.
 
@@ -206,6 +207,32 @@ curl -fsS -X DELETE "$ENGINE_URL/profiler/gputrace" | jq
 
 Eine ausstehende Aufzeichnung wechselt zu `canceled`. Bei einer aktiven Aufzeichnung wird `data.stop_requested` zu `true`, und die Aufzeichnung endet nach dem Einreichen des aktuell gerenderten Frames. Frage weiter mit `GET` ab, bis ein Endzustand erreicht ist. `DELETE` lässt bereits auf den Datenträger geschriebene Traces bestehen. Wenn keine Aufzeichnung aussteht oder aktiv ist, liefert es HTTP 409 mit `error.code: "gputrace_inactive"`.
 
+## Android-System-Traces mit Perfetto {#android-perfetto-system-traces}
+
+Android-Debug-Builds können eine Perfetto-Aufzeichnung über den [Engine-Dienst](/manuals/engine-service/#android-perfetto-endpoints) koordinieren. Der Trace kann CPU-Zeitplanung und -Taktfrequenz, Android-Grafikereignisse und vom Gerät und Treiber bereitgestellte GPU-Daten enthalten. Zur Aufzeichnung dienen die integrierten Android-Werkzeuge. Die Trace-Datei wird auf dem Rechner gespeichert, auf dem [ADB](/manuals/android/#installing-an-apk) läuft.
+
+1. Starte das Spiel als Debug-Build auf dem angeschlossenen Gerät. Setze `ENGINE_URL` auf die Adresse und den Port seines Engine-Dienstes. Fordere einen Aufzeichnungsplan an, beispielsweise für fünf Sekunden:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"duration_ms":5000}'
+   ```
+
+2. Lade die Konfiguration über die zurückgegebene `config_url` von demselben Engine-Dienst herunter und speichere sie lokal unter dem in `config_filename` angegebenen Namen.
+3. Führe den zurückgegebenen `record_command` im Verzeichnis mit der Konfiguration aus. Verwende unter Windows die Eingabeaufforderung (`cmd.exe`). Sind mehrere Geräte angeschlossen, füge nach `adb` die Option `-s <serial>` ein.
+4. Sende während der Aufzeichnung eine zweite Anfrage aus einem anderen Terminal. Ersetze `CAPTURE_ID` durch die zurückgegebene `capture_id`:
+
+   ```sh
+   curl -fsS "$ENGINE_URL/profiler/perfetto" \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"trigger","capture_id":"CAPTURE_ID"}'
+   ```
+
+5. Warte, bis der Aufzeichnungsbefehl erfolgreich beendet wurde, und prüfe, ob die Ausgabedatei Daten enthält. Öffne die Datei mit der Endung `.perfetto-trace` in Android Studio oder [Perfetto](https://ui.perfetto.dev/).
+
+Der Status `trigger_sent` bestätigt, dass das Auslösewerkzeug von Android ausgeführt wurde. Prüfe mit dem Aufzeichnungsbefehl und der Ausgabedatei, ob die Aufzeichnung abgeschlossen ist. Wartet das Aufzeichnungswerkzeug noch und ist die Ausgabe leer, löse die Aufzeichnung mit derselben Aufzeichnungs-ID erneut aus, sobald der Status nicht mehr `trigger_pending` lautet. Einzelheiten zu Status und Wiederholungsversuchen findest du in der [Android-Anleitung für Traces](https://github.com/defold/defold/blob/1.14.2-beta/README_ANDROID.md#cpugpu-system-traces).
+
 ## Leistungszeitleiste im HTML5-Browser {#html5-browser-performance-timeline}
 
 HTML5 verwendet für seine Browserzeitleiste die Web Performance API anstelle von Remotery. So zeichnest du Defold-Messbereiche auf:
@@ -218,21 +245,11 @@ HTML5 verwendet für seine Browserzeitleiste die Web Performance API anstelle vo
 Diese Browserzeitleiste ist sowohl vom visuellen Profiler im Spiel als auch vom interaktiven Remotery-Web-Profiler getrennt.
 
 
-## Build-Berichte {#build-reports}
-Wenn du ein Bundle deines Spiels erstellst, kannst du dabei einen Build-Bericht erzeugen. Damit erhältst du einen sehr nützlichen Überblick über die Größe aller Assets, die zu deinem Spiel-Bundle gehören. Aktiviere bei der Bundle-Erstellung einfach das Kontrollkästchen *Generate build report*.
+## Build- und Bundle-Berichte {#build-reports}
 
-![Build-Bericht](images/profiling/build_report.png)
+Aktiviere im Bundle-Dialog des Editors **Generate bundle report**, um neben dem Bundle eine Datei namens `report.html` zu erstellen. Öffne sie im Browser, um Base und alle exportierten Pakete zu prüfen. Der Bericht zeigt die Anzahl der Ressourcen, ihre kompilierten Größen und die Größen der erzeugten Paketdateien oder -ordner. Wähle ein Paket aus oder suche paketübergreifend nach Ressourcen- und Quellpfaden.
 
-Das Build-Werkzeug erzeugt neben dem Spiel-Bundle eine Datei namens `report.html`. Öffne die Datei in einem Webbrowser, um den Bericht zu untersuchen:
-
-![Build-Bericht](images/profiling/build_report_html.png)
-
-*Overview* bietet eine visuelle Gesamtübersicht der Projektgröße, aufgeschlüsselt nach Ressourcentyp.
-
-*Resources* zeigt eine detaillierte Liste der Ressourcen, die du nach Größe, Komprimierungsverhältnis, Verschlüsselung, Typ und Verzeichnisname sortieren kannst. Verwende das Feld „search“, um die angezeigten Ressourceneinträge zu filtern.
-
-Der Bereich *Structure* zeigt die Größen anhand der Anordnung der Ressourcen in der Dateistruktur des Projekts. Die Einträge sind entsprechend der relativen Größe der Datei- und Verzeichnisinhalte farblich von Grün (klein) bis Blau (groß) gekennzeichnet.
-
+Mit [Bob](/manuals/bob/) erzeugst du den gleichen Bericht, indem du `--bundle-report-html <file>` an `bundle` übergibst. Verwende `--build-report-html <file>` oder `--build-report-json <file>` mit `build`, um kompilierte Ressourcen vor der Archiv- und Containerkomprimierung zu prüfen.
 
 ## Externe Werkzeuge {#external-tools}
 Zusätzlich zu den integrierten Werkzeugen gibt es eine große Auswahl kostenloser, hochwertiger Werkzeuge für Tracing und Profiling. Hier eine Auswahl:

@@ -81,7 +81,10 @@ end
 : 渲染标签时使用的混合模式。
 
 *Line Break*
-: 文本对齐遵循轴心点设置，设置此属性允许文本流到多行。组件的宽度决定文本换行的位置。请注意，文本中必须有空格才能换行。
+: 启用后，当文本宽于可用空间时，Defold 会自动换行。默认情况下使用 *Size* 属性指定的宽度；如果[沿圆弧或曲线排列文本](#text-on-an-arc-or-curve)，则使用弧长。
+
+*Arc Radius* 和 *Arc Angle*
+: 使用这两个属性可沿圆弧排列文本。将 Arc Angle 设为 `0` 时，Defold 会使用常规的直线文本框布局。
 
 *Font*
 : 用于此标签的字体资源。
@@ -106,6 +109,29 @@ end
 : 如果轴心点设置为任何`East`模式，则文本右对齐。
 
 ![Text alignment](images/label/align.png)
+
+## 沿圆弧或曲线排列文本 {#text-on-an-arc-or-curve}
+
+标签和 [GUI 文本节点](/manuals/gui-text/#text-on-an-arc-or-curve)都支持沿圆周或通过脚本定义的三维贝塞尔曲线排列文本。沿曲线排列的文本仍支持文本塑形、富文本格式和换行。
+
+对于圆弧，在编辑器中设置 **Arc Radius** 和 **Arc Angle**，或在运行时使用 `arc_radius` 和 `arc_angle` 属性。标签原点为圆心，带符号的半径以局部坐标单位确定第一行基线的位置。角度以度为单位，从 `0`（常规布局）到 `360`（整圆）。启用 **Line Break** 时按弧长换行。启用的圆弧优先于 **Size**。
+
+```lua
+go.set("#label", "arc_radius", 160)
+go.set("#label", "arc_angle", 90)
+```
+
+对于自定义路径，请向 [`label.set_curve()`](/ref/label/#label.set_curve) 传入至少两个按顺序排列的控制点。每个控制点都有一个局部 `position`。可选的 `in_handle` 和 `out_handle` 向量是相对于该控制点的偏移。第一个控制点的 `up` 向量决定文本的初始朝向。各控制点还可指定 `roll_degrees` 和等比缩放值 `scale`。
+
+```lua
+local knots = {
+    { position = { 0, 0, 0 }, out_handle = { 60, 80, 0 }, up = { 0, 1, 0 } },
+    { position = { 200, 40, 0 }, in_handle = { -60, 0, 0 }, roll_degrees = 20 },
+}
+label.set_curve("#label", knots)
+```
+
+曲线优先于圆弧和 **Size**。启用 **Line Break** 后，换行宽度由路径长度决定。每一行沿同一条曲线排列，各自使用不同的基线偏移。文本超出开放端点后沿端点切线延伸。将 `{ closed = true }` 作为第三个参数传入可闭合曲线。使用 `label.set_curve("#label", nil)` 可恢复圆弧或文本框布局。
 
 ## 运行时操作 {#runtime-manipulation}
 

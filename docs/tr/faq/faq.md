@@ -109,13 +109,15 @@ A: Aşağıdaki platformlar desteklenir:
   | Sistem             | Sürüm              | Mimariler          |
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
-  | Windows            | Vista              | `x86-64`           |
+  | Windows (3)        | Vista              | `x86-64`           |
   | Linux (2)          | Herhangi biri      | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (API düzeyi 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
   (2 Grafik sürücüleri güncel olduğu sürece motorun çalışma zamanı ortamının çoğu 64 bit Linux dağıtımında çalışması beklenir; grafik API'leri hakkında daha fazla bilgi için aşağıya bakın)
+
+  (3 Defold 1.14.2’den itibaren varsayılan Windows motoru DX12 kullanır ve uyumlu bir grafik aygıtı ve sürücüsüyle birlikte Windows 10 veya üstünü gerektirir. Daha eski Windows sürümlerini hedeflemek için uygulama bildiriminin **Graphics (Windows)** ayarında yalnızca **OpenGL** seçeneğini belirleyin ve paketi yeniden oluşturun. Tablodaki en düşük sürüm olan Vista, OpenGL arka ucu için geçerlidir. Varsayılan motor yalnızca DX12 kullanır. Bkz. [Windows grafik arka uçları](/manuals/windows/#graphics-backends).)
 
 
 #### Q: Defold ile hangi hedef platformlar için oyun geliştirebilirim? {#q-what-target-platforms-can-i-develop-games-for-with-defold}

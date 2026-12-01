@@ -91,7 +91,7 @@ Se mais de uma instância estiver sendo executada a partir do editor, o arquivo 
 Especifica o nível mínimo de log para o sistema de logging. Somente logs nesse nível ou acima dele serão mostrados.
 
 #### Compress Archive
-Habilita compressão de arquivos ao empacotar. Observe que isso atualmente se aplica a todas as plataformas exceto Android, onde o apk já contém todos os dados comprimidos.
+Habilita a compressão de arquivos de dados no fluxo legado. Em projetos que usam um [manifesto de arquivo](/manuals/archive-manifest/), a compressão de arquivos é definida em Base e em cada pacote nomeado.
 
 #### Dependencies
 Uma lista de URLs para os *Library URL*s do projeto. Consulte o [manual de Bibliotecas](/manuals/libraries/) para mais informações.
@@ -126,6 +126,13 @@ Referência de arquivo da coleção a usar para iniciar a aplicação, `/logic/m
 
 #### Render
 Qual arquivo de configuração de renderização usar, que define o pipeline de renderização, `/builtins/render/default.render` por padrão.
+
+---
+
+### Archive
+
+#### Manifest {#archive-manifest}
+`archive.manifest` seleciona um recurso `.archivemanifest` com as regras dos pacotes, as predefinições de compressão e o diretório de saída dos pacotes externos. Consulte o [manual de manifestos de arquivo](/manuals/archive-manifest/) para configurá-lo e empacotar a aplicação. Limpe qualquer seleção explícita de `liveupdate.settings` antes de atribuir um manifesto.
 
 ---
 
@@ -603,6 +610,9 @@ Número máximo de fábricas de objetos de jogo. [(Veja informações sobre otim
 
 ### iOS
 
+#### Use High Refresh Rate
+`ios.use_high_refresh_rate` permite que o jogo solicite taxas de atualização superiores a 60 Hz em telas compatíveis. Por padrão, a configuração fica desabilitada. A engine solicita a taxa definida em [Display → Update Frequency](#update-frequency) ou a taxa máxima da tela quando o valor é `0`. Consulte [Altas taxas de atualização no iOS](/manuals/ios/#high-refresh-rates).
+
 #### Home Indicator Mode {#home-indicator-mode}
 `ios.home_indicator_mode` controla os gestos do sistema nas bordas da tela e se o jogo solicita que o indicador de início seja ocultado automaticamente.
 
@@ -825,10 +835,10 @@ Marque para finalizar automaticamente transações IAP. Se desmarcado, você pre
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` ativa o sistema Live update em tempo de execução. Ativado por padrão. Consulte o [manual de Live update](/manuals/live-update/) para saber como excluir, baixar e montar recursos.
+`liveupdate.enabled` habilita o sistema de Live Update em tempo de execução. É habilitado por padrão. Use [manifestos de arquivo](/manuals/archive-manifest/) para empacotar o conteúdo e [scripts de Live Update](/manuals/live-update-scripting/) para baixá-lo e montá-lo.
 
 #### Settings
-Arquivo de recurso de configurações Liveupdate a usar durante o empacotamento.
+Obsoleto. `liveupdate.settings` seleciona um recurso de configurações legado para o conteúdo selecionado pela propriedade **Exclude** dos proxies de coleção. Use [Archive → Manifest](#archive-manifest) para configurar os pacotes. É um erro selecionar explicitamente `liveupdate.settings` e `archive.manifest` ao mesmo tempo.
 
 ---
 

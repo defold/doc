@@ -15,11 +15,9 @@ Sammlungs-Proxys unterscheiden sich von [Komponenten vom Typ Sammlungsfabrik (co
 
 1. Füge einem Spielobjekt eine Sammlungs-Proxy-Komponente hinzu, indem du einen <kbd>Rechtsklick</kbd> auf ein Spielobjekt ausführst und im Kontextmenü <kbd>Add Component ▸ Collection Proxy</kbd> auswählst.
 
-2. Setze die Eigenschaft *Collection* auf eine Sammlung, die du zu einem späteren Zeitpunkt dynamisch in die Laufzeitumgebung laden möchtest. Dies ist eine statische Abhängigkeit zur Build-Zeit: Die referenzierte Sammlung und ihre Abhängigkeiten werden kompiliert. Wenn *Exclude* nicht angekreuzt ist, werden sie in das Haupt-Bundle aufgenommen. Ist *Exclude* angekreuzt, können Ressourcen, die ausschließlich über ausgeschlossene Proxys referenziert werden, für Live Update aus dem Haupt-Bundle weggelassen werden. Außerdem kann der entladene Proxy zur Laufzeit auf eine andere kompilierte Sammlung umgeleitet werden, wie unten beschrieben.
+2. Weise der Eigenschaft *Collection* die Sammlung zu, die du zur Laufzeit laden möchtest. Dieser Verweis ist eine Build-Abhängigkeit, daher kompiliert Defold die Sammlung und ihre Abhängigkeiten. Um sie separat auszuliefern, ordne die Sammlung in einem [Archivmanifest](/manuals/archive-manifest/) einem Paket zu oder aktiviere *Exclude*, wenn du die [bisherigen Live-Update-Einstellungen](/manuals/live-update/#legacy-live-update-settings) verwendest.
 
 ![Proxy-Komponente hinzufügen](images/collection-proxy/create_proxy.png)
-
-(Du kannst die Inhalte vom Build ausschließen und stattdessen per Code herunterladen, indem du das Kästchen *Exclude* ankreuzt und die [Funktion Live Update](/manuals/live-update/) verwendest.)
 
 ## Startsammlung {#bootstrap}
 

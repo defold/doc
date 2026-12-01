@@ -202,11 +202,6 @@ static void LuaInit(lua_State* L)
     assert(top == lua_gettop(L));
 }
 
-dmExtension::Result AppInitializeMyExtension(dmExtension::AppParams* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
 dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
 {
     // Init Lua
@@ -215,27 +210,16 @@ dmExtension::Result InitializeMyExtension(dmExtension::Params* params)
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result AppFinalizeMyExtension(dmExtension::AppParams* params)
+static dmExtension::Result RegisterMyExtension(dmExtension::HExtension extension)
 {
+    dmExtension::SetInitializeFn(extension, InitializeMyExtension);
     return dmExtension::RESULT_OK;
 }
 
-dmExtension::Result FinalizeMyExtension(dmExtension::Params* params)
-{
-    return dmExtension::RESULT_OK;
-}
-
-
-// Defold SDK uses a macro for setting up extension entry points:
-//
-// DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)
-
-// MyExtension is the C++ symbol that holds all relevant extension data.
-// It must match the name field in the `ext.manifest`
-DM_DECLARE_EXTENSION(MyExtension, LIB_NAME, AppInitializeMyExtension, AppFinalizeMyExtension, InitializeMyExtension, 0, 0, FinalizeMyExtension)
+DM_DECLARE_EXTENSION(MyExtension, RegisterMyExtension, 0);
 ```
 
-Beachte das Makro `DM_DECLARE_EXTENSION`, mit dem die verschiedenen Einstiegspunkte in den Code der Erweiterung deklariert werden. Das erste Argument `symbol` muss mit dem in *ext.manifest* angegebenen Namen übereinstimmen. Für dieses einfache Beispiel sind keine Einstiegspunkte für `update` oder `on_event` nötig. Daher wird dem Makro an diesen Stellen `0` übergeben.
+Das erste Argument von `DM_DECLARE_EXTENSION` muss dem Namen in *ext.manifest* entsprechen. Die Registrierungsfunktion legt die von der Erweiterung benötigten Callbacks fest. Dieses Beispiel benötigt nur einen Initialisierungs-Callback, daher ist `unregister_fn` gleich `0`.
 
 Jetzt musst du nur noch einen Build des Projekts erstellen (<kbd>Project ▸ Build</kbd>). Dadurch wird die Erweiterung zum Build-Dienst für Erweiterungen hochgeladen, der eine angepasste Engine mit der neuen Erweiterung erzeugt. Falls der Build-Dienst Fehler feststellt, erscheint ein Dialogfeld mit den Build-Fehlern.
 
@@ -252,11 +236,11 @@ Das war's! Wir haben eine vollständig funktionsfähige native Erweiterung erste
 
 ## Lebenszyklus einer Erweiterung {#extension-lifecycle}
 
-Wie oben gezeigt, wird das Makro `DM_DECLARE_EXTENSION` verwendet, um die verschiedenen Einstiegspunkte in den Code der Erweiterung zu deklarieren:
+Deklariere eine Erweiterung mit `DM_DECLARE_EXTENSION(name, register_fn, unregister_fn)`. Der Registrierungs-Callback wird bei jeder Erstellung der Engine vor der Anwendungsinitialisierung aufgerufen. Lege darin Lebenszyklus-Callbacks und optional eigene Benutzerdaten der Erweiterung fest. Der optionale Callback `unregister_fn` wird für jede erfolgreich registrierte Erweiterung nach der Finalisierung der Anwendung aufgerufen und kann diese Daten freigeben. Beim Neustart der Engine erfolgt die Registrierung erneut.
 
-`DM_DECLARE_EXTENSION(symbol, name, app_init, app_final, init, update, on_event, final)`
+Die Deklaration mit acht Argumenten wird für bestehende Erweiterungen weiterhin unterstützt und erzeugt eine Compilerwarnung, dass sie veraltet ist. Die C- und C++-API-Referenzen findest du im [Defold-SDK-Handbuch](/manuals/extensions-defold-sdk/).
 
-Über die Einstiegspunkte kannst du Code zu verschiedenen Zeitpunkten im Lebenszyklus einer Erweiterung ausführen:
+Nach der Registrierung werden die Callbacks zu folgenden Zeitpunkten aufgerufen:
 
 * Start der Engine
   * Die Systeme der Engine starten
@@ -268,7 +252,7 @@ Wie oben gezeigt, wird das Makro `DM_DECLARE_EXTENSION` verwendet, um die versch
     * `update` der Erweiterung
     * Aktualisierung der Skripte - Die Funktion `update()` der Skriptdateien wird aufgerufen.
   * Engine-Ereignisse (Fenster minimieren/maximieren usw.)
-    * `on_event` der Erweiterung
+    * Ereignis-Callback der Erweiterung
 * Beenden der Engine (oder Neustart)
   * Finalisierung der Skripte - Die Funktion `final()` der Skriptdateien wird aufgerufen.
   * `final` der Erweiterung

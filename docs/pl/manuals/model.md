@@ -48,9 +48,11 @@ Oprócz właściwości powyżej będzie też pole, w którym można przypisać m
 W zależności od materiału będzie dostępna jedna lub więcej właściwości tekstury:
 
 *Texture*
-: Ta właściwość powinna wskazywać obraz tekstury, który ma zostać zastosowany do obiektu. Może to być osobny zasób projektu albo osadzony obraz udostępniony pod plikiem glTF lub GLB w panelu *Assets*.
+: Wybierz osobną teksturę lub obraz osadzony w pliku glTF lub GLB w panelu *Assets*. Możesz tu również przypisać samodzielne obrazy Radiance `.hdr`. Informacje o podglądzie i zgodnych profilach znajdziesz w sekcji [tekstury źródłowe HDR](/manuals/texture-profiles/#hdr-source-textures).
 
 Wybranie *Scene* glTF lub GLB albo zmiana wyboru *Mesh* może wywołać propozycję wypełnienia powiązań materiałów i tekstur. <kbd>Auto Fill</kbd> zastępuje istniejące powiązania tymi ze źródła; <kbd>Keep Current</kbd> zachowuje twoje powiązania przy zastosowaniu nowego wyboru sceny lub siatki. Zobacz [przebieg importowania modelu](/manuals/importing-models/#using-a-model).
+
+Defold przygotowuje geometrię modeli podczas budowania. Modele z identyczną skompilowaną geometrią mogą współdzielić jej bufory, zachowując własne transformacje, powiązania materiałów i wybór siatek.
 
 
 ## Modyfikowanie w edytorze
@@ -71,6 +73,8 @@ Defold zapewnia rozbudowane wsparcie dla sterowania animacją w czasie działani
 local play_properties = { blend_duration = 0.1 }
 model.play_anim("#model", "jump", go.PLAYBACK_ONCE_FORWARD, play_properties)
 ```
+
+Warstwy animacji umożliwiają jednoczesne odtwarzanie kilku animacji szkieletowych na jednym modelu. Możesz na przykład odtwarzać bieg na warstwie bazowej, a machanie ręką na warstwie z maską górnej części ciała. Utwórz definicję za pomocą [`model.animation_layer()`](/ref/model#model.animation_layer) i przekaż jej uchwyt w opcji `layer` funkcji `model.play_anim()`. Pełny przykład, maski kości, mieszanie i usuwanie warstw opisuje sekcja [odtwarzanie wielu animacji](/manuals/model-animation#playing-multiple-animations).
 
 Kursor odtwarzania animacji można animować ręcznie albo za pomocą systemu animacji właściwości:
 
@@ -101,6 +105,15 @@ Model ma też kilka właściwości, którymi można manipulować za pomocą `go.
 
 `textureN`
 : Tekstury modelu, gdzie N ma wartość od 0 do 15 (`hash`). Możesz odczytywać te właściwości za pomocą `go.get()` i zmieniać je przy użyciu właściwości zasobu tekstury oraz `go.set()`. Defold obsługuje najwyżej 16 tekstur na jedno wywołanie rysowania, ale shader może użyć ich mniej na adapterach graficznych z niższym limitem samplerów tekstur.
+
+Właściwości `animation`, `cursor` i `playback_rate` domyślnie odnoszą się do animacji bazowej. Aby odwołać się do dodatkowej warstwy, przekaż skrót jej nazwy jako `key`:
+
+```lua
+local cursor = go.get("#model", "cursor", { key = hash("upper_body") })
+go.set("#model", "playback_rate", 0.5, { key = hash("upper_body") })
+```
+
+Warstwa musi być dołączona do modelu. Dotyczy to również warstw uruchomionych z `go.PLAYBACK_NONE`, których właściwości pozostają dostępne mimo braku automatycznego postępu odtwarzania. Aby odwołać się do właściwości, użyj nazwy warstwy zamiast uchwytu zwracanego przez `model.animation_layer()`. Zobacz [odczytywanie i zmianę stanu odtwarzania warstwy](/manuals/model-animation#reading-and-changing-layer-playback).
 
 
 ## Materiał {#material}

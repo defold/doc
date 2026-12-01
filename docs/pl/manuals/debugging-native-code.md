@@ -81,7 +81,7 @@ Bardzo ważne jest, aby dopasować właściwy silnik do stosu wywołań, w przec
 * iOS - folder `dmengine.dSYM.zip` w `build/arm64-ios` zawiera symbole debugowe dla buildów iOS.
 * macOS - folder `dmengine.dSYM.zip` w `build/x86_64-macos` zawiera symbole debugowe dla buildów macOS.
 * Android - katalog wyjściowy bundla `projecttitle.apk.symbols/lib/` zawiera symbole debugowe dla docelowych architektur.
-* Linux - plik wykonywalny zawiera symbole debugowe.
+* Linux — obok katalogu aplikacji zapisywany jest plik wykonywalny z zachowanymi symbolami, o nazwie `<title>.x86_64.debug` lub `<title>.arm64.debug`. Zachowaj go, aby móc odtworzyć nazwy symboli. Z pliku wykonywalnego wewnątrz katalogu aplikacji symbole są usunięte.
 * Windows - plik `dmengine.pdb` w `build/x86_64-win32` zawiera symbole debugowe dla buildów Windows.
 * HTML5 - katalog `<project_name>_symbols` znajdujący się obok pakietu HTML5 zawiera `<project_name>_wasm.js.symbols` oraz, gdy wybrano architekturę `wasm_pthread-web`, plik `<project_name>_pthread_wasm.js.symbols`.
 

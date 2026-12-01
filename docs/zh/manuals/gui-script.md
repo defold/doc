@@ -74,6 +74,12 @@ stack traceback:
    /main/my_gui.gui_script:2: in function </main/my_gui.gui_script:1>
 ```
 
+### 设置节点大小和顺序 {#sizing-and-ordering-nodes}
+
+要从脚本设置节点大小，请使用手动尺寸模式。对自动调整大小的节点调用 `gui.set_size()` 时，其大小不会改变，日志中会记录节点标识、GUI 组件 URL 和 Lua 源码位置。
+
+使用 `gui.move_above()` 或 `gui.move_below()` 可更改节点顺序。若尝试将节点移到相对其后代节点的位置，Defold 会触发 Lua 错误并保留原有层级。
+
 ## 消息传递 {#message-passing}
 
 任何附加了脚本的GUI组件都能够通过消息传递与游戏运行时环境中的其他对象通信，它的行为就像任何其他脚本组件一样。

@@ -232,6 +232,8 @@ Tools 面板也用于与集成调试器交互。更多内容请阅读[调试手�
 
 ![Restart to update](images/editor/restart_to_update.png)
 
+有新的 beta 版本可用时，编辑器会显示下载链接。也可以随时通过 <kbd>Help ▸ Try the Beta Version…</kbd> 获取。
+
 ## 首选项 {#preferences}
 
 您可以在 `Preferences` 窗口中修改编辑器设置。要打开它，请点击 `File ▸ Preferences…`，或使用快捷键 <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>,</kbd>

@@ -24,7 +24,10 @@ Węzły tekstowe mają zestaw specjalnych właściwości:
 : Ta właściwość zawiera wyświetlany tekst.
 
 *Line Break*
-: Wyrównanie tekstu zależy od ustawienia pivot, a włączenie tej właściwości pozwala tekstowi łamać się na kilka linii. Szerokość węzła określa miejsce zawijania tekstu.
+: Pozwala zawijać tekst do kolejnych wierszy po przekroczeniu dostępnej szerokości, określonej przez rozmiar węzła lub długość aktywnego łuku albo krzywej.
+
+*Blend Mode*
+: Określa sposób mieszania tekstu z tłem. Węzły tekstowe obsługują **Alpha**, **Add**, **Multiply** i **Screen**.
 
 ## Fonty wektorowe i kolorowe emoji {#vector-fonts-and-color-emoji}
 
@@ -65,6 +68,21 @@ Ustawiając pivot węzła, możesz zmienić tryb wyrównania tekstu.
 : Jeśli pivot jest ustawiony na dowolny z trybów `East`, tekst jest wyrównany do prawej.
 
 ![Text alignment](images/gui-text/align.png)
+
+## Tekst na łuku lub krzywej {#text-on-an-arc-or-curve}
+
+Ustaw **Arc Radius** i **Arc Angle** w węźle tekstowym w edytorze lub zmień te właściwości w skrypcie GUI:
+
+```lua
+local node = gui.get_node("text")
+gui.set(node, "arc_radius", 160)
+gui.set(node, "arc_angle", 90)
+```
+
+Początek układu współrzędnych węzła znajduje się w środku okręgu. Aby poprowadzić tekst wzdłuż własnej ścieżki, wywołaj [`gui.set_curve(node, knots, options)`](/ref/gui/#gui.set_curve), podając pozycje w lokalnych współrzędnych węzła.
+Wywołaj `gui.set_curve(node, nil)`, aby usunąć ścieżkę.
+
+Format węzłów krzywej, zawijanie wierszy i pierwszeństwo ustawień układu opisuje [instrukcja etykiet](/manuals/label/#text-on-an-arc-or-curve).
 
 ## Modyfikowanie węzłów tekstowych w czasie działania
 

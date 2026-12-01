@@ -200,6 +200,8 @@ custom_resources = /fonts/NotoColorEmoji-Regular.ttf
 将生成的 *`.fnt`* 和 *`.png`* 文件添加到 Defold 项目中，并放在同一目录。创建新字体文件，将 *Font* 属性设为 *`.fnt`* 文件。Defold 使用所提供的位图，并从 `.fnt` 文件读取大小。BMFont 源不显示 *Mode* 和 *Glyph Generation*。
 
 ::: sidenote
+启用 **Match char height** 后，Defold 可以读取 AngelCode BMFont 写入的负数字号。
+
 要创建BMFont，您需要使用能够生成适当文件的工具。存在几个选项：
 
 * [Bitmap Font Generator](http://www.angelcode.com/products/bmfont/)，AngelCode提供的仅限Windows的工具。
