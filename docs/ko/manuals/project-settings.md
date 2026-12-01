@@ -589,6 +589,12 @@ Box2D 2.2 물리 solver의 position iteration 수입니다.
 #### Sub Step Count
 Box2D 3.x 물리 solver의 sub-step 수입니다.
 
+#### Worker Count
+Box2D 3.x에서 `box2d.worker_count`로 물리 월드마다 생성할 백그라운드 작업 스레드 수를 설정합니다.
+기본값(`0`)에서는 물리 엔진을 호출한 스레드에서 물리 연산을 수행합니다. `1`에서 `31` 사이의 값을 지정하면 그 수만큼의 작업 스레드가 메인 스레드와 물리 연산을 나누어 처리합니다. 게임플레이는 각 물리 스텝이 끝난 뒤에 진행됩니다. Defold는 이 설정을 시작할 때만 읽으므로 실행 중에는 변경할 수 없습니다. 멀티스레딩을 지원하지 않는 플랫폼에서는 호출 스레드가 물리 연산을 처리합니다.
+
+지원 플랫폼과 성능 측정 방법은 [Box2D 작업 스레드](/manuals/physics/#box2d-worker-threads)를 참고하세요.
+
 ---
 
 ### Collection proxy

@@ -33,6 +33,23 @@ Im Allgemeinen muss die Physiksimulation skaliert werden, damit sie mit der typi
 Es wird empfohlen, die Physik-Engine in regelmäßigen Abständen zu aktualisieren, um eine stabile Simulation sicherzustellen (im Gegensatz zu Aktualisierungen in möglicherweise unregelmäßigen, von der Bildrate abhängigen Abständen). Du kannst die Physik mit einem festen Zeitschritt aktualisieren, indem du die [Einstellung Use Fixed Timestep](/manuals/project-settings/#physics) im Abschnitt Physics der Datei *game.project* aktivierst. Die Aktualisierungsfrequenz wird durch die [Einstellung Fixed Update Frequency](/manuals/project-settings/#engine) im Abschnitt Engine der Datei *game.project* gesteuert. Wenn du für die Physik einen festen Zeitschritt verwendest, wird außerdem empfohlen, über die Lebenszyklusfunktion `fixed_update(self, dt)` mit den Kollisionsobjekten deines Spiels zu interagieren, beispielsweise wenn du Kräfte auf sie ausübst.
 
 
+### Arbeitsthreads in Box2D {#box2d-worker-threads}
+
+Wenn du im App Manifest **Box2D Version 3** ausgewählt hast, kannst du die Physikberechnungen über **Box2D → Worker Count** in *game.project* auf mehrere CPU-Kerne verteilen.
+
+```ini
+[box2d]
+worker_count = 3
+```
+Beim Standardwert `0` führt Defold die Physikberechnungen im aufrufenden Thread aus. Bei einem Wert von 1 bis 31 startet Defold pro Physikwelt entsprechend viele Arbeitsthreads im Hintergrund. Auch der Hauptthread beteiligt sich an den Berechnungen. Jede Sammlung auf oberster Ebene hat eine eigene Physikwelt mit einem eigenen Threadpool. Bei der älteren Box2D-Implementierung und bei Bullet bleibt die Einstellung wirkungslos.
+
+Defold schließt jeden Physikschritt ab, bevor die Spiellogik weiterläuft. Skripte, Aktualisierungen von Transformationen und die Zustellung von Ereignissen laufen weiterhin im Hauptthread.
+Die Aktualisierungsfrequenz der Physik und das Verhalten synchroner Abfragen bleiben dabei gleich. Erfordert ein Frame mehrere feste Physikschritte, stellt Defold die Physikereignisse unmittelbar nach jedem Schritt gebündelt zu, bevor der nächste beginnt.
+Wenn du mit [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener) einen Listener registrierst, können die Arbeitsthreads auch Kontaktdaten im Hintergrund sammeln, bevor Defold das Ereignispaket an Lua übergibt.
+
+In Builds mit Thread-Unterstützung für Windows, Linux, macOS, Android und iOS verwendet Defold dafür derzeit die nativen Scheduling-Funktionen des jeweiligen Betriebssystems. Fehlt auf einer Zielplattform die Unterstützung, protokolliert die Engine eine Warnung und führt die Physikberechnungen im aufrufenden Thread aus. Vergleiche die Leistung deines Spiels im Profiler mit und ohne Arbeitsthreads. Bei wenigen Physikobjekten können die Berechnungen mit Arbeitsthreads sogar länger dauern, weil Defold zusätzliche Zeit braucht, um die Threads zu verwalten und einzuplanen.
+
+
 ## Einschränkungen und häufige Probleme {#caveats-and-common-issues}
 
 Sammlungs-Proxys

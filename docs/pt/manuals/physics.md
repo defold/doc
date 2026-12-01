@@ -33,6 +33,23 @@ Em geral, é necessário escalar a simulação de física para que ela funcione 
 É recomendado atualizar a engine de física em intervalos regulares para garantir uma simulação estável (em vez de atualizar em intervalos possivelmente irregulares dependentes da taxa de quadros). Você pode usar uma atualização fixa para física marcando a [configuração Use Fixed Timestep](/manuals/project-settings/#physics) da seção Physics no arquivo *game.project*. A frequência de atualização é controlada pela [configuração Fixed Update Frequency](/manuals/project-settings/#engine) da seção Engine no arquivo *game.project*. Ao usar um timestep fixo para física, também é recomendado usar a função de ciclo de vida `fixed_update(self, dt)` para interagir com os objetos de colisão do seu jogo, por exemplo ao aplicar forças a eles.
 
 
+### Threads de trabalho do Box2D {#box2d-worker-threads}
+
+Ao selecionar **Box2D Version 3** no Manifesto do aplicativo, você pode usar a opção **Box2D → Worker Count** no arquivo *game.project* para distribuir a simulação de física entre os núcleos da CPU.
+
+```ini
+[box2d]
+worker_count = 3
+```
+O valor padrão é `0`. Nesse caso, o Defold executa a simulação na thread que fez a chamada. Com um valor entre 1 e 31, o Defold cria essa quantidade de threads de trabalho em segundo plano por mundo de física. A thread principal também participa da simulação. Assim, cada coleção de nível superior tem seu próprio mundo de física e seu próprio grupo de threads. A implementação legada do Box2D e o Bullet ignoram essa configuração.
+
+O Defold conclui cada passo da simulação antes de retomar a lógica do jogo. Os scripts, as atualizações de transformações e a entrega de eventos continuam na thread principal.
+As threads de trabalho preservam a frequência das atualizações de física e o comportamento das consultas síncronas. Quando um único quadro exige vários passos fixos de física, o Defold entrega os eventos de cada passo em lote assim que ele termina, antes de iniciar o próximo.
+Se você registrar um listener com [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener), as threads de trabalho também podem coletar dados de contato em segundo plano antes de o Defold enviar o lote ao código Lua.
+
+Em builds para Windows, Linux, macOS, Android e iOS com suporte a threads, o Defold usa os recursos nativos de escalonamento de cada plataforma. Em plataformas sem esse suporte, a engine registra um aviso e executa a simulação na thread que fez a chamada. Use o perfilador para comparar o desempenho do jogo com as threads de trabalho habilitadas e desabilitadas. Quando há poucos objetos de física, o tempo que o Defold gasta gerenciando e escalonando essas threads pode tornar a simulação mais lenta.
+
+
 ## Ressalvas e problemas comuns
 
 Proxies de coleção

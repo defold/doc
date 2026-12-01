@@ -585,6 +585,12 @@ Box2D 2.2 fizik çözücüsü için konum yinelemesi sayısı.
 #### Sub Step Count
 Box2D 3.x fizik çözücüsü için alt adım sayısı.
 
+#### Worker Count
+`box2d.worker_count`, Box2D 3.x'te Defold'un her fizik dünyası için arka planda kaç yardımcı iş parçacığı başlatacağını belirler.
+Varsayılan değerle (`0`) Defold, fizik hesaplamalarını çağrıyı yapan iş parçacığında yürütür. `1` ile `31` arasında bir değer girerseniz Defold, yükü ana iş parçacığıyla paylaşmak üzere bu sayıda yardımcı iş parçacığı oluşturur. Oyun mantığını yürütmeye devam etmeden önce her fizik adımını tamamlar. Defold bu ayarı yalnızca başlangıçta okuduğu için ayarı çalışma sırasında değiştiremezsiniz. Birden çok iş parçacığını desteklemeyen platformlarda Defold, hesaplamaları çağrıyı yapan iş parçacığında yürütür.
+
+Platform desteği ve performans önerileri için [Box2D'de yardımcı iş parçacıkları bölümüne](/manuals/physics/#box2d-worker-threads) bakın.
+
 ---
 
 ### Collection proxy

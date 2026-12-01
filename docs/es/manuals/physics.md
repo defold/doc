@@ -33,6 +33,24 @@ En general, es necesario escalar la simulación de física para que funcione bie
 Se recomienda actualizar el motor de física a intervalos regulares para asegurar una simulación estable (en lugar de actualizarlo a intervalos posiblemente irregulares y dependientes de la tasa de fotogramas). Puedes usar una actualización fija para física marcando la [configuración Use Fixed Timestep](/manuals/project-settings/#physics) de la sección Physics en el archivo *game.project*. La frecuencia de actualización se controla mediante la [configuración Fixed Update Frequency](/manuals/project-settings/#engine) de la sección Engine en el archivo *game.project*. Al usar un timestep fijo para física, también se recomienda usar la función de ciclo de vida `fixed_update(self, dt)` para interactuar con los objetos de colisión de tu juego, por ejemplo al aplicarles fuerzas.
 
 
+### Hilos de trabajo de Box2D {#box2d-worker-threads}
+
+Si seleccionas **Box2D Version 3** en el manifiesto de la aplicación, puedes repartir los cálculos de física entre varios núcleos de la CPU con el ajuste **Box2D → Worker Count** de *game.project*. Este ejemplo configura tres hilos de trabajo.
+
+```ini
+[box2d]
+worker_count = 3
+```
+
+El valor predeterminado es `0`. En ese caso, Defold ejecuta la simulación en el hilo que la invoca. Si eliges un valor entre 1 y 31, Defold crea ese número de hilos en segundo plano por cada mundo de físicas. El hilo principal también participa en los cálculos. Así, cada colección de nivel superior tiene su propio mundo de físicas y su propio grupo de hilos. Este ajuste solo se aplica a Box2D 3. La implementación heredada de Box2D y Bullet no usan estos hilos.
+
+Defold completa cada paso de física antes de continuar con la lógica del juego. Los scripts, las actualizaciones de las transformaciones y la entrega de eventos siguen ejecutándose en el hilo principal.
+Al añadir hilos de trabajo se mantienen la frecuencia de actualización de la física y el comportamiento de las consultas síncronas. Si un fotograma requiere varios pasos fijos de física, Defold entrega los eventos de cada paso en un lote justo al terminar ese paso y antes de iniciar el siguiente.
+Si registras un listener con [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener), los hilos de trabajo también pueden recopilar datos de contacto en segundo plano antes de que Defold entregue el lote a Lua.
+
+En las builds de Windows, Linux, macOS, Android e iOS que admiten hilos, Defold usa los mecanismos de planificación nativos del sistema operativo. En plataformas sin este soporte, el motor registra una advertencia y ejecuta la simulación en el hilo que la invoca. Mide el rendimiento de tu juego con los hilos de trabajo activados y desactivados. Si hay pocos objetos físicos, la simulación puede ser más lenta con los hilos activados debido al tiempo que el motor dedica a gestionarlos y a planificar su ejecución.
+
+
 ## Advertencias y problemas comunes
 
 Proxies de colección

@@ -585,6 +585,12 @@ Le nombre d'itérations de position du solveur physique Box2D 2.2.
 #### Sub Step Count {#sub-step-count}
 Le nombre de sous-étapes du solveur physique Box2D 3.x.
 
+#### Worker Count {#worker-count}
+`box2d.worker_count` définit le nombre de threads de travail que Defold crée en arrière-plan pour chaque monde physique avec Box2D 3.x.
+Avec la valeur par défaut (`0`), Defold exécute la simulation physique sur le thread appelant. Avec une valeur entre `1` et `31`, il crée autant de threads de travail pour partager les calculs avec le thread principal. Defold termine chaque pas de simulation avant de poursuivre l'exécution du jeu. Il ne lit ce paramètre qu'au démarrage. Sa valeur reste fixe pendant l'exécution. Sur les plateformes qui ne prennent pas en charge le multithreading, Defold exécute la physique sur le thread appelant.
+
+Consultez la section sur les [threads de travail de Box2D](/manuals/physics/#box2d-worker-threads) pour connaître les plateformes compatibles et évaluer l'effet de ce paramètre sur les performances.
+
 ---
 
 ### Collection proxy {#collection-proxy}

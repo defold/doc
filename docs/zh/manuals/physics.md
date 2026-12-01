@@ -33,6 +33,23 @@ Defold 中使用的物理引擎的主要概念是：
 建议以固定间隔更新物理引擎以确保稳定的模拟（而不是以可能不规则的帧率相关间隔更新）。您可以通过检查 *game.project* 文件中物理部分的 [使用固定时间步长设置](/manuals/project-settings/#physics) 来对物理使用固定更新。更新频率由 *game.project* 文件中引擎部分的 [固定更新频率设置](/manuals/project-settings/#engine) 控制。当对物理使用固定时间步长时，还建议使用 `fixed_update(self, dt)` 生命周期函数与游戏中的碰撞对象进行交互，例如在向它们施加力时。
 
 
+### Box2D 工作线程 {#box2d-worker-threads}
+
+在 App Manifest 中选用 **Box2D Version 3** 后，可通过 *game.project* 中的 **Box2D → Worker Count** 设置让多个 CPU 核心分担物理计算。
+
+```ini
+[box2d]
+worker_count = 3
+```
+工作线程数默认为 `0`，此时 Defold 在调用线程上运行物理模拟。设为 1 到 31 时，Defold 会为每个物理世界创建相应数量的后台工作线程，主线程也参与计算。每个顶级集合都有独立的物理世界和工作线程池。此设置不适用于旧版 Box2D 或 Bullet。
+
+Defold 会等到每个物理步完成后再继续执行游戏逻辑。脚本执行、变换更新和事件分发仍在主线程上进行。
+启用工作线程不会改变物理更新频率或同步查询的行为。如果一帧中需要执行多个固定物理步，Defold 会在每一步结束后立即分发该步产生的一批物理事件，然后再开始下一步。
+如果您通过 [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener) 注册监听器，工作线程还可以在后台收集接触数据，随后由 Defold 将这批数据传给 Lua。
+
+目前，在支持多线程的 Windows、Linux、macOS、Android 和 iOS 构建中，Defold 使用平台原生的线程调度机制。在不支持工作线程的目标平台上，引擎会记录一条警告，并在调用线程上运行物理模拟。请分别在启用和禁用工作线程的情况下对游戏进行性能分析。如果物理对象很少，管理和调度工作线程的额外开销可能会降低性能。
+
+
 ## 注意事项和常见问题
 
 集合代理

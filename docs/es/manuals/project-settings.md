@@ -585,6 +585,12 @@ Número de iteraciones de posición para el solver de físicas Box2D 2.2.
 #### Sub Step Count
 Número de subpasos para el solver de físicas Box2D 3.x.
 
+#### Worker Count
+`box2d.worker_count` define cuántos hilos de trabajo en segundo plano crea Defold por cada mundo de físicas en Box2D 3.x.
+Con el valor predeterminado (`0`), Defold ejecuta la simulación en el hilo que la invoca. Si eliges un valor entre `1` y `31`, Defold crea ese número de hilos para repartir el trabajo con el hilo principal. Cada paso de física se completa antes de que continúe la lógica del juego. Defold solo lee este ajuste al iniciarse, por lo que no puedes cambiarlo en tiempo de ejecución. En plataformas sin soporte para múltiples hilos, Defold ejecuta la simulación en el hilo que la invoca.
+
+Consulta la sección sobre los [hilos de trabajo de Box2D](/manuals/physics/#box2d-worker-threads) para saber qué plataformas los admiten y cómo evaluar su efecto en el rendimiento.
+
 ---
 
 ### Collection proxy

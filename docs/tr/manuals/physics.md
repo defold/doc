@@ -33,6 +33,23 @@ Genel olarak fizik simülasyonunun, bir oyundaki nesnelerin tipik boyutlarıyla 
 Kararlı bir simülasyon sağlamak için fizik motorunu, kare hızına bağlı ve düzensiz olabilecek aralıklarla güncellemek yerine düzenli aralıklarla güncellemeniz önerilir. *game.project* dosyasının Physics bölümündeki [Use Fixed Timestep ayarını](/manuals/project-settings/#physics) işaretleyerek fizik için sabit aralıklı güncelleme kullanabilirsiniz. Güncelleme sıklığı, *game.project* dosyasının Engine bölümündeki [Fixed Update Frequency ayarı](/manuals/project-settings/#engine) ile denetlenir. Fizik için sabit zaman adımı kullanırken, oyununuzdaki çarpışma nesneleriyle etkileşim kurmak, örneğin onlara kuvvet uygulamak için `fixed_update(self, dt)` yaşam döngüsü işlevini kullanmanız da önerilir.
 
 
+### Box2D'de yardımcı iş parçacıkları {#box2d-worker-threads}
+
+App Manifest içinde **Box2D Version 3** seçiliyken *game.project* dosyasındaki **Box2D → Worker Count** ayarıyla fizik hesaplamalarını işlemci çekirdeklerine dağıtabilirsiniz.
+
+```ini
+[box2d]
+worker_count = 3
+```
+Yardımcı iş parçacığı sayısı varsayılan olarak `0`'dır. Bu durumda Defold, fizik hesaplamalarını çağrıyı yapan iş parçacığında yürütür. 1 ile 31 arasında bir değer girerseniz Defold, her fizik dünyası için bu sayıda yardımcı iş parçacığını arka planda başlatır. Ana iş parçacığı da hesaplamalara katılır. Böylece en üst düzeydeki her koleksiyonun kendi fizik dünyası ve iş parçacığı havuzu olur. Bu ayar, eski Box2D uygulamasında veya Bullet'ta yardımcı iş parçacıklarını etkinleştirmez.
+
+Defold, oyun mantığını yürütmeye devam etmeden önce her fizik adımını tamamlar. Betikler, dönüşüm güncellemeleri ve olayların iletimi ana iş parçacığında kalır.
+Yardımcı iş parçacıklarını etkinleştirmek, fizik güncellemelerinin sıklığını veya eşzamanlı sorguların davranışını değiştirmez. Tek bir karede birden çok sabit fizik adımı gerekiyorsa Defold, her adım biter bitmez ve bir sonraki adım başlamadan önce o adımın fizik olaylarını topluca iletir.
+[`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener) ile bir dinleyici ayarlarsanız Defold olay grubunu Lua'ya iletmeden önce yardımcı iş parçacıkları temas verilerini de arka planda toplayabilir.
+
+Yardımcı iş parçacıkları şu anda Windows, Linux, macOS, Android ve iOS'un iş parçacığı desteği olan derlemelerinde işletim sisteminin zamanlayıcısını kullanır. Desteklenmeyen hedeflerde motor, günlüğe bir uyarı yazar ve hesaplamaları çağrıyı yapan iş parçacığında yürütür. Oyununuzun profilini yardımcı iş parçacıkları hem açıkken hem de kapalıyken çıkarın. Oyunda yalnızca birkaç fizik nesnesi varsa bu iş parçacıklarını yönetmek ve zamanlamak için harcanan ek süre oyunu yavaşlatabilir.
+
+
 ## Dikkat edilmesi gerekenler ve yaygın sorunlar
 
 Koleksiyon vekilleri

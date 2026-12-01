@@ -577,13 +577,19 @@ GUI 脚本可以使用 [`gui.set_safe_area_mode()`](/ref/gui/#gui.set_safe_area_
 ### Box2D
 
 #### Velocity Iterations
-Box2D 求解器速度迭代。
+Box2D 2.2 物理求解器的速度迭代次数。
 
 #### Position Iterations
-Box2D 求解器位置迭代。
+Box2D 2.2 物理求解器的位置迭代次数。
 
 #### Sub Step Count
-Box2D 步骤计数。
+Box2D 3.x 物理求解器的子步数。
+
+#### Worker Count
+`box2d.worker_count` 设置 Defold 在 Box2D 3.x 中为每个物理世界创建的后台工作线程数。
+默认值为 `0`，此时 Defold 在调用线程上运行物理模拟。设为 `1` 到 `31` 时，Defold 会创建相应数量的工作线程，与主线程分担计算。每个物理步完成后，Defold 才会继续执行游戏逻辑。此设置仅在启动时读取，无法在运行时更改。在不支持多线程的平台上，Defold 会在调用线程上运行物理模拟。
+
+有关平台支持和性能建议，请参阅[Box2D 工作线程](/manuals/physics/#box2d-worker-threads)。
 
 ---
 

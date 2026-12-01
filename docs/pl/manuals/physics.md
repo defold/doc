@@ -30,6 +30,23 @@ Ogólnie rzecz biorąc, trzeba przeskalować symulację fizyczną tak, aby dobrz
 
 Zaleca się regularne aktualizowanie silnika fizycznego, aby zapewnić stabilną symulację, zamiast wykonywać aktualizacje w potencjalnie nieregularnych odstępach zależnych od liczby klatek na sekundę. Możesz włączyć stałą aktualizację fizyki, zaznaczając ustawienie [<kbd>Use Fixed Timestep</kbd>](/manuals/project-settings/#physics) w sekcji <kbd>Physics</kbd> pliku *game.project*. Częstotliwość aktualizacji jest kontrolowana przez ustawienie [<kbd>Fixed Update Frequency</kbd>](/manuals/project-settings/#engine) w sekcji <kbd>Engine</kbd> pliku *game.project*. Gdy używasz stałego kroku czasowego dla fizyki, zaleca się również korzystanie z funkcji cyklu życia `fixed_update(self, dt)` do interakcji z obiektami kolizji w grze, na przykład podczas przykładania do nich sił.
 
+### Wątki robocze Box2D {#box2d-worker-threads}
+
+Jeśli w manifeście aplikacji wybierzesz **Box2D Version 3**, możesz rozłożyć obliczenia fizyki na kilka rdzeni procesora. Liczbę wątków określa ustawienie **Box2D → Worker Count** w pliku *game.project*.
+
+```ini
+[box2d]
+worker_count = 3
+```
+
+Domyślna liczba wątków roboczych wynosi `0`. Wtedy Defold wykonuje obliczenia fizyki w wątku wywołującym. Jeśli podasz wartość od 1 do 31, silnik utworzy tyle wątków roboczych dla każdego świata fizyki. Działają one w tle, a w obliczeniach uczestniczy również wątek główny. Każda kolekcja najwyższego poziomu ma własny świat fizyki i własną pulę wątków. To ustawienie nie włącza wątków roboczych w starszej implementacji Box2D ani w silniku Bullet.
+
+Defold kończy każdy krok symulacji fizyki, zanim wznowi logikę gry. Wątek główny nadal wykonuje skrypty, aktualizuje transformacje i dostarcza zdarzenia.
+Włączenie wątków roboczych nie zmienia częstotliwości aktualizacji fizyki ani działania zapytań synchronicznych. Gdy na jedną klatkę przypada kilka stałych kroków symulacji, Defold dostarcza grupę zdarzeń fizyki z danego kroku tuż po jego zakończeniu, zanim rozpocznie następny.
+Jeśli zarejestrujesz słuchacza za pomocą [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener), wątki robocze mogą również zbierać w tle dane o kontaktach, zanim Defold przekaże całą grupę zdarzeń do Lua.
+
+W kompilacjach z obsługą wątków dla systemów Windows, Linux, macOS, Android i iOS Defold korzysta z mechanizmów planowania wątków dostępnych w danym systemie. Na nieobsługiwanych platformach silnik zapisuje ostrzeżenie w dzienniku i wykonuje obliczenia w wątku wywołującym. Za pomocą profilera porównaj wydajność gry przy włączonych i wyłączonych wątkach roboczych. Jeśli symulujesz tylko kilka obiektów, koszt zarządzania dodatkowymi wątkami i planowania ich pracy może spowolnić symulację.
+
 ## Zastrzeżenia i typowe problemy
 
 Pełnomocnicy kolekcji

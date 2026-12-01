@@ -580,6 +580,12 @@ Liczba iteracji pozycji dla solvera fizyki Box2D 2.2.
 #### Sub Step Count
 Liczba podkroków dla solvera fizyki Box2D 3.x.
 
+#### Worker Count
+Ustawienie `box2d.worker_count` określa liczbę wątków roboczych, które Defold uruchamia w tle dla każdego świata fizyki w Box2D 3.x.
+Przy wartości domyślnej (`0`) symulacja działa w wątku wywołującym. Jeśli podasz wartość od `1` do `31`, silnik utworzy tyle wątków roboczych do wykonywania obliczeń wspólnie z wątkiem głównym. Defold kończy każdy krok symulacji, zanim wznowi logikę gry. Odczytuje to ustawienie tylko przy uruchomieniu, więc nie możesz go zmienić w trakcie gry. Na platformach bez obsługi wielowątkowości obliczenia wykonuje wątek wywołujący.
+
+Listę obsługiwanych platform i wskazówki dotyczące wydajności znajdziesz w sekcji [Wątki robocze Box2D](/manuals/physics/#box2d-worker-threads).
+
 ---
 
 ### Collection proxy

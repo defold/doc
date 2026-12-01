@@ -585,6 +585,12 @@ Anzahl der Positionsiterationen für den Physik-Solver von Box2D 2.2.
 #### Sub Step Count
 Anzahl der Teilschritte für den Physik-Solver von Box2D 3.x.
 
+#### Worker Count
+Mit `box2d.worker_count` legst du fest, wie viele Arbeitsthreads Defold in Box2D 3.x pro Physikwelt im Hintergrund startet.
+Beim Standardwert (`0`) führt Defold die Physikberechnungen im aufrufenden Thread aus. Bei einem Wert von `1` bis `31` startet Defold entsprechend viele Arbeitsthreads, die sich die Berechnungen mit dem Hauptthread teilen. Jeder Physikschritt ist abgeschlossen, bevor die Spiellogik weiterläuft. Defold liest die Einstellung nur beim Start. Änderungen werden daher erst beim nächsten Start wirksam. Auf Plattformen ohne Multithreading-Unterstützung führt Defold die Physikberechnungen im aufrufenden Thread aus.
+
+Informationen zu unterstützten Plattformen und zur Leistung findest du im Abschnitt [Arbeitsthreads in Box2D](/manuals/physics/#box2d-worker-threads).
+
 ---
 
 ### Collection proxy
