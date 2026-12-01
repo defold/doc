@@ -11,7 +11,7 @@ Use an archive manifest to ship the content your game needs at startup with the 
 
 ## Packages
 
-A package is a named group of runtime resources, with compression settings that determine how those resources are stored. Defold always includes the special **Base** package that is always bundled with the applicationnd determines its contents automatically. You can use rules to choose the contents of other packages and output them separately:
+A package is a named group of runtime resources, with compression settings that determine how those resources are stored. Defold always includes the special **Base** package that is always bundled with the application and determines its contents automatically. You can use rules to choose the contents of other packages and output them separately:
 
 | Package | Purpose |
 | --- | --- |
