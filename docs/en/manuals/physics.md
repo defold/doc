@@ -43,7 +43,9 @@ worker_count = 3
 ```
 The default is `0` workers, and then Defold runs physics on the calling thread. If you set a value between 1 and 31, Defold spawns that many background worker threads per physics world (with the main thread also participating in), giving each top-level collection its own physics world and worker pool. It does not enable workers for the legacy Box2D implementation or Bullet.
 
-Each physics tick finishes before gameplay continues. Scripts, transform updates and event delivery remain on the main thread, and synchronous queries keep their existing behavior. Workers do not change the physics update frequency. When a game update contains several fixed physics ticks, batched physics events are delivered after each tick, before the next one begins. Using [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener) also allows contact data to be collected on workers before the batch reaches Lua.
+Defold finishes each physics tick before continuing gameplay, keeping your scripts, transform updates, and event delivery on the main thread.
+Adding background workers doesn't change how often physics updates or how synchronous queries behave. When a single frame requires multiple fixed physics ticks, Defold delivers batched physics events right after each tick finishes and before the next one begins.
+If you register a listener with [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener), worker threads can also gather contact data in the background before Defold passes the batch to Lua.
 
 Worker support currently uses the native scheduler primitives on Windows, Linux, macOS, Android and iOS builds with thread support. On unsupported targets, the engine logs a warning and uses the calling thread. Profile your game with workers enabled and disabled: small physics workloads can be slower because scheduling adds overhead.
 
