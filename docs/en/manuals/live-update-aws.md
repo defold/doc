@@ -1,10 +1,14 @@
 ---
-title: Migrating Live Update publishing from Amazon S3
-brief: This manual explains how to migrate projects that used Defold's built-in Amazon S3 publisher.
+title: Amazon S3 publishing (unsupported)
+brief: Built-in Amazon S3 publishing is no longer supported. Use archive manifests to create packages for delivery.
 ---
 
-# Migrating from built-in S3 publishing
+# Amazon S3 publishing is no longer supported
 
-Defold 1.14.2 removes the built-in Amazon S3 publisher from the editor and Bob. Bundling with legacy **Amazon** settings fails when external packages are requested.
+::: important
+Defold no longer supports publishing directly to Amazon S3 from the editor or Bob. Use [Archive manifests](/manuals/archive-manifest/) to create packages, then upload them using your own deployment tools.
+:::
 
-To keep using S3 to host your content, select **Zip** or **Folder** in the [legacy Live Update settings](/manuals/live-update/#legacy-live-update-settings), or configure a ZIP or Folder package in an [archive manifest](/manuals/live-update/#archive-manifests). Upload the exported content to your bucket as a separate step in your release process. Keep the filenames and URLs expected by the game, or update your download code when you change the layout.
+This page will redirect to the Archive manifests manual in five seconds. [Continue now](/manuals/archive-manifest/).
+
+<meta http-equiv="refresh" content="5; url=/manuals/archive-manifest/" />

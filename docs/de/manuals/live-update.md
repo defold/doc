@@ -43,16 +43,11 @@ Wenn Defold ein Anwendungs-Bundle erstellt, muss es die ausgeschlossenen Ressour
 
 ![Einstellungen für Live Update](images/live-update/05-liveupdate-settings-zip.png)
 
-Derzeit gibt es drei Möglichkeiten, wie Defold die Ressourcen speichern kann. Wähle die Methode im Dropdown-Menü *Mode* des Einstellungsfensters:
-
 `Zip`
 : Diese Option weist Defold an, eine Zip-Archivdatei mit allen ausgeschlossenen Ressourcen zu erstellen. Das Archiv wird am Speicherort abgelegt, der in der Einstellung *Export path* angegeben ist, und kann zur Laufzeit mit einer `zip:`-URI und `liveupdate.add_mount()` eingebunden werden.
 
 `Folder`  
 : Diese Option weist Defold an, einen Ordner mit allen ausgeschlossenen Ressourcen zu erstellen. Das ist nützlich, wenn du Dateien vor dem Hochladen oder Verpacken nachbearbeiten musst. Ein Ordner mit einzelnen kompilierten Dateien, die unter ihren erwarteten Ressourcenpfaden abgelegt sind, kann zur Laufzeit mit einer `file:`-URI eingebunden werden.
-
-`Amazon`
-: Diese Option weist Defold an, ausgeschlossene Ressourcen automatisch in einen S3-Bucket von Amazon Web Service (AWS) hochzuladen. Gib den Namen deines AWS-*Credential profile* ein, wähle den passenden *Bucket* aus und gib einen Namen für *Prefix* an.  Mehr zur Einrichtung eines AWS-Kontos erfährst du in dieser [AWS-Anleitung](/manuals/live-update-aws)
 
 ## Bundles mit Live Update erstellen {#bundling-with-live-update}
 
@@ -63,8 +58,6 @@ Das Erstellen eines Builds und dessen Ausführung im Editor (<kbd>Project ▸ Bu
 Ein Bundle mit Live Update zu erstellen ist einfach. Wähle <kbd>Project ▸ Bundle ▸ ...</kbd> und anschließend die Plattform aus, für die du ein Anwendungs-Bundle erstellen möchtest. Dadurch öffnet sich der Dialog zur Bundle-Erstellung:
 
 ![Anwendungs-Bundle mit Live Update erstellen](images/live-update/bundle-app.png)
-
-Bei der Bundle-Erstellung werden alle ausgeschlossenen Ressourcen aus dem Anwendungs-Bundle ausgelassen. Wenn du das Kontrollkästchen *Publish Live update content* aktivierst, weist du Defold an, die ausgeschlossenen Ressourcen entweder zu Amazon hochzuladen oder ein Zip-Archiv zu erstellen, je nachdem, wie du deine Einstellungen für Live Update festgelegt hast (siehe oben). Die veröffentlichten Live-Update-Inhalte enthalten weiterhin `liveupdate.game.dmanifest`, das die vollständige Ressourcenliste für die Bereitstellung über das Netzwerk enthält.
 
 Beim Veröffentlichen von Live-Update-Inhalten entfernt Defold automatisch die Einträge, die ausschließlich zu Live Update gehören, aus dem im Bundle enthaltenen `game.dmanifest`, während das veröffentlichte `liveupdate.game.dmanifest` die vollständige Ressourcenliste behält. Dadurch werden die Bundle-Größe und der Speicherverbrauch zur Laufzeit verringert. Die frühere Einstellung `liveupdate.exclude_entries_from_main_manifest` wurde entfernt; ein eventuell noch vorhandener Eintrag im Projekt wird ignoriert.
 

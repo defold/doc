@@ -43,16 +43,11 @@ Gdy Defold tworzy paczkę aplikacji, musi gdzieś zapisać wykluczone zasoby. Lo
 
 ![Ustawienia Live update](images/live-update/05-liveupdate-settings-zip.png)
 
-Obecnie Defold może przechowywać zasoby na trzy sposoby. Metodę wybierasz w liście rozwijanej *Mode* w oknie ustawień:
-
 `Zip`
 : Ta opcja każe Defold utworzyć archiwum Zip zawierające wszystkie wykluczone zasoby. Archiwum zostanie zapisane w lokalizacji wskazanej w *Export path* i można je zamontować w czasie działania za pomocą URI `zip:` oraz `liveupdate.add_mount()`.
 
 `Folder`
 : Ta opcja każe Defold utworzyć folder zawierający wszystkie wykluczone zasoby. Jest przydatny do przetwarzania plików przed wysłaniem lub pakowaniem. Folder pojedynczych skompilowanych plików ułożonych w oczekiwanych ścieżkach zasobów można zamontować w czasie działania za pomocą URI `file:`.
-
-`Amazon`
-: Ta opcja każe Defold automatycznie wysłać wykluczone zasoby do bucketa S3 w Amazon Web Services (AWS). Wpisz nazwę profilu AWS w polu *Credential profile*, wybierz odpowiedni *Bucket* i podaj *Prefix*. Więcej informacji o konfiguracji konta AWS znajdziesz w [instrukcji AWS](/manuals/live-update-aws).
 
 ## Pakowanie z Live update
 
@@ -63,8 +58,6 @@ Budowanie i uruchamianie projektu z poziomu edytora (<kbd>Project ▸ Build</kbd
 Aby spakować projekt z Live update, wybierz <kbd>Project ▸ Bundle ▸ ...</kbd>, a następnie platformę, dla której chcesz utworzyć paczkę aplikacji. Otworzy się okno pakowania:
 
 ![Pakowanie aplikacji Live](images/live-update/bundle-app.png)
-
-Podczas pakowania wszystkie wykluczone zasoby zostaną pominięte w paczce aplikacji. Zaznaczając pole *Publish Live update content*, informujesz Defold, aby albo wysłał wykluczone zasoby do Amazon, albo utworzył archiwum Zip, zależnie od tego, jak skonfigurowano ustawienia Live update (zobacz wyżej). Opublikowana zawartość Live Update nadal zawiera `liveupdate.game.dmanifest`, który przechowuje pełną listę zasobów potrzebną do zdalnej dystrybucji.
 
 Podczas publikowania zawartości Live Update Defold automatycznie usuwa wpisy używane wyłącznie przez Live Update z dołączonego do bundla pliku `game.dmanifest`, natomiast opublikowany `liveupdate.game.dmanifest` zachowuje pełną listę zasobów. Zmniejsza to rozmiar bundla i zużycie pamięci w czasie działania. Dawne ustawienie `liveupdate.exclude_entries_from_main_manifest` zostało usunięte; pozostawiony w projekcie wpis jest ignorowany.
 

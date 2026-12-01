@@ -43,16 +43,11 @@ Defold はアプリケーションバンドルを作成する際、除外され�
 
 ![Live Update の設定](images/live-update/05-liveupdate-settings-zip.png)
 
-現在、Defold にはリソースの保存方法が3つあります。設定ウィンドウの *Mode* ドロップダウンで方法を選択します。
-
 `Zip`
 : このオプションは、除外されたリソースを含む Zip アーカイブファイルを作成するよう Defold に指示します。アーカイブは *Export path* 設定で指定した場所に保存され、実行時に `zip:` URI と `liveupdate.add_mount()` を使用してマウント（mount）できます。
 
 `Folder`  
 : このオプションは、除外されたすべてのリソースを含むフォルダーを作成するよう Defold に指示します。アップロードやパッケージ化の前にファイルを後処理する必要がある場合に便利です。コンパイル済みの個々のファイルを、それぞれの想定されるリソースパスに配置したフォルダーは、実行時に `file:` URI を使用してマウントできます。
-
-`Amazon`
-: このオプションは、除外されたリソースを Amazon Web Service（AWS）の S3 バケットに自動的にアップロードするよう Defold に指示します。AWS の *Credential profile* 名を入力し、適切な *Bucket* を選択して、*Prefix* 名を指定します。AWS アカウントの設定方法については、こちらの [AWS ガイド](/manuals/live-update-aws)を参照してください。
 
 ## Live Update を使用したバンドルの作成 {#bundling-with-live-update}
 
@@ -63,8 +58,6 @@ Defold はアプリケーションバンドルを作成する際、除外され�
 Live Update を使用したバンドルの作成は簡単です。<kbd>Project ▸ Bundle ▸ ...</kbd> を選択してから、アプリケーションバンドルを作成するプラットフォームを選択します。バンドル作成ダイアログが開きます。
 
 ![Live Update を使用したアプリケーションのバンドル作成](images/live-update/bundle-app.png)
-
-バンドルの作成時に、除外対象のリソースはすべてアプリケーションバンドルから除外されます。*Publish Live update content* チェックボックスをオンにすると、Live Update 設定（上記参照）に応じて、除外されたリソースを Amazon にアップロードするか、Zip アーカイブを作成するよう Defold に指示します。公開される Live Update コンテンツには、リモート配信に必要な完全なリソース一覧を含む `liveupdate.game.dmanifest` が引き続き含まれます。
 
 Live Update コンテンツを公開する際、Defold はバンドル内の `game.dmanifest` から Live Update 専用の項目を自動的に削除し、公開される `liveupdate.game.dmanifest` には完全なリソース一覧を保持します。これにより、バンドルサイズと実行時のメモリ使用量が削減されます。以前の `liveupdate.exclude_entries_from_main_manifest` 設定は削除されており、プロジェクトに項目が残っていても無視されます。
 

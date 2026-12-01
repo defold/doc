@@ -178,10 +178,10 @@ Available commands:
 : Delete all files in the build directory.
 
 `build`
-: Compiles resources reachable from the selected build roots and saves their dependency graph as `game.graph.json` in the build output directory. The default root is `game.project`. Use `--build-input` or `--build-input-file` for alternative roots. With an [archive manifest](/manuals/live-update/#archive-manifests), package rules can also select resources. The `build` command produces compiled resources for `bundle` to archive.
+: Compiles resources reachable from the selected build roots and saves their dependency graph as `game.graph.json` in the build output directory. The default root is `game.project`. Use `--build-input` or `--build-input-file` for alternative roots. With an [archive manifest](/manuals/archive-manifest/), package rules can also select resources. The `build` command produces compiled resources for `bundle` to archive.
 
 `bundle`
-: Creates archives from compiled resources and produces a platform-specific application bundle. Specify the target with `--platform`. Bob names the application using the project title and places it in the build output directory, or in the directory given by `--bundle-output`. The engine variant defaults to `release`. Use `--variant debug` for a debug executable. Use `--exclude-archive` for a contentless application.
+: Creates archives from compiled resources and produces a platform-specific application bundle when Base is selected. Specify the target with `--platform`. Bob names the application using the project title and places it in the build output directory, or in the directory given by `--bundle-output`. The engine variant defaults to `release`. Use `--variant debug` for a debug executable. Use `--exclude-archive` for a contentless application.
 
 `resolve`
 : Resolve all external library dependencies.
@@ -243,7 +243,7 @@ When using `--experimental-path-minification`, pass it to both commands and keep
 
 ### Selecting archive packages
 
-Use the same selection for `build` and `bundle` when running them separately. See [Live Update](/manuals/live-update/#archive-manifests) for how to define packages.
+Use the same selection for `build` and `bundle` when running them separately. See [Archive manifests](/manuals/archive-manifest/) for how to define packages.
 
 | Selection | Bundle output |
 | --- | --- |

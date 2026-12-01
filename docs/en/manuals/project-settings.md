@@ -91,7 +91,7 @@ If running more than one instance from the editor the file will be named *instan
 Specify the minimum log level for the logging system. Only logs at or above this level will be shown.
 
 #### Compress Archive
-Enables archive compression in the legacy workflow. Projects using an [archive manifest](/manuals/live-update/#archive-manifests) set file compression on Base and each named package.
+Enables archive compression in the legacy workflow. Projects using an [archive manifest](/manuals/archive-manifest/) set file compression on Base and each named package.
 
 #### Dependencies
 A list of URLs to the project *Library URL*s. Refer to the [Libraries manual](/manuals/libraries/) for more information.
@@ -132,7 +132,7 @@ Which render setup file to use, which defines the render pipeline, `/builtins/re
 ### Archive
 
 #### Manifest {#archive-manifest}
-Select an `.archivemanifest` source file to configure Base, named packages, compression, and the package output directory. Clear **Live Update → Settings** before assigning a manifest. See [archive manifests](/manuals/live-update/#archive-manifests).
+`archive.manifest` selects an `.archivemanifest` resource containing package rules, compression presets, and the external package output directory. See the [Archive manifests manual](/manuals/archive-manifest/) for setup and bundling. Clear any explicit `liveupdate.settings` selection before assigning a manifest.
 
 ---
 
@@ -835,10 +835,10 @@ Check to automatically finish IAP transactions. If unchecked, you need to explic
 ### Live update
 
 #### Enabled {#liveupdate-enabled}
-`liveupdate.enabled` enables the Live update system at runtime. Enabled by default. See the [Live update manual](/manuals/live-update/) for how to exclude, download, and mount resources.
+`liveupdate.enabled` enables the Live update system at runtime. Enabled by default. Use [archive manifests](/manuals/archive-manifest/) to package content and [Live update scripting](/manuals/live-update-scripting/) to download and mount it.
 
 #### Settings
-Deprecated. Select a legacy Live Update settings file for content selected by collection proxy **Exclude** properties. Use [Archive → Manifest](#archive-manifest) to configure named packages. Assign only one of these settings.
+Deprecated. `liveupdate.settings` selects a legacy settings resource for content selected by collection proxy **Exclude** properties. Use [Archive → Manifest](#archive-manifest) to configure packages. Explicitly selecting both `liveupdate.settings` and `archive.manifest` is an error.
 
 ---
 

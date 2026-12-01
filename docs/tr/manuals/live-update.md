@@ -43,16 +43,11 @@ Defold, uygulamanın dağıtım paketini oluştururken paket dışında bırakı
 
 ![Live Update ayarları](images/live-update/05-liveupdate-settings-zip.png)
 
-Defold şu anda kaynakları üç farklı yöntemle saklayabilir. Ayarlar penceresindeki *Mode* açılır listesinden yöntemi seçin:
-
 `Zip`
 : Bu seçenek, Defold'a paket dışında bırakılan kaynakları içeren bir Zip arşiv dosyası oluşturmasını söyler. Arşiv, *Export path* ayarında belirtilen konuma kaydedilir ve çalışma sırasında bir `zip:` URI'si ve `liveupdate.add_mount()` kullanılarak bağlanabilir (mount).
 
 `Folder`  
 : Bu seçenek, Defold'a paket dışında bırakılan tüm kaynakları içeren bir klasör oluşturmasını söyler. Dosyaları yüklemeden veya paketlemeden önce üzerlerinde sonradan işlem yapmanız gerektiğinde yararlıdır. Tek tek derlenmiş dosyaların beklenen kaynak yollarına yerleştirildiği bir klasör, çalışma sırasında bir `file:` URI'si kullanılarak bağlanabilir.
-
-`Amazon`
-: Bu seçenek, Defold'a paket dışında bırakılan kaynakları otomatik olarak bir Amazon Web Service (AWS) S3 kovasına yüklemesini söyler. AWS *Credential profile* adınızı girin, uygun *Bucket* seçeneğini seçin ve bir *Prefix* adı belirtin. AWS hesabının nasıl kurulacağı hakkında daha fazla bilgiyi bu [AWS kılavuzunda](/manuals/live-update-aws) bulabilirsiniz
 
 ## Live Update ile paketleme
 
@@ -63,8 +58,6 @@ Düzenleyiciden derleyip çalıştırma (<kbd>Project ▸ Build</kbd>) Live Upda
 Live Update ile dağıtım paketi oluşturmak kolaydır. <kbd>Project ▸ Bundle ▸ ...</kbd> seçeneğini, ardından uygulamanın dağıtım paketini oluşturmak istediğiniz platformu seçin. Bu, paketleme iletişim kutusunu açar:
 
 ![Live Update uygulamasının dağıtım paketini oluşturma](images/live-update/bundle-app.png)
-
-Paketleme sırasında, hariç tutulan tüm kaynaklar uygulamanın dağıtım paketinin dışında bırakılır. *Publish Live update content* onay kutusunu işaretlediğinizde, Defold'a Live Update ayarlarınızın yapılandırmasına göre (yukarıya bakın) paket dışında bırakılan kaynakları Amazon'a yüklemesini veya bir Zip arşivi oluşturmasını söylersiniz. Yayımlanan Live Update içeriği, uzaktan dağıtım için gereken tam kaynak listesini içeren `liveupdate.game.dmanifest` dosyasını içermeye devam eder.
 
 Live Update içeriği yayımlanırken Defold, dağıtım paketindeki `game.dmanifest` dosyasından yalnızca Live Update için kullanılan kayıtları otomatik olarak kaldırır; yayımlanan `liveupdate.game.dmanifest` dosyası ise kaynak listesinin tamamını korur. Bu, dağıtım paketinin boyutunu ve çalışma sırasındaki bellek kullanımını azaltır. Eski `liveupdate.exclude_entries_from_main_manifest` ayarı kaldırılmıştır; projede bu ayara ait bir kayıt kaldıysa yok sayılır.
 

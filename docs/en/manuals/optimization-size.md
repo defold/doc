@@ -90,7 +90,7 @@ The size of your fonts will be smaller if you specify what symbols you are going
 ### Exclude content for download on demand
 Another way of reducing initial application size is to exclude parts of the game content from the application bundle and download it on demand. Defold provides a system called Live Update for excluding content for download on demand.
 
-Use an [archive manifest](/manuals/live-update/#archive-manifests) to put optional levels, characters, or skins in named packages. Keep the resources needed to start the game in Base. Load later content through collection proxies after mounting the required packages.
+Use an [archive manifest](/manuals/archive-manifest/) to put optional levels, characters, or skins in named packages. Keep the resources needed to start the game in Base. Load later content through collection proxies after mounting the required packages.
 
 ## Android specific size optimizations
 
