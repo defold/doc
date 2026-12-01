@@ -5,30 +5,30 @@ brief: Organize game content into packages using ordered rules, compression pres
 
 # Archive manifests
 
-An archive manifest (`.archivemanifest`) describes how your game's resources are divided into archives. It contains **packages**, which group resources for delivery, and **rules**, which select the files and dependencies belonging to each package.
+An archive manifest (`.archivemanifest`) describes how your game's resources are divided into archives. It contains **packages**, which group resources for delivery, and **rules** that determine which files and dependencies belong to each package.
 
-Use an archive manifest to ship the content needed to start your game with the application, then deliver additional episodes or seasonal events when players need them. This can reduce the initial download and lets your game choose which optional content to download.
+Use an archive manifest to ship the content your game needs at startup with the application. You can then let players download additional episodes or seasonal events when they need them. This can reduce the initial download size and lets your game choose which optional content to download later on.
 
 ## Packages
 
-A package is a named group of runtime resources, with compression settings that determine how those resources are stored. **Base** is a special package that is always bundled with the application; its contents are determined automatically. Other packages use rules to select their contents and can be output separately:
+A package is a named group of runtime resources, with compression settings that determine how those resources are stored. Defold always includes the special **Base** package that is always bundled with the applicationnd determines its contents automatically. You can use rules to choose the contents of other packages and output them separately:
 
 | Package | Purpose |
 | --- | --- |
-| **Base** | Ships inside the application bundle and is available when the game starts. Keep startup content here, such as the main collection, loading screen, menus, and code that downloads other packages. |
+| **Base** | Defold includes this package in the application bundle, so its content is available when the game starts. Keep startup content here, such as the main collection, loading screen, menus, and code that downloads other packages. |
 | **Other packages** | Store content separately from the application. Use them for episode packs, assets shared by downloaded episodes, or seasonal events. ZIP packages can be downloaded and mounted at runtime. |
 
-When separate packages are enabled during bundling, their selected resources are removed from Base. Other content reachable from the project's build roots remains in Base. Resources required at startup always remain in Base, even if a package also selects them.
+When separate packages are enabled during bundling, their selected resources are removed from Base. Other content reachable from the project's build roots remains in Base. Resources required at startup always remain in **Base**, even if a rule also adds them to another package.
 
-Use [collection proxies](/manuals/collection-proxy/) to defer loading collections until their packages are available. A resource referenced directly by startup content may have to stay in Base. With an archive manifest selected, the manifest's rules control package membership; collection proxy **Exclude** flags do not control this selection.
+Use [collection proxies](/manuals/collection-proxy/) to defer loading collections until their packages are available. A resource referenced directly by startup content may have to stay in Base. When you select an archive manifest, Defold determines package membership from its rules. Collection proxy **Exclude** flags do not determine package membership.
 
-Packages control content delivery. Downloading and mounting an episode package makes its resources available to the engine. Loading its collection through a proxy is a separate step.
+After your game downloads and mounts a package, Defold can access its resources. Your game must then load the collection with these resources through a proxy.
 
 ## Rules and file selection
 
 Each external package has an ordered list of rules. A rule has an **Operation**, either **Add** or **Remove**, and a **Target**, either **Path** or **Package**.
 
-- **Path** selects project files using a Java regular expression. The expression matches the complete source path, including its leading `/`. Select a folder's contents by matching the paths beneath it.
+- **Path** selects project files using a Java regular expression that matches the complete source path, including the leading `/`. To select a folder's contents, match the paths beneath it.
 - **Package** selects the final contents of another named package. This lets you reuse a selection or remove shared content from another package.
 
 For example:
@@ -40,31 +40,31 @@ For example:
 | `/episodes/0[0-9]/.*` | All files in episode folders 00 through 09. |
 | `/events/halloween/.*` | All files under the Halloween event folder. |
 
-These expressions use regular expression syntax. `.*` matches any sequence of characters, and `[.]` matches a literal dot. The paths select authored files; the resources added to the package depend on how those files are built.
+These expressions use regular expression syntax. `.*` matches any sequence of characters, and `[.]` matches a literal dot. Each path matches source files. The resources Defold adds to a package depend on how it builds those files.
 
 ### Source files and their outputs
 
 Defold source files, such as `.collection`, `.go`, `.script`, and `.atlas`, are processed by the build pipeline. During a build, Bob parses the selected source files, follows their resource references, and compiles them. Package selection gathers **all runtime outputs** produced for each source, including generated outputs, and the compiled outputs of its runtime dependencies.
 
-For example, selecting a collection gathers its compiled collection, referenced game objects, components, scripts, and other required resources. Selecting an atlas gathers its compiled atlas data and generated texture outputs. A source file can therefore contribute several output files to a package.
+For example, if you select a collection, Defold adds its compiled collection, referenced game objects, components, scripts, and other required resources. If you select an atlas, Defold adds its compiled atlas data and generated textures. A single source file can therefore add several output files to a package.
 
-Dependencies can be outside the folder matched by the rule. Selecting `/episodes/00/episode[.]collection` can also include resources from `/common/` if the collection uses them. You do not need to list each dependency in another rule.
+Dependencies can be outside the folder matched by the rule. For example, if you select `/episodes/00/episode[.]collection`, Defold can also include resources from `/common/` when the collection references them. You do not need to list each dependency in another rule.
 
 ### Files without a compiler
 
 Files without a registered resource compiler, such as ordinary `.txt` or `.json` files, are added **as-is**. Their contents and resource paths are preserved. Bob does not parse their contents to discover resource dependencies.
 
-For example, a selected `/episodes/00/description.txt` remains available at that path and can be read with `sys.load_resource()` after its package is mounted. Selecting it with a rule is sufficient; you do not also need to list it in `project.custom_resources`. The package's compression settings still apply to these files.
+For example, after your game mounts a package containing `/episodes/00/description.txt`, it can read the file at that path with `sys.load_resource()`. You only need to select the file with a rule. You do not also need to list it in `project.custom_resources`. Defold still applies the package's compression settings to the file.
 
 ## Compose packages with Add and Remove
 
-Rules run from top to bottom within a package:
+Defold processes each package's rules from top to bottom:
 
 1. **Add** includes the selected outputs and dependencies, or the referenced package's contents.
 2. **Remove** subtracts that selection from the package's current contents.
-3. A later Add rule can include resources that an earlier rule removed.
+3. With a later **Add** rule, you can include resources that an earlier rule removed.
 
-A Remove rule affects the current package. It does not remove resources from the referenced package or delete project files. Package references use the referenced package's final contents, regardless of its position in the Outline.
+A **Remove** rule only affects the current package. For clarity, it does not remove resources from the referenced package or delete project files. When you reference another package, Defold uses its final contents, regardless of its position in the *Outline*.
 
 ### Episodes and seasonal events
 
@@ -80,21 +80,25 @@ You can compose the packages like this:
 | `halloween` | **Add Path** `/events/halloween/.*`, then **Remove Package** `common` |
 | `winter` | **Add Path** `/events/winter/.*`, then **Remove Package** `common` |
 
-The episode and event Add rules first gather their resources and dependencies, including any shared resources they use. The following Remove rules subtract the contents of `common`, leaving that content in a separately downloadable package.
+For each episode or event package, Defold first adds the selected resources and their dependencies, including shared resources, and then removes the contents of `common` from that package, leaving that content in a separately downloadable package. The shared content remains available in the separate `common` package.
 
-To play episode 07, download and mount `common` and `episodes_00_09`. During Halloween, also download and mount `halloween` when its content is needed. Players do not need to download the other episode pack or the winter event to use those packages.
+To play e.g. episode 07, download and mount `common` and `episodes_00_09`. For example, during Halloween, also download and mount `halloween` when its content is needed. Players do not need to download the other episode packs.
 
-A resource can belong to several packages. Defold does not automatically assign a shared resource to one owner, so use Remove rules when you want to avoid duplicate content across packages. Startup-required resources still remain in Base.
+A resource can belong to several packages. Defold does not automatically assign a shared resource to one owner, so use Remove rules when you want to avoid duplicate content across packages.
 
-You can also combine packages into a larger delivery unit. For example, a `holiday_bundle` package with three **Add Package** rules targeting `common`, `episodes_00_09`, and `halloween` contains their combined contents. Each resource appears once within that package. This lets you offer a combined download using the same selections as the smaller packages.
+You can also combine packages into a larger delivery unit. For example, add three Add Package rules to a `holiday_bundle` package and select `common`, `episodes_00_09`, and `halloween`. Defold combines their contents in `holiday_bundle` and includes each resource once. You can then offer a combined download alongside the smaller packages.
 
-Your game chooses which packages to download and mount. Removing shared content from an episode package means the shared package must also be available before loading that episode. External dependency metadata does not automatically download or mount packages. Wait for successful mount callbacks before loading content, and re-add the required mounts after restarting the application. See [Live update scripting](/manuals/live-update-scripting/) for the runtime workflow.
+Your game chooses which packages to download and mount. If you remove shared content from an episode package, your game must also mount the shared package before loading that episode. Defold does not automatically download or mount packages based on external dependency metadata.
+Wait for successful mount callbacks before loading content.
+When the application restarts, add the required mounts again.
+
+See [Live update scripting](/manuals/live-update-scripting/) for the runtime workflow.
 
 ### Rule validation and preview
 
-For Path rules, **No matches** controls what happens when a valid expression matches no files: **Warn** (default), **Error**, or **Ignore**. Missing package references, reference cycles, and invalid expressions are errors.
+For Path rules, use **No matches** to control what happens when a valid expression matches no files. You can select **Warn** (default), **Error**, or **Ignore**. Defold reports missing package references, reference cycles, and invalid expressions as errors.
 
-Use the manifest's **Packages** view to inspect Base and the other packages. Select a resource to see its source and contributing rules. **Search resources in all packages** shows which packages contain it. The preview uses the editor's dependency graph; a bundle report shows the exact compiled contents for your target platform.
+Use the manifest's **Packages** view to inspect Base and the other packages. Select a resource to see its source and contributing rules. Use **Search resources in all packages** to find the packages that contain it. The editor builds the preview from its dependency graph. For the exact compiled contents for your target platform, check a bundle report.
 
 ## Container and file compression
 
@@ -106,28 +110,28 @@ The container determines the external package's output format:
 
 - **ZIP** writes a single `<package-name>.zip` file. Use it for packages you want to host, download, and mount with a `zip:` URI. ZIP compression applies to the entries stored in that container.
 - **Folder** writes a `<package-name>/` directory. Use it when your deployment tools need to process individual package files or assemble another delivery format. Folder adds no container compression.
-- A **custom Java provider** can supply another container format and its own settings.
+- A **custom Java provider** can use another container format and its own settings.
 
-ZIP levels range from `-1` to `9`, with a default of `1`. `-1` uses the Java default and `0` disables ZIP compression. Higher levels allow more compression work during packaging; compare the resulting size and build time for your content.
+You can set the ZIP level from `-1` to `9`, with a default of `1`. Set it to `-1` to use the Java default and `0` to disable ZIP compression. Higher levels allow more compression work during packaging, so compare the resulting size and build time for your content.
 
 ### File compression
 
-File compression applies to each resource payload, independently of the container:
+Defold compresses each resource payload independently of the container:
 
 - **LZ4** stores compressed resource payloads that the engine decompresses when loading them. Use it when you want smaller resource payloads in the archives. Levels range from `1` to `12`, with a default of `9`.
 - **None** leaves resource payloads without LZ4 compression. Use it when your packaging pipeline needs uncompressed payloads, or measurements show that file compression is not useful for your content.
 
 Some resources remain uncompressed when required by their compiler or when LZ4 does not reduce their size enough.
 
-The two layers can be combined. A ZIP container at level `0` can still contain LZ4-compressed resources. A package with File Compression set to None can still use ZIP compression. Folder with None uses neither compression layer.
+You can combine the two layers. For example, a ZIP container at level `0` can contain LZ4-compressed resources. You can also use ZIP compression with File Compression set to `None`. To use neither compression layer, choose Folder and None.
 
-ZIP with LZ4 is the default. When resource payloads are already compressed, extra ZIP compression may provide little additional saving. Use a bundle report to compare final package sizes, and measure packaging and loading costs on your target platform before changing presets.
+ZIP with LZ4 is the default. When resource payloads are already compressed, extra ZIP compression may provide little additional saving. Use a bundle report to compare final package sizes. Also measure packaging and loading costs on your target platform.
 
 Base uses the application's normal archive format, so it selects only a **File Compression** preset. With an archive manifest selected, its file compression presets replace `project.compress_archive`.
 
 ## Build and bundle with Bob
 
-Creating named packages in the manifest defines their contents. Bob's output options determine whether those packages are written separately from the application:
+After you define named packages in the manifest, choose Bob's output options to determine whether it should write them separately from the application:
 
 | Selection | Bundle output |
 | --- | --- |
@@ -152,31 +156,31 @@ java -jar bob.jar --platform arm64-macos \
     --package common --package episodes_00_09 build bundle
 ```
 
-Package dependencies do not automatically select more outputs. Include every package you want to export, such as `common` when an episode package depends on it. Add `--package base` to the selection when you also want the application bundle. Selecting a combined package such as `holiday_bundle` writes its combined contents; it does not also write the smaller packages used by its rules.
+Additional outputs for package dependencies are not automatically selected. Include every package you want to export, such as `common` when an episode package depends on it. Add `--package base` when you also want the application bundle. If you select a combined package such as `holiday_bundle`, all its combined contents will be written. The smaller packages referenced by its rules are not written.
 
 ### Output locations
 
-The manifest's **Output Directory** controls where external packages are written. Its default, `build/packages`, is relative to the project root. ZIP packages produce files such as `build/packages/episodes_00_09.zip`; Folder packages produce directories such as `build/packages/episodes_00_09/`.
+The manifest's **Output Directory** controls where external packages are written. The default is `build/packages`, and it is relative to the project root. ZIP packages produce files such as `build/packages/episodes_00_09.zip`. Folder packages produce directories such as `build/packages/episodes_00_09/`.
 
 `--bundle-output` controls the application bundle's destination separately. External packages are not automatically placed inside that application folder. Keep the package output directory outside the application directory that bundling recreates.
 
 ### Building separately and inspecting output
 
-Both `build` and `bundle` accept the package selection options. `build` compiles resources and saves their graph in `game.graph.json`. `bundle` reads that graph and the compiled resources, then applies the current manifest to create archives. Build alone does not create archives.
+You can use package selection options with both `build` and `bundle`. When you run `build`, it compiles resources and saves their graph in `game.graph.json`. When you run `bundle`, it reads that graph and the compiled resources, and then applies the current manifest to create archives. Build alone does not create archives.
 
-When running the commands separately, use matching platform, architectures, variant, and compiler settings. Bundle does not compile changed or missing source files. Run `build` again after changing sources or selecting resources absent from the saved graph.
+When running the commands separately, use matching platform, architectures, variant, and compiler settings. It does not compile changed or missing source files during `bundle`. Run `build` again after changing sources or selecting resources that were absent in the saved graph.
 
-Each bundle invocation recreates the selected packages and preserves the outputs of other packages. Do not combine `--all-packages` with `--package`. `--package` also cannot be combined with `--build-input` or `--build-input-file`.
+Each bundle invocation recreates the selected packages and preserves the outputs of other packages. Do not combine `--all-packages` with `--package`. You also cannot combine `--package` with `--build-input` or `--build-input-file`.
 
-Add `--bundle-report-html bundle-report.html` to a bundle command to inspect actual package membership, compiled resource sizes, and final archive sizes. This is useful for checking shared resources and comparing compression presets. `--build-report-html` and `--build-report-json` describe compilation instead of the final packages.
+To check which resources ended up in each package, add `--bundle-report-html bundle-report.html` to the bundle command . You can also use the report to inspect compiled resource sizes and final archive sizes. This helps you check shared resources and compare compression presets. For information about compilation, use `--build-report-html` and `--build-report-json` describe compilation instead of the final packages.
 
 ::: sidenote
-Archive manifests replace the deprecated `liveupdate.settings` packaging workflow. Legacy ZIP and Folder output remain supported. Built-in Amazon S3 publishing has been removed; upload generated packages using your own deployment tools.
+Archive manifests replace the deprecated `liveupdate.settings` packaging workflow. Defold still supports the Legacy ZIP and Folder output formats. Built-in Amazon S3 publishing has been removed, so use your own deployment tools to upload the generated packages.
 :::
 
 ## Create an episode pack
 
-This walkthrough creates one downloadable archive for episodes 00–19. Keep each episode's files under `/episodes/00/` through `/episodes/19/`, and use collection proxies to defer loading their collections. Use the composition rules above if you want to divide these episodes into smaller packages or add seasonal content.
+In this walkthrough, we create one downloadable archive for episodes 00-19. Keep each episode's files in its own folder, from `/episodes/00/` through `/episodes/19/`, and use collection proxies so your game can load each collection after its package is available. If you want to split the episodes into smaller packages or add seasonal content, use the composition rules described above.
 
 1. Choose **Archive Manifest** in <kbd>File ▸ New...</kbd>, name it `content`, and create it.
 
@@ -196,4 +200,6 @@ This walkthrough creates one downloadable archive for episodes 00–19. Keep eac
 
     ![Bundling with Publish Live Update content enabled](images/archive-manifest/episodes-bundle.png)
 
-Bundling creates the application with Base and a separate `build/packages/episodes_00_19.zip`. Upload the ZIP to your server, then download and mount it before loading an episode from the pack. Test this workflow with the bundled application; building and running in the editor does not exclude content.
+Defold creates the application with Base and writes a separate `build/packages/episodes_00_19.zip`. Upload the ZIP to your server. Your game can then download and mount it before loading an episode from the pack.
+
+Test this workflow with the bundled application. When you build and run the game in the editor, Defold does not exclude the packaged content.
