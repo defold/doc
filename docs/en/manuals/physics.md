@@ -47,7 +47,7 @@ Defold finishes each physics tick before continuing gameplay, keeping your scrip
 Adding background workers doesn't change how often physics updates or how synchronous queries behave. When a single frame requires multiple fixed physics ticks, Defold delivers batched physics events right after each tick finishes and before the next one begins.
 If you register a listener with [`physics.set_event_listener()`](/ref/stable/physics/#physics.set_event_listener), worker threads can also gather contact data in the background before Defold passes the batch to Lua.
 
-Worker support currently uses the native scheduler primitives on Windows, Linux, macOS, Android and iOS builds with thread support. On unsupported targets, the engine logs a warning and uses the calling thread. Profile your game with workers enabled and disabled: small physics workloads can be slower because scheduling adds overhead.
+Worker support currently uses the native scheduler primitives on Windows, Linux, macOS, Android and iOS builds with thread support. On unsupported targets, the engine logs a warning and uses the calling thread. Profile your game with workers both enabled and disabled. If you only have a few physics objects, background workers can actually slow things down because of the overhead - Defold spends extra time managing and scheduling those threads.
 
 
 ## Caveats and common issues
