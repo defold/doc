@@ -127,7 +127,7 @@ Wyświetlenie czasów ładowania sortuje tabelę według czasu całkowitego, od 
 
 Czasy ładowania i wywołań zwrotnych obejmują zagnieżdżoną pracę nad zależnościami. Nie sumuj czasów zasobów w celu obliczenia czasu startu, ponieważ ta sama praca może pojawić się w pomiarach kilku zasobów. Kolumny **Preload**, **Read** i **Create** również nie obejmują całego czasu ładowania; dodatkowe etapy są dostępne w logu.
 
-Pauza (`—`) oznacza brak ukończonego pomiaru, na przykład z powodu wyłączonego profilowania lub niezakończonego pierwszego ładowania. Zmierzone zero jest wyświetlane jako `0.000`. Pomiary opisują pierwsze ładowanie: trafienia w cache i szybkie przeładowanie ich nie zmieniają, a wyładowanie zasobu usuwa zachowany pomiar.
+Długi myślnik (`—`) oznacza brak ukończonego pomiaru, na przykład z powodu wyłączonego profilowania lub niezakończonego pierwszego ładowania. Zmierzone zero jest wyświetlane jako `0.000`. Pomiary opisują pierwsze ładowanie: trafienia w cache i szybkie przeładowanie ich nie zmieniają, a wyładowanie zasobu usuwa zachowany pomiar.
 
 ## Przechwytywanie śladów GPU Metal {#metal-gpu-trace-capture}
 

@@ -204,7 +204,7 @@ usage: bob [options] [commands]
 : Linux ARM64 для Raspberry Pi та портативних пристроїв на базі Linux.
 
 `arm64_sim-ios`
-: Симулятор iOS на Mac з Apple Silicon. Збірки для симулятора завжди підписуються ad-hoc, тому `--identity` і `--mobileprovisioning` ігноруються.
+: Симулятор iOS на Mac з Apple Silicon. Пакети для симулятора не використовують ідентифікатор підписування коду або профіль підготовки, тому параметри `--identity` і `--mobileprovisioning` ігноруються.
 
 `arm64-ios`
 : 64-бітна iOS. За замовчуванням значення аргументу `--architectures` — `arm64-ios`.

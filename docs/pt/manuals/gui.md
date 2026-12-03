@@ -419,3 +419,7 @@ Então defina a propriedade *Layer* de cada node para a layer correspondente. A 
 Os nodes agora podem ser agrupados em duas draw calls, em vez de seis. Um grande ganho de desempenho!
 
 Observe que um node filho sem layer definida herdará implicitamente a configuração de layer do node pai. Não definir uma layer em um node implicitamente o adiciona à layer "null", que é desenhada antes de qualquer outra layer.
+
+::: sidenote
+A fonte integrada /builtins/fonts/debug/always_on_top.font é destinada à depuração. Os nodes de texto que usam essa fonte são sempre desenhados por cima dos outros nodes, independentemente das layers ou da hierarquia de nodes. Para a interface de usuário normal, use outra fonte.
+:::

@@ -419,3 +419,7 @@ Setze anschließend die Eigenschaft *Layer* jedes Knotens auf die entsprechende 
 Die Knoten können nun in zwei statt sechs Zeichenaufrufen gebündelt werden. Ein großer Leistungsgewinn!
 
 Beachte, dass ein untergeordneter Knoten ohne festgelegte Ebene die Ebeneneinstellung seines übergeordneten Knotens implizit erbt. Wenn du für einen Knoten keine Ebene festlegst, wird er implizit der Ebene „null“ hinzugefügt, die vor allen anderen Ebenen gezeichnet wird.
+
+::: sidenote
+Die integrierte Schriftart /builtins/fonts/debug/always_on_top.font dient dem Debugging. Textknoten, die diese Schriftart verwenden, werden unabhängig von den Ebenen und der Knotenhierarchie immer über allen anderen Knoten gezeichnet. Verwende für die reguläre Benutzeroberfläche eine andere Schriftart.
+:::

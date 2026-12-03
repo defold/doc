@@ -419,3 +419,7 @@ Luego define la propiedad *Layer* en cada nodo con la capa correspondiente. El o
 Los nodos ahora se pueden agrupar en dos draw calls, en lugar de seis. Una mejora importante de rendimiento.
 
 Ten en cuenta que un nodo hijo sin capa definida heredará implícitamente la configuración de capa de su nodo padre. No definir una capa en un nodo lo añade implícitamente a la capa "null", que se dibuja antes que cualquier otra capa.
+
+::: sidenote
+La fuente integrada /builtins/fonts/debug/always_on_top.font está pensada para la depuración. Los nodos de texto que usan esta fuente se dibujan siempre por encima de los demás nodos, independientemente de las capas o de la jerarquía de nodos. Para la interfaz de usuario habitual, usa otra fuente.
+:::

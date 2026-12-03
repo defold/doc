@@ -419,3 +419,7 @@ Réglez ensuite la propriété *Layer* de chaque nœud sur la couche corresponda
 Les nœuds peuvent maintenant être regroupés en deux appels de dessin au lieu de six. Un gain de performances considérable !
 
 Un nœud enfant dont la couche n'est pas définie hérite implicitement de la couche de son parent. Ne pas définir de couche pour un nœud l'ajoute implicitement à la couche « null », qui est dessinée avant toutes les autres.
+
+::: sidenote
+La police intégrée /builtins/fonts/debug/always_on_top.font est prévue pour le débogage. Les nœuds de texte qui utilisent cette police sont toujours dessinés par-dessus les autres nœuds, indépendamment de leur couche ou de leur place dans la hiérarchie des nœuds. Pour une interface utilisateur ordinaire, utilisez une autre police.
+:::

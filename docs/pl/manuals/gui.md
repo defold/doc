@@ -415,3 +415,7 @@ Następnie ustaw właściwość *Layer* każdego węzła na odpowiednią warstw�
 Węzły można teraz zgrupować w dwa wywołania rysowania zamiast sześciu. To duży zysk wydajnościowy.
 
 Zwróć uwagę, że węzeł potomny bez ustawionej warstwy dziedziczy niejawnie ustawienie warstwy swojego rodzica. Nieustawienie warstwy na węźle niejawnie dodaje go do warstwy "null", która jest rysowana przed wszystkimi innymi warstwami.
+
+::: sidenote
+Wbudowany font /builtins/fonts/debug/always_on_top.font służy do debugowania. Węzły tekstowe korzystające z tego fontu są zawsze rysowane nad pozostałymi węzłami, niezależnie od warstw i hierarchii węzłów. W zwykłym interfejsie użytkownika używaj innego fontu.
+:::
