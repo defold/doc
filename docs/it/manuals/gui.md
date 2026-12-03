@@ -419,3 +419,7 @@ Quindi imposta la proprietà *Layer* di ogni nodo sul livello corrispondente. L'
 Ora i nodi possono essere raggruppati in due chiamate di disegno anziché sei. Un grande vantaggio per le prestazioni!
 
 Un nodo figlio senza un livello impostato eredita implicitamente il livello del nodo genitore. Non impostare un livello su un nodo lo aggiunge implicitamente al livello "null", che viene disegnato prima di qualsiasi altro livello.
+
+::: sidenote
+Il carattere integrato /builtins/fonts/debug/always_on_top.font è destinato al debug. I nodi di testo che lo usano vengono sempre disegnati sopra gli altri nodi, indipendentemente dai livelli o dalla gerarchia dei nodi. Per la normale interfaccia utente, usa un altro carattere.
+:::

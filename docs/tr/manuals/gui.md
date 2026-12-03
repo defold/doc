@@ -419,3 +419,7 @@ Ardından her düğümün *Layer* özelliğini ilgili katmana ayarlayın. Katman
 Düğümler artık altı yerine iki çizim çağrısında gruplanabilir. Büyük bir performans kazanımı!
 
 Katmanı ayarlanmamış bir alt düğümün, üst düğümünün katman ayarını örtük olarak devraldığını unutmayın. Bir düğümün katmanını ayarlamamak, onu örtük olarak diğer tüm katmanlardan önce çizilen "null" katmanına ekler.
+
+::: sidenote
+Yerleşik /builtins/fonts/debug/always_on_top.font yazı tipi hata ayıklama için tasarlanmıştır. Bu yazı tipini kullanan metin düğümleri katmanlardan ve düğüm hiyerarşisinden bağımsız olarak her zaman diğer düğümlerin üzerine çizilir. Normal kullanıcı arayüzünde farklı bir yazı tipi kullanın.
+:::

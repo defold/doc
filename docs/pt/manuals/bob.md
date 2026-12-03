@@ -204,7 +204,7 @@ Plataformas e arquiteturas disponíveis:
 : Linux ARM64 para Raspberry Pi e dispositivos portáteis baseados em Linux.
 
 `arm64_sim-ios`
-: iOS Simulator em Macs com Apple Silicon. Bundles para o simulador são sempre assinados ad-hoc, portanto `--identity` e `--mobileprovisioning` são ignorados.
+: iOS Simulator em Macs com Apple Silicon. Os bundles para o simulador não usam identidade de assinatura de código nem perfil de provisionamento, por isso as opções `--identity` e `--mobileprovisioning` são ignoradas.
 
 `arm64-ios`
 : iOS 64 bit. Por padrão, o valor do argumento `--architectures` é `arm64-ios`.
