@@ -418,6 +418,7 @@ reconfiguring
 redeclare
 reimported
 reindent
+reinitializing
 Remotery
 renderer
 Rendy
@@ -472,6 +473,7 @@ Stateful
 Steamworks
 STL
 struct
+struct's
 structs
 stylesheet
 stylesheets
