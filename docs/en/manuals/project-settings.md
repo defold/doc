@@ -293,6 +293,9 @@ Specifies which filtering to use for magnification filtering.
 #### Max Draw Calls
 The max number of render calls.
 
+#### Max Render Commands {#max-render-commands}
+The maximum number of commands a render script can record in a single frame (default `1024`, minimum `1`). Every render script call that is recorded for the frame counts as one command: draws, clears, state changes, viewport and render target changes, material and texture switches and so on. If a frame records more commands than this, a Lua error ("Command buffer is full") is raised and the whole frame is not rendered, including the commands recorded before the limit was reached. In release builds no error message is printed. Increase the value for render scripts that do many passes in one frame, for example rendering several cube map faces or shadow passes. A higher value preallocates more memory.
+
 #### Max Characters:
 The number of characters preallocated in the text rendering buffer, i.e. the number of characters that can be displayed each frame.
 
