@@ -278,7 +278,7 @@ The maximum number of overlapping physics triggers.
 Minimum velocity that will result in elastic collisions.
 
 #### Max Fixed Timesteps
-Max number of steps in the simulation when using fixed timestep (3D only).
+Maximum number of Bullet 3D simulation substeps per update. It limits catch-up work after a slow frame and also affects Bullet when **Use Fixed Timestep** is disabled. See [Box3D](/manuals/project-settings/#box3d) for its solver settings.
 
 ---
 
@@ -584,6 +584,20 @@ Number of position iterations for the Box2D 2.2 physics solver.
 
 #### Sub Step Count
 Number of sub-steps for the Box2D 3.x physics solver.
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` sets the number of solver substeps per Box3D physics update. The default is `2`, and the minimum is `1`. Increasing this value can improve contact stability and costs more CPU time. [Use Fixed Timestep](#use-fixed-timestep) and [Fixed Update Frequency](#fixed-update-frequency) control the timing of the physics updates.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` sets the number of background workers per Box3D world, in addition to the calling thread. The default is `0`, and the range is `0`–`31`. Targets without worker support run the solver on the calling thread.
+
+For HTML5, use the [threaded WebAssembly target](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) and preallocate enough workers for the physics worlds that can be active at the same time.
 
 ---
 
