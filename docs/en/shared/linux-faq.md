@@ -148,3 +148,17 @@ A: It is likely that an internal call to `Desktop.getDesktop().browse(new URI(ur
 ```bash
 $ apt-get install libgnome
 ```
+
+#### Q: Why is my project folder missing from Open From Disk when I launch Defold through Steam?
+
+A: The Steam Linux Runtime may leave custom mount points outside the editor's filesystem. For example, if `~/code` is a symbolic link to `/data/projects`, Steam must share `/data/projects` for Defold to follow the link. [Steam Linux Runtime directory sharing](https://github.com/ValveSoftware/steam-runtime/blob/master/doc/steamlinuxruntime-known-issues.md#sharing-directories-with-the-container)
+
+To launch the installed editor directly, right-click Defold in your Steam library, select **Manage → Browse local files**, and run `./Defold` from a terminal in that folder. Once a project is open, choose **Help → Create Desktop Entry** to add a shortcut to your applications menu. [Defold installation guide](https://defold.com/manuals/install/#installation-on-linux)
+
+To keep launching Defold through a native Steam installation, fully quit Steam and restart it with the command below. Replace `/data/projects` with the real path to your project directory, then launch Defold from your library.
+
+```bash
+PRESSURE_VESSEL_FILESYSTEMS_RW="/data/projects" steam
+```
+
+If you installed Steam via Flatpak, also grant Steam access to the real project directory in [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal).
