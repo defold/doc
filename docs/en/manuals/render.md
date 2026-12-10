@@ -460,6 +460,10 @@ The first command uses the red tint and the second uses blue, provided the mater
 
 This captures draw values, not copies of texture contents or other GPU resources. Keep normal resource-lifetime rules when replacing or deleting resources. Command recording does not enable multithreaded rendering: production rendering in 1.14.2 still runs inline.
 
+## Render command limit
+
+The commands a render script records in a frame are stored in a preallocated buffer. Its size is set by the [*Max Render Commands*](/manuals/project-settings/#max-render-commands) setting (`graphics.max_render_commands`) in *game.project*, which defaults to 1024. Every recorded call counts, not only `render.draw()`: clears, state changes, viewports, render target, material and texture switches all use a command each. If a frame records more commands than the limit, a Lua error is raised and the whole frame is not rendered. Release builds print no error, so the frame is simply missing. Render scripts that draw many passes per frame, such as cube map captures or several shadow passes, may need a higher value. The current value can be read with `sys.get_config_int("graphics.max_render_commands", 1024)`.
+
 ## Supported graphics APIs
 The Defold render script API translates render operations into the following graphics APIs:
 
