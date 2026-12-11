@@ -148,3 +148,17 @@ vmargs = -Djdk.gtk.version=2,-Dfile.encoding=UTF-8,...
 ```bash
 $ apt-get install libgnome
 ```
+
+#### Запитання: Чому папка мого проєкту не відображається в Open From Disk, коли я запускаю Defold через Steam? {#q-why-is-my-project-folder-missing-from-open-from-disk-when-i-launch-defold-through-steam}
+
+Відповідь: Steam Linux Runtime може залишати нестандартні точки монтування поза файловою системою, доступною редактору. Наприклад, якщо `~/code` — символічне посилання на `/data/projects`, Steam має надати доступ до `/data/projects`, щоб Defold міг перейти за цим посиланням. [Спільний доступ до каталогів у Steam Linux Runtime](https://github.com/ValveSoftware/steam-runtime/blob/master/doc/steamlinuxruntime-known-issues.md#sharing-directories-with-the-container)
+
+Щоб запустити встановлений редактор напряму, клацніть правою кнопкою миші на Defold у бібліотеці Steam, виберіть **<kbd>Manage → Browse local files</kbd>** і виконайте `./Defold` у терміналі, відкритому в цій папці. Відкривши проєкт, виберіть **<kbd>Help → Create Desktop Entry</kbd>**, щоб додати ярлик до меню застосунків. [Настанова зі встановлення Defold](https://defold.com/manuals/install/#installation-on-linux)
+
+Щоб і далі запускати Defold через нативну інсталяцію Steam, повністю закрийте Steam і запустіть його знову наведеною нижче командою. Замініть `/data/projects` фактичним шляхом до каталогу проєкту, а потім запустіть Defold із бібліотеки.
+
+```bash
+PRESSURE_VESSEL_FILESYSTEMS_RW="/data/projects" steam
+```
+
+Якщо ви встановили Steam через Flatpak, надайте Steam доступ до фактичного каталогу проєкту також у [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal).

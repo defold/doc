@@ -148,3 +148,17 @@ A: 这很可能是因为在非 Gnome 系统上没有检测到浏览器，导致�
 ```bash
 $ apt-get install libgnome
 ```
+
+#### Q: 为什么通过 Steam 启动 Defold 时，Open From Disk 中看不到我的项目文件夹？ {#q-why-is-my-project-folder-missing-from-open-from-disk-when-i-launch-defold-through-steam}
+
+A: Steam Linux Runtime 可能不会将自定义挂载点纳入编辑器可访问的文件系统。例如，如果 `~/code` 是指向 `/data/projects` 的符号链接，Steam 必须共享 `/data/projects`，这样 Defold 才能通过该链接访问目标目录。[在 Steam Linux Runtime 中共享目录](https://github.com/ValveSoftware/steam-runtime/blob/master/doc/steamlinuxruntime-known-issues.md#sharing-directories-with-the-container)
+
+要直接启动已安装的编辑器，请在 Steam 库中右键单击 Defold，选择 **Manage → Browse local files**，然后在该文件夹中打开终端并运行 `./Defold`。打开项目后，选择 **Help → Create Desktop Entry**，即可在应用程序菜单中添加快捷方式。[Defold 安装指南](https://defold.com/manuals/install/#installation-on-linux)
+
+如果您想继续通过原生安装的 Steam 启动 Defold，请完全退出 Steam，再用以下命令重新启动。将 `/data/projects` 替换为项目目录的实际路径，然后从 Steam 库启动 Defold。
+
+```bash
+PRESSURE_VESSEL_FILESYSTEMS_RW="/data/projects" steam
+```
+
+如果您是通过 Flatpak 安装 Steam 的，还需要在 [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) 中授予 Steam 访问项目实际所在目录的权限。

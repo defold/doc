@@ -148,3 +148,17 @@ A: Gnome이 아닌 시스템에서 브라우저가 감지되지 않아 `Desktop.
 ```bash
 $ apt-get install libgnome
 ```
+
+#### Q: Steam을 통해 Defold를 실행하면 Open From Disk에 프로젝트 폴더가 표시되지 않는 이유는 무엇인가요? {#q-why-is-my-project-folder-missing-from-open-from-disk-when-i-launch-defold-through-steam}
+
+A: Steam Linux Runtime에서는 사용자 지정 마운트 지점(mount point)이 에디터에서 접근할 수 있는 파일 시스템에 포함되지 않을 수 있습니다. 예를 들어 `~/code`가 `/data/projects`를 가리키는 심볼릭 링크(symbolic link)라면, Steam이 `/data/projects`를 공유해야 Defold가 링크를 따라갈 수 있습니다. [Steam Linux Runtime에서 디렉토리 공유하기](https://github.com/ValveSoftware/steam-runtime/blob/master/doc/steamlinuxruntime-known-issues.md#sharing-directories-with-the-container)
+
+설치된 에디터를 직접 실행하려면 Steam 라이브러리에서 Defold를 마우스 오른쪽 버튼으로 클릭하고 **Manage → Browse local files**를 선택한 다음, 해당 폴더에서 터미널을 열어 `./Defold`를 실행하세요. 프로젝트를 열고 나면 **Help → Create Desktop Entry**를 선택해 애플리케이션 메뉴에 바로가기를 추가할 수 있습니다. [Defold 설치 가이드](https://defold.com/manuals/install/#installation-on-linux)
+
+네이티브로 설치한 Steam을 통해 Defold를 계속 실행하려면 Steam을 완전히 종료한 후 아래 명령으로 다시 시작하세요. `/data/projects`를 프로젝트 디렉토리의 실제 경로로 바꾼 다음, 라이브러리에서 Defold를 실행하세요.
+
+```bash
+PRESSURE_VESSEL_FILESYSTEMS_RW="/data/projects" steam
+```
+
+Flatpak으로 Steam을 설치했다면 [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal)에서 Steam에 실제 프로젝트 디렉토리에 접근할 권한도 부여하세요.

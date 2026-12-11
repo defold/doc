@@ -148,3 +148,17 @@ A: Büyük olasılıkla Gnome dışındaki sistemlerde tarayıcı algılanmadı�
 ```bash
 $ apt-get install libgnome
 ```
+
+#### Q: Defold'u Steam üzerinden başlattığımda proje klasörüm neden Open From Disk penceresinde görünmüyor? {#q-why-is-my-project-folder-missing-from-open-from-disk-when-i-launch-defold-through-steam}
+
+A: Steam Linux Runtime, özel bağlama noktalarını düzenleyicinin erişebildiği dosya sisteminin dışında bırakabilir. Örneğin `~/code`, `/data/projects` dizinine işaret eden bir sembolik bağlantıysa Defold'un bağlantıyı izleyebilmesi için Steam'in `/data/projects` dizinini paylaşması gerekir. [Steam Linux Runtime ile dizin paylaşımı](https://github.com/ValveSoftware/steam-runtime/blob/master/doc/steamlinuxruntime-known-issues.md#sharing-directories-with-the-container)
+
+Kurulu düzenleyiciyi doğrudan başlatmak için Steam kütüphanenizde Defold'a sağ tıklayın, **Manage → Browse local files** seçeneğini seçin ve açılan klasörde bir terminalden `./Defold` komutunu çalıştırın. Bir proje açtıktan sonra uygulamalar menüsüne kısayol eklemek için **Help → Create Desktop Entry** seçeneğini seçin. [Defold kurulum kılavuzu](https://defold.com/manuals/install/#installation-on-linux)
+
+Defold'u Steam'in yerel kurulumu üzerinden başlatmaya devam etmek için Steam'i tamamen kapatın ve aşağıdaki komutla yeniden başlatın. `/data/projects` yerine proje dizininizin gerçek yolunu yazın, ardından Defold'u Steam kütüphanenizden başlatın.
+
+```bash
+PRESSURE_VESSEL_FILESYSTEMS_RW="/data/projects" steam
+```
+
+Steam'i Flatpak üzerinden kurduysanız [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) ile Steam'e gerçek proje dizinine erişim izni de verin.
