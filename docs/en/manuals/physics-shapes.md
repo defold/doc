@@ -52,9 +52,9 @@ Use a *Hull* shape for a convex approximation of a mesh, or a *Mesh* shape when 
 2. Right-click the collision object in the *Outline* and select <kbd>Add Shape ▸ Hull</kbd> or <kbd>Add Shape ▸ Mesh</kbd>.
 3. Select the new shape and set its *Scene* property to a *.gltf* or *.glb* file.
 4. Select a named mesh from the *Mesh* field. If it is missing from the list, name the mesh in your modeling tool and export the scene again.
-5. Position and rotate the shape to align it with the game object's visible geometry. Repeat these steps to add more shapes if needed.
+5. Position and rotate the shape to align it with the game object's visible geometry. For a Box3D *Mesh* shape, keep the default local position and rotation and use the game object's transform for placement. Repeat these steps to add more shapes if needed.
 
-The selected mesh supplies its local geometry; glTF node transforms are not applied. Mesh collision shapes are supported by the Bullet 3D backend, including for static and non-static collision objects. They are not supported by the 2D physics backends.
+The collision shape uses the mesh's local vertex positions. Bake any glTF node transforms you need for collision into the mesh geometry before exporting. Box3D requires the collision object's *Type* to be `Static` for *Mesh* shapes. Bullet also supports *Mesh* shapes on non-static collision objects.
 
 Triangle mesh geometry is read-only through the runtime shape APIs. Edit the source mesh and rebuild to change its triangles. See [scaling collision shapes](#scaling-collision-shapes) for the game object's scale.
 
@@ -123,7 +123,10 @@ There are a number of different external tools that can be used to create collis
 
 
 # Scaling collision shapes
-The collision object and its shapes inherit the scale of the game object. To disable this behaviour uncheck the [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) checkbox in the Physics section of *game.project*. Note that only uniform scaling is supported and that the smallest scale value will be used if the scale isn't uniform.
+
+The collision object and its shapes inherit the scale of the game object. The [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) checkbox in the Physics section of *game.project* controls whether scale changes are applied at runtime.
+
+Box3D supports nonuniform scale for boxes and hulls. Box3D spheres and capsules use the smallest axis of the game object's world scale for uniform scaling. The Box2D and Bullet backends use uniform scaling, with the smallest scale value used for nonuniform game object scales.
 
 # Resizing collision shapes
 Primitive shapes can be resized at runtime using `physics.set_shape()`. This function does not replace hull vertices or triangle mesh geometry. Example:
@@ -167,4 +170,4 @@ Collision shapes in 2D physics can only be rotated around the z-axis. Rotation a
 
 
 # Debugging
-You can [enable Physics debugging](/manuals/debugging-game-logic/#debugging-problems-with-physics) to see the collision shapes at runtime.
+You can [enable Physics debugging](/manuals/debugging-game-logic/#debugging-problems-with-physics) to inspect collision shapes at runtime. Box3D draws the bounds of each shape.

@@ -278,7 +278,7 @@ The maximum number of overlapping physics triggers.
 Minimum velocity that will result in elastic collisions.
 
 #### Max Fixed Timesteps
-Max number of steps in the simulation when using fixed timestep (3D only).
+Maximum number of Bullet 3D simulation substeps per update. It limits catch-up work after a slow frame and also affects Bullet when **Use Fixed Timestep** is disabled. See [Box3D](/manuals/project-settings/#box3d) for its solver settings.
 
 ---
 
@@ -590,6 +590,20 @@ Use `box2d.worker_count` to set how many background worker threads Defold spawns
 By default (`0`), Defold runs physics on the calling thread. If you enter a value between `1` and `31`, Defold creates that many workers to share the load alongside the main thread, always finishing each physics tick before continuing gameplay. Because Defold reads this setting only at startup, you cannot change it at runtime. On platforms that don't support multithreading, Defold falls back to the calling thread.
 
 See [Box2D worker threads manual](/manuals/physics/#box2d-worker-threads) for platform support and performance guidance.
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` sets the number of solver substeps per Box3D physics update. The default is `2`, and the minimum is `1`. Increasing this value can improve contact stability and costs more CPU time. [Use Fixed Timestep](#use-fixed-timestep) and [Fixed Update Frequency](#fixed-update-frequency) control the timing of the physics updates.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` sets the number of background workers per Box3D world, in addition to the calling thread. The default is `0`, and the range is `0`–`31`. Targets without worker support run the solver on the calling thread.
+
+For HTML5, use the [threaded WebAssembly target](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) and preallocate enough workers for the physics worlds that can be active at the same time.
 
 ---
 
