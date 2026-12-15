@@ -293,6 +293,9 @@ Especifica qual filtragem usar para filtragem de magnificação.
 #### Max Draw Calls
 O número máximo de chamadas de renderização.
 
+#### Max Render Commands {#max-render-commands}
+O número máximo de comandos que um script de renderização pode registrar em um único frame (valor padrão `1024`, mínimo `1`). Cada chamada do script registrada para o frame conta como um comando. Isso inclui chamadas de desenho, limpeza de buffers, mudanças de estado, alterações da área de visualização (viewport) ou do alvo de renderização (render target) e trocas de material ou de textura. Se o número de comandos ultrapassar o limite, Lua gera o erro “Command buffer is full” e o frame inteiro deixa de ser renderizado, inclusive os comandos registrados antes de atingir o limite. Em builds Release, nenhuma mensagem de erro é exibida. Aumente o valor para scripts de renderização que executam muitos passes em um frame, como ao renderizar várias faces de um mapa cúbico ou executar vários passes de sombra. Um valor maior reserva mais memória com antecedência.
+
 #### Max Characters:
 O número de caracteres pré-alocados no buffer de renderização de texto, isto é, o número de caracteres que podem ser exibidos a cada frame.
 

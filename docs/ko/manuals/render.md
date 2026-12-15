@@ -461,6 +461,10 @@ render.draw(self.scene_predicate, { constants = constants })
 
 드로우에 사용할 값만 저장하며 텍스쳐의 내용이나 다른 GPU 리소스를 복사하지는 않습니다. 리소스를 교체하거나 삭제할 때는 기존 수명 관리 규칙을 따르세요. 명령을 기록한다고 해서 멀티스레드 렌더링이 활성화되지는 않습니다. 1.14.2의 배포용 렌더링은 여전히 인라인으로 실행됩니다.
 
+## 렌더 명령 수 제한 {#render-command-limit}
+
+렌더 스크립트가 한 프레임에 기록하는 명령은 미리 할당된 버퍼에 저장됩니다. 버퍼의 크기는 *game.project*의 [*Max Render Commands*](/manuals/project-settings/#max-render-commands) 설정(`graphics.max_render_commands`)으로 정해지며 기본값은 1024입니다. `render.draw()` 호출, 버퍼 지우기, 상태 변경, 뷰포트와 렌더 타겟 변경, 메터리얼과 텍스쳐 전환 등 기록되는 호출은 각각 명령 하나로 계산됩니다. 기록한 명령 수가 한도를 넘으면 Lua 오류가 발생하며 프레임 전체가 렌더링되지 않습니다. 릴리스 빌드에서는 오류가 출력되지 않고 해당 프레임만 표시되지 않습니다. 큐브맵 캡처나 여러 그림자 패스처럼 한 프레임에 많은 패스를 실행하는 렌더 스크립트에는 더 큰 값이 필요할 수 있습니다. 현재 값은 `sys.get_config_int("graphics.max_render_commands", 1024)`로 읽을 수 있습니다.
+
 ## 지원되는 그래픽 API {#supported-graphics-apis}
 
 Defold 렌더 스크립트 API는 렌더링 작업을 다음 그래픽 API로 변환합니다.

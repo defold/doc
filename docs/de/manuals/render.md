@@ -460,6 +460,10 @@ Der erste Befehl verwendet die rote und der zweite die blaue Färbung, sofern da
 
 Erfasst werden die Werte für den Zeichenaufruf. Die Inhalte von Texturen oder anderen GPU-Ressourcen werden dabei nicht kopiert. Beachte beim Ersetzen oder Löschen von Ressourcen weiterhin die üblichen Regeln für ihre Lebensdauer. Die Befehlsaufzeichnung ermöglicht kein Multithread-Rendering. In 1.14.2 wird das Rendering im Produktivbetrieb weiterhin direkt im aufrufenden Thread ausgeführt.
 
+## Renderbefehlslimit {#render-command-limit}
+
+Die Befehle, die ein Render-Skript in einem Frame aufzeichnet, werden in einem vorab reservierten Puffer gespeichert. Die Einstellung [*Max Render Commands*](/manuals/project-settings/#max-render-commands) (`graphics.max_render_commands`) in *game.project* legt die Puffergröße fest. Der Standardwert ist 1024. Jeder aufgezeichnete Aufruf belegt einen Platz im Puffer. Das gilt für `render.draw()` ebenso wie für Löschaufrufe, Zustandsänderungen, Änderungen des Ansichtsbereichs (viewport) und des Renderziels sowie Material- und Texturwechsel. Wird das Limit überschritten, löst Lua einen Fehler aus und der gesamte Frame fällt aus. In Release-Builds wird kein Fehler ausgegeben, der Frame fehlt einfach. Bei Render-Skripten mit vielen Renderdurchläufen pro Frame kann ein höherer Wert nötig sein, etwa für Aufnahmen einer Cubemap oder mehrere Schattendurchläufe. Den aktuellen Wert kannst du mit `sys.get_config_int("graphics.max_render_commands", 1024)` abfragen.
+
 ## Unterstützte Grafik-APIs {#supported-graphics-apis}
 Die Render-Skript-API von Defold übersetzt Renderoperationen in die folgenden Grafik-APIs:
 

@@ -290,6 +290,9 @@ Określa filtr używany przy magnifikacji tekstur.
 #### Max Draw Calls
 Maksymalna liczba wywołań renderowania.
 
+#### Max Render Commands {#max-render-commands}
+Maksymalna liczba poleceń, które skrypt do renderowania może zarejestrować w jednej klatce (domyślnie `1024`, co najmniej `1`). Każde wywołanie zarejestrowane przez skrypt do renderowania w danej klatce liczy się jako jedno polecenie. Dotyczy to między innymi rysowania, czyszczenia buforów, zmian stanu oraz zmian obszaru widoku (viewport), celu renderowania (render target), materiału lub tekstury. Po przekroczeniu limitu Lua zgłasza błąd „Command buffer is full”, a cała klatka zostaje pominięta wraz z poleceniami zarejestrowanymi przed osiągnięciem limitu. W kompilacjach wydaniowych komunikat o błędzie nie jest wyświetlany. Zwiększ tę wartość w przypadku skryptów wykonujących wiele przebiegów w jednej klatce, na przykład podczas renderowania kilku ścian mapy sześciennej lub kilku przebiegów renderowania cieni. Większa wartość oznacza, że z góry rezerwowane jest więcej pamięci.
+
 #### Max Characters:
 Liczba znaków prealokowanych w buforze renderowania tekstu, czyli liczba znaków możliwych do wyświetlenia w każdej klatce.
 

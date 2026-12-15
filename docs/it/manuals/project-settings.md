@@ -293,6 +293,9 @@ Specifica il filtro da usare per l'ingrandimento delle texture.
 #### Max Draw Calls
 Il numero massimo di chiamate di rendering.
 
+#### Max Render Commands {#max-render-commands}
+Il numero massimo di comandi che uno script di rendering può registrare in un singolo frame (valore predefinito `1024`, minimo `1`). Ogni chiamata dello script di rendering registrata per il frame conta come un comando. Rientrano nel conteggio le chiamate di disegno e di pulizia dei buffer, i cambi di stato, di viewport, di destinazione di rendering (render target), di materiale o di texture e le altre operazioni registrate. Se il numero di comandi supera il limite, Lua genera l'errore «Command buffer is full» e il motore salta l'intero frame, compresi i comandi registrati prima di raggiungere il limite. Nelle build di release non viene mostrato alcun messaggio di errore. Aumenta il valore per gli script di rendering che eseguono molti passaggi in un solo frame, ad esempio per renderizzare più facce di una mappa cubica o eseguire più passaggi per le ombre. Un valore più alto aumenta la quantità di memoria preallocata.
+
 #### Max Characters:
 Il numero di caratteri preallocati nel buffer di rendering del testo, cioè il numero di caratteri visualizzabili in ogni frame.
 
