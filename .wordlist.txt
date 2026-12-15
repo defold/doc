@@ -369,6 +369,7 @@ pprint
 pragma
 preallocate
 preallocated
+preallocates
 prebaked
 prebuild
 prebuilt
