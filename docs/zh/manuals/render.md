@@ -460,6 +460,10 @@ render.draw(self.scene_predicate, { constants = constants })
 
 此机制记录的是绘制所用的值，不会复制纹理内容或其他 GPU 资源。替换或删除资源时仍需遵守通常的资源生命周期规则。记录命令并不意味着多线程渲染：在 1.14.2 中，生产版本仍在当前执行流程中完成渲染。
 
+## 渲染命令数量上限 {#render-command-limit}
+
+渲染脚本在一帧内记录的命令存储在预分配的缓冲区中。缓冲区大小由 *game.project* 中的 [*Max Render Commands*](/manuals/project-settings/#max-render-commands) 设置（`graphics.max_render_commands`）决定，默认值为 1024。每次记录的调用都算作一条命令，包括 `render.draw()`、清除、更改状态、更改视口或渲染目标，以及切换材质或纹理。如果记录的命令数超过上限，Lua 会引发错误，整帧都不会渲染。发布构建不会输出错误消息，因此只会跳过该帧。如果渲染脚本每帧执行多次渲染，例如捕获立方体贴图或进行多次阴影渲染，就可能需要调高此值。可以通过 `sys.get_config_int("graphics.max_render_commands", 1024)` 读取当前值。
+
 ## 支持的图形 API {#supported-graphics-apis}
 Defold 渲染脚本 API 将渲染操作转换为以下图形 API：
 

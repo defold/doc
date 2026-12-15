@@ -293,6 +293,9 @@ Gibt die Filterung an, die beim Vergrößern verwendet werden soll.
 #### Max Draw Calls
 Die maximale Anzahl der Renderaufrufe.
 
+#### Max Render Commands {#max-render-commands}
+Die maximale Anzahl an Befehlen, die ein Render-Skript pro Frame aufzeichnen kann (Standardwert `1024`, Mindestwert `1`). Jeder für den Frame aufgezeichnete Aufruf zählt als ein Befehl. Dazu zählen Zeichen- und Löschaufrufe, Zustandsänderungen, Änderungen des Ansichtsbereichs (viewport) und des Renderziels sowie Material- und Texturwechsel. Wird das Limit überschritten, löst Lua den Fehler „Command buffer is full“ aus, und der gesamte Frame fällt aus. Das gilt auch für die Befehle, die vor Erreichen des Limits aufgezeichnet wurden. In Release-Builds wird keine Fehlermeldung ausgegeben. Erhöhe den Wert für Render-Skripte mit vielen Renderdurchläufen pro Frame, etwa wenn sie mehrere Seiten einer Cubemap oder mehrere Schattendurchläufe rendern. Ein höherer Wert reserviert mehr Speicher im Voraus.
+
 #### Max Characters:
 Die Anzahl der Zeichen, für die im Text-Rendering-Puffer vorab Speicher reserviert wird, also die Anzahl der Zeichen, die pro Frame angezeigt werden können.
 

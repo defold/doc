@@ -293,6 +293,9 @@ Définit le filtrage à utiliser pour l'agrandissement.
 #### Max Draw Calls {#max-draw-calls}
 Le nombre maximal d'appels de rendu.
 
+#### Max Render Commands {#max-render-commands}
+Nombre maximal de commandes qu’un script de rendu peut enregistrer par image (valeur par défaut : `1024`, minimum : `1`). Chaque appel du script de rendu enregistré pour l’image compte pour une commande. Cela inclut les appels de dessin et d’effacement, les changements d’état ou de fenêtre d’affichage (viewport) et les changements de cible de rendu, de matériau ou de texture. Si le nombre de commandes dépasse la limite, Lua signale l’erreur « Command buffer is full » et le rendu de l’image entière est annulé, y compris celui des commandes enregistrées avant que la limite soit atteinte. Les builds Release n’affichent aucun message d’erreur. Augmentez la valeur pour les scripts de rendu qui exécutent de nombreuses passes par image, par exemple pour effectuer le rendu de plusieurs faces d’une texture cubique ou plusieurs passes d’ombres. Une valeur plus élevée augmente la quantité de mémoire réservée à l’avance.
+
 #### Max Characters: {#max-characters}
 Le nombre de caractères préalloués dans le tampon de rendu du texte, c'est-à-dire le nombre de caractères pouvant être affichés à chaque image.
 

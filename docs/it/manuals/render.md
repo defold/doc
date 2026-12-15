@@ -460,6 +460,10 @@ Se il materiale usa una costante `tint`, il primo comando usa la tinta rossa e i
 
 Vengono acquisiti i valori usati per disegnare. Il contenuto delle texture e delle altre risorse GPU non viene copiato. Quando sostituisci o elimini risorse, rispetta le normali regole sul loro ciclo di vita. Registrare i comandi non abilita il rendering multithread. Nella versione 1.14.2 il rendering di produzione continua a essere eseguito in linea.
 
+## Limite dei comandi di rendering {#render-command-limit}
+
+I comandi che uno script di rendering registra in un frame vengono memorizzati in un buffer preallocato. L'impostazione [*Max Render Commands*](/manuals/project-settings/#max-render-commands) (`graphics.max_render_commands`) in *game.project* determina la dimensione del buffer e ha come valore predefinito 1024. Ogni chiamata registrata occupa un posto nel buffer, sia che si tratti di `render.draw()`), di una pulizia dei buffer, di un cambio di stato, di viewport, di destinazione di rendering (render target), di materiale o di texture. Se il numero di comandi supera il limite, Lua genera un errore e il motore salta l'intero frame. Nelle build di release il frame è semplicemente assente, senza messaggi di errore. Gli script di rendering che eseguono molti passaggi per frame, ad esempio per acquisire una mappa cubica o per eseguire più passaggi per le ombre, possono richiedere un valore più alto. Puoi leggere il valore attuale con `sys.get_config_int("graphics.max_render_commands", 1024)`.
+
 ## API grafiche supportate {#supported-graphics-apis}
 L'API degli script di rendering di Defold traduce le operazioni di rendering nelle seguenti API grafiche:
 

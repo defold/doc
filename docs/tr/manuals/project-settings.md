@@ -293,6 +293,9 @@ Büyütme filtrelemesinde kullanılacak filtreleme türünü belirtir.
 #### Max Draw Calls
 En fazla işleme çağrısı sayısı.
 
+#### Max Render Commands {#max-render-commands}
+Bir işleme betiğinin tek bir karede kaydedebileceği en fazla komut sayısıdır (varsayılan `1024`, en az `1`). İşleme betiğinin kare için kaydedilen her çağrısı bir komut sayılır. Çizim, arabellek temizleme, durum değişiklikleri, görüntü alanı (viewport) ve işleme hedefi (render target) değişiklikleri, materyal ve doku değişiklikleri gibi işlemler de sayılır. Sınır aşılırsa Lua "Command buffer is full" hatasını verir ve sınıra ulaşılmadan önce kaydedilen komutlar da dahil olmak üzere karenin tamamı atlanır. Yayıma yönelik derlemelerde hata iletisi yazdırılmaz. Küp haritasının birden fazla yüzünü işlemek veya birden çok gölge geçişi yapmak gibi, tek bir karede çok sayıda geçiş gerçekleştiren işleme betikleri için bu değeri artırın. Değer yükseldikçe önceden ayrılan bellek miktarı artar.
+
 #### Max Characters:
 Metin işleme arabelleğinde önceden yer ayrılan karakter sayısı; başka bir deyişle her karede görüntülenebilecek karakter sayısı.
 

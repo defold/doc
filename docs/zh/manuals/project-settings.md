@@ -293,6 +293,9 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 #### Max Draw Calls
 渲染调用的最大数量。
 
+#### Max Render Commands {#max-render-commands}
+渲染脚本在单帧内可以记录的最大命令数（默认值为 `1024`，最小值为 `1`）。为该帧记录的每次渲染脚本调用都算作一条命令，包括绘制、清除、更改状态、更改视口或渲染目标，以及切换材质或纹理等。如果记录的命令数超过上限，Lua 会引发“Command buffer is full”错误，整帧都不会渲染，达到上限之前记录的命令也不会执行。发布构建不会输出错误消息。如果渲染脚本在一帧内执行多次渲染，例如渲染立方体贴图的多个面或进行多次阴影渲染，请调高此值。值越大，预分配的内存越多。
+
 #### Max Characters:
 文本渲染缓冲区中预分配的字符数，即每帧可以显示的字符数。
 

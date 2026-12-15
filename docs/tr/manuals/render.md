@@ -460,6 +460,10 @@ Materyal `tint` sabitini kullanıyorsa ilk komut kırmızı, ikinci komut ise ma
 
 Kaydedilenler çizim değerleridir. Doku içeriklerinin veya diğer GPU kaynaklarının kopyaları oluşturulmaz. Kaynakları değiştirirken veya silerken normal kaynak ömrü kurallarına uyun. Komut kaydı çok iş parçacıklı işlemeyi etkinleştirmez. 1.14.2'de üretim sürümünde işleme hâlâ çağrıyı yapan iş parçacığında yürütülür.
 
+## İşleme komutu sınırı {#render-command-limit}
+
+Bir işleme betiğinin bir karede kaydettiği komutlar önceden ayrılmış bir arabellekte tutulur. Arabelleğin boyutunu *game.project* dosyasındaki [*Max Render Commands*](/manuals/project-settings/#max-render-commands) ayarı (`graphics.max_render_commands`) belirler. Varsayılan değer 1024'tür. Kaydedilen her çağrı arabellekte bir komutluk yer kaplar. Buna `render.draw()` çağrılarının yanı sıra arabellek temizleme, durum, görüntü alanı (viewport), işleme hedefi (render target), materyal ve doku değişiklikleri de dahildir. Sınır aşılırsa Lua hatası oluşur ve karenin tamamı atlanır. Yayıma yönelik derlemelerde hata yazdırılmaz ve ilgili kare görüntülenmez. Küp haritası yakalama veya birden çok gölge geçişi gibi, kare başına çok sayıda geçiş yapan işleme betikleri için daha yüksek bir değer gerekebilir. Geçerli değeri `sys.get_config_int("graphics.max_render_commands", 1024)` çağrısıyla okuyabilirsiniz.
+
 ## Desteklenen grafik API'leri {#supported-graphics-apis}
 Defold işleme betiği API'si, işleme işlemlerini aşağıdaki grafik API'lerine dönüştürür:
 

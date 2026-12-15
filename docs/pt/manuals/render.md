@@ -460,6 +460,10 @@ O primeiro comando usa a tonalidade vermelha e o segundo, a azul, desde que o ma
 
 A captura armazena os valores de desenho, sem copiar o conteúdo das texturas ou outros recursos da GPU. Ao substituir ou excluir recursos, respeite suas regras normais de tempo de vida. O registro de comandos não habilita a renderização em várias threads. Na versão 1.14.2, a renderização de produção continua ocorrendo na própria sequência de execução.
 
+## Limite de comandos de renderização {#render-command-limit}
+
+Os comandos que um script de renderização registra em um frame são armazenados em um buffer pré-alocado. A configuração [*Max Render Commands*](/manuals/project-settings/#max-render-commands) (`graphics.max_render_commands`) em *game.project* define o tamanho do buffer e tem valor padrão de 1024. Cada chamada registrada ocupa um espaço no buffer, seja uma chamada a `render.draw()`, uma limpeza de buffer, uma mudança de estado, uma alteração da área de visualização (viewport) ou do alvo de renderização (render target), ou uma troca de material ou de textura. Se o número de comandos ultrapassar o limite, Lua gera um erro e o frame inteiro deixa de ser renderizado. Em builds Release, o frame simplesmente não aparece e nenhuma mensagem de erro é exibida. Scripts de renderização que executam muitos passes por frame, como a captura de mapas cúbicos ou a execução de vários passes de sombra, podem exigir um valor maior. Você pode consultar o valor atual com `sys.get_config_int("graphics.max_render_commands", 1024)`.
+
 ## APIs gráficas suportadas
 A API de script de renderização do Defold traduz operações de renderização para as seguintes APIs gráficas:
 

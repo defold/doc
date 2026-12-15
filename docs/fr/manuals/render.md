@@ -460,6 +460,10 @@ Si le matériau utilise une constante `tint`, la première commande utilise la t
 
 Seules les valeurs de dessin sont capturées. Le contenu des textures et des autres ressources GPU n’est pas copié. Respectez les règles habituelles de durée de vie lorsque vous remplacez ou supprimez des ressources. L’enregistrement des commandes n’active pas le rendu multithread : en production, le rendu de la version 1.14.2 s’exécute toujours directement sur le même thread.
 
+## Limite de commandes de rendu {#render-command-limit}
+
+Les commandes qu’un script de rendu enregistre pour une image sont stockées dans un tampon préalloué. Le paramètre [*Max Render Commands*](/manuals/project-settings/#max-render-commands) (`graphics.max_render_commands`) de *game.project* fixe la taille du tampon. Sa valeur par défaut est 1024. Chaque appel enregistré occupe une place dans le tampon, qu’il s’agisse d’un appel à `render.draw()`), d’un effacement, d’un changement d’état ou de fenêtre d’affichage (viewport), ou d’un changement de cible de rendu, de matériau ou de texture. Si le nombre de commandes dépasse la limite, Lua signale une erreur et le rendu de l’image entière est annulé. Les builds Release n’affichent aucune erreur et l’image est simplement omise. Les scripts de rendu qui exécutent de nombreuses passes par image, par exemple pour capturer une texture cubique ou effectuer plusieurs passes d’ombres, peuvent nécessiter une valeur plus élevée. Vous pouvez lire la valeur actuelle avec `sys.get_config_int("graphics.max_render_commands", 1024)`.
+
 ## API graphiques prises en charge {#supported-graphics-apis}
 L'API des scripts de rendu de Defold traduit les opérations de rendu vers les API graphiques suivantes :
 
