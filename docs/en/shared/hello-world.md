@@ -13,7 +13,7 @@ This is a quick way to get something done in Defold quickly, follow the steps, a
 6. In the main, central scene view, drag, move and drop the label to position around `(480,320,0)`, or change it in `Properties`: `Position`.
 ![Hello World Step 4](../shared/images/hello-world/helloworld_4.png)
 7. After changing the label position, save the project by clicking `File` -> `Save All` or shortcut <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd> on Mac).
-8. Built your project by clicking `Project` -> `Build` or shortcut <kbd>Ctrl</kbd>+<kbd>B</kbd> (<kbd>Cmd</kbd>+<kbd>B</kbd> on Mac).
+8. Build your project by clicking `Project` -> `Build` or shortcut <kbd>Ctrl</kbd>+<kbd>B</kbd> (<kbd>Cmd</kbd>+<kbd>B</kbd> on Mac).
 ![Hello World Step 5](../shared/images/hello-world/helloworld_5.png)
 
-You just build your first project in Defold and should see your text in the window. The concepts of game object and component should be familiar to you. The collections, outline, properties and why we needed to move the label a bit in the top-right direction are explained below.
+You just built your first project in Defold and should see your text in the window. The concepts of game object and component should be familiar to you. The collections, outline, properties and why we needed to move the label a bit in the top-right direction are explained below.
