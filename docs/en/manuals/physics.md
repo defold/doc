@@ -5,11 +5,18 @@ brief: Defold includes physics engines for 2D and 3D. They allow you to simulate
 
 # Physics
 
-Defold uses [Box2D](https://box2d.org/) for 2D physics. The [App Manifest's Physics 2D setting](/manuals/app-manifest/#physics-2d) selects **Box2D Version 3**, **Box2D (Legacy Defold version)**, or **None**. The legacy implementation is the default. Changing implementation can change simulation results and may require you to retune the version-specific [Box2D project settings](/manuals/project-settings/#box2d).
+Defold simulates collisions and motion in 2D and 3D.
 
-The component-oriented collision-object workflow and the `physics` module described by these manuals work with either Box2D implementation; selecting **None** removes 2D physics. Defold also exposes lower-level [`b2d`](/ref/b2d/), `b2d.body`, `b2d.fixture`, `b2d.shape`, `b2d.joint`, `b2d.chain`, and `b2d.world` APIs for direct access to 2D bodies, shapes, joints, chains, and worlds. Not every low-level function is available in both Box2D implementations; check each function's generated API documentation against the implementation selected in the App Manifest.
+- **2D**
+  - Box2D v2 (default)
+  - Box2D v3
+- **3D**
+  - Bullet 3D (default)
+  - [Box3D](#box3d)
 
-For 3D physics, Defold uses Bullet by default. Select [Box3D](#box3d) or exclude 3D physics through the [App Manifest's Physics 3D setting](/manuals/app-manifest/#physics-3d).
+Set **Physics → Type** in `game.project` to choose between 2D and 3D simulation. In the app manifest, use [Physics 2D](/manuals/app-manifest/#physics-2d) and [Physics 3D](/manuals/app-manifest/#physics-3d) to select the engines to include. Select **None** to exclude either type.
+
+The `physics` module provides common operations such as listening for collision events and casting rays. For direct access to physics worlds and bodies, use `b2d` with Box2D, `bullet3d` with Bullet 3D, or `b3d` with Box3D.
 
 The main concepts of the physics engines used in Defold are:
 
@@ -25,7 +32,7 @@ You can also probe and read the physics world along a linear ray known as a **ra
 
 ## Box3D
 
-[Box3D](https://github.com/erincatto/box3d) is an optional 3D physics backend. It uses the same collision object components, groups and masks, collision messages and events, and `physics.raycast()` API as Bullet.
+[Box3D](https://github.com/erincatto/box3d) uses the same collision object components, groups and masks, collision messages and events, and `physics.raycast()` API as Bullet.
 
 ### Enable Box3D
 
