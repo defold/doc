@@ -7,6 +7,8 @@ brief: Defold includes physics engines for 2D and 3D. They allow you to simulate
 
 Defold’s physics engines detect overlaps between collision objects and simulate how dynamic objects respond to gravity, forces, and collisions. Use 2D physics for interactions in the XY plane and 3D physics for interactions that also depend on depth.
 
+We currently support these engines:
+
 - **2D**
   - Box2D v2 (default)
   - Box2D v3
@@ -48,7 +50,7 @@ To tune the solver or enable background workers, see the [Box3D project settings
 
 Box3D supports boxes, spheres, capsules, convex hulls and static triangle meshes. For moving objects that use a triangle mesh in Bullet, use a convex hull or a combination of primitive shapes. Keep a static mesh shape's local position and rotation at their defaults and place it using the game object's transform. [Read more about 3D collision shapes](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
 
-Recheck gameplay that depends on contact timing, bouncing or resting bodies after switching. You may need to retune collision object properties or solver settings. Box3D uses its own substep count. Projects that use `bullet3d.constraint` need Bullet for [Lua constraints](/manuals/physics-joints).
+Recheck gameplay that depends on contact timing, bouncing or resting bodies after switching. You may need to retune collision object properties or solver settings. Box3D uses its own substep count. The [`bullet3d.constraint` API](/manuals/physics-joints) is specific to Bullet.
 
 ## Units used by the physics engine simulation
 

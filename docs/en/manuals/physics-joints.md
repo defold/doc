@@ -9,7 +9,7 @@ A joint connects two collision objects using a constraint. This manual describes
 
 Box3D supports joints such as hinges and sliders in its native C API. Defold's `b3d` Lua module provides access to Box3D worlds and bodies.
 
-Creating 3D constraints in Defold Lua scripts requires **Bullet**, selected in the [App Manifest](/manuals/app-manifest/#physics-3d). Use [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) to create and control hinges, sliders and springs with rigid bodies obtained through [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
+Defold exposes Bullet's 3D constraints to Lua through [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Select **Bullet** in the [App Manifest](/manuals/app-manifest/#physics-3d) to use this module. It lets you create and control hinges, sliders and springs between rigid bodies obtained through [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 The supported joint types in the 2D `physics` API are:
 
