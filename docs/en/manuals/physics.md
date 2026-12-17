@@ -5,7 +5,7 @@ brief: Defold includes physics engines for 2D and 3D. They allow you to simulate
 
 # Physics
 
-Defold simulates collisions and motion in 2D and 3D.
+Defold’s physics engines detect overlaps between collision objects and simulate how dynamic objects respond to gravity, forces, and collisions. Use 2D physics for interactions in the XY plane and 3D physics for interactions that also depend on depth.
 
 - **2D**
   - Box2D v2 (default)
@@ -14,7 +14,9 @@ Defold simulates collisions and motion in 2D and 3D.
   - Bullet 3D (default)
   - [Box3D](#box3d)
 
-Set **Physics → Type** in `game.project` to choose between 2D and 3D simulation. In the app manifest, use [Physics 2D](/manuals/app-manifest/#physics-2d) and [Physics 3D](/manuals/app-manifest/#physics-3d) to select the engines to include. Select **None** to exclude either type.
+Open `game.project` in the Defold editor and find the **Physics** section. Set **Type** to **2D** or **3D**.
+
+In the app manifest, use [Physics 2D](/manuals/app-manifest/#physics-2d) and [Physics 3D](/manuals/app-manifest/#physics-3d) to select the engines to include. Select **None** to exclude either type.
 
 The `physics` module provides common operations such as listening for collision events and casting rays. For direct access to physics worlds and bodies, use `b2d` with Box2D, `bullet3d` with Bullet 3D, or `b3d` with Box3D.
 
@@ -47,29 +49,6 @@ To tune the solver or enable background workers, see the [Box3D project settings
 Box3D supports boxes, spheres, capsules, convex hulls and static triangle meshes. For moving objects that use a triangle mesh in Bullet, use a convex hull or a combination of primitive shapes. Keep a static mesh shape's local position and rotation at their defaults and place it using the game object's transform. [Read more about 3D collision shapes](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
 
 Recheck gameplay that depends on contact timing, bouncing or resting bodies after switching. You may need to retune collision object properties or solver settings. Box3D uses its own substep count. Projects that use `bullet3d.constraint` need Bullet for [Lua constraints](/manuals/physics-joints).
-
-### Box3D Lua API
-
-Use `b3d.get_world()` to access the calling script's collection world and `b3d.get_body()` to access the body owned by a collision object component. The `b3d.body` API reads and sets a body's transform, velocity and sleep state. Positions use game units, linear velocities use game units per second, and angular velocities use radians per second.
-
-This script gives an enabled dynamic collision object with the component ID `collisionobject` an initial velocity on its first update.
-
-```lua
-function update(self, dt)
-    if self.launched then
-        return
-    end
-
-    local body = b3d.get_body("#collisionobject")
-    b3d.body.set_linear_velocity(body, vmath.vector3(10, 0, 0))
-    self.launched = true
-end
-```
-
-Body handles expire when the component or its world is destroyed. Use `b3d.body.is_valid()` to check a cached body handle and `b3d.world.is_valid()` to check a cached world handle.
-
-`b3d.body.set_transform()` changes the physics body's world pose immediately. At the next physics step, enabled kinematic bodies and triggers take their game object's transform. Enabled dynamic bodies also take their game object's transform when [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) is enabled.
-
 
 ## Units used by the physics engine simulation
 
