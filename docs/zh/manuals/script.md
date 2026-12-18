@@ -104,7 +104,7 @@ end
 ```
 
 #### `on_reload(self)`
-当通过热重载编辑器功能（<kbd>Edit ▸ Reload Resource</kbd>）重载脚本时调用此函数。这对于调试、测试和调整目的非常有用。了解更多关于[热重载](/manuals/hot-reload)的信息。
+当通过热重载编辑器功能（<kbd>File ▸ Hot Reload</kbd>）重载脚本时调用此函数。这对于调试、测试和调整目的非常有用。了解更多关于[热重载](/manuals/hot-reload)的信息。
 
 ```lua
 function on_reload(self)

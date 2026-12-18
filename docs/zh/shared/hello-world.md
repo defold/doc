@@ -16,4 +16,4 @@
 8. 点击 `Project` -> `Build` 构建项目，或使用快捷键 <kbd>Ctrl</kbd>+<kbd>B</kbd>（Mac 上为 <kbd>Cmd</kbd>+<kbd>B</kbd>）。
 ![Hello World 第 5 步](../shared/images/hello-world/helloworld_5.png)
 
-你刚刚构建了自己的第一个 Defold 项目，并应该能在窗口中看到文字。游戏对象和组件的概念对你应该很熟悉。下面会解释集合、轮廓、属性，以及为什么需要把标签稍微往右上方移动。
+你刚刚构建了自己的第一个 Defold 项目，并应该能在窗口中看到文字。游戏对象和组件的概念对你应该很熟悉。下面会解释集合、大纲 (Outline)、属性，以及为什么需要把标签稍微往右上方移动。
