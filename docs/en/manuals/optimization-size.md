@@ -33,7 +33,7 @@ Defold will create a dependency tree when building and bundling your application
 ## Optimize engine size
 A quick way to reduce the engine size is to remove functionality in the engine that you do not use. This is done [application manifest file](https://defold.com/manuals/app-manifest/) where it is possible to remove engine components that you do not need. Examples:
 
-* Physics - If your game does not make use of Box2D or Bullet3D physics then it is strongly advised to remove the physics engines
+* Physics - Set [Physics 2D](/manuals/app-manifest/#physics-2d) or [Physics 3D](/manuals/app-manifest/#physics-3d) to **None** in the App Manifest for any unused simulation type.
 * GUI, particle effects and tilemaps - These components can be excluded separately with the [App Manifest component switches](/manuals/app-manifest/#exclude-gui). Remove component references and API calls for any feature you exclude. Excluding particle effects also removes support for particle nodes in GUI scenes.
 * Rich text - Disable [Use Rich Text](/manuals/app-manifest/#use-rich-text) if labels and GUI text only need plain text. This removes rich text parsing and style effects while retaining ordinary text rendering.
 * LiveUpdate - If your game does not use LiveUpdate it can be removed
