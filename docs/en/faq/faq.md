@@ -29,7 +29,7 @@ A: Absolutely. Defold is used by a growing number of professional game developer
 
 #### Q: What kind of user tracking are you doing?
 
-A: We log anonymous usage data from our websites and the Defold editor in order to improve our services and product. There is no user tracking in the games you create (unless you add an analytics service yourself). Read more about this in our [Privacy Policy](/privacy-policy).
+A: Our website and the Defold Editor automatically collect usage data to help us improve Defold. The Editor also starts error reporting at launch. Editor usage data and error reports share an identifier that can link activity across sessions, so we treat these records as personal data. Defold does not add player tracking to your games. You can add your own analytics. See our [Privacy Policy](/privacy-policy/).
 
 
 #### Q: Who made Defold?

@@ -29,7 +29,7 @@ A: Zdecydowanie. Defold jest używany przez coraz większą liczbę profesjonaln
 
 #### P: Jakiego rodzaju śledzenie użytkowników prowadzicie?
 
-A: Rejestrujemy anonimowe dane użycia z naszych stron internetowych i edytora Defold, aby ulepszać nasze usługi i produkt. W grach, które tworzysz, nie ma śledzenia użytkowników, chyba że sam dodasz usługę analityczną. Więcej informacji znajdziesz w naszej [Polityce prywatności](/privacy-policy).
+A: Automatycznie rejestrujemy dane o korzystaniu z naszych stron internetowych i edytora Defold, aby ulepszać nasze usługi i produkt. Dane o korzystaniu z edytora i raporty o błędach mają wspólny identyfikator, który pozwala powiązać sesje. Traktujemy je jako dane osobowe. W grach, które tworzysz, nie ma śledzenia użytkowników, chyba że sam dodasz usługę analityczną. Więcej informacji znajdziesz w naszej [Polityce prywatności](/privacy-policy/).
 
 
 #### P: Kto stworzył Defold?

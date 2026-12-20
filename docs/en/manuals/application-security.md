@@ -83,17 +83,17 @@ To prevent man in the middle attacks on your network communication it is possibl
 ## Securing your use of third-party software
 While it is not necessary to use any third-party libraries or native extensions to create a game it has become a very common practice among developers to use assets from the official [Asset Portal](https://defold.com/assets/) to speed up development. The Asset Portal contains a large selection of assets, ranging from integrations with third-party SDKs, to screen managers, UI libraries, cameras and much more.
 
-None of the assets in the Asset Portal have been reviewed by the Defold Foundation and we do not take responsibility for any damage to your computer system or other device or loss of data that results from use of any asset obtained through the Asset Portal. You can read the fine print in our [Terms and Conditions](https://defold.com/terms-and-conditions/#3-no-warranties).
+A listing in the Asset Portal does not guarantee that the Defold Foundation has reviewed the asset or that it is safe. See our [Terms of Service](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-We recommend that you review any asset before use, and once you have deemed that it is suitable for use in your project you create a fork or copy of the asset to ensure that it doesn’t change without you noticing it.
+Review each asset before using it. Once you decide to use an asset, consider making a fork or a copy so you can control when it changes.
 
 
 ## Securing your use of cloud build servers
 The Defold cloud build servers (aka extender servers) were created to help developers add new functionality to the Defold engine without requiring a rebuild of the engine itself. When a Defold project containing native code is built for the first time the native code and any associated resources are sent to the cloud build servers where a custom version of the Defold engine is created and sent back to the developer. The same process is applied when a project is built using a custom application manifest to remove unused components from the engine.
 
-The cloud build servers are hosted with AWS and created according to security best practices. The Defold Foundation does however not guarantee that the cloud build servers will meet your requirements, be free from defects, virus free, secure or error free, or that your use of the servers will be uninterrupted or secure. You can read the fine print in our [Terms and Conditions](https://defold.com/terms-and-conditions/#3-no-warranties).
+Our [Privacy Policy](https://defold.com/privacy-policy/#cloud-builds) explains how the build service handles your files, logs and build results. The Defold Foundation cannot guarantee that the service will always be available, secure or free of errors. See our [Terms of Service](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-If the security and availability of the builds servers are of concern to you we recommend that you set up your own private build servers. Instructions on how to set up your own server can be found in the [main readme file](https://github.com/defold/extender) of the extender repository on GitHub.
+If you prefer to keep build files on your own infrastructure, you can [run your own build server](https://github.com/defold/extender).
 
 
 ## Securing your downloadable content

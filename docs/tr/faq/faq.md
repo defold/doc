@@ -29,7 +29,7 @@ A: Kesinlikle. Defold'u kullanan profesyonel oyun geliştiricilerinin ve oyun st
 
 #### Q: Ne tür kullanıcı takibi yapıyorsunuz? {#q-what-kind-of-user-tracking-are-you-doing}
 
-A: Hizmetlerimizi ve ürünümüzü iyileştirmek için web sitelerimizden ve Defold düzenleyicisinden anonim kullanım verileri kaydediyoruz. Oluşturduğunuz oyunlarda kullanıcı takibi yoktur (kendiniz bir analiz hizmeti eklemediğiniz sürece). Bu konuda daha fazla bilgiyi [Gizlilik Politikamızda](/privacy-policy) bulabilirsiniz.
+A: Hizmetlerimizi ve ürünümüzü iyileştirmek için web sitelerimizden ve Defold düzenleyicisinden kullanım verilerini otomatik olarak kaydediyoruz. Düzenleyicinin kullanım verileri ve hata raporları, farklı oturumları ilişkilendirebilen ortak bir tanımlayıcı içerir. Bu kayıtları kişisel veri olarak ele alıyoruz. Oluşturduğunuz oyunlarda kullanıcı takibi yoktur (kendiniz bir analiz hizmeti eklemediğiniz sürece). Bu konuda daha fazla bilgiyi [Gizlilik Politikamızda](/privacy-policy/) bulabilirsiniz.
 
 
 #### Q: Defold'u kim yaptı? {#q-who-made-defold}

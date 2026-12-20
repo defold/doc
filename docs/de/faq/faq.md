@@ -29,7 +29,7 @@ A: Auf jeden Fall. Defold wird von immer mehr professionellen Spieleentwicklern 
 
 #### Q: Welche Art von Nutzertracking betreibt ihr? {#q-what-kind-of-user-tracking-are-you-doing}
 
-A: Wir protokollieren anonyme Nutzungsdaten unserer Websites und des Defold-Editors, um unsere Dienste und unser Produkt zu verbessern. In den Spielen, die du erstellst, findet kein Nutzertracking statt (es sei denn, du fügst selbst einen Analysedienst hinzu). Mehr dazu erfährst du in unserer [Datenschutzerklärung](/privacy-policy).
+A: Wir erfassen automatisch Nutzungsdaten unserer Websites und des Defold-Editors, um unsere Dienste und unser Produkt zu verbessern. Nutzungsdaten und Fehlerberichte des Editors enthalten dieselbe Kennung. Damit lassen sich Sitzungen verknüpfen. Wir behandeln diese Daten als personenbezogen. In den Spielen, die du erstellst, findet kein Nutzertracking statt (es sei denn, du fügst selbst einen Analysedienst hinzu). Mehr dazu erfährst du in unserer [Datenschutzerklärung](/privacy-policy/).
 
 
 #### Q: Wer hat Defold entwickelt? {#q-who-made-defold}
