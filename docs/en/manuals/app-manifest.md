@@ -9,9 +9,9 @@ The application manifest controls which features and backends are linked into th
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Applying the manifest
+## Applying the manifest
 
-In `game.project`, assign the manifest to `Native Extensions` -> `App Manifest`.
+In `game.project`, assign the manifest under **Native Extension → App Manifest**.
 
 ## Physics 2D
 
@@ -25,7 +25,13 @@ The Box2D solver settings are version-specific. See the [Box2D project settings]
 
 ## Physics 3D
 
-Include the Bullet 3D physics implementation. It is included by default; disable this setting to exclude 3D physics.
+Select the 3D physics engine to include.
+
+* **Bullet** - Include Bullet 3D. This is the default.
+* **Box3D** - Include Box3D and its `b3d` Lua module.
+* **None** - Exclude 3D physics.
+
+To run a 3D simulation, set [Physics → Type](/manuals/project-settings/#physics) to `3D` in `game.project`. See the [Box3D setup and migration guide](/manuals/physics/#box3d) for details.
 
 ## Rig + Model
 
