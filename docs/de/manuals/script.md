@@ -104,7 +104,7 @@ end
 ```
 
 #### `on_reload(self)`
-Diese Funktion wird aufgerufen, wenn das Skript über die Editorfunktion Hot Reload (<kbd>Edit ▸ Reload Resource</kbd>) neu geladen wird. Sie ist sehr nützlich für die Fehlersuche, zum Testen und für Feinabstimmungen. Erfahre [mehr über Hot Reload](/manuals/hot-reload).
+Diese Funktion wird aufgerufen, wenn das Skript über die Editorfunktion Hot Reload (<kbd>File ▸ Hot Reload</kbd>) neu geladen wird. Sie ist sehr nützlich für die Fehlersuche, zum Testen und für Feinabstimmungen. Erfahre [mehr über Hot Reload](/manuals/hot-reload).
 
 ```lua
 function on_reload(self)

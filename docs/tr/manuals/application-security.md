@@ -83,15 +83,17 @@ Ağ iletişiminize yönelik ortadaki adam (man in the middle) saldırılarını 
 ## Üçüncü taraf yazılımları güvenli kullanma
 Bir oyun oluşturmak için üçüncü taraf kütüphaneler veya yerel kod eklentileri kullanmak zorunlu olmasa da geliştirmeyi hızlandırmak için resmî [Asset Portal](https://defold.com/assets/) üzerinden varlık kullanmak geliştiriciler arasında çok yaygın bir uygulama hâline gelmiştir. Asset Portal, üçüncü taraf SDK tümleştirmelerinden ekran yöneticilerine, kullanıcı arayüzü kütüphanelerine, kameralara ve çok daha fazlasına kadar geniş bir varlık yelpazesi içerir.
 
-Her varlığı kullanmadan önce incelemenizi ve projenizde kullanıma uygun olduğuna karar verdikten sonra siz fark etmeden değişmemesini sağlamak için varlığı çatallamanızı (fork) veya bir kopyasını oluşturmanızı öneririz. Ayrıntılı hükümleri [Hüküm ve Koşullarımızda](https://defold.com/terms-and-conditions/#3-no-warranties) okuyabilirsiniz.
+Bir varlığın Asset Portal’da listelenmesi, Defold Foundation tarafından incelendiğini veya güvenli olduğunu garanti etmez. [Hizmet Koşullarımıza](https://defold.com/terms-and-conditions/#3-no-warranties) bakın.
+
+Her varlığı kullanmadan önce inceleyin. Bir varlığı kullanmaya karar verirseniz ne zaman değişeceğini denetleyebilmek için varlığı çatallamayı (fork) veya bir kopyasını oluşturmayı değerlendirin.
 
 
 ## Bulut derleme sunucularını güvenli kullanma
-Defold bulut derleme sunucuları (extender sunucuları olarak da bilinir), geliştiricilerin motorun kendisini yeniden derlemesi gerekmeden Defold motoruna yeni işlevler eklemesine yardımcı olmak için oluşturulmuştur. Yerel kod içeren bir Defold projesi ilk kez derlendiğinde yerel kod ve ilişkili tüm kaynaklar bulut derleme sunucularına gönderilir; burada Defold motorunun özel bir sürümü oluşturulur ve geliştiriciye geri gönderilir. Kullanılmayan bileşenleri motordan çıkarmak için özel bir uygulama bildirimi (application manifest) kullanılarak proje derlendiğinde de aynı süreç uygulanır. Bu konuda daha fazla bilgiyi [Gizlilik Politikamızda](https://defold.com/privacy-policy/#cloud-builds) bulabilirsiniz.
+Defold bulut derleme sunucuları (extender sunucuları olarak da bilinir), geliştiricilerin motorun kendisini yeniden derlemesi gerekmeden Defold motoruna yeni işlevler eklemesine yardımcı olmak için oluşturulmuştur. Yerel kod içeren bir Defold projesi ilk kez derlendiğinde yerel kod ve ilişkili tüm kaynaklar bulut derleme sunucularına gönderilir; burada Defold motorunun özel bir sürümü oluşturulur ve geliştiriciye geri gönderilir. Kullanılmayan bileşenleri motordan çıkarmak için özel bir uygulama bildirimi (application manifest) kullanılarak proje derlendiğinde de aynı süreç uygulanır.
 
-Defold Foundation, bulut derleme sunucularının gereksinimlerinizi karşılayacağını, kusur veya virüs içermeyeceğini, güvenli ya da hatasız olacağını veya sunucuları kullanımınızın kesintisiz ya da güvenli olacağını garanti etmez. Ayrıntılı hükümleri [Hüküm ve Koşullarımızda](https://defold.com/terms-and-conditions/#3-no-warranties) okuyabilirsiniz.
+[Gizlilik Politikamız](https://defold.com/privacy-policy/#cloud-builds), derleme hizmetinin dosyalarınızı, günlüklerinizi ve derleme sonuçlarınızı nasıl işlediğini açıklar. Defold Foundation, hizmetin her zaman kullanılabilir, güvenli veya hatasız olacağını garanti edemez. [Hizmet Koşullarımıza](https://defold.com/terms-and-conditions/#3-no-warranties) bakın.
 
-Derleme sunucularının güvenliği ve kullanılabilirliği sizin için endişe kaynağıysa kendi özel derleme sunucularınızı kurmanızı öneririz. Kendi sunucunuzu nasıl kuracağınıza ilişkin yönergeler, GitHub'daki extender deposunun [ana readme dosyasında](https://github.com/defold/extender) bulunabilir.
+Derleme dosyalarını kendi altyapınızda tutmayı tercih ederseniz [kendi derleme sunucunuzu çalıştırabilirsiniz](https://github.com/defold/extender).
 
 
 ## İndirilebilir içeriğinizi güvenli hâle getirme

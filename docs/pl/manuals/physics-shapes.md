@@ -65,9 +65,9 @@ Użyj kształtu *Hull*, aby uzyskać wypukłe przybliżenie siatki, lub kształt
 2. Kliknij prawym przyciskiem myszy obiekt kolizji w *Outline* i wybierz <kbd>Add Shape ▸ Hull</kbd> lub <kbd>Add Shape ▸ Mesh</kbd>.
 3. Wybierz nowy kształt i ustaw jego właściwość *Scene* na plik *.gltf* lub *.glb*.
 4. Wybierz siatkę o określonej nazwie z pola *Mesh*. Jeśli nie ma jej na liście, nadaj siatce nazwę w narzędziu do modelowania i ponownie wyeksportuj scenę.
-5. Ustaw pozycję i obrót kształtu tak, aby dopasować go do widocznej geometrii obiektu gry. W razie potrzeby powtórz te kroki, aby dodać kolejne kształty.
+5. Ustaw pozycję i obrót kształtu tak, aby dopasować go do widocznej geometrii obiektu gry. W przypadku kształtu *Mesh* w Box3D pozostaw domyślną pozycję lokalną i domyślny obrót lokalny, a kształt umieść za pomocą transformacji obiektu gry. W razie potrzeby powtórz te kroki, aby dodać kolejne kształty.
 
-Wybrana siatka dostarcza geometrię lokalną; transformacje węzłów glTF nie są stosowane. Kształty kolizji Mesh są obsługiwane przez backend Bullet 3D, zarówno dla statycznych, jak i niestatycznych obiektów kolizji. Backend fizyki 2D ich nie obsługuje.
+Kształt kolizji korzysta z lokalnych współrzędnych wierzchołków siatki. Przed eksportem zastosuj bezpośrednio do geometrii siatki wszystkie transformacje węzłów glTF, które mają wpływać na kolizje. W Box3D obiekt kolizji z kształtem *Mesh* musi mieć ustawienie *Type* o wartości `Static`. Bullet obsługuje kształty *Mesh* także w niestatycznych obiektach kolizji.
 
 Geometria siatki trójkątów jest dostępna tylko do odczytu przez API kształtów w czasie działania. Aby zmienić trójkąty, edytuj siatkę źródłową i ponownie zbuduj projekt. Informacje o skali obiektu gry znajdziesz w sekcji [skalowanie kształtów kolizji](#scaling-collision-shapes).
 
@@ -140,7 +140,9 @@ Istnieje kilka narzędzi zewnętrznych, których można użyć do tworzenia kszt
 
 # Skalowanie kształtów kolizji {#scaling-collision-shapes}
 
-Obiekt kolizji i jego kształty dziedziczą skalę obiektu gry. Aby wyłączyć to zachowanie, odznacz pole [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) w sekcji Physics pliku *game.project*. Zwróć uwagę, że obsługiwane jest tylko skalowanie jednolite, a jeśli skala nie jest jednolita, użyta zostanie najmniejsza wartość skali.
+Obiekt kolizji i jego kształty dziedziczą skalę obiektu gry. Pole wyboru [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) w sekcji Physics pliku *game.project* określa, czy zmiany skali są stosowane w czasie działania.
+
+Box3D pozwala skalować prostopadłościany i otoczki wypukłe w różnym stopniu wzdłuż każdej osi. Kule i kapsuły w Box3D są skalowane jednolicie według najmniejszej składowej skali obiektu gry w układzie współrzędnych świata. Box2D i Bullet stosują skalowanie jednolite. Jeśli skala obiektu gry różni się między osiami, oba silniki używają najmniejszej wartości.
 
 # Zmienianie rozmiaru kształtów kolizji
 

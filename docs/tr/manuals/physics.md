@@ -5,20 +5,52 @@ brief: Defold, 2B ve 3B fizik motorları içerir. Bu motorlar, farklı türdeki 
 
 # Fizik
 
-Defold, iki boyutlu (2B) fizik simülasyonları için [Box2D](https://box2d.org/), üç boyutlu (3B) fizik için ise Bullet içerir. [App Manifest içindeki Physics 2D ayarı](/manuals/app-manifest/#physics-2d), **Box2D Version 3**, **Box2D (Legacy Defold version)** veya **None** seçeneğini belirler. Eski uygulama varsayılandır; Box2D 3'ü kullanmak için ayrıca seçmeniz gerekir. Uygulamayı değiştirmek simülasyon sonuçlarını değiştirebilir ve sürüme özgü [Box2D proje ayarlarını](/manuals/project-settings/#box2d) yeniden düzenlemenizi gerektirebilir.
+Defold'un fizik motorları, çarpışma nesnelerinin (collision objects) örtüşmelerini algılar ve dinamik nesnelerin yer çekimine, kuvvetlere ve çarpışmalara nasıl tepki verdiğini simüle eder. XY düzlemindeki etkileşimler için 2B fizik, derinliğe de bağlı olan etkileşimler için 3B fizik kullanın.
 
-Bu kılavuzlarda açıklanan bileşen (component) odaklı çarpışma nesnesi (collision object) iş akışı ve `physics` modülü, her iki Box2D uygulamasıyla da çalışır; **None** seçeneğini seçmek 2B fiziği kaldırır. Defold ayrıca 2B cisimlere, şekillere, eklemlere, zincirlere ve dünyalara doğrudan erişim için daha düşük düzeyli [`b2d`](/ref/b2d/), `b2d.body`, `b2d.fixture`, `b2d.shape`, `b2d.joint`, `b2d.chain` ve `b2d.world` API'lerini sunar. Her düşük düzeyli işlev, her iki Box2D uygulamasında da mevcut değildir; her işlevin oluşturulan API belgelerini App Manifest içinde seçilen uygulamaya göre kontrol edin.
+Defold şu anda aşağıdaki motorları destekler.
+
+- **2B**
+  - Box2D v2 (varsayılan)
+  - Box2D v3
+- **3B**
+  - Bullet 3D (varsayılan)
+  - [Box3D](#box3d)
+
+Defold düzenleyicisinde `game.project` dosyasını açın ve **Physics** bölümünü bulun. **Type** ayarını **2D** veya **3D** olarak belirleyin.
+
+Dahil edilecek motorları seçmek için uygulama bildirimindeki (app manifest) [Physics 2D](/manuals/app-manifest/#physics-2d) ve [Physics 3D](/manuals/app-manifest/#physics-3d) ayarlarını kullanın. Bir fizik türünü dışarıda bırakmak için ilgili ayarda **None** seçeneğini seçin.
+
+`physics` modülü, çarpışma olaylarını dinleme ve ışın sorguları (ray casts) yapma gibi ortak işlemleri sunar. Fizik dünyalarına ve cisimlerine doğrudan erişmek için Box2D ile `b2d`, Bullet 3D ile `bullet3d` veya Box3D ile `b3d` modülünü kullanın.
 
 Defold'da kullanılan fizik motorlarının temel kavramları şunlardır:
 
-* **Çarpışma nesneleri** - Çarpışma nesnesi, bir oyun nesnesine (game object) fiziksel davranış kazandırmak için kullandığınız bir bileşendir. Çarpışma nesnesinin ağırlık, sürtünme ve şekil gibi fiziksel özellikleri vardır. [Çarpışma nesnesi oluşturmayı öğrenin](/manuals/physics-objects).
+* **Çarpışma nesneleri** - Çarpışma nesnesi, bir oyun nesnesine (game object) fiziksel davranış kazandırmak için kullandığınız bir bileşendir (component). Çarpışma nesnesinin ağırlık, sürtünme ve şekil gibi fiziksel özellikleri vardır. [Çarpışma nesnesi oluşturmayı öğrenin](/manuals/physics-objects).
 * **Çarpışma şekilleri (collision shapes)** - Bir çarpışma nesnesi, uzayda kapladığı alanı tanımlamak için birkaç temel şekil veya tek bir karmaşık şekil kullanabilir. [Çarpışma nesnesine şekil eklemeyi öğrenin](/manuals/physics-shapes).
 * **Çarpışma grupları (collision groups)** - Tüm çarpışma nesneleri önceden tanımlanmış bir gruba ait olmalıdır ve her çarpışma nesnesi, çarpışabileceği diğer grupların listesini belirtebilir. [Çarpışma gruplarını kullanmayı öğrenin](/manuals/physics-groups).
 * **Çarpışma iletileri (collision messages)** - İki çarpışma nesnesi çarpıştığında fizik motoru, bileşenlerin ait olduğu oyun nesnelerine iletiler gönderir. [Çarpışma iletileri hakkında daha fazla bilgi edinin](/manuals/physics-messages)
 
 Çarpışma nesnelerinin yanı sıra, daha yaygın olarak **eklem (joint)** adıyla bilinen çarpışma nesnesi **kısıtları (constraints)** da tanımlayabilirsiniz. Bunlar iki çarpışma nesnesini birbirine bağlamanızı ve nesneleri sınırlayarak veya başka şekillerde kuvvet uygulayarak fizik simülasyonundaki davranışlarını etkilemenizi sağlar. [Eklemler hakkında daha fazla bilgi edinin](/manuals/physics-joints).
 
-Ayrıca **ışın sorgusu (ray cast)** olarak bilinen işlemle fizik dünyasını doğrusal bir ışın boyunca sorgulayabilir ve okuyabilirsiniz. [Işın sorguları hakkında daha fazla bilgi edinin](/manuals/physics-ray-casts).
+Ayrıca **ışın sorgusu** olarak bilinen işlemle fizik dünyasını doğrusal bir ışın boyunca sorgulayabilir ve okuyabilirsiniz. [Işın sorguları hakkında daha fazla bilgi edinin](/manuals/physics-ray-casts).
+
+
+## Box3D
+
+[Box3D](https://github.com/erincatto/box3d), Bullet ile aynı çarpışma nesnesi bileşenlerini, grupları ve maskeleri, çarpışma iletilerini ve olaylarını ve `physics.raycast()` API'sini kullanır.
+
+### Box3D'yi etkinleştirme {#enable-box3d}
+
+1. Bir [uygulama bildirimi](/manuals/app-manifest) açın veya oluşturun ve **Physics 3D** ayarını **Box3D** olarak belirleyin.
+2. `game.project` dosyasında bildirimi **Native Extension → App Manifest** alanına atayın ve **Physics → Type** ayarını **3D** olarak belirleyin.
+3. Projeyi Box3D motoruyla çalıştırmak için derleyin veya paketleyin.
+
+Çözücüyü ayarlamak veya arka planda yardımcı iş parçacıklarını etkinleştirmek için [Box3D proje ayarlarına](/manuals/project-settings/#box3d) bakın.
+
+### Bullet'tan geçiş {#switching-from-bullet}
+
+Box3D kutuları, küreleri, kapsülleri, dışbükey zarfları (convex hulls) ve statik üçgen örgülerini (triangle meshes) destekler. Bullet ile üçgen örgüsü kullanan hareketli nesneler için dışbükey bir zarf veya birkaç temel şeklin birleşimini kullanın. Statik örgü şeklinin yerel konum ve dönme değerlerini varsayılan hâliyle bırakın ve şekli oyun nesnesinin dönüşümüyle yerleştirin. [3B çarpışma şekilleri hakkında daha fazla bilgi edinin](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
+
+Geçişten sonra temas zamanlamasına, sekmeye veya hareketsiz duran cisimlere bağlı oynanışı yeniden kontrol edin. Çarpışma nesnelerinin özelliklerini veya çözücü ayarlarını yeniden ayarlamanız gerekebilir. Box3D kendi alt adım sayısını kullanır. [`bullet3d.constraint` API'si](/manuals/physics-joints) Bullet'a özgüdür.
 
 
 ## Fizik motoru simülasyonunda kullanılan birimler

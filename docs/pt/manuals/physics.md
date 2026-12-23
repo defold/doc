@@ -5,9 +5,22 @@ brief: O Defold inclui engines de física para 2D e 3D. Elas permitem simular in
 
 # Física
 
-O Defold inclui o [Box2D](https://box2d.org/) para simulações de física 2D e o Bullet para física 3D. A [configuração Physics 2D do Manifesto do aplicativo](/manuals/app-manifest/#physics-2d) seleciona **Box2D Version 3**, **Box2D (Legacy Defold version)** ou **None**. A implementação legada é o padrão; o Box2D 3 é opt-in. Mudar de implementação pode alterar os resultados da simulação e exigir que você reajuste as [configurações de projeto do Box2D](/manuals/project-settings/#box2d), que são específicas de cada versão.
+As engines de física do Defold detectam sobreposições entre objetos de colisão e simulam como objetos dinâmicos reagem à gravidade, a forças e a colisões. Use física 2D para interações no plano XY e física 3D para interações que também dependem da profundidade.
 
-O fluxo de trabalho de objetos de colisão orientado a componentes e o módulo `physics` descritos nestes manuais funcionam com ambas as implementações do Box2D; selecionar **None** remove a física 2D. O Defold também expõe as APIs de nível mais baixo [`b2d`](/ref/b2d/), `b2d.body`, `b2d.fixture`, `b2d.shape`, `b2d.joint`, `b2d.chain` e `b2d.world` para acesso direto a corpos, formas, joints, chains e worlds 2D. Nem todas as funções de nível mais baixo estão disponíveis em ambas as implementações do Box2D; confira a documentação de API gerada para cada função em relação à implementação selecionada no Manifesto do aplicativo.
+O Defold oferece suporte às seguintes engines de física.
+
+- **2D**
+  - Box2D v2 (padrão)
+  - Box2D v3
+- **3D**
+  - Bullet 3D (padrão)
+  - [Box3D](#box3d)
+
+Abra `game.project` no editor Defold e localize a seção <kbd>Física</kbd> (**Physics**). Defina <kbd>Tipo</kbd> (**Type**) como **2D** ou **3D**.
+
+No manifesto do aplicativo, use [<kbd>Física 2D</kbd> (Physics 2D)](/manuals/app-manifest/#physics-2d) e [<kbd>Física 3D</kbd> (Physics 3D)](/manuals/app-manifest/#physics-3d) para escolher quais engines incluir. Selecione **None** para excluir um dos tipos de física.
+
+O módulo `physics` oferece operações comuns, como escutar eventos de colisão e lançar raios. Para acessar diretamente os mundos e os corpos da simulação, use `b2d` com o Box2D, `bullet3d` com o Bullet 3D ou `b3d` com o Box3D.
 
 Os principais conceitos das engines de física usadas no Defold são:
 
@@ -16,10 +29,28 @@ Os principais conceitos das engines de física usadas no Defold são:
 * **Grupos de colisão** - Todos os objetos de colisão devem pertencer a um grupo predefinido, e cada objeto de colisão pode especificar uma lista de outros grupos com os quais pode colidir. [Aprenda como usar grupos de colisão](/manuals/physics-groups).
 * **Mensagens de colisão** - Quando dois objetos de colisão colidem, a engine de física envia mensagens aos objetos de jogo aos quais os componentes pertencem. [Saiba mais sobre mensagens de colisão](/manuals/physics-messages)
 
-Além dos próprios objetos de colisão, você também pode definir **restrições** de objetos de colisão, mais comumente conhecidas como **joints**, para conectar dois objetos de colisão e limitar, ou de outras formas aplicar força e influenciar como eles se comportam na simulação de física. [Saiba mais sobre joints](/manuals/physics-joints).
+Além dos próprios objetos de colisão, você também pode definir **restrições**, mais conhecidas como **juntas (joints)**. Elas conectam dois objetos de colisão e permitem limitar seu movimento ou aplicar forças que influenciam seu comportamento na simulação de física. [Saiba mais sobre juntas](/manuals/physics-joints).
 
 Você também pode sondar e ler o mundo de física ao longo de um raio linear conhecido como **ray cast**. [Saiba mais sobre ray casts](/manuals/physics-ray-casts).
 
+
+## Box3D
+
+O [Box3D](https://github.com/erincatto/box3d) usa os mesmos componentes de objeto de colisão, grupos e máscaras, mensagens e eventos de colisão e a mesma API `physics.raycast()` que o Bullet.
+
+### Ativar o Box3D {#enable-box3d}
+
+1. Abra ou crie um [manifesto do aplicativo](/manuals/app-manifest) e defina <kbd>Física 3D</kbd> (**Physics 3D**) como **Box3D**.
+2. Em `game.project`, atribua o manifesto em <kbd>Extensão Nativa ▸ Manifesto de App</kbd> (**Native Extension → App Manifest**) e defina <kbd>Física ▸ Tipo</kbd> (**Physics → Type**) como **3D**.
+3. Compile ou empacote o projeto para executá-lo com a engine Box3D.
+
+Para ajustar o solver ou ativar threads de trabalho em segundo plano, consulte as [configurações de projeto do Box3D](/manuals/project-settings/#box3d).
+
+### Migrar do Bullet {#switching-from-bullet}
+
+O Box3D oferece suporte a caixas, esferas, cápsulas, cascos convexos e malhas estáticas de triângulos. Para objetos móveis que usam uma malha de triângulos no Bullet, use um casco convexo ou uma combinação de formas primitivas. Mantenha os valores padrão de posição e rotação locais de uma malha estática e use a transformação do objeto de jogo para posicioná-la. [Saiba mais sobre as formas de colisão 3D](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
+
+Após a migração, teste novamente os comportamentos do jogo que dependem do momento dos contatos, de ricochetes ou de corpos em repouso. Talvez seja necessário reajustar as propriedades dos objetos de colisão ou as configurações do solver. O Box3D usa sua própria contagem de subpassos. A [API `bullet3d.constraint`](/manuals/physics-joints) é específica do Bullet.
 
 ## Unidades usadas pela simulação da engine de física
 

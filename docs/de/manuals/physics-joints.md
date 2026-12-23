@@ -5,9 +5,11 @@ brief: Defold unterstützt Gelenke für die 2D-Physik. Dieses Handbuch erklärt,
 
 # Gelenke {#joints}
 
-Ein Gelenk (joint) verbindet zwei Kollisionsobjekte (collision objects) durch eine Zwangsbedingung (constraint). Defold unterstützt Gelenke sowohl in der 2D- als auch in der 3D-Physik über unterschiedliche APIs.
+Ein Gelenk (joint) verbindet zwei Kollisionsobjekte (collision objects) durch eine Zwangsbedingung (constraint). Dieses Handbuch beschreibt die 2D-Gelenke des Moduls `physics`.
 
-Dieses Handbuch beschreibt die 2D-Gelenke des Moduls `physics`. 3D-Projekte können über [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) Zwangsbedingungen erstellen und steuern, einschließlich Scharnieren, Schiebern und Federn. Verwende diese API mit starren Körpern, die du über [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) erhältst.
+Box3D unterstützt in seiner nativen C-API Gelenke wie Scharnier- und Schiebegelenke. Das Lua-Modul `b3d` von Defold ermöglicht den Zugriff auf Box3D-Welten und -Körper.
+
+Defold stellt die 3D-Zwangsbedingungen von Bullet über [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) in Lua bereit. Wähle **Bullet** im [Anwendungsmanifest (app manifest)](/manuals/app-manifest/#physics-3d), um dieses Modul zu verwenden. Damit kannst du Scharniergelenke, Schiebegelenke und Federn zwischen starren Körpern (rigid bodies) erstellen und steuern. Die Körper erhältst du über [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 Die 2D-API `physics` unterstützt folgende Gelenktypen:
 

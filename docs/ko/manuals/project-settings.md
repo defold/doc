@@ -278,7 +278,7 @@ triad와 normal 같은 물리의 단위 오브젝트를 얼마나 크게 그릴�
 탄성 충돌을 발생시키는 최소 속도입니다.
 
 #### Max Fixed Timesteps
-fixed timestep을 사용할 때 시뮬레이션의 최대 step 수입니다(3D만).
+업데이트 한 번에 Bullet 3D 시뮬레이션이 실행할 수 있는 최대 하위 스텝(substep) 수입니다. 느린 프레임 뒤에 지연을 따라잡기 위해 수행하는 연산량을 제한하며, **Use Fixed Timestep**을 비활성화해도 Bullet에 적용됩니다. Box3D의 솔버(solver) 설정은 [Box3D](/manuals/project-settings/#box3d) 섹션을 참고하세요.
 
 ---
 
@@ -597,6 +597,20 @@ Box2D 3.x에서 `box2d.worker_count`로 물리 월드마다 생성할 백그라�
 기본값(`0`)에서는 물리 엔진을 호출한 스레드에서 물리 연산을 수행합니다. `1`에서 `31` 사이의 값을 지정하면 그 수만큼의 작업 스레드가 메인 스레드와 물리 연산을 나누어 처리합니다. 게임플레이는 각 물리 스텝이 끝난 뒤에 진행됩니다. Defold는 이 설정을 시작할 때만 읽으므로 실행 중에는 변경할 수 없습니다. 멀티스레딩을 지원하지 않는 플랫폼에서는 호출 스레드가 물리 연산을 처리합니다.
 
 지원 플랫폼과 성능 측정 방법은 [Box2D 작업 스레드](/manuals/physics/#box2d-worker-threads)를 참고하세요.
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count`는 Box3D가 물리를 한 번 업데이트할 때 솔버가 수행하는 하위 스텝 수를 설정합니다. 기본값은 `2`, 최소값은 `1`입니다. 값을 높이면 접촉이 더 안정적일 수 있으며 CPU 연산 시간도 늘어납니다. 물리 업데이트 시점은 [Use Fixed Timestep](#use-fixed-timestep)과 [Fixed Update Frequency](#fixed-update-frequency)로 제어합니다.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count`는 Box3D 물리 월드마다 호출 스레드에 더해 사용할 백그라운드 작업 스레드 수를 설정합니다. 기본값은 `0`이고 범위는 `0`–`31`입니다. 작업 스레드를 지원하지 않는 타겟에서는 호출 스레드에서 솔버를 실행합니다.
+
+HTML5에서는 [스레드를 지원하는 WebAssembly 타겟](/manuals/html5/#creating-html5-bundle)(`wasm_pthread-web`)을 사용하고, 동시에 활성화될 수 있는 물리 월드에 필요한 작업 스레드를 미리 충분히 할당하세요.
 
 ---
 

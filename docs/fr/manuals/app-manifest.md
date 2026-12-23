@@ -9,9 +9,9 @@ Le manifeste d'application contrôle les fonctionnalités et les backends liés 
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Appliquer le manifeste {#applying-the-manifest}
+## Appliquer le manifeste {#applying-the-manifest}
 
-Dans `game.project`, affectez le manifeste à `Native Extensions` -> `App Manifest`.
+Dans `game.project`, affectez le manifeste sous **Native Extension → App Manifest**.
 
 ## Physique 2D {#physics-2d}
 
@@ -25,7 +25,13 @@ Les paramètres du solveur Box2D dépendent de la version. Consultez les [param�
 
 ## Physique 3D {#physics-3d}
 
-Inclut l'implémentation de physique 3D Bullet. Elle est incluse par défaut ; désactivez ce paramètre pour exclure la physique 3D.
+Sélectionnez le moteur physique 3D à inclure.
+
+* **Bullet** - Inclut Bullet 3D. Il s'agit du choix par défaut.
+* **Box3D** - Inclut Box3D et son module Lua `b3d`.
+* **None** - Exclut la physique 3D.
+
+Pour exécuter une simulation 3D, réglez [Physics → Type](/manuals/project-settings/#physics) sur `3D` dans `game.project`. Consultez le [guide de configuration de Box3D et de migration depuis Bullet](/manuals/physics/#box3d) pour en savoir plus.
 
 ## Squelette + modèle {#rig-model}
 

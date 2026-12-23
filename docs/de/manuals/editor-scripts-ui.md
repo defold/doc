@@ -5,7 +5,7 @@ brief: Dieses Handbuch erklärt, wie du mit Lua UI-Elemente im Editor erstellst
 
 # Editor-Skripte und Benutzeroberflächen {#editor-scripts-and-ui}
 
-Dieses Handbuch erklärt, wie du mit in Lua geschriebenen Editor-Skripten interaktive Dialogfelder erstellst und Ressourcen im Editor öffnest. Einen Einstieg in Editor-Skripte findest du im [Handbuch zu Editor-Skripten](/manuals/editor-scripts). Die vollständige API-Referenz des Editors findest du [hier](/ref/editor-lua/).
+Dieses Handbuch erklärt, wie du mit Lua Komponenten (components) für die Benutzeroberfläche erstellst, interaktive Dialogfelder anlegst und Ressourcen im Editor öffnest. UI-Komponenten kannst du auch in [Editorbereichen (panes)](/manuals/editor-scripts#panes) verwenden. Einen Einstieg in Editor-Skripte findest du im [Handbuch zu Editor-Skripten](/manuals/editor-scripts). Die vollständige API-Referenz des Editors findest du [hier](/ref/editor-lua/).
 
 ## Hallo Welt {#hello-world}
 
@@ -83,7 +83,7 @@ Die konfigurierte Ressourcenansicht kann im Editor oder in einer externen Anwend
 
 ### Komponenten {#components}
 
-Der Editor bietet verschiedene UI-**Komponenten** (components), die du kombinieren kannst, um die gewünschte Benutzeroberfläche zu erstellen. Konventionsgemäß werden alle Komponenten mit einer einzigen Tabelle namens **props** konfiguriert. Die Komponenten selbst sind keine Tabellen, sondern **unveränderliche userdata-Werte**, die der Editor zum Erstellen der Benutzeroberfläche verwendet.
+Der Editor bietet verschiedene UI-**Komponenten**, die du kombinieren kannst, um die gewünschte Benutzeroberfläche zu erstellen. Konventionsgemäß werden alle Komponenten mit einer einzigen Tabelle namens **props** konfiguriert. Die Komponenten selbst sind keine Tabellen, sondern **unveränderliche userdata-Werte**, die der Editor zum Erstellen der Benutzeroberfläche verwendet.
 
 ### Props
 

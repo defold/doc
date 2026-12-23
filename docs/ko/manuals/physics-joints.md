@@ -5,9 +5,11 @@ brief: Defold는 2D 물리용 조인트를 지원합니다. 이 매뉴얼에서�
 
 # 조인트
 
-조인트는 제약 조건으로 두 충돌 오브젝트를 연결합니다. Defold는 서로 다른 API를 통해 2D와 3D 물리 모두에서 조인트를 지원합니다.
+조인트(joint)는 제약 조건으로 두 충돌 오브젝트를 연결합니다. 이 매뉴얼은 `physics` 모듈이 제공하는 2D 조인트를 설명합니다.
 
-이 매뉴얼은 `physics` 모듈이 제공하는 2D 조인트를 설명합니다. 3D 프로젝트에서는 [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/)로 힌지, 슬라이더, 스프링 등의 제약을 만들고 제어할 수 있습니다. [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body)로 얻은 강체와 함께 이 API를 사용하세요.
+Box3D의 네이티브 C API는 힌지와 슬라이더 같은 조인트를 지원합니다. Defold의 `b3d` Lua 모듈을 사용하면 Box3D의 물리 월드(physics world)와 바디(body)에 액세스할 수 있습니다.
+
+Defold는 [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/)를 통해 Lua에서 Bullet의 3D 제약 조건을 사용할 수 있도록 합니다. 이 모듈을 사용하려면 [App Manifest](/manuals/app-manifest/#physics-3d)에서 **Bullet**을 선택합니다. [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body)로 얻은 강체(rigid body) 사이에 힌지, 슬라이더, 스프링을 만들고 제어할 수 있습니다.
 
 2D `physics` API에서 지원하는 조인트 타입은 다음과 같습니다:
 

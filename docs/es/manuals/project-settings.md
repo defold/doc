@@ -278,7 +278,7 @@ El número máximo de triggers de físicas superpuestos.
 Velocidad mínima que dará lugar a colisiones elásticas.
 
 #### Max Fixed Timesteps
-Número máximo de pasos en la simulación al usar paso de tiempo fijo (solo 3D).
+Número máximo de subpasos de simulación de Bullet 3D por actualización. Limita el trabajo necesario para recuperar el tiempo transcurrido tras un fotograma lento y también afecta a Bullet cuando **Use Fixed Timestep** está desactivado. Consulta [Box3D](/manuals/project-settings/#box3d) para conocer los ajustes de su solver.
 
 ---
 
@@ -593,6 +593,20 @@ Número de subpasos para el solver de físicas Box2D 3.x.
 Con el valor predeterminado (`0`), Defold ejecuta la simulación en el hilo que la invoca. Si eliges un valor entre `1` y `31`, Defold crea ese número de hilos para repartir el trabajo con el hilo principal. Cada paso de física se completa antes de que continúe la lógica del juego. Defold solo lee este ajuste al iniciarse, por lo que no puedes cambiarlo en tiempo de ejecución. En plataformas sin soporte para múltiples hilos, Defold ejecuta la simulación en el hilo que la invoca.
 
 Consulta la sección sobre los [hilos de trabajo de Box2D](/manuals/physics/#box2d-worker-threads) para saber qué plataformas los admiten y cómo evaluar su efecto en el rendimiento.
+
+---
+
+### Box3D {#box3d}
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` define el número de subpasos del solver por cada actualización de físicas de Box3D. El valor predeterminado es `2` y el mínimo es `1`. Aumentar este valor puede mejorar la estabilidad de los contactos, pero consume más tiempo de CPU. [Use Fixed Timestep](#use-fixed-timestep) y [Fixed Update Frequency](#fixed-update-frequency) controlan cuándo se producen las actualizaciones de físicas.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` define el número de hilos de trabajo en segundo plano por cada mundo de Box3D, además del hilo que invoca la simulación. El valor predeterminado es `0` y el rango va de `0` a `31`. En las plataformas que no admiten hilos de trabajo, el solver se ejecuta en el hilo que invoca la simulación.
+
+Para HTML5, usa el [objetivo de compilación de WebAssembly con hilos](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) y reserva de antemano suficientes hilos de trabajo para los mundos de físicas que puedan estar activos al mismo tiempo.
 
 ---
 

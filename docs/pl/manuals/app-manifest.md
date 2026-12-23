@@ -11,9 +11,9 @@ Manifest aplikacji określa, które funkcje i backendy są dołączane do silnik
 
 
 
-# Stosowanie manifestu
+## Stosowanie manifestu {#applying-the-manifest}
 
-W pliku `game.project` przypisz manifest w <kbd>`Native Extensions`</kbd> -> <kbd>`App Manifest`</kbd>.
+W pliku `game.project` przypisz manifest w polu **<kbd>Native Extension → App Manifest</kbd>**.
 
 ## Physics 2D
 
@@ -27,7 +27,13 @@ Ustawienia solvera Box2D zależą od wersji. Szczegóły znajdziesz w [ustawieni
 
 ## Physics 3D
 
-Dołącza implementację fizyki 3D Bullet. Jest ona dołączona domyślnie; wyłącz to ustawienie, aby wykluczyć fizykę 3D.
+Wybierz silnik fizyki 3D, który ma zostać dołączony.
+
+* **Bullet** - Dołącza Bullet 3D. Jest to ustawienie domyślne.
+* **Box3D** - Dołącza Box3D i jego moduł Lua `b3d`.
+* **None** - Wyklucza fizykę 3D.
+
+Aby uruchomić symulację 3D, ustaw [Physics → Type](/manuals/project-settings/#physics) na `3D` w pliku `game.project`. Szczegóły znajdziesz w [instrukcji konfiguracji Box3D i migracji z Bullet](/manuals/physics/#box3d).
 
 ## Rig + Model
 

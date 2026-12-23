@@ -278,7 +278,7 @@ Kare başına en fazla 3B ışın sorgusu isteği sayısı.
 Esnek çarpışmayla sonuçlanacak en düşük hız.
 
 #### Max Fixed Timesteps
-Sabit zaman adımı kullanılırken simülasyondaki en fazla adım sayısı (yalnızca 3B).
+Bullet 3D simülasyonunun her güncellemede yapabileceği en fazla alt adım sayısı. Yavaş işlenen bir karenin ardından simülasyonun arayı kapatmak için yapacağı işlemleri sınırlar. **Use Fixed Timestep** devre dışıyken de Bullet'ı etkiler. Box3D'nin çözücü ayarları için [Box3D](/manuals/project-settings/#box3d) bölümüne bakın.
 
 ---
 
@@ -593,6 +593,20 @@ Box2D 3.x fizik çözücüsü için alt adım sayısı.
 Varsayılan değerle (`0`) Defold, fizik hesaplamalarını çağrıyı yapan iş parçacığında yürütür. `1` ile `31` arasında bir değer girerseniz Defold, yükü ana iş parçacığıyla paylaşmak üzere bu sayıda yardımcı iş parçacığı oluşturur. Oyun mantığını yürütmeye devam etmeden önce her fizik adımını tamamlar. Defold bu ayarı yalnızca başlangıçta okuduğu için ayarı çalışma sırasında değiştiremezsiniz. Birden çok iş parçacığını desteklemeyen platformlarda Defold, hesaplamaları çağrıyı yapan iş parçacığında yürütür.
 
 Platform desteği ve performans önerileri için [Box2D'de yardımcı iş parçacıkları bölümüne](/manuals/physics/#box2d-worker-threads) bakın.
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count`, Box3D'nin her fizik güncellemesinde çözücünün kaç alt adım çalıştıracağını belirler. Varsayılan değer `2`, en düşük değer `1`'dir. Bu değeri artırmak temas kararlılığını iyileştirebilir ve daha fazla CPU süresi gerektirir. [Use Fixed Timestep](#use-fixed-timestep) ve [Fixed Update Frequency](#fixed-update-frequency), fizik güncellemelerinin zamanlamasını belirler.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count`, çağrıyı yapan iş parçacığına ek olarak her Box3D dünyası için arka planda çalışacak yardımcı iş parçacığı sayısını belirler. Varsayılan değer `0`'dır, değer aralığı `0`–`31`'dir. Yardımcı iş parçacıklarını desteklemeyen hedeflerde çözücü, çağrıyı yapan iş parçacığında çalışır.
+
+HTML5 için [iş parçacıklı WebAssembly hedefini](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) kullanın ve aynı anda etkin olabilecek fizik dünyaları için önceden yeterli sayıda yardımcı iş parçacığı ayırın.
 
 ---
 

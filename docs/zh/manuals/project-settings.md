@@ -278,7 +278,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 将导致弹性碰撞的最小速度。
 
 #### Max Fixed Timesteps
-使用固定时间步长时模拟中的最大步数（仅限 3D）。
+Bullet 3D 每次更新可执行的最大模拟子步数。此设置限制慢帧之后为追赶进度而执行的模拟步数，即使关闭 **Use Fixed Timestep**，也仍对 Bullet 生效。有关 Box3D 的求解器设置，请参阅 [Box3D](/manuals/project-settings/#box3d)。
 
 ---
 
@@ -593,6 +593,20 @@ Box2D 3.x 物理求解器的子步数。
 默认值为 `0`，此时 Defold 在调用线程上运行物理模拟。设为 `1` 到 `31` 时，Defold 会创建相应数量的工作线程，与主线程分担计算。每个物理步完成后，Defold 才会继续执行游戏逻辑。此设置仅在启动时读取，无法在运行时更改。在不支持多线程的平台上，Defold 会在调用线程上运行物理模拟。
 
 有关平台支持和性能建议，请参阅[Box2D 工作线程](/manuals/physics/#box2d-worker-threads)。
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` 设置 Box3D 每次物理更新时求解器执行的子步数。默认值为 `2`，最小值为 `1`。增大此值可提高接触稳定性，但会消耗更多 CPU 时间。[Use Fixed Timestep](#use-fixed-timestep) 和 [Fixed Update Frequency](#fixed-update-frequency) 控制物理更新的时序。
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` 设置每个 Box3D 物理世界在调用线程之外可用的后台工作线程数。默认值为 `0`，取值范围为 `0`–`31`。在不支持工作线程的目标平台上，求解器在调用线程上运行。
+
+对于 HTML5，请使用[支持多线程的 WebAssembly 目标](/manuals/html5/#creating-html5-bundle)（`wasm_pthread-web`），并为可能同时处于活动状态的物理世界预先分配足够的工作线程。
 
 ---
 

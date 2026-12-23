@@ -64,9 +64,9 @@ Usa una forma *Hull* per un'approssimazione convessa di una mesh oppure una form
 2. Fai clic con il pulsante destro sull'oggetto di collisione nella vista *Outline* e seleziona <kbd>Add Shape ▸ Hull</kbd> oppure <kbd>Add Shape ▸ Mesh</kbd>.
 3. Seleziona la nuova forma e imposta la sua proprietà *Scene* su un file *.gltf* o *.glb*.
 4. Seleziona una mesh con nome dal campo *Mesh*. Se non è nell'elenco, assegna un nome alla mesh nello strumento di modellazione ed esporta nuovamente la scena.
-5. Sposta e ruota la forma per allinearla alla geometria visibile dell'oggetto di gioco. Ripeti questi passaggi per aggiungere altre forme, se necessario.
+5. Sposta e ruota la forma per allinearla alla geometria visibile dell'oggetto di gioco. Per una forma *Mesh* di Box3D, mantieni i valori predefiniti della posizione e della rotazione locali e usa la trasformazione dell'oggetto di gioco per posizionarla. Ripeti questi passaggi per aggiungere altre forme, se necessario.
 
-La mesh selezionata fornisce la propria geometria locale; le trasformazioni dei nodi glTF non vengono applicate. Le forme di collisione Mesh sono supportate dal backend Bullet 3D, anche per gli oggetti di collisione statici e non statici. Non sono supportate dai backend di fisica 2D.
+La forma di collisione usa le posizioni locali dei vertici della mesh. Prima di esportarla, incorpora nella sua geometria le trasformazioni dei nodi glTF necessarie per le collisioni. Per usare forme *Mesh* con Box3D, imposta la proprietà *Type* dell'oggetto di collisione su `Static`. Bullet supporta le forme *Mesh* anche per gli oggetti di collisione non statici.
 
 La geometria delle mesh triangolari è di sola lettura nelle API delle forme a runtime. Per modificarne i triangoli, modifica la mesh sorgente e ricrea la build. Consulta [Scalare le forme di collisione](#scaling-collision-shapes) per la scala dell'oggetto di gioco.
 
@@ -135,7 +135,10 @@ Esistono diversi strumenti esterni che si possono usare per creare forme di coll
 
 
 # Modifica della scala delle forme di collisione {#scaling-collision-shapes}
-L'oggetto di collisione e le sue forme ereditano la scala dell'oggetto di gioco. Per disattivare questo comportamento, deseleziona la casella [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) nella sezione Physics di *game.project*. Tieni presente che è supportata solo la scala uniforme e che, se la scala non è uniforme, verrà usato il valore di scala più piccolo.
+
+L'oggetto di collisione e le sue forme ereditano la scala dell'oggetto di gioco. La casella [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) nella sezione Physics di *game.project* determina se le variazioni di scala vengono applicate a runtime.
+
+Box3D supporta la scala non uniforme per le forme a scatola e a inviluppo convesso. Per le sfere e le capsule, Box3D applica una scala uniforme usando il valore più piccolo tra gli assi della scala dell'oggetto di gioco nello spazio globale. I backend Box2D e Bullet usano una scala uniforme. Se la scala dell'oggetto di gioco non è uniforme, applicano il valore più piccolo.
 
 # Ridimensionamento delle forme di collisione {#resizing-collision-shapes}
 Le forme primitive possono essere ridimensionate a runtime usando `physics.set_shape()`. Questa funzione non sostituisce i vertici degli inviluppi convessi né la geometria delle mesh triangolari. Esempio:

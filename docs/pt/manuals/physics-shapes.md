@@ -64,9 +64,9 @@ Use uma forma *Hull* para uma aproximação convexa de uma malha, ou uma forma *
 2. Clique com o botão direito no objeto de colisão no *Outline* e selecione <kbd>Add Shape ▸ Hull</kbd> ou <kbd>Add Shape ▸ Mesh</kbd>.
 3. Selecione a nova forma e defina sua propriedade *Scene* para um arquivo *.gltf* ou *.glb*.
 4. Selecione uma malha nomeada no campo *Mesh*. Se ela não aparecer na lista, dê um nome à malha na sua ferramenta de modelagem e exporte a cena novamente.
-5. Posicione e gire a forma para alinhá-la à geometria visível do objeto de jogo. Repita esses passos para adicionar mais formas, se necessário.
+5. Posicione e gire a forma para alinhá-la à geometria visível do objeto de jogo. Para uma forma *Mesh* no Box3D, mantenha a posição e a rotação locais nos valores padrão e use a transformação do objeto de jogo para posicioná-la. Repita esses passos para adicionar mais formas, se necessário.
 
-A malha selecionada fornece sua geometria local; as transformações dos nós glTF não são aplicadas. As formas de colisão Mesh são compatíveis com o backend Bullet 3D, incluindo objetos de colisão estáticos e não estáticos. Elas não são compatíveis com os backends de física 2D.
+A forma de colisão usa as posições locais dos vértices da malha. Incorpore à geometria da malha as transformações dos nós glTF que forem necessárias para a colisão antes de exportar. No Box3D, formas *Mesh* exigem que a propriedade <kbd>Tipo</kbd> (*Type*) do objeto de colisão seja `Static`. O Bullet também oferece suporte a formas *Mesh* em objetos de colisão não estáticos.
 
 A geometria da malha de triângulos é somente leitura pelas APIs de formas em tempo de execução. Edite a malha original e faça um novo build para alterar seus triângulos. Consulte [escala de formas de colisão](#scaling-collision-shapes) para saber sobre a escala do objeto de jogo.
 
@@ -135,7 +135,10 @@ Há várias ferramentas externas diferentes que podem ser usadas para criar form
 
 
 # Escalando formas de colisão {#scaling-collision-shapes}
-O objeto de colisão e suas formas herdam a escala do objeto de jogo. Para desabilitar esse comportamento, desmarque a caixa de seleção [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) na seção Physics de *game.project*. Observe que apenas escala uniforme é suportada e que o menor valor de escala será usado se a escala não for uniforme.
+
+O objeto de colisão e suas formas herdam a escala do objeto de jogo. A caixa de seleção [<kbd>Permitir Transformações Dinâmicas</kbd> (Allow Dynamic Transforms)](/manuals/project-settings/#allow-dynamic-transforms), na seção <kbd>Física</kbd> (Physics) de *game.project*, controla se as mudanças de escala são aplicadas em tempo de execução.
+
+O Box3D aceita escalas não uniformes para caixas e cascos convexos. No Box3D, esferas e cápsulas são escaladas uniformemente pelo menor valor entre os eixos da escala global do objeto de jogo. O Box2D e o Bullet também usam escala uniforme e adotam o menor valor entre os eixos quando a escala do objeto de jogo não é uniforme.
 
 # Redimensionando formas de colisão
 Formas primitivas podem ser redimensionadas em tempo de execução usando `physics.set_shape()`. Essa função não substitui vértices de cascos convexos nem a geometria de malhas de triângulos. Exemplo:

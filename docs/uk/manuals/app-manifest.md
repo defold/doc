@@ -9,9 +9,9 @@ brief: У цьому посібнику описано, як за допомог
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Застосування маніфеста {#applying-the-manifest}
+## Застосування маніфеста {#applying-the-manifest}
 
-У `game.project` призначте маніфест у `Native Extensions` -> `App Manifest`.
+У `game.project` призначте маніфест у **Native Extension → App Manifest**.
 
 ## Двовимірна фізика (Physics 2D) {#physics-2d}
 
@@ -25,7 +25,13 @@ brief: У цьому посібнику описано, як за допомог
 
 ## Тривимірна фізика (Physics 3D) {#physics-3d}
 
-Включіть реалізацію тривимірної фізики Bullet. Її включено за замовчуванням; вимкніть цей параметр, щоб виключити тривимірну фізику.
+Виберіть рушій тривимірної фізики, який потрібно включити.
+
+* **Bullet** — включити Bullet 3D. Використовується за замовчуванням.
+* **Box3D** — включити Box3D і його модуль Lua `b3d`.
+* **None** — виключити тривимірну фізику.
+
+Щоб запустити 3D-симуляцію, у `game.project` установіть для параметра [Physics → Type](/manuals/project-settings/#physics) значення `3D`. Докладніше див. у [посібнику з налаштування Box3D і переходу на нього](/manuals/physics/#box3d).
 
 ## Риги й моделі (Rig + Model) {#rig-model}
 

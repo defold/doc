@@ -33,7 +33,7 @@ Defold 在构建和打包您的应用程序时将创建一个依赖树。构建�
 ## 优化引擎大小 {#optimize-engine-size}
 减小引擎大小的一种快速方法是移除您不使用的引擎中的功能。这是通过[应用程序清单文件](https://defold.com/manuals/app-manifest/)完成的，您可以在其中移除不需要的引擎组件。例如：
 
-* 物理 - 如果您的游戏不使用 Box2D 或 Bullet3D 物理，则强烈建议移除物理引擎
+* 物理 - 对于未使用的模拟类型，在应用程序清单中将对应的 [Physics 2D](/manuals/app-manifest/#physics-2d) 或 [Physics 3D](/manuals/app-manifest/#physics-3d) 设置为 **None**。
 * GUI、粒子效果和图块地图 - 可以通过 [App Manifest 组件开关](/manuals/app-manifest/#exclude-gui)分别排除这些组件。请移除所排除功能的组件引用和 API 调用。排除粒子效果还会移除对 GUI 场景中粒子节点的支持。
 * 富文本 - 如果标签和 GUI 文本仅需要纯文本，请禁用 [Use Rich Text](/manuals/app-manifest/#use-rich-text)。这会移除富文本解析和样式效果，同时保留普通文本渲染。
 * LiveUpdate - 如果您的游戏不使用 LiveUpdate，则可以移除它

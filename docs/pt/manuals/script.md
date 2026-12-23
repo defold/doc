@@ -104,7 +104,7 @@ end
 ```
 
 #### `on_reload(self)`
-Essa função é chamada quando o script é recarregado pela função de hot reload do editor (<kbd>Edit ▸ Reload Resource</kbd>). Ela é muito útil para depuração, testes e ajustes. Saiba [mais sobre hot-reload](/manuals/hot-reload).
+Essa função é chamada quando o script é recarregado pelo comando <kbd>Arquivo ▸ Recarregar</kbd> (<kbd>File ▸ Hot Reload</kbd>) do editor. Ela é muito útil para depuração, testes e ajustes. Saiba [mais sobre hot-reload](/manuals/hot-reload).
 
 ```lua
 function on_reload(self)

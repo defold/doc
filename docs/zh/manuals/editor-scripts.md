@@ -5,7 +5,7 @@ brief: 本手册解释了如何使用 Lua 扩展编辑器功能
 
 # 编辑器脚本 {#editor-scripts}
 
-您可以使用具有特殊扩展名的 Lua 文件创建自定义菜单项和编辑器生命周期钩子：`.editor_script`。使用此系统，您可以调整编辑器以增强您的开发工作流程。
+您可以使用扩展名为 `.editor_script` 的 Lua 文件创建自定义菜单项、编辑器面板和生命周期钩子，按需扩展编辑器以改进开发流程。
 
 ## 编辑器脚本运行时 {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - 定义编辑器命令
 end
 
+function M.get_panes()
+  -- TODO - 定义编辑器面板
+end
+
 function M.get_language_servers()
   -- TODO - 定义语言服务器
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-然后编辑器会收集项目和库中定义的所有编辑器脚本，将它们加载到单个 Lua 虚拟机中，并在需要时调用它们（更多内容请参见[命令](#commands)和[生命周期钩子](#lifecycle-hooks)部分）。
+然后编辑器会收集项目和库中定义的所有编辑器脚本，将它们加载到同一个 Lua 虚拟机中，并在需要时调用它们。详情请参阅[命令](#commands)、[面板](#panes)和[生命周期钩子](#lifecycle-hooks)。
 
 ## 编辑器 API {#editor-api}
 
@@ -79,6 +83,7 @@ return M
 - `editor.execute(cmd, [...args], [options])` — 运行 shell 命令，可选择捕获其输出。
 - `editor.save()` — 将所有未保存的更改持久化到磁盘。
 - `editor.transact(txs)` — 使用 1 个或多个由 `editor.tx.*` 函数创建的事务步骤修改编辑器内存状态。
+- `editor.pane(options)` — 定义编辑器脚本可以添加到编辑器中的[面板](#panes)。
 - `editor.ui.*` — 各种与 UI 相关的函数，请参见[UI 手册](/manuals/editor-scripts-ui)。
 - `editor.prefs.*` — 与编辑器首选项交互的函数，请参见[首选项](#preferences)。
 
@@ -600,6 +605,50 @@ editor.transact({
 如果您想将编辑器脚本作为库分发，您可能希望将编辑器平台的二进制程序捆绑在依赖项中。有关如何执行此操作的更多详细信息，请参阅[库中的编辑器脚本](#editor-scripts-in-libraries)。
 :::
 
+## 面板 {#panes}
+
+::: sidenote
+从 Defold 1.14.3 起，编辑器脚本支持面板。
+:::
+
+在编辑器脚本模块中定义 `get_panes()`，即可在编辑器的内置面板旁添加标签页。编辑器加载或重新加载编辑器脚本时会调用此函数。该函数应返回一个数组，其中包含用 `editor.pane()` 创建的面板定义。
+
+将以下示例保存为 `selected_asset.editor_script`，运行 **Project → Reload Editor Scripts**，然后在 **Assets** 中选中单个文件。**Selected Asset** 标签页会出现在左下方的标签页组中，并显示所选文件在项目中的路径。
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id`（必需）— 一个固定的字符串，在内置面板和所有编辑器脚本中必须唯一。请使用项目或库专用的前缀。编辑器会在控制台中报告冲突的 ID，并加载其他面板。
+- `title`（必需）— 标签页标题，可以是字符串或可翻译的编辑器消息。
+- `location`（必需）— 可选值为 `"left-top"`、`"left-bottom"`、`"right-top"`、`"right-bottom"` 或 `"bottom"`。
+- `query`（可选）— 使用[命令](#commands)中介绍的 `selection` 和 `active_view` 查询条件。匹配到的值会以 `opts.selection` 和 `opts.active_view` 传给 `render`。选中的资源可以用节点 ID 或项目路径表示。左侧面板使用项目级上下文，包括在 Assets 中选中的内容。右侧和底部面板先尝试使用工作台上下文，再尝试使用项目级上下文。查询条件不再匹配时，标签页会隐藏。省略查询时，`render` 会收到一个空表。
+- `render`（必需）— 返回一个[编辑器 UI 组件](/manuals/editor-scripts-ui#components)，或返回 `nil` 以隐藏标签页并丢弃其中的内容和 UI 状态。此函数在[即时模式](#execution-modes)下运行，因此应尽快返回。要使用 `editor.ui.use_state()` 等钩子，请返回通过 `editor.ui.component()` 创建的组件。如果该组件返回 `nil`，标签页会隐藏，但只要组件仍处于挂载状态，就会保留其钩子状态。
+
+用户可以通过 **View → Panes** 显示或隐藏各个标签页。
+
 ## 生命周期钩子 {#lifecycle-hooks}
 
 有一个特殊的编辑器脚本文件: `hooks.editor_script`, 位于项目根目录, 就是跟 *game.project* 并存于同一目录. 只有这个编辑器脚本会从编辑器获得生命周期事件. 脚本文件举例:
@@ -790,6 +839,7 @@ editor.prefs.set("my_json_formatter.indent", {
 
 以下代码执行上下文使用即时模式：
 - 菜单命令的 `active` 回调：编辑器需要在同一 UI 帧内从脚本接收响应。
+- 面板的 `get_panes()` 和 `render` 函数：编辑器需要立即取得面板定义或 UI 内容。
 - 编辑器脚本的顶层：我们不期望重新加载编辑器脚本的行为有任何副作用。
 
 ## 操作 {#actions}

@@ -52,9 +52,9 @@ Bir örgünün dışbükey bir yaklaşımını oluşturmak için *Hull* şeklini
 2. *Outline* görünümünde çarpışma nesnesine sağ tıklayın ve <kbd>Add Shape ▸ Hull</kbd> veya <kbd>Add Shape ▸ Mesh</kbd> seçeneğini seçin.
 3. Yeni şekli seçin ve *Scene* özelliğini bir *.gltf* veya *.glb* dosyasına ayarlayın.
 4. *Mesh* alanından adlandırılmış bir örgü seçin. Örgü listede yoksa modelleme aracınızda örgüye bir ad verin ve sahneyi yeniden dışa aktarın.
-5. Şekli, oyun nesnesinin (game object) görünür geometrisiyle hizalayacak şekilde konumlandırın ve döndürün. Gerekirse daha fazla şekil eklemek için bu adımları tekrarlayın.
+5. Şekli, oyun nesnesinin (game object) görünür geometrisiyle hizalayacak şekilde konumlandırın ve döndürün. Box3D *Mesh* şekilleri için yerel konum ve dönme değerlerini varsayılan hâliyle bırakın. Şekli yerleştirmek için oyun nesnesinin dönüşümünü kullanın. Gerekirse daha fazla şekil eklemek için bu adımları tekrarlayın.
 
-Seçilen örgü, kendi yerel geometrisini sağlar; glTF düğüm dönüşümleri uygulanmaz. Örgü çarpışma şekilleri, statik ve statik olmayan çarpışma nesneleri de dahil olmak üzere Bullet 3D arka ucu tarafından desteklenir. 2B fizik arka uçları tarafından desteklenmezler.
+Çarpışma şekli, örgüdeki köşelerin yerel konumlarını kullanır. Çarpışma için gerekli glTF düğüm dönüşümlerini dışa aktarmadan önce örgü geometrisine işleyin. Box3D'de *Mesh* şekli kullanmak için çarpışma nesnesinin *Type* özelliği `Static` olmalıdır. Bullet, statik olmayan çarpışma nesnelerinde de *Mesh* şekillerini destekler.
 
 Üçgen örgüsü geometrisi, çalışma zamanı şekil API'leri üzerinden yalnızca okunabilir. Üçgenlerini değiştirmek için kaynak örgüyü düzenleyin ve projeyi yeniden derleyin. Oyun nesnesinin ölçeği için [çarpışma şekillerini ölçekleme](#scaling-collision-shapes) bölümüne bakın.
 
@@ -123,7 +123,10 @@ Yukarıdaki örnek bir dikdörtgenin dört köşesini tanımlar:
 
 
 # Çarpışma şekillerini ölçekleme {#scaling-collision-shapes}
-Çarpışma nesnesi ve şekilleri, oyun nesnesinin ölçeğini devralır. Bu davranışı devre dışı bırakmak için *game.project* dosyasının Physics bölümündeki [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) onay kutusunun işaretini kaldırın. Yalnızca tüm eksenlerde aynı oranda ölçeklemenin desteklendiğini ve ölçek tüm eksenlerde aynı değilse en küçük ölçek değerinin kullanılacağını unutmayın.
+
+Çarpışma nesnesi ve şekilleri, oyun nesnesinin ölçeğini devralır. *game.project* dosyasının Physics bölümündeki [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) onay kutusu, ölçek değişikliklerinin çalışma sırasında uygulanıp uygulanmayacağını belirler.
+
+Box3D, kutuları ve zarfları her eksende farklı oranda ölçekleyebilir. Box3D, küreleri ve kapsülleri tüm eksenlerde aynı oranda ölçeklemek için oyun nesnesinin dünya ölçeğindeki en küçük eksen değerini kullanır. Box2D ve Bullet arka uçları tüm eksenlerde aynı oranda ölçekleme yapar. Oyun nesnesinin eksen ölçekleri farklıysa en küçük değeri kullanırlar.
 
 # Çarpışma şekillerini yeniden boyutlandırma {#resizing-collision-shapes}
 Temel şekiller, çalışma sırasında `physics.set_shape()` kullanılarak yeniden boyutlandırılabilir. Bu işlev, zarfın köşelerini veya üçgen örgüsü geometrisini değiştirmez. Örnek:

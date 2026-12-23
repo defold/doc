@@ -9,9 +9,9 @@ O manifesto do aplicativo controla quais recursos e backends são vinculados à 
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Aplicando o manifesto
+## Aplicando o manifesto {#applying-the-manifest}
 
-Em `game.project`, atribua o manifesto a `Native Extensions` -> `App Manifest`.
+Em `game.project`, atribua o manifesto em <kbd>Extensão Nativa ▸ Manifesto de App</kbd> (**Native Extension → App Manifest**).
 
 ## Física 2D {#physics-2d}
 
@@ -23,9 +23,15 @@ Selecione qual implementação do Box2D incluir:
 
 As configurações do solver do Box2D são específicas de cada versão. Consulte as [configurações de projeto do Box2D](/manuals/project-settings/#box2d) para obter detalhes.
 
-## Física 3D
+## Física 3D {#physics-3d}
 
-Inclui a implementação de física 3D Bullet. Ela é incluída por padrão; desative esta configuração para excluir a física 3D.
+Selecione a engine de física 3D que deseja incluir.
+
+* **Bullet** - Inclui o Bullet 3D. Esta é a opção padrão.
+* **Box3D** - Inclui o Box3D e seu módulo Lua `b3d`.
+* **None** - Exclui a física 3D.
+
+Para executar uma simulação 3D, defina [<kbd>Física ▸ Tipo</kbd> (Physics → Type)](/manuals/project-settings/#physics) como `3D` em `game.project`. Consulte o [guia de configuração e migração para o Box3D](/manuals/physics/#box3d) para obter detalhes.
 
 ## Rig + Modelo
 

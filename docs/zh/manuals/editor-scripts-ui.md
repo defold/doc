@@ -5,7 +5,7 @@ brief: 本手册解释了如何使用Lua在编辑器中创建UI元素
 
 # 编辑器脚本和UI
 
-本手册解释了如何使用 Lua 编写的编辑器脚本，在编辑器中创建交互式对话框并打开资源。要开始使用编辑器脚本，请参阅[编辑器脚本手册](/manuals/editor-scripts)。完整的编辑器 API 参考可在[这里](/ref/editor-lua/)找到。
+本手册介绍如何使用 Lua 在编辑器中构建 UI 组件、创建交互式对话框和打开资源。您也可以在[编辑器面板](/manuals/editor-scripts#panes)中使用 UI 组件。要开始使用编辑器脚本，请参阅[编辑器脚本手册](/manuals/editor-scripts)。完整的编辑器 API 参考可在[这里](/ref/editor-lua/)找到。
 
 ## Hello world
 
@@ -81,7 +81,7 @@ editor.ui.open_resource("/main/main.script", "code", {
 
 ## 基本概念
 
-### 组件
+### 组件 {#components}
 
 编辑器提供了各种UI**组件**，可以组合这些组件来创建所需的UI。按照惯例，所有组件都使用一个称为**props**的表进行配置。组件本身不是表，而是编辑器用于创建UI的**不可变用户数据**。
 

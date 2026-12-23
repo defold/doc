@@ -5,9 +5,22 @@ brief: Defold include motori fisici per il 2D e il 3D. Consentono di simulare in
 
 # Fisica {#physics}
 
-Defold include [Box2D](https://box2d.org/) per le simulazioni fisiche 2D e Bullet per la fisica 3D. L'[impostazione Physics 2D dell'App Manifest](/manuals/app-manifest/#physics-2d) permette di selezionare **Box2D Version 3**, **Box2D (Legacy Defold version)** o **None**. L'implementazione precedente è quella predefinita; Box2D 3 deve essere abilitato esplicitamente. Cambiare implementazione può modificare i risultati della simulazione e richiedere una nuova regolazione delle [impostazioni di progetto di Box2D](/manuals/project-settings/#box2d) specifiche della versione.
+I motori fisici di Defold rilevano le sovrapposizioni tra oggetti di collisione e simulano la risposta degli oggetti dinamici alla gravità, alle forze e alle collisioni. Usa la fisica 2D per le interazioni sul piano XY e la fisica 3D per quelle che dipendono anche dalla profondità.
 
-Il flusso di lavoro basato su componenti per gli oggetti di collisione e il modulo `physics` descritti in questi manuali funzionano con entrambe le implementazioni di Box2D; selezionando **None** si rimuove la fisica 2D. Defold espone anche le API di livello inferiore [`b2d`](/ref/b2d/), `b2d.body`, `b2d.fixture`, `b2d.shape`, `b2d.joint`, `b2d.chain` e `b2d.world` per accedere direttamente a corpi, forme, giunti, catene e mondi 2D. Non tutte le funzioni di basso livello sono disponibili in entrambe le implementazioni di Box2D; verifica la documentazione API generata di ogni funzione in relazione all'implementazione selezionata nell'App Manifest.
+I motori disponibili dipendono dal tipo di simulazione.
+
+- **2D**
+  - Box2D v2 (predefinito)
+  - Box2D v3
+- **3D**
+  - Bullet 3D (predefinito)
+  - [Box3D](#box3d)
+
+Apri `game.project` nell'editor Defold e individua la sezione **Physics**. Imposta **Type** su **2D** o **3D**.
+
+Nel manifest dell'applicazione, usa [Physics 2D](/manuals/app-manifest/#physics-2d) e [Physics 3D](/manuals/app-manifest/#physics-3d) per selezionare i motori da includere. Seleziona **None** per escludere il tipo di simulazione corrispondente.
+
+Il modulo `physics` offre operazioni comuni, come ascoltare gli eventi di collisione e proiettare raggi. Per accedere direttamente ai mondi e ai corpi fisici, usa `b2d` con Box2D, `bullet3d` con Bullet 3D o `b3d` con Box3D.
 
 I concetti principali dei motori fisici usati in Defold sono:
 
@@ -20,6 +33,24 @@ Oltre agli oggetti di collisione stessi, puoi anche definire **vincoli** tra gli
 
 Puoi anche interrogare il mondo fisico e leggerne le informazioni lungo un raggio rettilineo, tramite un'operazione chiamata **proiezione di un raggio (ray cast)**. [Scopri di più sulle proiezioni di raggi](/manuals/physics-ray-casts).
 
+
+## Box3D
+
+[Box3D](https://github.com/erincatto/box3d) usa gli stessi componenti per gli oggetti di collisione di Bullet. Condivide con Bullet anche i gruppi e le maschere, i messaggi e gli eventi di collisione e l'API `physics.raycast()`.
+
+### Abilitare Box3D {#enable-box3d}
+
+1. Apri o crea un [manifest dell'applicazione](/manuals/app-manifest) e imposta **Physics 3D** su **Box3D**.
+2. In `game.project`, assegna il manifest nella voce **Native Extension → App Manifest** e imposta **Physics → Type** su **3D**.
+3. Crea una build o un bundle del progetto per eseguirlo con il motore Box3D.
+
+Per regolare il risolutore o attivare i thread di lavoro in background, consulta le [impostazioni del progetto per Box3D](/manuals/project-settings/#box3d).
+
+### Passare da Bullet a Box3D {#switching-from-bullet}
+
+Box3D supporta forme a scatola, sfere, capsule, inviluppi convessi e mesh triangolari statiche. Per gli oggetti in movimento che usano una mesh triangolare in Bullet, usa un inviluppo convesso o una combinazione di forme primitive. Per una forma a mesh statica, mantieni i valori predefiniti della posizione e della rotazione locali e usa la trasformazione dell'oggetto di gioco per posizionarla. [Scopri di più sulle forme di collisione 3D](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
+
+Dopo il passaggio, verifica di nuovo le dinamiche di gioco che dipendono dalla tempistica dei contatti, dai rimbalzi o dai corpi a riposo. Potrebbe essere necessario regolare le proprietà degli oggetti di collisione o le impostazioni del risolutore. Box3D usa un proprio numero di sottopassi. L'[API `bullet3d.constraint`](/manuals/physics-joints) è specifica di Bullet.
 
 ## Unità usate nella simulazione del motore fisico {#units-used-by-the-physics-engine-simulation}
 

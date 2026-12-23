@@ -5,7 +5,7 @@ brief: Dieses Handbuch erklärt, wie du den Editor mit Lua erweiterst
 
 # Editor-Skripte {#editor-scripts}
 
-Du kannst eigene Menüeinträge und Lebenszyklus-Hooks (lifecycle hooks) für den Editor erstellen, indem du Lua-Dateien mit der speziellen Erweiterung `.editor_script` verwendest. Mit diesem System kannst du den Editor anpassen und deinen Arbeitsablauf bei der Entwicklung verbessern.
+Du kannst eigene Menüeinträge, Editorbereiche (panes) und Lebenszyklus-Hooks (lifecycle hooks) für den Editor erstellen, indem du Lua-Dateien mit der speziellen Erweiterung `.editor_script` verwendest. Mit diesem System kannst du den Editor anpassen und deinen Arbeitsablauf bei der Entwicklung verbessern.
 
 ## Laufzeitumgebung für Editor-Skripte {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - define editor commands
 end
 
+function M.get_panes()
+  -- TODO - define editor panes
+end
+
 function M.get_language_servers()
   -- TODO - define language servers
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-Der Editor sammelt dann alle im Projekt und in den Bibliotheken definierten Editor-Skripte, lädt sie in eine einzige Lua-VM und ruft sie bei Bedarf auf (mehr dazu in den Abschnitten [Befehle](#commands) und [Lebenszyklus-Hooks](#lifecycle-hooks)).
+Der Editor sammelt dann alle im Projekt und in den Bibliotheken definierten Editor-Skripte, lädt sie in eine einzige Lua-VM und ruft sie bei Bedarf auf (mehr dazu in den Abschnitten [Befehle](#commands), [Editorbereiche](#panes) und [Lebenszyklus-Hooks](#lifecycle-hooks)).
 
 ## Editor-API
 
@@ -79,6 +83,7 @@ Der Editor sammelt dann alle im Projekt und in den Bibliotheken definierten Edit
 - `editor.execute(cmd, [...args], [options])` — einen Shell-Befehl ausführen und optional seine Ausgabe erfassen.
 - `editor.save()` — alle ungespeicherten Änderungen auf dem Datenträger speichern.
 - `editor.transact(txs)` — den Zustand des Editors im Arbeitsspeicher mit 1 oder mehr Transaktionsschritten ändern, die mit den Funktionen `editor.tx.*` erstellt wurden.
+- `editor.pane(options)` — einen [Editorbereich](#panes) definieren, den ein Editor-Skript dem Editor hinzufügen kann.
 - `editor.ui.*` — verschiedene Funktionen für die Benutzeroberfläche, siehe [UI-Handbuch](/manuals/editor-scripts-ui).
 - `editor.prefs.*` — Funktionen für den Zugriff auf Editoreinstellungen, siehe [Editoreinstellungen](#preferences).
 
@@ -600,6 +605,50 @@ Da dieser Befehl das Shell-Programm nur lesend aufruft (und dem Editor dies mit 
 Zur Verteilung deines Editor-Skripts als Bibliothek möchtest du möglicherweise das Binärprogramm für die Editorplattformen innerhalb der Abhängigkeit mitliefern. Unter [Editor-Skripte in Bibliotheken](#editor-scripts-in-libraries) findest du weitere Informationen dazu.
 :::
 
+## Editorbereiche {#panes}
+
+::: sidenote
+Editorbereiche aus Editor-Skripten sind ab Defold 1.14.3 verfügbar.
+:::
+
+Definiere `get_panes()` in einem Editor-Skriptmodul, um neben den integrierten Bereichen des Editors weitere Registerkarten hinzuzufügen. Der Editor ruft diese Funktion auf, wenn er Editor-Skripte lädt oder neu lädt. Gib ein Array mit Bereichsdefinitionen zurück, die du mit `editor.pane()` erstellt hast.
+
+Speichere dieses Beispiel als `selected_asset.editor_script`, führe **Project → Reload Editor Scripts** aus und wähle in **Assets** eine einzelne Datei aus. Die Registerkarte **Selected Asset** erscheint in der Gruppe unten links und zeigt den Projektpfad der ausgewählten Datei an.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (erforderlich) — eine stabile Zeichenfolge, die unter den IDs aller integrierten und per Editor-Skript hinzugefügten Bereiche eindeutig sein muss. Verwende ein Präfix, das zu deinem Projekt oder deiner Bibliothek gehört. Der Editor meldet Konflikte zwischen IDs in der Konsole und lädt die übrigen Bereiche.
+- `title` (erforderlich) — der Titel der Registerkarte als Zeichenfolge oder als übersetzbare Editormeldung.
+- `location` (erforderlich) — einer der Werte `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"` oder `"bottom"`.
+- `query` (optional) — verwendet die unter [Befehle](#commands) beschriebenen Abfrageklauseln `selection` und `active_view`. Die passenden Werte werden als `opts.selection` und `opts.active_view` an `render` übergeben. Eine Ressourcenauswahl kann eine Knoten-ID oder ein Projektpfad sein. Die linken Bereiche verwenden den projektweiten Kontext einschließlich der Auswahl in Assets. Die rechten und unteren Bereiche prüfen zuerst den Kontext des Arbeitsbereichs (workbench), dann den projektweiten Kontext. Sobald die Abfrage keine Übereinstimmung mehr liefert, verschwindet die Registerkarte. Ohne Abfrage erhält `render` eine leere Tabelle.
+- `render` (erforderlich) — gibt eine [UI-Komponente für den Editor](/manuals/editor-scripts-ui#components) oder `nil` zurück. Mit `nil` blendet der Editor die Registerkarte aus und verwirft ihren Inhalt und den Zustand ihrer Benutzeroberfläche. Halte die Ausführungszeit dieser Funktion kurz, da sie im Modus für [sofortige Ausführung](#execution-modes) läuft. Um Hooks wie `editor.ui.use_state()` zu verwenden, gib eine mit `editor.ui.component()` erstellte Komponente zurück. Gibt diese Komponente `nil` zurück, verschwindet die Registerkarte. Der Zustand ihrer Hooks bleibt erhalten, solange die Komponente eingebunden ist.
+
+Über **View → Panes** kannst du einzelne Registerkarten ein- oder ausblenden.
+
 ## Lebenszyklus-Hooks {#lifecycle-hooks}
 
 Eine Editor-Skriptdatei wird besonders behandelt: `hooks.editor_script` im Stammverzeichnis deines Projekts, im selben Verzeichnis wie *game.project*. Ausschließlich dieses Editor-Skript empfängt Lebenszyklusereignisse vom Editor. Beispiel für eine solche Datei:
@@ -790,6 +839,7 @@ Die folgenden Funktionen gelten als länger laufend und können nicht im Modus f
 
 Die folgenden Kontexte für die Codeausführung verwenden den Modus für sofortige Ausführung:
 - `active`-Callbacks von Menübefehlen: Der Editor benötigt innerhalb desselben UI-Frames eine Antwort vom Skript.
+- `get_panes()` und `render` für Editorbereiche. Der Editor benötigt die Definitionen oder den Inhalt der Benutzeroberfläche sofort.
 - Code auf der obersten Ebene von Editor-Skripten: Wir erwarten, dass das Neuladen von Editor-Skripten keine Seiteneffekte hat.
 
 ## Aktionen {#actions}

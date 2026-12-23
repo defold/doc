@@ -5,21 +5,52 @@ brief: Defold には 2D と 3D の物理エンジンが含まれています。�
 
 # 物理 {#physics}
 
-Defold には、2D 物理シミュレーション用の [Box2D](https://box2d.org/) と、3D 物理用の Bullet が含まれています。[App Manifest の Physics 2D 設定](/manuals/app-manifest/#physics-2d)で、**Box2D Version 3**、**Box2D (Legacy Defold version)**、**None** のいずれかを選択します。既定では従来の実装が使われ、Box2D 3 を使用するには明示的に選択する必要があります。実装を変更するとシミュレーション結果が変わることがあり、バージョン固有の [Box2D のプロジェクト設定](/manuals/project-settings/#box2d)を再調整する必要が生じる場合があります。
+Defold の物理エンジンは、コリジョンオブジェクト（collision object）同士の重なりを検出し、動的オブジェクト（dynamic object）が重力やその他の力、衝突にどう反応するかをシミュレートします。XY 平面上の相互作用には 2D 物理を、奥行きも関係する相互作用には 3D 物理を使います。
 
-これらのマニュアルで説明する、コンポーネント（component）を用いたコリジョンオブジェクト（collision object）の扱い方と `physics` モジュールは、どちらの Box2D 実装でも利用できます。**None** を選択すると、2D 物理が除外されます。Defold は、2D のボディ、形状、ジョイント（joint）、チェーン、ワールドに直接アクセスするための、より低水準の [`b2d`](/ref/b2d/)、`b2d.body`、`b2d.fixture`、`b2d.shape`、`b2d.joint`、`b2d.chain`、`b2d.world` API も公開しています。すべての低水準関数が両方の Box2D 実装で利用できるわけではありません。各関数の生成された API ドキュメントを参照し、App Manifest で選択した実装で利用できるか確認してください。
+現在、次のエンジンをサポートしています。
+
+- **2D**
+  - Box2D v2（既定）
+  - Box2D v3
+- **3D**
+  - Bullet 3D（既定）
+  - [Box3D](#box3d)
+
+Defold エディターで `game.project` を開き、**Physics** セクションの **Type** を **2D** または **3D** に設定します。
+
+アプリケーションマニフェスト（application manifest）の [Physics 2D](/manuals/app-manifest/#physics-2d) と [Physics 3D](/manuals/app-manifest/#physics-3d) で、組み込むエンジンを選択します。どちらの種類でも、**None** を選択すると除外できます。
+
+`physics` モジュールは、衝突イベントの受信やレイキャスト（ray cast）などの共通操作を提供します。物理ワールド（physics world）やボディに直接アクセスするには、Box2D では `b2d`、Bullet 3D では `bullet3d`、Box3D では `b3d` を使います。
 
 Defold で使用する物理エンジンの主な概念は次のとおりです。
 
-* **コリジョンオブジェクト** - コリジョンオブジェクトは、ゲームオブジェクト（game object）に物理的な振る舞いを与えるために使用するコンポーネントです。コリジョンオブジェクトには、重さ、摩擦、形状などの物理的なプロパティがあります。[コリジョンオブジェクトの作成方法をご覧ください](/manuals/physics-objects)。
+* **コリジョンオブジェクト** - コリジョンオブジェクトは、ゲームオブジェクト（game object）に物理的な振る舞いを与えるために使用するコンポーネント（component）です。コリジョンオブジェクトには、重さ、摩擦、形状などの物理的なプロパティがあります。[コリジョンオブジェクトの作成方法をご覧ください](/manuals/physics-objects)。
 * **コリジョン形状（collision shape）** - コリジョンオブジェクトは、複数のプリミティブ形状または1つの複雑な形状を使って、空間内で占める範囲を定義できます。[コリジョンオブジェクトに形状を追加する方法をご覧ください](/manuals/physics-shapes)。
 * **コリジョングループ（collision group）** - すべてのコリジョンオブジェクトは、あらかじめ定義されたグループに属する必要があります。各コリジョンオブジェクトには、衝突できるほかのグループのリストを指定できます。[コリジョングループの使用方法をご覧ください](/manuals/physics-groups)。
 * **衝突メッセージ（collision message）** - 2つのコリジョンオブジェクトが衝突すると、物理エンジンは、それぞれのコンポーネントが属するゲームオブジェクトにメッセージを送信します。[衝突メッセージの詳細をご覧ください](/manuals/physics-messages)
 
-コリジョンオブジェクト自体に加え、コリジョンオブジェクトの **拘束（constraint）** も定義できます。これは一般的に **ジョイント** と呼ばれ、2つのコリジョンオブジェクトを接続し、動きを制限したり、ほかの方法で力を加えたりして、物理シミュレーション内での振る舞いに影響を与えます。[ジョイントの詳細をご覧ください](/manuals/physics-joints)。
+コリジョンオブジェクト自体に加え、コリジョンオブジェクトの **拘束（constraint）** も定義できます。これは一般的に **ジョイント（joint）** と呼ばれ、2つのコリジョンオブジェクトを接続し、動きを制限したり、ほかの方法で力を加えたりして、物理シミュレーション内での振る舞いに影響を与えます。[ジョイントの詳細をご覧ください](/manuals/physics-joints)。
 
-**レイキャスト（ray cast）** と呼ばれる方法で、直線状のレイに沿って物理ワールド（physics world）を調べ、情報を取得することもできます。[レイキャストの詳細をご覧ください](/manuals/physics-ray-casts)。
+**レイキャスト**と呼ばれる方法で、直線状のレイに沿って物理ワールドを調べ、情報を取得することもできます。[レイキャストの詳細をご覧ください](/manuals/physics-ray-casts)。
 
+
+## Box3D
+
+[Box3D](https://github.com/erincatto/box3d) では、Bullet と同じコリジョンオブジェクトコンポーネント、コリジョングループとコリジョンマスク（collision mask）、衝突メッセージとイベント、`physics.raycast()` API を使えます。
+
+### Box3D を有効にする {#enable-box3d}
+
+1. [アプリケーションマニフェスト](/manuals/app-manifest)を開くか新規作成し、**Physics 3D** を **Box3D** に設定します。
+2. `game.project` の **Native Extension → App Manifest** にマニフェストを割り当て、**Physics → Type** を **3D** に設定します。
+3. プロジェクトをビルドまたはバンドルして、Box3D エンジンで実行します。
+
+ソルバー（solver）を調整したり、バックグラウンドワーカーを有効にしたりするには、[Box3D のプロジェクト設定](/manuals/project-settings/#box3d)を参照してください。
+
+### Bullet からの移行 {#switching-from-bullet}
+
+Box3D は、ボックス、球、カプセル、凸包（convex hull）、静的な三角形メッシュをサポートしています。Bullet で三角形メッシュを使っていた動くオブジェクトには、凸包または複数のプリミティブ形状の組み合わせを使います。静的なメッシュ形状のローカル位置と回転は既定値のままにし、ゲームオブジェクトのトランスフォーム（transform）を使って配置します。[3D コリジョン形状の詳細をご覧ください](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d)。
+
+移行後は、接触のタイミング、跳ね返り、静止したボディの挙動に依存するゲームプレイを再確認してください。コリジョンオブジェクトのプロパティやソルバーの設定を調整し直す必要がある場合があります。Box3D には専用のサブステップ数の設定があります。[`bullet3d.constraint` API](/manuals/physics-joints) は Bullet 専用です。
 
 ## 物理エンジンのシミュレーションで使用する単位 {#units-used-by-the-physics-engine-simulation}
 

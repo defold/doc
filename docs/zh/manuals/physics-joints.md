@@ -5,9 +5,11 @@ brief: Defold 支持 2D 物理关节。本手册解释了如何创建和使用�
 
 # 关节 {#joints}
 
-关节使用约束连接两个碰撞对象。Defold 通过不同的 API，同时支持 2D 和 3D 物理中的关节。
+关节通过约束连接两个碰撞对象。本手册介绍 `physics` 模块提供的 2D 关节。
 
-本手册介绍 `physics` 模块提供的 2D 关节。3D 项目可以通过 [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) 创建和控制约束，包括铰链、滑动和弹簧约束。请将此 API 与通过 [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) 获得的刚体一同使用。
+Box3D 的原生 C API 支持铰链关节和滑动关节等。Defold 的 Lua 模块 `b3d` 可以访问 Box3D 的物理世界和刚体。
+
+Defold 通过 [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) 向 Lua 提供 Bullet 的 3D 约束。要使用此模块，请在[应用程序清单](/manuals/app-manifest/#physics-3d)中选择 **Bullet**。您可以用该模块在通过 [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) 获取的刚体之间创建和控制铰链、滑动和弹簧约束。
 
 2D `physics` API 支持的关节类型有：
 

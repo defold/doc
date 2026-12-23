@@ -83,15 +83,17 @@ Para evitar ataques man-in-the-middle na sua comunicação de rede, é possível
 ## Protegendo seu uso de software de terceiros
 Embora não seja necessário usar bibliotecas de terceiros nem extensões nativas para criar um jogo, tornou-se uma prática muito comum entre desenvolvedores usar assets do [Portal de Assets](https://defold.com/assets/) oficial para acelerar o desenvolvimento. O Portal de Assets contém uma grande seleção de assets, desde integrações com SDKs de terceiros até gerenciadores de telas, bibliotecas de UI, câmeras e muito mais.
 
-Recomendamos que você revise qualquer asset antes de usá-lo e, depois de considerar que ele é adequado para uso no seu projeto, crie um fork ou uma cópia do asset para garantir que ele não mude sem que você perceba. Você pode ler os detalhes nos nossos [Termos e Condições](https://defold.com/terms-and-conditions/#3-no-warranties).
+A presença de um asset no Portal de Assets não garante que a Defold Foundation o tenha revisado nem que ele seja seguro. Consulte nossos [Termos de Serviço](https://defold.com/terms-and-conditions/#3-no-warranties).
+
+Revise cada asset antes de usá-lo. Se decidir usar um asset, considere criar um fork ou uma cópia para controlar quando as alterações serão incorporadas.
 
 
 ## Protegendo seu uso de servidores de build na nuvem
-Os servidores de build na nuvem do Defold (também chamados de servidores Extender) foram criados para ajudar desenvolvedores a adicionar novas funcionalidades à engine Defold sem exigir uma recompilação da própria engine. Quando um projeto Defold contendo código nativo é compilado pela primeira vez, o código nativo e quaisquer recursos associados são enviados aos servidores de build na nuvem, onde uma versão personalizada da engine Defold é criada e enviada de volta ao desenvolvedor. O mesmo processo é aplicado quando um projeto é compilado usando um manifesto de aplicação personalizado para remover componentes não usados da engine. Leia mais sobre isso em nossa [Política de Privacidade](https://defold.com/privacy-policy/#cloud-builds).
+Os servidores de build na nuvem do Defold (também chamados de servidores Extender) foram criados para ajudar desenvolvedores a adicionar novas funcionalidades à engine Defold sem exigir uma recompilação da própria engine. Quando um projeto Defold contendo código nativo é compilado pela primeira vez, o código nativo e quaisquer recursos associados são enviados aos servidores de build na nuvem, onde uma versão personalizada da engine Defold é criada e enviada de volta ao desenvolvedor. O mesmo processo é aplicado quando um projeto é compilado usando um manifesto de aplicação personalizado para remover componentes não usados da engine.
 
-A Defold Foundation não garante que os servidores de build na nuvem atenderão aos seus requisitos, estarão livres de defeitos, vírus, problemas de segurança ou erros, nem que seu uso dos servidores será ininterrupto ou seguro. Você pode ler os detalhes nos nossos [Termos e Condições](https://defold.com/terms-and-conditions/#3-no-warranties).
+Nossa [Política de Privacidade](https://defold.com/privacy-policy/#cloud-builds) explica como o serviço de build trata seus arquivos, logs e resultados de build. A Defold Foundation não pode garantir que o serviço esteja sempre disponível, seguro ou livre de erros. Consulte nossos [Termos de Serviço](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-Se a segurança e a disponibilidade dos servidores de build forem uma preocupação para você, recomendamos configurar seus próprios servidores de build privados. Instruções sobre como configurar seu próprio servidor podem ser encontradas no [arquivo readme principal](https://github.com/defold/extender) do repositório Extender no GitHub.
+Se você preferir manter os arquivos de build na sua própria infraestrutura, pode [executar seu próprio servidor de build](https://github.com/defold/extender).
 
 
 ## Protegendo seu conteúdo baixável

@@ -278,7 +278,7 @@ Die maximale Anzahl überlappender Physik-Trigger.
 Mindestgeschwindigkeit, die zu elastischen Kollisionen führt.
 
 #### Max Fixed Timesteps
-Maximale Anzahl der Simulationsschritte bei Verwendung eines festen Zeitschritts (nur 3D).
+Maximale Anzahl der Teilschritte pro Aktualisierung der Bullet-3D-Simulation. Dieser Wert begrenzt, wie viele Teilschritte die Engine nach einem langsamen Frame nachholt. Die Begrenzung gilt in Bullet auch bei deaktivierter Option **Use Fixed Timestep**. Die Solver-Einstellungen für Box3D findest du unter [Box3D](/manuals/project-settings/#box3d).
 
 ---
 
@@ -593,6 +593,20 @@ Mit `box2d.worker_count` legst du fest, wie viele Arbeitsthreads Defold in Box2D
 Beim Standardwert (`0`) führt Defold die Physikberechnungen im aufrufenden Thread aus. Bei einem Wert von `1` bis `31` startet Defold entsprechend viele Arbeitsthreads, die sich die Berechnungen mit dem Hauptthread teilen. Jeder Physikschritt ist abgeschlossen, bevor die Spiellogik weiterläuft. Defold liest die Einstellung nur beim Start. Änderungen werden daher erst beim nächsten Start wirksam. Auf Plattformen ohne Multithreading-Unterstützung führt Defold die Physikberechnungen im aufrufenden Thread aus.
 
 Informationen zu unterstützten Plattformen und zur Leistung findest du im Abschnitt [Arbeitsthreads in Box2D](/manuals/physics/#box2d-worker-threads).
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` legt die Anzahl der Solver-Teilschritte pro Aktualisierung der Box3D-Physik fest. Der Standardwert ist `2`, der Mindestwert ist `1`. Ein höherer Wert kann die Stabilität von Kontakten verbessern und benötigt mehr CPU-Zeit. [Use Fixed Timestep](#use-fixed-timestep) und [Fixed Update Frequency](#fixed-update-frequency) bestimmen den zeitlichen Ablauf der Physikaktualisierungen.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` legt fest, wie viele Arbeitsthreads pro Box3D-Welt zusätzlich zum aufrufenden Thread im Hintergrund laufen. Der Standardwert ist `0`, der zulässige Bereich reicht von `0` bis `31`. Auf Zielplattformen ohne Unterstützung für Arbeitsthreads läuft der Solver im aufrufenden Thread.
+
+Verwende für HTML5 das [WebAssembly-Ziel mit Thread-Unterstützung](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) und reserviere im Voraus genügend Arbeitsthreads für die Physikwelten, die gleichzeitig aktiv sein können.
 
 ---
 

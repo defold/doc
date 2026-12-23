@@ -278,7 +278,7 @@ Il numero massimo di trigger fisici sovrapposti.
 La velocità minima che produce collisioni elastiche.
 
 #### Max Fixed Timesteps
-Il numero massimo di passi della simulazione quando si usa un passo temporale fisso (solo 3D).
+Il numero massimo di sottopassi della simulazione Bullet 3D per ogni aggiornamento. Limita i calcoli necessari per recuperare il ritardo dopo un fotogramma lento e si applica a Bullet anche quando **Use Fixed Timestep** è disattivato. Consulta la sezione [Box3D](/manuals/project-settings/#box3d) per le impostazioni del suo risolutore.
 
 ---
 
@@ -593,6 +593,20 @@ Usa `box2d.worker_count` per impostare il numero di thread di lavoro che Defold 
 Con il valore predefinito (`0`), Defold esegue la simulazione fisica sul thread chiamante. Se imposti un valore compreso tra `1` e `31`, Defold crea altrettanti thread di lavoro che si dividono i calcoli con il thread principale. Il motore completa ogni passo della simulazione prima di proseguire con la logica di gioco. Defold legge questa impostazione solo all'avvio, quindi non puoi modificarla durante l'esecuzione. Sulle piattaforme prive di supporto per il multithreading, Defold usa il thread chiamante.
 
 Consulta la sezione sui [thread di lavoro di Box2D](/manuals/physics/#box2d-worker-threads) per conoscere le piattaforme supportate e valutare l'impatto sulle prestazioni.
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` imposta il numero di sottopassi del risolutore per ogni aggiornamento della fisica di Box3D. Il valore predefinito è `2` e il minimo è `1`. Aumentare questo valore può migliorare la stabilità dei contatti e richiede più tempo di calcolo alla CPU. [Use Fixed Timestep](#use-fixed-timestep) e [Fixed Update Frequency](#fixed-update-frequency) regolano la cadenza degli aggiornamenti della fisica.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` imposta il numero di thread di lavoro in background per ogni mondo Box3D, oltre al thread chiamante. Il valore predefinito è `0` e l'intervallo va da `0` a `31`. Sulle piattaforme prive di supporto per i thread di lavoro, il risolutore viene eseguito sul thread chiamante.
+
+Per HTML5, usa la [destinazione WebAssembly multithread](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) e prealloca un numero di thread di lavoro sufficiente per i mondi fisici che possono essere attivi contemporaneamente.
 
 ---
 

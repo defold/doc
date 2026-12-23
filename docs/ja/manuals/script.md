@@ -104,7 +104,7 @@ end
 ```
 
 #### `on_reload(self)`
-この関数は、エディターのホットリロード（hot reload）機能（<kbd>Edit ▸ Reload Resource</kbd>）でスクリプトを再読み込みしたときに呼び出されます。デバッグ、テスト、微調整に非常に役立ちます。詳細は[ホットリロード](/manuals/hot-reload)を参照してください。
+この関数は、エディターのホットリロード（hot reload）機能（<kbd>File ▸ Hot Reload</kbd>）でスクリプトを再読み込みしたときに呼び出されます。デバッグ、テスト、微調整に非常に役立ちます。詳細は[ホットリロード](/manuals/hot-reload)を参照してください。
 
 ```lua
 function on_reload(self)

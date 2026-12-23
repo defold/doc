@@ -33,7 +33,7 @@ Defold は、アプリケーションのビルドとバンドルの作成時に�
 ## エンジンのサイズの最適化 {#optimize-engine-size}
 エンジンのサイズを手早く減らす方法は、使用していないエンジンの機能を削除することです。[アプリケーションマニフェスト（application manifest）ファイル](https://defold.com/manuals/app-manifest/)を使うと、不要なエンジンコンポーネントを削除できます。例:
 
-* 物理 - ゲームで Box2D や Bullet3D の物理機能を使わない場合は、物理エンジンを削除することを強くお勧めします
+* 物理 - 使わないシミュレーションの種類に応じて、アプリケーションマニフェストの [Physics 2D](/manuals/app-manifest/#physics-2d) または [Physics 3D](/manuals/app-manifest/#physics-3d) を **None** に設定します。
 * GUI、パーティクルエフェクト、タイルマップ - これらのコンポーネントは、[App Manifest のコンポーネント切り替え設定](/manuals/app-manifest/#exclude-gui)で個別に除外できます。除外する機能へのコンポーネント参照と API 呼び出しを削除してください。パーティクルエフェクトを除外すると、GUI シーンのパーティクルノードのサポートも除外されます。
 * リッチテキスト - ラベルと GUI テキストでプレーンテキストだけが必要な場合は、[Use Rich Text](/manuals/app-manifest/#use-rich-text) を無効にします。通常のテキスト描画を保持しながら、リッチテキスト解析とスタイルエフェクトを除外します。
 * LiveUpdate - ゲームで LiveUpdate を使わない場合は、削除できます

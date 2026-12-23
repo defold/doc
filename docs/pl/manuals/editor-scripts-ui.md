@@ -5,7 +5,7 @@ brief: Ta instrukcja wyjaśnia, jak tworzyć elementy UI w edytorze przy użyciu
 
 # Skrypty edytora i UI
 
-Ta instrukcja wyjaśnia, jak tworzyć interaktywne okna dialogowe i otwierać zasoby w edytorze przy użyciu skryptów edytora napisanych w Lua. Aby zacząć pracę ze skryptami edytora, zobacz [instrukcję skryptów edytora](/manuals/editor-scripts). Pełną dokumentację API edytora znajdziesz [tutaj](/ref/editor-lua/).
+Ta instrukcja wyjaśnia, jak za pomocą Lua tworzyć komponenty UI i interaktywne okna dialogowe oraz otwierać zasoby w edytorze. Komponentów UI możesz też używać w [panelach edytora](/manuals/editor-scripts#panes) (ang. panes). Aby zacząć pracę ze skryptami edytora, zobacz [instrukcję skryptów edytora](/manuals/editor-scripts). Pełną dokumentację API edytora znajdziesz [tutaj](/ref/editor-lua/).
 
 ## Witaj świecie
 
@@ -81,7 +81,7 @@ Skonfigurowany widok zasobu może otworzyć się w edytorze lub zewnętrznej apl
 
 ## Podstawowe pojęcia
 
-### Komponenty
+### Komponenty {#components}
 
 Edytor udostępnia różne **komponenty** UI, które można składać, aby uzyskać pożądany interfejs. Zgodnie z konwencją wszystkie komponenty są konfigurowane pojedynczą tabelą o nazwie **props**. Same komponenty nie są tabelami, lecz **niezmiennymi userdata** używanymi przez edytor do tworzenia UI.
 

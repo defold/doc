@@ -513,7 +513,7 @@ end
 
 ## Coroutine {#coroutines}
 
-Le funzioni vengono eseguite dall'inizio alla fine e non è possibile interromperle a metà. Le coroutine lo consentono, e in alcuni casi questo può essere molto utile. Supponiamo di voler creare un'animazione molto precisa, fotogramma per fotogramma, in cui spostiamo un oggetto di gioco dalla posizione y `0` a determinate posizioni y dal fotogramma 1 al fotogramma 5. Potremmo risolvere il problema con un contatore nella funzione `update()` (vedi sotto) e un elenco di posizioni. Con una coroutine, però, otteniamo un'implementazione molto chiara, facile da estendere e usare. Tutto lo stato è contenuto nella coroutine stessa.
+Le funzioni vengono eseguite dall'inizio alla fine e non è possibile interromperle a metà. Le coroutine lo consentono, e in alcuni casi questo può essere molto utile. Supponiamo di voler creare un'animazione molto precisa, fotogramma per fotogramma, in cui spostiamo un oggetto di gioco dalla posizione y `0` a determinate posizioni y dal fotogramma 1 al fotogramma 5. Potremmo risolvere il problema con un contatore nella [funzione `update()`](/manuals/script) e un elenco di posizioni. Con una coroutine, però, otteniamo un'implementazione molto chiara, facile da estendere e usare. Tutto lo stato è contenuto nella coroutine stessa.
 
 Quando una coroutine si sospende, restituisce il controllo al chiamante, ma ricorda il punto di esecuzione per poter riprendere da lì in seguito.
 

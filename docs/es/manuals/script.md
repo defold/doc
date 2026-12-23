@@ -104,7 +104,7 @@ end
 ```
 
 #### `on_reload(self)`
-Esta función se llama cuando el script se recarga mediante la función de hot reload del editor (<kbd>Edit ▸ Reload Resource</kbd>). Es muy útil para depurar, probar y ajustar. Aprende [más sobre hot-reload](/manuals/hot-reload).
+Esta función se llama cuando el script se recarga mediante la función de hot reload del editor (<kbd>File ▸ Hot Reload</kbd>). Es muy útil para depurar, probar y ajustar. Aprende [más sobre hot-reload](/manuals/hot-reload).
 
 ```lua
 function on_reload(self)

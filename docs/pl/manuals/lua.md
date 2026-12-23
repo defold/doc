@@ -510,7 +510,7 @@ end
 
 ## Korutyny
 
-Funkcje wykonują się od początku do końca i nie ma sposobu, aby zatrzymać je w połowie. Korutyny (ang. coroutines) umożliwiają to, co może być bardzo wygodne w niektórych przypadkach. Załóżmy, że chcemy stworzyć bardzo konkretną animację klatka po klatce, w której przesuwamy obiekt gry z pozycji y `0` do określonych pozycji y od klatki 1 do klatki 5. Moglibyśmy rozwiązać to za pomocą licznika w funkcji `update()` (patrz poniżej) i listy pozycji. Jednak z użyciem korutyny otrzymujemy bardzo czystą implementację, którą łatwo rozbudować i utrzymywać. Cały stan jest zawarty w samej korutynie.
+Funkcje wykonują się od początku do końca i nie ma sposobu, aby zatrzymać je w połowie. Korutyny (ang. coroutines) umożliwiają to, co może być bardzo wygodne w niektórych przypadkach. Załóżmy, że chcemy stworzyć bardzo konkretną animację klatka po klatce, w której przesuwamy obiekt gry z pozycji y `0` do określonych pozycji y od klatki 1 do klatki 5. Moglibyśmy rozwiązać to za pomocą licznika w [funkcji `update()`](/manuals/script) i listy pozycji. Jednak z użyciem korutyny otrzymujemy bardzo czystą implementację, którą łatwo rozbudować i utrzymywać. Cały stan jest zawarty w samej korutynie.
 
 Gdy korutyna jest zawieszona, zwraca kontrolę do wywołującego, ale pamięta swój punkt wykonania, więc może kontynuować od tego momentu później.
 
