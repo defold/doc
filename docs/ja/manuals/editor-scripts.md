@@ -5,7 +5,7 @@ brief: このマニュアルでは、Lua を使ってエディターを拡張す
 
 # エディタースクリプト {#editor-scripts}
 
-特別な拡張子 `.editor_script` を持つ Lua ファイルを使うと、独自のメニュー項目やエディターのライフサイクルフック（lifecycle hook）を作成できます。このエディタースクリプト（editor script）の仕組みを使ってエディターを調整し、開発ワークフローを改善できます。
+特別な拡張子 `.editor_script` を持つ Lua ファイルを使うと、独自のメニュー項目、ペイン（pane）、エディターのライフサイクルフック（lifecycle hook）を作成できます。このエディタースクリプト（editor script）の仕組みを使ってエディターを調整し、開発ワークフローを改善できます。
 
 ## エディタースクリプトのランタイム {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - define editor commands
 end
 
+function M.get_panes()
+  -- TODO - define editor panes
+end
+
 function M.get_language_servers()
   -- TODO - define language servers
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-エディターは、プロジェクトとライブラリで定義されたすべてのエディタースクリプトを収集して1つの Lua VM に読み込み、必要に応じて呼び出します。詳しくは、[コマンド](#commands)と[ライフサイクルフック](#lifecycle-hooks)の節を参照してください。
+エディターは、プロジェクトとライブラリで定義されたすべてのエディタースクリプトを収集して1つの Lua VM に読み込み、必要に応じて呼び出します。詳しくは、[コマンド](#commands)、[ペイン](#panes)、[ライフサイクルフック](#lifecycle-hooks)の節を参照してください。
 
 ## エディター API {#editor-api}
 
@@ -79,6 +83,7 @@ return M
 - `editor.execute(cmd, [...args], [options])` — シェルコマンドを実行します。必要に応じて、その出力を取得できます。
 - `editor.save()` — 保存していないすべての変更をディスクに保存します。
 - `editor.transact(txs)` — `editor.tx.*` 関数で作成した1つ以上のトランザクションステップを使って、メモリ内のエディターの状態を変更します。
+- `editor.pane(options)` — エディタースクリプトからエディターに追加できる[ペイン](#panes)を定義します。
 - `editor.ui.*` — UI に関連する各種関数です。[UI マニュアル](/manuals/editor-scripts-ui)を参照してください。
 - `editor.prefs.*` — エディターの環境設定（preferences）とやり取りする関数です。[環境設定](#preferences)を参照してください。
 
@@ -600,6 +605,50 @@ editor.transact({
 エディタースクリプトをライブラリとして配布する場合は、エディターの各プラットフォーム用のバイナリプログラムを依存ライブラリに同梱するとよいでしょう。具体的な方法は、[ライブラリ内のエディタースクリプト](#editor-scripts-in-libraries)を参照してください。
 :::
 
+## ペイン {#panes}
+
+::: sidenote
+エディタースクリプトによるペインの追加は、Defold 1.14.3 以降で利用できます。
+:::
+
+エディターの組み込みペインと並べてタブを追加するには、エディタースクリプトのモジュールに `get_panes()` を定義します。エディターは、エディタースクリプトの読み込み時と再読み込み時にこの関数を呼び出します。この関数では、`editor.pane()` で作成したペイン定義の配列を返します。
+
+次の例を `selected_asset.editor_script` として保存し、**Project → Reload Editor Scripts** を実行して、**Assets** でファイルを1つ選択します。左下のグループに **Selected Asset** タブが現れ、選択したファイルのプロジェクト内のパスが表示されます。
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id`（必須）— 組み込みペインやすべてのエディタースクリプトを通じて一意で、変わらない文字列です。プロジェクトやライブラリ固有の接頭辞を付けてください。ID が重複した場合、エディターはコンソールに報告し、ほかのペインを読み込みます。
+- `title`（必須）— タブのタイトルです。文字列または翻訳可能なエディターメッセージで指定します。
+- `location`（必須）— `"left-top"`、`"left-bottom"`、`"right-top"`、`"right-bottom"`、`"bottom"` のいずれかです。
+- `query`（任意）— [コマンド](#commands)で説明した `selection` と `active_view` の条件を使います。条件に一致した値は `opts.selection` と `opts.active_view` として `render` に渡されます。選択したリソースは、ノード ID またはプロジェクト内のパスで表されます。左側のペインは、Assets での選択を含むプロジェクト全体のコンテキストを使います。右側と下部のペインでは、まずワークベンチ（workbench）のコンテキストで条件に一致する値を探し、見つからなければプロジェクト全体のコンテキストを使います。クエリーの条件に一致しなくなると、タブが非表示になります。クエリーを指定しない場合は、空のテーブルが `render` に渡されます。
+- `render`（必須）— [エディターの UI コンポーネント](/manuals/editor-scripts-ui#components)を返します。`nil` を返すと、タブを非表示にして、その内容と UI の状態を破棄します。この関数は[即時モード](#execution-modes)で実行されるため、短時間で処理を終えるようにしてください。`editor.ui.use_state()` などのフック（hook）を使うには、`editor.ui.component()` で作成したコンポーネントを返します。そのコンポーネントが `nil` を返すとタブは非表示になりますが、コンポーネントがマウントされている間はフックの状態が保持されます。
+
+ユーザーは **View → Panes** から個々のタブの表示と非表示を切り替えられます。
+
 ## ライフサイクルフック {#lifecycle-hooks}
 
 特別な扱いを受けるエディタースクリプトファイルとして、プロジェクトのルートにある、*game.project* と同じディレクトリの `hooks.editor_script` があります。エディターからライフサイクルイベントを受け取るのは、このエディタースクリプトだけです。このファイルの例を示します。
@@ -790,6 +839,7 @@ editor.prefs.set("my_json_formatter.indent", {
 
 次のコード実行コンテキストでは、即時モードを使います。
 - メニューコマンドの `active` コールバック: エディターは同じ UI フレーム内にスクリプトからの応答を必要とします。
+- ペインの `get_panes()` 関数と `render` 関数では、エディターがペインの定義や UI の内容をすぐに必要とします。
 - エディタースクリプトのトップレベル: エディタースクリプトを再読み込みするという操作自体には、副作用がないことを想定しています。
 
 ## アクション {#actions}

@@ -513,7 +513,7 @@ end
 
 ## Corrotinas
 
-Funções executam do início ao fim e não há como pará-las no meio. Corrotinas permitem fazer isso, o que pode ser muito conveniente em alguns casos. Suponha que queremos criar uma animação frame a frame muito específica em que movemos um objeto de jogo da posição y `0` para algumas posições y específicas do frame 1 ao frame 5. Poderíamos resolver isso com um contador na função `update()` (veja abaixo) e uma lista de posições. No entanto, com uma corrotina, obtemos uma implementação muito limpa, fácil de estender e de trabalhar. Todo o estado fica contido dentro da própria corrotina.
+Funções executam do início ao fim e não há como pará-las no meio. Corrotinas permitem fazer isso, o que pode ser muito conveniente em alguns casos. Suponha que queremos criar uma animação frame a frame muito específica em que movemos um objeto de jogo da posição y `0` para algumas posições y específicas do frame 1 ao frame 5. Poderíamos resolver isso com um contador na [função `update()`](/manuals/script) e uma lista de posições. No entanto, com uma corrotina, obtemos uma implementação muito limpa, fácil de estender e de trabalhar. Todo o estado fica contido dentro da própria corrotina.
 
 Quando uma corrotina cede, ela retorna o controle ao chamador, mas lembra seu ponto de execução para poder continuar dali mais tarde.
 

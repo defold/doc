@@ -83,15 +83,17 @@ Aby zapobiec atakom man-in-the-middle na komunikację sieciową, można zweryfik
 ## Bezpieczne korzystanie z oprogramowania firm trzecich
 Choć do stworzenia gry nie trzeba używać bibliotek firm trzecich ani natywnych rozszerzeń, bardzo wielu twórców korzysta z zasobów z oficjalnego [Asset Portal](https://defold.com/assets/), aby przyspieszyć pracę. Asset Portal zawiera szeroki wybór zasobów: od integracji z zewnętrznymi SDK po menedżery ekranów, biblioteki UI, kamery i wiele więcej.
 
-Zalecamy, aby przed użyciem sprawdzić każdy zasób, a gdy uznasz go za odpowiedni do projektu, utworzyć jego fork lub kopię, aby mieć pewność, że nie zmieni się bez Twojej wiedzy. Szczegóły znajdziesz w naszych [Warunkach i zasadach](https://defold.com/terms-and-conditions/#3-no-warranties).
+Obecność zasobu w Asset Portal nie gwarantuje, że Defold Foundation go sprawdziła ani że jest on bezpieczny. Szczegóły znajdziesz w naszych [Warunkach świadczenia usług](https://defold.com/terms-and-conditions/#3-no-warranties).
+
+Sprawdź każdy zasób przed użyciem. Jeśli zdecydujesz się z niego skorzystać, rozważ utworzenie forka lub kopii, aby samodzielnie decydować, kiedy wprowadzić zmiany.
 
 
 ## Bezpieczne korzystanie z chmurowych serwerów budowania
-Chmurowe serwery budowania Defold (czyli serwery Extender) zostały stworzone po to, by pomóc twórcom dodawać nową funkcjonalność do silnika Defold bez konieczności przebudowy samego silnika. Gdy projekt Defold zawierający kod natywny jest budowany po raz pierwszy, kod natywny i wszelkie powiązane zasoby są wysyłane do chmurowych serwerów budowania, gdzie tworzona jest niestandardowa wersja silnika Defold, a następnie odsyłana do twórcy. Ten sam proces stosuje się, gdy projekt jest budowany z użyciem własnego manifestu aplikacji, aby usunąć niewykorzystywane komponenty z silnika. Więcej informacji znajdziesz w naszej [Polityce prywatności](https://defold.com/privacy-policy/#cloud-builds).
+Chmurowe serwery budowania Defold (czyli serwery Extender) zostały stworzone po to, by pomóc twórcom dodawać nową funkcjonalność do silnika Defold bez konieczności przebudowy samego silnika. Gdy projekt Defold zawierający kod natywny jest budowany po raz pierwszy, kod natywny i wszelkie powiązane zasoby są wysyłane do chmurowych serwerów budowania, gdzie tworzona jest niestandardowa wersja silnika Defold, a następnie odsyłana do twórcy. Ten sam proces stosuje się, gdy projekt jest budowany z użyciem własnego manifestu aplikacji, aby usunąć niewykorzystywane komponenty z silnika.
 
-Defold Foundation nie gwarantuje, że serwery spełnią Twoje wymagania, będą wolne od wad, wolne od wirusów, bezpieczne, bezbłędne ani że korzystanie z nich będzie nieprzerwane lub bezpieczne. Szczegóły znajdziesz w naszych [Warunkach i zasadach](https://defold.com/terms-and-conditions/#3-no-warranties).
+Nasza [Polityka prywatności](https://defold.com/privacy-policy/#cloud-builds) opisuje, jak usługa budowania przetwarza twoje pliki, logi i wyniki budowania. Defold Foundation nie może zagwarantować stałej dostępności, bezpieczeństwa ani bezbłędnego działania usługi. Szczegóły znajdziesz w naszych [Warunkach świadczenia usług](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-Jeśli martwisz się o bezpieczeństwo i dostępność serwerów budowania, zalecamy skonfigurowanie własnych prywatnych serwerów budowania. Instrukcje dotyczące konfiguracji własnego serwera znajdziesz w [głównym pliku README](https://github.com/defold/extender) repozytorium extender na GitHubie.
+Jeśli wolisz przechowywać pliki używane do budowania we własnej infrastrukturze, możesz [uruchomić własny serwer budowania](https://github.com/defold/extender).
 
 
 ## Zabezpieczanie zawartości do pobrania

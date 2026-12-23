@@ -278,7 +278,7 @@ HTML5 では、この設定が有効な場合、[Min Pixel Ratio](#min-pixel-rat
 弾性衝突が発生する最小速度です。
 
 #### Max Fixed Timesteps
-固定タイムステップを使用する場合の、シミュレーションの最大ステップ数です（3D のみ）。
+Bullet 3D のシミュレーションで、1回の更新あたりに実行するサブステップの最大数です。時間のかかったフレームの後にシミュレーションの遅れを取り戻すための処理量を制限します。**Use Fixed Timestep** が無効でも Bullet には適用されます。Box3D のソルバー設定については、[Box3D](/manuals/project-settings/#box3d)を参照してください。
 
 ---
 
@@ -593,6 +593,20 @@ Box2D 3.x 物理ソルバーのサブステップ数です。
 既定値（`0`）では、Defold は呼び出し元のスレッドで物理処理を実行します。`1` から `31` までの値を設定すると、指定した数のワーカーがメインスレッドと処理を分担します。Defold は各物理ステップを完了してからゲームの処理を続けます。この設定は起動時にのみ読み込まれるため、実行中は変更できません。マルチスレッドに対応していないプラットフォームでは、呼び出し元のスレッドで物理処理を実行します。
 
 対応プラットフォームとパフォーマンス上の注意点については、[Box2D のワーカースレッド](/manuals/physics/#box2d-worker-threads)を参照してください。
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` は、Box3D の物理更新1回あたりのソルバーのサブステップ数を設定します。既定値は `2`、最小値は `1` です。この値を増やすと接触が安定することがありますが、CPU の処理時間が増えます。物理の更新タイミングは [Use Fixed Timestep](#use-fixed-timestep) と [Fixed Update Frequency](#fixed-update-frequency) で制御します。
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` は、Box3D の物理ワールドごとに、呼び出し元のスレッドに加えて使用するバックグラウンドワーカーの数を設定します。既定値は `0`、範囲は `0`～`31` です。ワーカーに対応していないターゲットでは、呼び出し元のスレッドでソルバーを実行します。
+
+HTML5 では、[スレッド対応の WebAssembly ターゲット](/manuals/html5/#creating-html5-bundle)（`wasm_pthread-web`）を使い、同時にアクティブになり得る物理ワールドに必要な数のワーカーを事前に確保します。
 
 ---
 

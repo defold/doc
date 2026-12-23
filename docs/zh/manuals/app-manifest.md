@@ -9,9 +9,9 @@ brief: 本手册描述了如何使用应用程序清单来排除引擎中的功�
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# 应用清单 {#applying-the-manifest}
+## 应用清单 {#applying-the-manifest}
 
-在 `game.project` 中，将清单分配给 `Native Extensions` -> `App Manifest`。
+在 `game.project` 中，通过 **Native Extension → App Manifest** 指定清单。
 
 ## 物理 2D {#physics-2d}
 
@@ -25,7 +25,13 @@ Box2D 求解器设置因版本而异。详情请参阅 [Box2D 项目设置](/man
 
 ## 物理 3D {#physics-3d}
 
-包含 Bullet 3D 物理实现。默认包含此实现；禁用该设置可排除 3D 物理功能。
+选择要包含的 3D 物理引擎。
+
+* **Bullet** - 包含 Bullet 3D。这是默认选项。
+* **Box3D** - 包含 Box3D 及其 Lua 模块 `b3d`。
+* **None** - 排除 3D 物理功能。
+
+要运行 3D 模拟，请在 `game.project` 中将 [Physics → Type](/manuals/project-settings/#physics) 设为 `3D`。详情请参阅 [Box3D 设置与迁移指南](/manuals/physics/#box3d)。
 
 ## 骨骼 + 模型 {#rig-model}
 

@@ -5,9 +5,11 @@ brief: Defold admite articulaciones para físicas 2D. Este manual explica cómo 
 
 # Articulaciones {#joints}
 
-Una articulación (joint) conecta dos objetos de colisión mediante una restricción. Defold admite articulaciones tanto en físicas 2D como 3D, mediante APIs distintas.
+Una articulación (joint) conecta dos objetos de colisión mediante una restricción. Este manual describe las articulaciones 2D que ofrece el módulo `physics`.
 
-Este manual describe las articulaciones 2D expuestas por el módulo `physics`. Los proyectos 3D pueden crear y controlar restricciones mediante [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/), incluidas bisagras, deslizadores y resortes. Usa esa API con cuerpos rígidos obtenidos mediante [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
+Box3D admite articulaciones de bisagra y deslizantes, entre otras, en su API nativa de C. El módulo Lua `b3d` de Defold da acceso a los mundos y cuerpos de Box3D.
+
+Defold ofrece acceso desde Lua a las restricciones 3D de Bullet mediante [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Selecciona **Bullet** en el [manifiesto de la aplicación](/manuals/app-manifest/#physics-3d) para usar este módulo. Con él puedes crear y controlar bisagras, deslizadores y resortes entre cuerpos rígidos obtenidos con [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 Los tipos de articulación compatibles con la API 2D `physics` son:
 

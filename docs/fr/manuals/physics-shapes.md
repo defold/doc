@@ -64,9 +64,9 @@ Utilisez une forme *Hull* pour une approximation convexe d'un maillage, ou une f
 2. Faites un clic droit sur l'objet de collision dans l'*Outline* et sélectionnez <kbd>Add Shape ▸ Hull</kbd> ou <kbd>Add Shape ▸ Mesh</kbd>.
 3. Sélectionnez la nouvelle forme et définissez sa propriété *Scene* sur un fichier *.gltf* ou *.glb*.
 4. Sélectionnez un maillage nommé dans le champ *Mesh*. S'il ne figure pas dans la liste, nommez le maillage dans votre outil de modélisation et exportez à nouveau la scène.
-5. Positionnez et faites pivoter la forme pour l'aligner sur la géométrie visible de l'objet de jeu. Répétez ces étapes pour ajouter d'autres formes si nécessaire.
+5. Positionnez et faites pivoter la forme pour l'aligner sur la géométrie visible de l'objet de jeu. Pour une forme *Mesh* avec Box3D, gardez la position et la rotation locales par défaut et utilisez la transformation de l'objet de jeu pour la placer. Répétez ces étapes pour ajouter d'autres formes si nécessaire.
 
-Le maillage sélectionné fournit sa géométrie locale ; les transformations des nœuds glTF ne sont pas appliquées. Les formes de collision Mesh sont prises en charge par le moteur physique Bullet 3D, y compris pour les objets de collision statiques et non statiques. Elles ne sont pas prises en charge par les moteurs physiques 2D.
+La forme de collision utilise les positions locales des sommets du maillage. Avant l'export, incorporez à la géométrie du maillage les transformations des nœuds glTF nécessaires aux collisions. Avec Box3D, les formes *Mesh* exigent que le *Type* de l'objet de collision soit `Static`. Bullet prend aussi en charge les formes *Mesh* sur les objets de collision non statiques.
 
 La géométrie des maillages triangulés est accessible en lecture seule via les API de formes à l'exécution. Modifiez le maillage source et recréez un build pour changer ses triangles. Consultez [Mise à l'échelle des formes de collision](#scaling-collision-shapes) pour l'échelle de l'objet de jeu.
 
@@ -135,7 +135,10 @@ Plusieurs outils externes peuvent être utilisés pour créer des formes de coll
 
 
 # Mise à l'échelle des formes de collision {#scaling-collision-shapes}
-L'objet de collision et ses formes héritent de l'échelle de l'objet de jeu. Pour désactiver ce comportement, décochez la case [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) dans la section Physics de *game.project*. Notez que seule la mise à l'échelle uniforme est prise en charge et que la plus petite valeur d'échelle sera utilisée si l'échelle n'est pas uniforme.
+
+L'objet de collision et ses formes héritent de l'échelle de l'objet de jeu. La case [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) de la section Physics de *game.project* détermine si les changements d'échelle sont appliqués à l'exécution.
+
+Box3D prend en charge la mise à l'échelle non uniforme des boîtes et des enveloppes convexes. Pour les sphères et les capsules, Box3D applique une échelle uniforme correspondant à la plus petite valeur d'échelle de l'objet de jeu parmi les axes dans le monde. Box2D et Bullet appliquent une échelle uniforme. Si l'échelle de l'objet de jeu varie selon les axes, ils retiennent la plus petite valeur.
 
 # Redimensionnement des formes de collision {#resizing-collision-shapes}
 Les formes primitives peuvent être redimensionnées à l'exécution avec `physics.set_shape()`. Cette fonction ne remplace ni les sommets des enveloppes convexes ni la géométrie des maillages triangulés. Exemple :

@@ -33,7 +33,7 @@ Podczas budowania i bundlowania aplikacji Defold tworzy drzewo zależności. Sys
 ## Optymalizacja rozmiaru silnika
 Szybkim sposobem na zmniejszenie rozmiaru silnika jest usunięcie funkcjonalności, z których nie korzystasz. Służy do tego [plik manifestu aplikacji](https://defold.com/manuals/app-manifest/), w którym można usunąć niepotrzebne komponenty silnika. Przykłady:
 
-* Physics - jeśli twoja gra nie korzysta z fizyki Box2D ani Bullet3D, zdecydowanie zaleca się usunięcie tych silników fizyki
+* Fizyka - W manifeście aplikacji ustaw [Physics 2D](/manuals/app-manifest/#physics-2d) lub [Physics 3D](/manuals/app-manifest/#physics-3d) na **None**, jeśli nie korzystasz z danego typu symulacji.
 * GUI, efekty cząsteczkowe i mapy kafelków - Te komponenty można wykluczać osobno za pomocą [przełączników komponentów w manifeście aplikacji](/manuals/app-manifest/#exclude-gui). Dla każdej wykluczanej funkcji usuń odwołania do komponentów i wywołania API. Wykluczenie efektów cząsteczkowych usuwa też obsługę węzłów cząsteczkowych w scenach GUI.
 * Tekst formatowany - Wyłącz [Use Rich Text](/manuals/app-manifest/#use-rich-text), jeśli etykiety i tekst GUI wymagają tylko zwykłego tekstu. Usuwa to parsowanie znaczników i efekty stylów, zachowując zwykłe renderowanie tekstu.
 * LiveUpdate - jeśli twoja gra nie korzysta z LiveUpdate, można ją usunąć

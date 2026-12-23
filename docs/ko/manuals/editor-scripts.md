@@ -5,7 +5,7 @@ brief: 이 매뉴얼은 Lua를 사용해 에디터를 확장하는 방법을 설
 
 # 에디터 스크립트 {#editor-scripts}
 
-특수 확장자인 `.editor_script`를 가진 Lua 파일을 사용해 커스텀 메뉴 항목과 에디터 라이프사이클 훅을 만들 수 있습니다. 이 시스템을 사용하면 개발 워크플로우를 개선하도록 에디터를 조정할 수 있습니다.
+특수 확장자인 `.editor_script`를 가진 Lua 파일을 사용해 커스텀 메뉴 항목, 에디터 창(editor pane), 에디터 라이프사이클 훅을 만들 수 있습니다. 이 시스템을 사용하면 개발 워크플로우를 개선하도록 에디터를 조정할 수 있습니다.
 
 ## 에디터 스크립트 런타임 {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - 에디터 커맨드 정의
 end
 
+function M.get_panes()
+  -- TODO - 에디터 창 정의
+end
+
 function M.get_language_servers()
   -- TODO - 언어 서버 정의
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-그런 다음 에디터는 프로젝트와 라이브러리에 정의된 모든 에디터 스크립트를 수집하고, 하나의 Lua VM에 로드한 뒤 필요할 때 호출합니다. 자세한 내용은 [커맨드](#commands)와 [라이프사이클 훅](#lifecycle-hooks) 섹션을 참고하세요.
+그런 다음 에디터는 프로젝트와 라이브러리에 정의된 모든 에디터 스크립트를 수집하고, 하나의 Lua VM에 로드한 뒤 필요할 때 호출합니다. 자세한 내용은 [커맨드](#commands), [에디터 창](#panes), [라이프사이클 훅](#lifecycle-hooks) 섹션을 참고하세요.
 
 ## 에디터 API {#editor-api}
 
@@ -79,6 +83,7 @@ return M
 - `editor.execute(cmd, [...args], [options])` — 쉘 명령을 실행하고, 선택적으로 출력을 캡처합니다.
 - `editor.save()` — 저장되지 않은 모든 변경사항을 디스크에 유지합니다.
 - `editor.transact(txs)` — `editor.tx.*` 함수로 생성한 트랜잭션 단계 1개 이상을 사용해 에디터의 메모리 내 상태를 수정합니다.
+- `editor.pane(options)` — 에디터 스크립트로 에디터에 추가할 수 있는 [창](#panes)을 정의합니다.
 - `editor.ui.*` — 다양한 UI 관련 함수입니다. [UI 매뉴얼](/manuals/editor-scripts-ui)을 참고하세요.
 - `editor.prefs.*` — 에디터 preferences와 상호작용하는 함수입니다. [preferences](#preferences)를 참고하세요.
 
@@ -599,6 +604,50 @@ editor.transact({
 에디터 스크립트를 라이브러리로 배포하고 싶다면, 의존성 안에 에디터 플랫폼용 바이너리 프로그램을 번들로 포함하고 싶을 수 있습니다. 방법에 대한 자세한 내용은 [라이브러리의 에디터 스크립트](#editor-scripts-in-libraries)를 참고하세요.
 :::
 
+## 에디터 창 {#panes}
+
+::: sidenote
+에디터 스크립트로 창을 추가하는 기능은 Defold 1.14.3부터 사용할 수 있습니다.
+:::
+
+기본 에디터 창과 같은 영역에 탭을 추가하려면 에디터 스크립트 모듈에 `get_panes()`를 정의합니다. 에디터는 에디터 스크립트를 로드하거나 다시 로드할 때 이 함수를 호출합니다. 함수는 `editor.pane()`으로 만든 창 정의를 배열로 반환합니다.
+
+다음 예제를 `selected_asset.editor_script`로 저장하고 **Project → Reload Editor Scripts**를 실행한 뒤 **Assets**에서 파일 하나를 선택합니다. 왼쪽 아래 탭 그룹에 **Selected Asset** 탭이 나타나며, 선택한 파일의 프로젝트 경로를 표시합니다.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (필수) — 기본 창과 모든 에디터 스크립트를 통틀어 유일해야 하며, 같은 창에는 항상 같은 문자열을 사용합니다. 프로젝트나 라이브러리 고유의 접두사를 사용하세요. ID가 충돌하면 에디터는 콘솔에 충돌을 알리고 나머지 창을 로드합니다.
+- `title` (필수) — 탭 제목입니다. 문자열 또는 번역 가능한 에디터 메세지를 사용합니다.
+- `location` (필수) — `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"`, `"bottom"` 중 하나입니다.
+- `query` (선택) — [커맨드](#commands)에서 설명하는 `selection` 및 `active_view` 조건을 사용합니다. 조건에 맞는 값은 `opts.selection`과 `opts.active_view`로 `render`에 전달됩니다. 선택한 리소스는 노드 ID 또는 프로젝트 경로로 전달될 수 있습니다. 왼쪽 창은 Assets의 선택 항목을 포함한 프로젝트 전체 컨텍스트를 사용합니다. 오른쪽과 아래쪽 창은 먼저 작업 영역(workbench) 컨텍스트를 확인하고, 조건에 맞지 않으면 프로젝트 전체 컨텍스트를 확인합니다. 쿼리 조건을 더 이상 충족하지 않으면 탭이 사라집니다. 쿼리가 없으면 `render`는 빈 테이블을 받습니다.
+- `render` (필수) — [에디터 UI 컴포넌트](/manuals/editor-scripts-ui#components)를 반환합니다. `nil`을 반환하면 탭을 숨기고 컨텐츠와 UI 상태를 제거합니다. 이 함수는 [즉시 실행 모드](#execution-modes)에서 동작하므로 빠르게 실행되도록 작성하세요. `editor.ui.use_state()` 같은 훅을 사용하려면 `editor.ui.component()`로 만든 컴포넌트를 반환합니다. 이 컴포넌트가 `nil`을 반환하면 탭은 사라지지만 컴포넌트가 마운트된 동안에는 훅 상태가 유지됩니다.
+
+사용자는 **View → Panes**에서 개별 탭을 표시하거나 숨길 수 있습니다.
+
 ## 라이프사이클 훅 {#lifecycle-hooks}
 
 특별하게 처리되는 에디터 스크립트 파일이 하나 있습니다. `hooks.editor_script`이며, 프로젝트 루트에서 *game.project*와 같은 디렉토리에 위치합니다. 오직 이 에디터 스크립트만 에디터에서 라이프사이클 이벤트를 받습니다. 이러한 파일의 예:
@@ -789,6 +838,7 @@ editor.prefs.set("my_json_formatter.indent", {
 
 다음 코드 실행 컨텍스트는 immediate 모드를 사용합니다.
 - 메뉴 커맨드의 `active` 콜백: 에디터는 같은 UI frame 안에서 스크립트의 응답을 받아야 합니다.
+- 에디터 창의 `get_panes()` 및 `render` 함수: 에디터는 창 정의나 UI 컨텐츠를 즉시 받아야 합니다.
 - 에디터 스크립트의 top-level: 에디터 스크립트를 다시 로드하는 행위가 어떤 부작용(side effect)도 가지지 않기를 기대합니다.
 
 ## Actions {#actions}

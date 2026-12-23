@@ -5,9 +5,11 @@ brief: Defold obsługuje łączenia dla fizyki 2D. Ta instrukcja wyjaśnia, jak 
 
 # Łączenia
 
-Łączenie wiąże dwa obiekty kolizji za pomocą ograniczenia. Defold obsługuje łączenia zarówno w fizyce 2D, jak i 3D, przez różne API.
+Łączenie (ang. joint) wiąże dwa obiekty kolizji, nakładając ograniczenie na ich ruch. Ta instrukcja opisuje łączenia 2D udostępniane przez moduł `physics`.
 
-Ta instrukcja opisuje łączenia 2D udostępniane przez moduł `physics`. Projekty 3D mogą tworzyć ograniczenia, w tym zawiasy, suwaki i sprężyny, oraz nimi sterować przez [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Używaj tego API z ciałami sztywnymi uzyskanymi przez [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
+Natywne API Box3D w języku C obsługuje między innymi łączenia zawiasowe i przesuwne. Moduł Lua `b3d` w Defold zapewnia dostęp do światów i ciał Box3D.
+
+Defold udostępnia ograniczenia 3D silnika Bullet w Lua za pomocą [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Aby korzystać z tego modułu, wybierz **Bullet** w [manifeście aplikacji](/manuals/app-manifest/#physics-3d). Moduł pozwala tworzyć łączenia zawiasowe, przesuwne i sprężynowe oraz nimi sterować. Ciała sztywne, które chcesz połączyć, pobierz przez [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 API `physics` dla 2D obsługuje następujące typy łączeń:
 

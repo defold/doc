@@ -5,9 +5,11 @@ brief: Defold は 2D 物理シミュレーションでジョイントをサポ�
 
 # ジョイント {#joints}
 
-ジョイント（joint）は、拘束（constraint）を使って2つのコリジョンオブジェクト（collision object）を接続します。Defold は、異なる API を通じて 2D 物理と 3D 物理の両方でジョイントをサポートしています。
+ジョイント（joint）は、拘束（constraint）を使って2つのコリジョンオブジェクト（collision object）を接続します。このマニュアルでは、`physics` モジュールが提供する 2D ジョイントを説明します。
 
-このマニュアルでは、`physics` モジュールが提供する 2D ジョイントを説明します。3D プロジェクトでは、[`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) を通じて、ヒンジ、スライダー、ばねなどの制約を作成・制御できます。[`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) で取得した剛体と組み合わせて、この API を使います。
+Box3D は、ネイティブ C API でヒンジやスライダーなどのジョイントをサポートしています。Defold の Lua モジュール `b3d` では、Box3D のワールドとボディにアクセスできます。
+
+Defold は、[`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) を通じて Bullet の 3D 拘束を Lua に公開しています。このモジュールを使うには、[アプリケーションマニフェスト（application manifest）](/manuals/app-manifest/#physics-3d)で **Bullet** を選択します。[`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) で取得した剛体（rigid body）の間に、ヒンジ、スライダー、ばねを作成して制御できます。
 
 2D の `physics` API でサポートされているジョイントの種類は次のとおりです。
 

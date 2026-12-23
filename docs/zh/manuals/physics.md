@@ -5,9 +5,22 @@ brief: Defold 包含 2D 和 3D 的物理引擎。它们允许您模拟不同类�
 
 # 物理
 
-Defold 包含用于 2D 物理模拟的 [Box2D](https://box2d.org/) 和用于 3D 物理模拟的 Bullet。[App Manifest 的 Physics 2D 设置](/manuals/app-manifest/#physics-2d)可选择 **Box2D Version 3**、**Box2D (Legacy Defold version)** 或 **None**。旧实现是默认选项；Box2D 3 需要主动选择。切换实现可能改变模拟结果，并可能需要重新调整各版本专用的 [Box2D 项目设置](/manuals/project-settings/#box2d)。
+Defold 的物理引擎检测碰撞对象之间的重叠，并模拟动态对象如何响应重力、力和碰撞。XY 平面上的交互使用 2D 物理，涉及深度的交互使用 3D 物理。
 
-这些手册介绍的面向组件的碰撞对象工作流程和 `physics` 模块适用于任一 Box2D 实现；选择 **None** 会移除 2D 物理功能。Defold 还公开较低层的 [`b2d`](/ref/b2d/)、`b2d.body`、`b2d.fixture`、`b2d.shape`、`b2d.joint`、`b2d.chain` 和 `b2d.world` API，可直接访问 2D 刚体、形状、关节、链和世界。并非所有低层函数在两种 Box2D 实现中都可用；请根据 App Manifest 中选择的实现查看每个函数生成的 API 文档。
+目前支持以下引擎：
+
+- **2D**
+  - Box2D v2（默认）
+  - Box2D v3
+- **3D**
+  - Bullet 3D（默认）
+  - [Box3D](#box3d)
+
+在 Defold 编辑器中打开 `game.project`，找到 **Physics** 部分，将 **Type** 设为 **2D** 或 **3D**。
+
+在应用程序清单中，通过 [Physics 2D](/manuals/app-manifest/#physics-2d) 和 [Physics 3D](/manuals/app-manifest/#physics-3d) 选择要包含的引擎。要排除某一类型的物理功能，请选择 **None**。
+
+`physics` 模块提供监听碰撞事件、投射射线等常用操作。要直接访问物理世界和刚体，Box2D 使用 `b2d`，Bullet 3D 使用 `bullet3d`，Box3D 使用 `b3d`。
 
 Defold 中使用的物理引擎的主要概念是：
 
@@ -20,6 +33,24 @@ Defold 中使用的物理引擎的主要概念是：
 
 您还可以探测并沿着称为 **射线投射** 的线性射线读取物理世界。[了解有关射线投射的更多信息](/manuals/physics-ray-casts)。
 
+
+## Box3D
+
+[Box3D](https://github.com/erincatto/box3d) 与 Bullet 使用相同的碰撞对象组件、碰撞组和掩码、碰撞消息和事件，以及 `physics.raycast()` API。
+
+### 启用 Box3D {#enable-box3d}
+
+1. 打开或创建[应用程序清单](/manuals/app-manifest)，将 **Physics 3D** 设为 **Box3D**。
+2. 在 `game.project` 中，通过 **Native Extension → App Manifest** 指定清单，并将 **Physics → Type** 设为 **3D**。
+3. 构建或打包项目，即可用 Box3D 引擎运行项目。
+
+要调整求解器或启用后台工作线程，请参阅 [Box3D 项目设置](/manuals/project-settings/#box3d)。
+
+### 从 Bullet 迁移 {#switching-from-bullet}
+
+Box3D 支持长方体、球体、胶囊体、凸包和静态三角网格。如果运动对象在 Bullet 中使用三角网格，请改用凸包或多个基本形状的组合。对于静态网格形状，请保留默认的局部位置和旋转，并通过游戏对象的变换来放置形状。[了解更多关于 3D 碰撞形状的信息](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d)。
+
+切换引擎后，请重新检查依赖接触时机、反弹或静止刚体的游戏逻辑。您可能需要重新调整碰撞对象的属性或求解器设置。Box3D 使用自己的子步数设置。[`bullet3d.constraint` API](/manuals/physics-joints) 是 Bullet 专用的。
 
 ## 物理引擎模拟使用的单位
 

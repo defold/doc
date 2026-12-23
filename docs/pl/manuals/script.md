@@ -100,7 +100,7 @@ end
 ```
 
 #### `on_reload(self)`
-Ta funkcja jest wywoływana, gdy skrypt zostaje przeładowany przez funkcję szybkiego przeładowania edytora (<kbd>Edit ▸ Reload Resource</kbd>). Jest bardzo przydatna podczas debugowania, testowania i strojenia. Więcej informacji znajdziesz w [instrukcji o szybkim przeładowaniu](/manuals/hot-reload).
+Ta funkcja jest wywoływana, gdy skrypt zostaje przeładowany przez funkcję szybkiego przeładowania edytora (<kbd>File ▸ Hot Reload</kbd>). Jest bardzo przydatna podczas debugowania, testowania i strojenia. Więcej informacji znajdziesz w [instrukcji o szybkim przeładowaniu](/manuals/hot-reload).
 
 ```lua
 function on_reload(self)

@@ -83,15 +83,17 @@ Per prevenire gli attacchi di tipo man-in-the-middle alle tue comunicazioni di r
 ## Usare software di terze parti in modo sicuro {#securing-your-use-of-third-party-software}
 Sebbene non sia necessario utilizzare librerie di terze parti o estensioni native per creare un gioco, tra gli sviluppatori è ormai molto comune usare asset dell'[Asset Portal](https://defold.com/assets/) ufficiale per accelerare lo sviluppo. L'Asset Portal contiene un'ampia selezione di asset, dalle integrazioni con SDK di terze parti ai gestori di schermate, alle librerie per l'interfaccia utente, alle telecamere e molto altro.
 
-Ti consigliamo di esaminare ogni asset prima di usarlo e, dopo averlo ritenuto adatto al tuo progetto, di crearne un fork o una copia per assicurarti che non cambi senza che tu te ne accorga. Puoi leggere i dettagli nei nostri [Termini e condizioni](https://defold.com/terms-and-conditions/#3-no-warranties).
+La presenza di un asset nell'Asset Portal non garantisce che la Defold Foundation lo abbia esaminato o che sia sicuro. Consulta i nostri [Termini di servizio](https://defold.com/terms-and-conditions/#3-no-warranties).
+
+Esamina ogni asset prima di usarlo. Quando decidi di usarne uno, valuta se crearne un fork o una copia per poter scegliere quando aggiornarlo.
 
 
 ## Usare i server di build nel cloud in modo sicuro {#securing-your-use-of-cloud-build-servers}
-I server di build nel cloud di Defold (chiamati anche server extender) sono stati creati per aiutare gli sviluppatori ad aggiungere nuove funzionalità al motore Defold senza dover ricostruire il motore stesso. Quando si crea per la prima volta una build di un progetto Defold contenente codice nativo, il codice nativo e le risorse associate vengono inviati ai server di build nel cloud, dove viene creata una versione personalizzata del motore Defold che viene poi restituita allo sviluppatore. Lo stesso processo si applica quando si crea la build di un progetto usando un manifesto dell'applicazione personalizzato per rimuovere dal motore i componenti inutilizzati. Per saperne di più, consulta la nostra [politica sulla privacy](https://defold.com/privacy-policy/#cloud-builds).
+I server di build nel cloud di Defold (chiamati anche server extender) sono stati creati per aiutare gli sviluppatori ad aggiungere nuove funzionalità al motore Defold senza dover ricostruire il motore stesso. Quando si crea per la prima volta una build di un progetto Defold contenente codice nativo, il codice nativo e le risorse associate vengono inviati ai server di build nel cloud, dove viene creata una versione personalizzata del motore Defold che viene poi restituita allo sviluppatore. Lo stesso processo si applica quando si crea la build di un progetto usando un manifesto dell'applicazione personalizzato per rimuovere dal motore i componenti inutilizzati.
 
-La Defold Foundation non garantisce che i server di build nel cloud soddisfino i tuoi requisiti, siano privi di difetti o virus, siano sicuri o privi di errori, né che il loro utilizzo sia ininterrotto o sicuro. Puoi leggere i dettagli nei nostri [Termini e condizioni](https://defold.com/terms-and-conditions/#3-no-warranties).
+La nostra [politica sulla privacy](https://defold.com/privacy-policy/#cloud-builds) spiega come il servizio di build gestisce i tuoi file, i log e i risultati delle build. La Defold Foundation non può garantire che il servizio sia sempre disponibile, sicuro o privo di errori. Consulta i nostri [Termini di servizio](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-Se la sicurezza e la disponibilità dei server di build ti preoccupano, ti consigliamo di configurare server di build privati. Puoi trovare le istruzioni per configurare un tuo server nel [file readme principale](https://github.com/defold/extender) del repository extender su GitHub.
+Se preferisci conservare i file di build sulla tua infrastruttura, puoi [gestire un tuo server di build](https://github.com/defold/extender).
 
 
 ## Proteggere i tuoi contenuti scaricabili {#securing-your-downloadable-content}

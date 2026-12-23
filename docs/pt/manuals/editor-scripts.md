@@ -5,7 +5,7 @@ brief: Este manual explica como estender o editor usando Lua
 
 # Scripts do editor
 
-Você pode criar itens de menu personalizados e hooks de ciclo de vida do editor usando arquivos Lua com uma extensão especial: `.editor_script`. Usando este sistema, você pode ajustar o editor para melhorar seu fluxo de desenvolvimento.
+Você pode criar itens de menu personalizados, painéis (panes) e hooks de ciclo de vida do editor usando arquivos Lua com a extensão `.editor_script`. Com esse sistema, você pode adaptar o editor ao seu fluxo de trabalho.
 
 ## Runtime dos scripts do editor
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - definir comandos do editor
 end
 
+function M.get_panes()
+  -- TODO - definir painéis do editor
+end
+
 function M.get_language_servers()
   -- TODO - definir language servers
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-O editor então coleta todos os editor scripts definidos no projeto e nas bibliotecas, carrega-os em uma única VM Lua e os chama quando necessário (mais sobre isso nas seções [comandos](#commands) e [hooks de ciclo de vida](#lifecycle-hooks)).
+O editor reúne os scripts definidos no projeto e nas bibliotecas, carrega todos em uma única VM Lua e os chama quando necessário. Consulte as seções sobre [comandos](#commands), [painéis](#panes) e [hooks de ciclo de vida](#lifecycle-hooks).
 
 ## API do editor
 
@@ -79,6 +83,7 @@ Você pode interagir com o editor usando o pacote `editor`, que define esta API:
 - `editor.execute(cmd, [...args], [options])` — executa um comando de shell, opcionalmente capturando sua saída.
 - `editor.save()` — persiste todas as alterações não salvas no disco.
 - `editor.transact(txs)` — modifica o estado em memória do editor usando 1 ou mais etapas de transação criadas com funções `editor.tx.*`.
+- `editor.pane(options)` — define um [painel](#panes) que um script do editor pode adicionar ao editor.
 - `editor.ui.*` — várias funções relacionadas a UI, veja o [manual de UI](/manuals/editor-scripts-ui).
 - `editor.prefs.*` — funções para interagir com preferências do editor, veja [preferências](#preferences).
 
@@ -600,6 +605,50 @@ Como este comando invoca um programa de shell de forma somente leitura (e notifi
 Se você quiser distribuir seu editor script como uma biblioteca, talvez queira incluir o programa binário para as plataformas do editor dentro da dependência. Veja [Editor scripts em bibliotecas](#editor-scripts-in-libraries) para mais detalhes sobre como fazer isso.
 :::
 
+## Painéis {#panes}
+
+::: sidenote
+Os painéis definidos por scripts do editor estão disponíveis a partir do Defold 1.14.3.
+:::
+
+Defina `get_panes()` em um módulo de script do editor para adicionar abas aos grupos de painéis integrados. O editor chama essa função quando carrega ou recarrega os scripts do editor. Retorne um array de definições de painéis criadas com `editor.pane()`.
+
+Salve este exemplo como `selected_asset.editor_script`, execute <kbd>Projeto ▸ Recarregar Scripts do Editor</kbd> (**Project → Reload Editor Scripts**) e selecione um único arquivo no painel <kbd>Conteúdo</kbd> (**Assets**). A aba **Selected Asset** aparece no grupo inferior esquerdo e mostra o caminho do arquivo selecionado no projeto.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (obrigatório) — uma string estável e única entre os painéis integrados e os de todos os scripts do editor. Use um prefixo específico do seu projeto ou da sua biblioteca. O editor informa os IDs conflitantes no console e carrega os demais painéis.
+- `title` (obrigatório) — o título da aba, como string ou mensagem traduzível do editor.
+- `location` (obrigatório) — um dos valores `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"` ou `"bottom"`.
+- `query` (opcional) — usa as cláusulas `selection` e `active_view` descritas em [Comandos](#commands). Os valores correspondentes são passados a `render` como `opts.selection` e `opts.active_view`. A seleção de um recurso pode ser o ID de um nó ou um caminho no projeto. Os painéis à esquerda usam o contexto de todo o projeto, que inclui a seleção no painel Conteúdo. Os painéis à direita e na parte inferior consultam primeiro o contexto da área de trabalho e, se necessário, o contexto de todo o projeto. A aba desaparece quando os critérios da consulta deixam de ser atendidos. Se não houver consulta, `render` recebe uma tabela vazia.
+- `render` (obrigatório) — retorna um [componente de UI do editor](/manuals/editor-scripts-ui#components) ou `nil` para ocultar a aba e descartar seu conteúdo e o estado da interface. Mantenha essa função rápida, pois ela é executada em [modo imediato](#execution-modes). Para usar hooks como `editor.ui.use_state()`, retorne um componente criado com `editor.ui.component()`. Se o componente retornar `nil`, a aba desaparece, mas o componente preserva o estado dos hooks enquanto estiver montado.
+
+Você pode mostrar ou ocultar cada aba no menu <kbd>Visualizar ▸ Panes</kbd> (**View → Panes**).
+
 ## Hooks de ciclo de vida {#lifecycle-hooks}
 
 Há um arquivo de editor script tratado de forma especial: `hooks.editor_script`, localizado na raiz do seu projeto, no mesmo diretório que *game.project*. Este e somente este editor script receberá eventos de ciclo de vida do editor. Exemplo desse arquivo:
@@ -790,6 +839,7 @@ As seguintes funções são consideradas long-running e não podem ser usadas em
 
 Os seguintes contextos de execução de código usam modo immediate:
 - Callbacks `active` de comandos de menu: o editor precisa de uma resposta do script dentro do mesmo frame de UI.
+- Funções `get_panes()` e `render` dos painéis. O editor precisa das definições ou do conteúdo da interface imediatamente.
 - Top-level de editor scripts: não esperamos que o ato de recarregar editor scripts tenha efeitos colaterais.
 
 ## Actions

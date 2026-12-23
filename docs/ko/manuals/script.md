@@ -104,7 +104,7 @@ end
 ```
 
 #### `on_reload(self)`
-이 함수는 에디터의 핫 리로드 기능(<kbd>Edit ▸ Reload Resource</kbd>)을 통해 스크립트가 다시 로드될 때 호출됩니다. 디버깅, 테스트 및 튜닝에 매우 유용합니다. [핫 리로드에 대해 자세히 알아보세요](/manuals/hot-reload).
+이 함수는 에디터의 핫 리로드 기능(<kbd>File ▸ Hot Reload</kbd>)을 통해 스크립트가 다시 로드될 때 호출됩니다. 디버깅, 테스트 및 튜닝에 매우 유용합니다. [핫 리로드에 대해 자세히 알아보세요](/manuals/hot-reload).
 
 ```lua
 function on_reload(self)

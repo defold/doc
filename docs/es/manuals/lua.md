@@ -513,7 +513,7 @@ end
 
 ## Corrutinas
 
-Las funciones se ejecutan desde el principio hasta el final y no hay forma de detenerlas a la mitad. Las corrutinas te permiten hacerlo, lo que puede ser muy conveniente en algunos casos. Supongamos que queremos crear una animación muy específica fotograma por fotograma donde movemos un objeto de juego desde la posición y `0` hasta algunas posiciones y muy específicas desde el fotograma 1 hasta el fotograma 5. Podríamos resolverlo con un contador en la función `update()` (ver abajo) y una lista de posiciones. Sin embargo, con una corrutina obtenemos una implementación muy limpia, fácil de extender y de trabajar. Todo el estado queda contenido dentro de la propia corrutina.
+Las funciones se ejecutan desde el principio hasta el final y no hay forma de detenerlas a la mitad. Las corrutinas te permiten hacerlo, lo que puede ser muy conveniente en algunos casos. Supongamos que queremos crear una animación muy específica fotograma por fotograma donde movemos un objeto de juego desde la posición y `0` hasta algunas posiciones y muy específicas desde el fotograma 1 hasta el fotograma 5. Podríamos resolverlo con un contador en la [función `update()`](/manuals/script) y una lista de posiciones. Sin embargo, con una corrutina obtenemos una implementación muy limpia, fácil de extender y de trabajar. Todo el estado queda contenido dentro de la propia corrutina.
 
 Cuando una corrutina hace yield, devuelve el control al llamador pero recuerda su punto de ejecución para poder continuar desde ahí más tarde.
 

@@ -278,7 +278,7 @@ O número máximo de gatilhos de física sobrepostos.
 Velocidade mínima que resultará em colisões elásticas.
 
 #### Max Fixed Timesteps
-Número máximo de passos na simulação ao usar timestep fixo (somente 3D).
+O <kbd>Limite de Timesteps Fixos</kbd> define o número máximo de subpassos que a simulação do Bullet 3D executa por atualização. Esse limite restringe o trabalho de recuperação após um quadro lento e afeta o Bullet mesmo quando <kbd>Usar Timestep Fixo</kbd> (**Use Fixed Timestep**) está desativado. Consulte [Box3D](/manuals/project-settings/#box3d) para ver as configurações do solver dessa engine.
 
 ---
 
@@ -593,6 +593,20 @@ Use `box2d.worker_count` para definir quantas threads de trabalho o Defold cria 
 Com o valor padrão (`0`), o Defold executa a simulação na thread que fez a chamada. Com um valor entre `1` e `31`, o Defold cria esse número de threads para dividir o trabalho com a thread principal. Em todos os casos, o Defold conclui cada passo de física antes de retomar a lógica do jogo. O Defold lê essa configuração apenas na inicialização, por isso o valor fica fixo durante a execução. Em plataformas sem suporte a múltiplas threads, a simulação é executada na thread que fez a chamada.
 
 Consulte a seção sobre [threads de trabalho do Box2D](/manuals/physics/#box2d-worker-threads) para saber quais plataformas oferecem esse recurso e como avaliar o desempenho.
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` define o número de subpassos do solver por atualização de física do Box3D. O padrão é `2` e o mínimo é `1`. Aumentar esse valor pode melhorar a estabilidade dos contatos e aumenta o tempo de CPU. As opções [<kbd>Usar Timestep Fixo</kbd> (Use Fixed Timestep)](#use-fixed-timestep) e [<kbd>Frequência de Atualização Fixa</kbd> (Fixed Update Frequency)](#fixed-update-frequency) controlam quando as atualizações de física ocorrem.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` define o número de threads de trabalho em segundo plano por mundo do Box3D, além da thread que fez a chamada. O padrão é `0` e o intervalo é de `0` a `31`. Em plataformas sem suporte a threads de trabalho, o solver é executado na thread que fez a chamada.
+
+Para HTML5, use o [alvo WebAssembly com suporte a threads](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) e aloque de antemão threads de trabalho suficientes para os mundos de física que podem estar ativos ao mesmo tempo.
 
 ---
 

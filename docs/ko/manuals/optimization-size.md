@@ -33,7 +33,7 @@ Defold는 어플리케이션을 빌드하고 번들링할 때 종속성 트리�
 ## 엔진 크기 최적화
 엔진 크기를 빠르게 줄이는 방법은 사용하지 않는 엔진 기능을 제거하는 것입니다. 이 작업은 필요하지 않은 엔진 컴포넌트를 제거할 수 있는 [어플리케이션 메니페스트 파일](https://defold.com/manuals/app-manifest/)에서 수행합니다. 예:
 
-* Physics - 게임이 Box2D 또는 Bullet3D 물리를 사용하지 않는다면 물리 엔진을 제거하는 것을 강력히 권장합니다
+* Physics - 사용하지 않는 시뮬레이션 유형에 따라 App Manifest의 [Physics 2D](/manuals/app-manifest/#physics-2d) 또는 [Physics 3D](/manuals/app-manifest/#physics-3d)를 **None**으로 설정합니다.
 * GUI, 파티클 이펙트, 타일맵 - [App Manifest 컴포넌트 스위치](/manuals/app-manifest/#exclude-gui)로 각각 제외할 수 있습니다. 제외하는 기능의 컴포넌트 참조와 API 호출을 제거하세요. 파티클 이펙트를 제외하면 GUI 씬의 파티클 노드 지원도 제거됩니다.
 * 리치 텍스트 - 라벨과 GUI 텍스트에 일반 텍스트만 필요하다면 [Use Rich Text](/manuals/app-manifest/#use-rich-text)를 비활성화합니다. 일반 텍스트 렌더링은 유지하면서 리치 텍스트 파싱과 스타일 효과를 제거합니다.
 * LiveUpdate - 게임이 LiveUpdate를 사용하지 않는다면 제거할 수 있습니다

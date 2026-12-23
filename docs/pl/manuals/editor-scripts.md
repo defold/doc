@@ -5,7 +5,7 @@ brief: Ta instrukcja wyjaśnia, jak rozszerzać edytor Defold przy użyciu Lua.
 
 # Skrypty edytora
 
-Możesz tworzyć własne pozycje menu i hooki cyklu życia edytora przy użyciu plików Lua ze specjalnym rozszerzeniem `.editor_script`. Dzięki temu mechanizmowi da się dostosować edytor tak, aby usprawnić własny proces pracy.
+Możesz tworzyć własne pozycje menu, panele (ang. panes) i hooki cyklu życia edytora przy użyciu plików Lua ze specjalnym rozszerzeniem `.editor_script`. Dzięki temu mechanizmowi da się dostosować edytor tak, aby usprawnić własny proces pracy.
 
 ## Środowisko uruchomieniowe skryptów edytora
 
@@ -31,6 +31,10 @@ function M.get_commands()
   -- TODO - zdefiniuj polecenia edytora
 end
 
+function M.get_panes()
+  -- TODO - zdefiniuj panele edytora
+end
+
 function M.get_language_servers()
   -- TODO - zdefiniuj serwery językowe
 end
@@ -42,7 +46,7 @@ end
 return M
 ```
 
-Edytor zbiera wszystkie skrypty edytora zdefiniowane w projekcie i bibliotekach, ładuje je do jednej maszyny Lua i wywołuje wtedy, gdy są potrzebne. Więcej informacji znajdziesz w sekcjach [Polecenia](#commands) i [Hooki cyklu życia](#lifecycle-hooks).
+Edytor zbiera wszystkie skrypty edytora zdefiniowane w projekcie i bibliotekach, ładuje je do jednej maszyny Lua i wywołuje wtedy, gdy są potrzebne. Więcej informacji znajdziesz w sekcjach [Polecenia](#commands), [Panele](#panes) i [Hooki cyklu życia](#lifecycle-hooks).
 
 ## API edytora
 
@@ -83,6 +87,7 @@ Z edytorem możesz komunikować się przez pakiet `editor`, który udostępnia n
 - `editor.execute(cmd, [...args], [options])` — uruchamia polecenie powłoki, opcjonalnie przechwytując jego wynik;
 - `editor.save()` — zapisuje wszystkie niezapisane zmiany na dysk;
 - `editor.transact(txs)` — modyfikuje stan edytora w pamięci przy użyciu jednego lub wielu kroków transakcji utworzonych przez `editor.tx.*`;
+- `editor.pane(options)` — definiuje [panel](#panes), który skrypt może dodać do edytora.
 - `editor.ui.*` — funkcje związane z interfejsem; szczegóły w [instrukcji UI](/manuals/editor-scripts-ui);
 - `editor.prefs.*` — funkcje do pracy z preferencjami edytora; szczegóły w sekcji [Preferencje](#preferences).
 
@@ -641,6 +646,50 @@ Ponieważ to polecenie uruchamia program powłoki tylko do odczytu i informuje o
 Jeśli chcesz dystrybuować skrypt edytora jako bibliotekę, możesz chcieć dołączyć binarny program dla platform edytora w ramach zależności. Więcej informacji znajdziesz w sekcji [Skrypty edytora w bibliotekach](#editor-scripts-in-libraries).
 :::
 
+## Panele {#panes}
+
+::: sidenote
+Panele dodawane przez skrypty edytora są dostępne od wersji Defold 1.14.3.
+:::
+
+Zdefiniuj `get_panes()` w module skryptu edytora, aby dodać zakładki obok wbudowanych paneli edytora. Edytor wywołuje tę funkcję przy wczytywaniu lub przeładowywaniu skryptów. Funkcja powinna zwrócić tablicę definicji paneli utworzonych za pomocą `editor.pane()`.
+
+Zapisz ten przykład jako `selected_asset.editor_script`, wybierz **<kbd>Project → Reload Editor Scripts</kbd>**, a następnie zaznacz jeden plik w panelu **Assets**. Zakładka **Selected Asset** pojawi się w lewej dolnej grupie zakładek i pokaże ścieżkę zaznaczonego pliku względem katalogu projektu.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (wymagane) — stały łańcuch znaków, unikatowy wśród paneli wbudowanych i paneli ze wszystkich skryptów edytora. Użyj prefiksu właściwego dla twojego projektu lub biblioteki. Edytor zgłasza powtarzające się identyfikatory w konsoli i wczytuje pozostałe panele.
+- `title` (wymagane) — tytuł zakładki jako łańcuch znaków lub komunikat edytora, który można przetłumaczyć.
+- `location` (wymagane) — jedna z wartości `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"` lub `"bottom"`.
+- `query` (opcjonalne) — korzysta z warunków `selection` i `active_view` opisanych w sekcji [Polecenia](#commands). Dopasowane wartości są przekazywane do funkcji `render` jako `opts.selection` i `opts.active_view`. Zaznaczony zasób może być reprezentowany przez identyfikator węzła lub ścieżkę w projekcie. Panele po lewej korzystają z kontekstu całego projektu, który obejmuje zaznaczenie w panelu Assets. Panele po prawej i u dołu najpierw sprawdzają kontekst obszaru roboczego, a potem kontekst całego projektu. Zakładka znika, gdy zapytanie przestaje pasować do kontekstu. Jeśli nie podasz zapytania, `render` otrzyma pustą tabelę.
+- `render` (wymagane) — zwraca [komponent UI edytora](/manuals/editor-scripts-ui#components) lub `nil`, aby ukryć zakładkę i odrzucić jej zawartość oraz stan UI. Funkcja powinna wykonywać się szybko, ponieważ działa w [trybie natychmiastowym](#execution-modes). Aby używać hooków takich jak `editor.ui.use_state()`, zwróć komponent utworzony za pomocą `editor.ui.component()`. Jeśli ten komponent zwróci `nil`, zakładka zniknie, a stan hooków zostanie zachowany, dopóki komponent pozostaje zamontowany.
+
+Poszczególne zakładki można pokazywać lub ukrywać w menu **<kbd>View → Panes</kbd>**.
+
 ## Hooki cyklu życia {#lifecycle-hooks}
 
 Istnieje specjalnie traktowany plik skryptu edytora: `hooks.editor_script`, umieszczony w katalogu głównym projektu, obok pliku *game.project*. Tylko ten jeden skrypt edytora otrzymuje zdarzenia cyklu życia z edytora. Przykład:
@@ -852,6 +901,7 @@ Za długo działające uznawane są:
 W trybie immediate działają:
 
 - callbacki `active` poleceń menu — edytor potrzebuje odpowiedzi w tej samej klatce UI;
+- funkcje paneli `get_panes()` i `render` — edytor potrzebuje definicji paneli lub zawartości UI natychmiast.
 - kod wykonywany na najwyższym poziomie skryptów edytora — sam proces przeładowywania skryptów nie powinien powodować skutków ubocznych.
 
 ## Akcje

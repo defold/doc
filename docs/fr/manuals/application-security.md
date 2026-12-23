@@ -83,15 +83,17 @@ Pour empêcher les attaques de l'homme du milieu contre vos communications rése
 ## Sécuriser votre utilisation de logiciels tiers {#securing-your-use-of-third-party-software}
 Bien qu'il ne soit pas nécessaire d'utiliser des bibliothèques tierces ou des extensions natives pour créer un jeu, il est devenu très courant pour les développeurs d'utiliser des ressources de l'[Asset Portal](https://defold.com/assets/) officiel pour accélérer le développement. L'Asset Portal contient une vaste sélection de ressources, allant des intégrations de SDK tiers aux gestionnaires d'écrans, en passant par les bibliothèques d'interface utilisateur, les caméras et bien d'autres éléments.
 
-Nous vous recommandons d'examiner toute ressource avant de l'utiliser puis, une fois que vous avez jugé qu'elle convient à votre projet, d'en créer un fork ou une copie pour vous assurer qu'elle ne change pas à votre insu. Vous pouvez consulter les dispositions détaillées dans nos [conditions générales](https://defold.com/terms-and-conditions/#3-no-warranties).
+La présence d'une ressource dans l'Asset Portal ne garantit ni que la Defold Foundation l'a examinée ni qu'elle est sûre. Consultez nos [conditions d'utilisation](https://defold.com/terms-and-conditions/#3-no-warranties).
+
+Examinez chaque ressource avant de l'utiliser. Si vous décidez de l'utiliser, envisagez d'en créer un fork ou une copie pour maîtriser le moment où vous adoptez ses modifications.
 
 
 ## Sécuriser votre utilisation des serveurs de build dans le cloud {#securing-your-use-of-cloud-build-servers}
-Les serveurs de build Defold dans le cloud (également appelés serveurs extender) ont été créés pour aider les développeurs à ajouter de nouvelles fonctionnalités au moteur Defold sans nécessiter de recompilation du moteur lui-même. Lorsqu'un projet Defold contenant du code natif est compilé pour la première fois, le code natif et toutes les ressources associées sont envoyés aux serveurs de build dans le cloud, où une version personnalisée du moteur Defold est créée puis renvoyée au développeur. Le même processus s'applique lorsqu'un projet est compilé à l'aide d'un manifeste d'application personnalisé pour supprimer les composants inutilisés du moteur. Pour en savoir plus, consultez notre [politique de confidentialité](https://defold.com/privacy-policy/#cloud-builds).
+Les serveurs de build Defold dans le cloud (également appelés serveurs extender) ont été créés pour aider les développeurs à ajouter de nouvelles fonctionnalités au moteur Defold sans nécessiter de recompilation du moteur lui-même. Lorsqu'un projet Defold contenant du code natif est compilé pour la première fois, le code natif et toutes les ressources associées sont envoyés aux serveurs de build dans le cloud, où une version personnalisée du moteur Defold est créée puis renvoyée au développeur. Le même processus s'applique lorsqu'un projet est compilé à l'aide d'un manifeste d'application personnalisé pour supprimer les composants inutilisés du moteur.
 
-La Defold Foundation ne garantit pas que ces serveurs répondront à vos exigences, qu'ils seront exempts de défauts, de virus ou d'erreurs, qu'ils seront sécurisés, ni que votre utilisation des serveurs sera ininterrompue ou sécurisée. Vous pouvez consulter les dispositions détaillées dans nos [conditions générales](https://defold.com/terms-and-conditions/#3-no-warranties).
+Notre [politique de confidentialité](https://defold.com/privacy-policy/#cloud-builds) explique comment le service de build traite vos fichiers, vos journaux et les résultats de vos builds. La Defold Foundation ne peut pas garantir que le service sera toujours disponible, sécurisé ou exempt d'erreurs. Consultez nos [conditions d'utilisation](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-Si la sécurité et la disponibilité des serveurs de build vous préoccupent, nous vous recommandons de mettre en place vos propres serveurs de build privés. Vous trouverez les instructions de configuration de votre propre serveur dans le [fichier readme principal](https://github.com/defold/extender) du dépôt extender sur GitHub.
+Si vous préférez garder les fichiers de build sur votre propre infrastructure, vous pouvez [héberger votre propre serveur de build](https://github.com/defold/extender).
 
 
 ## Sécuriser votre contenu téléchargeable {#securing-your-downloadable-content}

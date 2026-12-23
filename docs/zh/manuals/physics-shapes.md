@@ -64,9 +64,9 @@ brief: 碰撞对象可以包含基本形状、凸包或三角网格，也可以�
 2. 在 *Outline* 中右键点击碰撞对象，选择 <kbd>Add Shape ▸ Hull</kbd> 或 <kbd>Add Shape ▸ Mesh</kbd>。
 3. 选择新形状，将其 *Scene* 属性设置为 *.gltf* 或 *.glb* 文件。
 4. 从 *Mesh* 字段中选择一个命名网格。如果列表中没有该网格，请在建模工具中为网格命名，然后重新导出场景。
-5. 移动并旋转形状，使其与游戏对象的可见几何体对齐。如需更多形状，请重复这些步骤。
+5. 移动并旋转形状，使其与游戏对象的可见几何体对齐。对于 Box3D 的 *Mesh* 形状，请保留默认的局部位置和旋转，并通过游戏对象的变换来放置形状。如需更多形状，请重复这些步骤。
 
-所选网格提供其局部几何体；不会应用 glTF 节点变换。Bullet 3D 后端支持网格碰撞形状，包括静态和非静态碰撞对象。2D 物理后端不支持这些形状。
+碰撞形状使用网格的局部顶点位置。如果碰撞需要用到 glTF 节点变换，请在导出前将这些变换烘焙到网格几何体中。使用 Box3D 的 *Mesh* 形状时，碰撞对象的 *Type* 必须设为 `Static`。Bullet 也支持在非静态碰撞对象上使用 *Mesh* 形状。
 
 运行时形状 API 只能读取三角网格几何体。要更改其三角形，请编辑源网格并重新构建。有关游戏对象的缩放，请参阅[缩放碰撞形状](#scaling-collision-shapes)。
 
@@ -135,7 +135,10 @@ data: 0.0
 
 
 # 缩放碰撞形状 {#scaling-collision-shapes}
-碰撞对象及其形状继承游戏对象的缩放比例。要禁用此行为，请取消选中*game.project*文件物理部分中的[Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms)复选框。请注意，仅支持均匀缩放，如果缩放不均匀，将使用最小的缩放值。
+
+碰撞对象及其形状继承游戏对象的缩放比例。*game.project* 的 Physics 部分中的 [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) 复选框控制是否在运行时应用缩放变化。
+
+Box3D 的长方体和凸包支持非均匀缩放。对于球体和胶囊体，Box3D 使用游戏对象世界空间中各轴缩放值的最小值进行均匀缩放。Box2D 和 Bullet 后端使用均匀缩放，游戏对象的缩放不均匀时，会取各轴缩放值的最小值。
 
 # 调整碰撞形状大小 {#resizing-collision-shapes}
 可以在运行时使用 `physics.set_shape()` 调整基本形状的大小。此函数不会替换凸包顶点或三角网格几何体。示例：

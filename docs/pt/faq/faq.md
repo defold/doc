@@ -29,7 +29,7 @@ R: Com certeza. O Defold é usado por um número crescente de desenvolvedores pr
 
 #### P: Que tipo de rastreamento de usuário vocês fazem?
 
-R: Registramos automaticamente dados de uso dos nossos sites e do editor Defold para melhorar nossos serviços e produto. Os dados de uso e os relatórios de erros do editor compartilham um identificador que permite relacionar sessões diferentes. Tratamos esses registros como dados pessoais. Não há rastreamento de usuário nos jogos que você cria, a menos que você mesmo adicione um serviço de analytics. Leia mais sobre isso em nossa [Política de Privacidade](/privacy-policy/).
+R: Nosso site e o editor Defold coletam dados de uso automaticamente para nos ajudar a melhorar o Defold. Ao iniciar, o editor também ativa o sistema de relatórios de erros. Os dados de uso e os relatórios de erros do editor compartilham um identificador que permite relacionar atividades de sessões diferentes. Por isso, tratamos esses registros como dados pessoais. O Defold não adiciona rastreamento de jogadores aos seus jogos. Você pode adicionar seu próprio serviço de analytics. Consulte nossa [Política de Privacidade](/privacy-policy/).
 
 
 #### P: Quem criou o Defold?

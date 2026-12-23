@@ -5,7 +5,7 @@ brief: Bu kılavuz, Lua kullanarak düzenleyicide kullanıcı arayüzü öğeler
 
 # Düzenleyici betikleri ve kullanıcı arayüzü
 
-Bu kılavuz, Lua ile yazılan düzenleyici betiklerini (editor scripts) kullanarak düzenleyicide etkileşimli iletişim kutuları oluşturmayı ve kaynakları (resource) açmayı açıklar. Düzenleyici betiklerine başlamak için [Düzenleyici betikleri kılavuzuna](/manuals/editor-scripts) bakın. Düzenleyicinin tüm API başvuru belgelerini [burada](/ref/editor-lua/) bulabilirsiniz.
+Bu kılavuz, Lua ile yazılan düzenleyici betiklerini (editor scripts) kullanarak düzenleyicide arayüz bileşenleri (UI components) ve etkileşimli iletişim kutuları oluşturmayı, ayrıca kaynakları (resources) açmayı açıklar. Arayüz bileşenlerini [düzenleyici bölmelerinde (editor panes)](/manuals/editor-scripts#panes) de kullanabilirsiniz. Düzenleyici betiklerine başlamak için [Düzenleyici betikleri kılavuzuna](/manuals/editor-scripts) bakın. Düzenleyicinin tüm API başvuru belgelerini [burada](/ref/editor-lua/) bulabilirsiniz.
 
 ## Merhaba dünya
 
@@ -81,9 +81,11 @@ Yapılandırılmış kaynak görünümü düzenleyicide veya haricî bir uygulam
 
 ## Temel kavramlar
 
-### Bileşenler
+<a id="bileşenler"></a>
 
-Düzenleyici, istenen arayüzü oluşturmak için bir araya getirilebilen çeşitli arayüz **bileşenleri** (component) sunar. Geleneksel olarak tüm bileşenler, **özellikler** (props) adı verilen tek bir tablo kullanılarak yapılandırılır. Bileşenlerin kendileri tablo değildir; düzenleyicinin arayüzü oluşturmak için kullandığı **değiştirilemez userdata** değerleridir.
+### Bileşenler {#components}
+
+Düzenleyici, istenen arayüzü oluşturmak için bir araya getirilebilen çeşitli arayüz **bileşenleri** sunar. Geleneksel olarak tüm bileşenler, **özellikler** (props) adı verilen tek bir tablo kullanılarak yapılandırılır. Bileşenlerin kendileri tablo değildir; düzenleyicinin arayüzü oluşturmak için kullandığı **değiştirilemez userdata** değerleridir.
 
 ### Özellikler
 

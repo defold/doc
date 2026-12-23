@@ -9,9 +9,9 @@ brief: このマニュアルでは、アプリケーションマニフェスト�
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# マニフェストの適用 {#applying-the-manifest}
+## マニフェストの適用 {#applying-the-manifest}
 
-`game.project` で、`Native Extensions` -> `App Manifest` にマニフェストを割り当てます。
+`game.project` の **Native Extension → App Manifest** にマニフェストを割り当てます。
 
 ## Physics 2D
 
@@ -25,7 +25,13 @@ Box2D のソルバー設定はバージョンごとに異なります。詳細�
 
 ## Physics 3D
 
-Bullet の 3D 物理実装を組み込みます。既定で組み込まれています。3D 物理を除外するには、この設定を無効にします。
+組み込む 3D 物理エンジンを選択します。
+
+* **Bullet** - Bullet 3D を組み込みます。これが既定値です。
+* **Box3D** - Box3D とその Lua モジュール `b3d` を組み込みます。
+* **None** - 3D 物理を除外します。
+
+3D シミュレーションを実行するには、`game.project` の [Physics → Type](/manuals/project-settings/#physics) を `3D` に設定します。詳しくは、[Box3D の設定と移行のガイド](/manuals/physics/#box3d)を参照してください。
 
 ## Rig + Model
 

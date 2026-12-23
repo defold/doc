@@ -5,9 +5,11 @@ brief: O Defold suporta joints para física 2D. Este manual explica como criar e
 
 # Joints
 
-Uma junta conecta dois objetos de colisão por meio de uma restrição. O Defold oferece suporte a juntas tanto na física 2D quanto na 3D, por meio de APIs diferentes.
+Uma junta (joint) conecta dois objetos de colisão por meio de uma restrição. Este manual descreve as juntas 2D disponíveis no módulo `physics`.
 
-Este manual descreve as juntas 2D expostas pelo módulo `physics`. Projetos 3D podem criar e controlar restrições por meio de [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/), incluindo dobradiças, controles deslizantes e molas. Use essa API com corpos rígidos obtidos por meio de [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
+O Box3D oferece juntas, como dobradiças e juntas deslizantes, por meio de sua API nativa em C. O módulo Lua `b3d` do Defold dá acesso aos mundos e corpos do Box3D.
+
+O Defold disponibiliza as restrições 3D do Bullet em Lua por meio de [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Para usar esse módulo, selecione **Bullet** no [manifesto do aplicativo](/manuals/app-manifest/#physics-3d). O módulo permite criar e controlar dobradiças, juntas deslizantes e molas entre corpos rígidos obtidos com [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 Os tipos de junta compatíveis com a API 2D `physics` são:
 

@@ -5,7 +5,7 @@ brief: Bu kılavuz, Lua kullanarak düzenleyiciyi nasıl genişleteceğinizi aç
 
 # Düzenleyici betikleri {#editor-scripts}
 
-`.editor_script` özel uzantısına sahip Lua dosyalarını kullanarak özel menü öğeleri ve düzenleyici yaşam döngüsü kancaları (lifecycle hooks) oluşturabilirsiniz. Bu düzenleyici betiği (editor script) sistemiyle geliştirme iş akışınızı iyileştirmek için düzenleyiciyi özelleştirebilirsiniz.
+`.editor_script` özel uzantısına sahip Lua dosyalarını kullanarak özel menü öğeleri, bölmeler (panes) ve düzenleyici yaşam döngüsü kancaları (lifecycle hooks) oluşturabilirsiniz. Bu düzenleyici betiği (editor script) sistemiyle geliştirme iş akışınızı iyileştirmek için düzenleyiciyi özelleştirebilirsiniz.
 
 ## Düzenleyici betiklerinin çalışma zamanı ortamı {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - define editor commands
 end
 
+function M.get_panes()
+  -- TODO - define editor panes
+end
+
 function M.get_language_servers()
   -- TODO - define language servers
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-Düzenleyici daha sonra projede ve kütüphanelerde tanımlanan tüm düzenleyici betiklerini toplar, bunları tek bir Lua sanal makinesine yükler ve gerektiğinde çağırır (bu konuda daha fazla bilgi [komutlar](#commands) ve [yaşam döngüsü kancaları](#lifecycle-hooks) bölümlerindedir).
+Düzenleyici daha sonra projede ve kütüphanelerde tanımlanan tüm düzenleyici betiklerini toplar, bunları tek bir Lua sanal makinesine yükler ve gerektiğinde çağırır. Ayrıntılar için [komutlar](#commands), [bölmeler](#panes) ve [yaşam döngüsü kancaları](#lifecycle-hooks) bölümlerine bakın.
 
 ## Düzenleyici API'si {#editor-api}
 
@@ -80,6 +84,7 @@ Aşağıdaki API'yi tanımlayan `editor` paketini kullanarak düzenleyiciyle etk
 - `editor.execute(cmd, [...args], [options])` — bir kabuk komutu çalıştırır; isteğe bağlı olarak çıktısını yakalar.
 - `editor.save()` — kaydedilmemiş tüm değişiklikleri diske kaydeder.
 - `editor.transact(txs)` — `editor.tx.*` işlevleriyle oluşturulan 1 veya daha fazla işlem adımını kullanarak düzenleyicinin bellekteki durumunu değiştirir.
+- `editor.pane(options)` — bir düzenleyici betiğinin düzenleyiciye ekleyebileceği bir [bölme](#panes) tanımlar.
 - `editor.ui.*` — kullanıcı arayüzüyle ilgili çeşitli işlevler; [Kullanıcı arayüzü kılavuzuna](/manuals/editor-scripts-ui) bakın.
 - `editor.prefs.*` — düzenleyici tercihleriyle etkileşim kurma işlevleri; [tercihler](#preferences) bölümüne bakın.
 
@@ -600,6 +605,50 @@ Bu komut kabuk programını salt okunur biçimde çağırdığı (ve `reload_res
 Düzenleyici betiğinizi kütüphane olarak dağıtmak istiyorsanız düzenleyicinin çalıştığı platformlar için ikili programı bağımlılığın içinde paketlemek isteyebilirsiniz. Bunun nasıl yapılacağına ilişkin ayrıntılar için [Kütüphanelerdeki düzenleyici betikleri](#editor-scripts-in-libraries) bölümüne bakın.
 :::
 
+## Bölmeler {#panes}
+
+::: sidenote
+Düzenleyici betiği bölmeleri Defold 1.14.3 sürümünden itibaren kullanılabilir.
+:::
+
+Düzenleyicinin yerleşik bölmelerinin yanına sekmeler eklemek için bir düzenleyici betiği modülünde `get_panes()` işlevini tanımlayın. Düzenleyici, betikleri yüklediğinde veya yeniden yüklediğinde bu işlevi çağırır. İşlevden, `editor.pane()` ile oluşturulan bölme tanımlarını içeren bir dizi döndürün.
+
+Bu örneği `selected_asset.editor_script` adıyla kaydedin, **Project → Reload Editor Scripts** komutunu çalıştırın ve **Assets** görünümünde tek bir dosya seçin. Sol alttaki grupta **Selected Asset** sekmesi görünür ve seçilen dosyanın proje yolunu gösterir.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (zorunlu) — yerleşik bölmeler ve tüm düzenleyici betikleri arasında benzersiz, değişmeyen bir dize. Projenize veya kütüphanenize özgü bir ön ek kullanın. Düzenleyici, çakışan kimlikleri konsolda bildirir ve diğer bölmeleri yükler.
+- `title` (zorunlu) — sekme başlığı. Bir dize veya çevrilebilir bir düzenleyici iletisi olabilir.
+- `location` (zorunlu) — `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"` veya `"bottom"` değerlerinden biri.
+- `query` (isteğe bağlı) — [Komutlar](#commands) bölümünde açıklanan `selection` ve `active_view` koşullarını kullanır. Eşleşen değerler `render` işlevine `opts.selection` ve `opts.active_view` olarak iletilir. Kaynak seçimi bir düğüm kimliği veya proje yolu olabilir. Soldaki bölmeler, Assets görünümündeki seçim de dahil olmak üzere proje genelindeki bağlamı kullanır. Sağdaki ve alttaki bölmeler önce çalışma alanı bağlamını, ardından proje genelindeki bağlamı dener. Sorgu artık eşleşmediğinde sekme kaybolur. Sorgu belirtilmezse `render` işlevine boş bir tablo iletilir.
+- `render` (zorunlu) — bir [düzenleyici arayüz bileşeni (editor UI component)](/manuals/editor-scripts-ui#components) döndürür. Sekmeyi gizlemek ve içeriğini ve arayüz durumunu silmek için `nil` döndürün. Bu işlev [anında modunda](#execution-modes) çalıştığı için hızlı tamamlanmasını sağlayın. `editor.ui.use_state()` gibi kancaları kullanmak için `editor.ui.component()` ile oluşturulmuş bir bileşen döndürün. Bu bileşen `nil` döndürürse sekme kaybolur ve bileşen bağlı kaldığı sürece kanca durumunu korur.
+
+Kullanıcılar **View → Panes** menüsünden her sekmeyi ayrı ayrı gösterebilir veya gizleyebilir.
+
 ## Yaşam döngüsü kancaları {#lifecycle-hooks}
 
 Özel olarak ele alınan bir düzenleyici betiği dosyası vardır: projenizin kökünde, *game.project* ile aynı dizinde bulunan `hooks.editor_script`. Düzenleyiciden yaşam döngüsü olaylarını yalnızca bu düzenleyici betiği alır. Böyle bir dosyaya örnek:
@@ -790,6 +839,7 @@ Aşağıdaki işlevler uzun süren olarak kabul edilir ve anında modunda kullan
 
 Aşağıdaki kod yürütme bağlamları anında modunu kullanır:
 - Menü komutlarının `active` geri çağırımları: düzenleyicinin aynı kullanıcı arayüzü karesi içinde betikten yanıt alması gerekir.
+- Bölmelerin `get_panes()` ve `render` işlevleri anında modunda çalışır, çünkü düzenleyicinin bölme tanımlarını veya arayüz içeriğini hemen alması gerekir.
 - Düzenleyici betiklerinin üst düzeyi: düzenleyici betiklerini yeniden yükleme işleminin herhangi bir yan etkisi olmasını beklemiyoruz.
 
 ## Eylemler {#actions}

@@ -33,7 +33,7 @@ Defold, uygulamanızı derlerken ve paketlerken bir bağımlılık ağacı oluş
 ## Motor boyutunu optimize etme {#optimize-engine-size}
 Motor boyutunu küçültmenin hızlı bir yolu, motorda kullanmadığınız işlevleri kaldırmaktır. Bu işlem, ihtiyaç duymadığınız motor bileşenlerini kaldırmanıza olanak tanıyan [uygulama bildirimi dosyasında](https://defold.com/manuals/app-manifest/) yapılır. Örnekler:
 
-* Fizik - Oyununuz Box2D veya Bullet3D fiziğini kullanmıyorsa fizik motorlarını kaldırmanız kuvvetle önerilir
+* Fizik - Kullanmadığınız simülasyon türü için uygulama bildirimindeki [Physics 2D](/manuals/app-manifest/#physics-2d) veya [Physics 3D](/manuals/app-manifest/#physics-3d) ayarını **None** olarak belirleyin.
 * GUI, parçacık efektleri ve karo haritaları - Bu bileşenler, [App Manifest bileşen anahtarlarıyla](/manuals/app-manifest/#exclude-gui) ayrı ayrı dışarıda bırakılabilir. Dışarıda bıraktığınız her özelliğe ait bileşen başvurularını ve API çağrılarını kaldırın. Parçacık efektlerini dışarıda bırakmak, GUI sahnelerindeki parçacık düğümlerinin desteğini de kaldırır.
 * Zengin metin - Etiketlerin ve GUI metinlerinin yalnızca düz metne ihtiyacı varsa [Use Rich Text](/manuals/app-manifest/#use-rich-text) ayarını devre dışı bırakın. Bu işlem, normal metin işlemeyi (rendering) korurken zengin metin ayrıştırmasını ve stil efektlerini kaldırır.
 * LiveUpdate - Oyununuz LiveUpdate kullanmıyorsa bu özellik kaldırılabilir

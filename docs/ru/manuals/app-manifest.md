@@ -9,9 +9,11 @@ brief: В этом руководстве описано, как использ�
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Применение манифеста
+<a id="применение-манифеста"></a>
 
-В `game.project` назначьте манифест в разделе `Native Extensions` -> `App Manifest`.
+## Применение манифеста {#applying-the-manifest}
+
+В `game.project` укажите манифест в поле **Native Extension → App Manifest**.
 
 ## Physics 2D
 
@@ -25,7 +27,13 @@ brief: В этом руководстве описано, как использ�
 
 ## Physics 3D
 
-Включает реализацию 3D-физики Bullet. Она включена по умолчанию; отключите этот параметр, чтобы исключить 3D-физику.
+Выберите движок 3D-физики, который нужно включить.
+
+* **Bullet** — включить Bullet 3D. Используется по умолчанию.
+* **Box3D** — включить Box3D и его модуль Lua `b3d`.
+* **None** — исключить 3D-физику.
+
+Чтобы запустить 3D-симуляцию, в `game.project` установите для параметра [Physics → Type](/manuals/project-settings/#physics) значение `3D`. Подробнее см. в [руководстве по настройке Box3D и переходу на него](/manuals/physics/#box3d).
 
 ## Rig + Model
 

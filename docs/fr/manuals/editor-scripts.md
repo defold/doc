@@ -5,7 +5,7 @@ brief: Ce manuel explique comment étendre l'éditeur à l'aide de Lua
 
 # Scripts de l'éditeur {#editor-scripts}
 
-Vous pouvez créer des éléments de menu personnalisés et des hooks de cycle de vie de l'éditeur à l'aide de fichiers Lua portant une extension spéciale : `.editor_script`. Ce système vous permet d'adapter l'éditeur pour améliorer votre flux de travail de développement.
+Vous pouvez créer des éléments de menu personnalisés, des volets (panes) et des hooks de cycle de vie de l'éditeur à l'aide de fichiers Lua portant l'extension `.editor_script`. Ce système vous permet d'adapter l'éditeur pour améliorer votre flux de travail de développement.
 
 ## Environnement d'exécution des scripts de l'éditeur {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - define editor commands
 end
 
+function M.get_panes()
+  -- TODO - define editor panes
+end
+
 function M.get_language_servers()
   -- TODO - define language servers
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-L'éditeur rassemble ensuite tous les scripts de l'éditeur définis dans le projet et les bibliothèques, les charge dans une seule machine virtuelle Lua et les appelle selon les besoins (voir les sections [commandes](#commands) et [hooks de cycle de vie](#lifecycle-hooks) pour plus de détails).
+L'éditeur rassemble ensuite tous les scripts de l'éditeur définis dans le projet et les bibliothèques, les charge dans une seule machine virtuelle Lua et les appelle selon les besoins (voir les sections [commandes](#commands), [volets](#panes) et [hooks de cycle de vie](#lifecycle-hooks) pour plus de détails).
 
 ## API de l'éditeur {#editor-api}
 
@@ -79,6 +83,7 @@ Vous pouvez interagir avec l'éditeur à l'aide du paquet `editor`, qui définit
 - `editor.execute(cmd, [...args], [options])` — exécute une commande shell, en capturant éventuellement sa sortie.
 - `editor.save()` — enregistre sur disque toutes les modifications non enregistrées.
 - `editor.transact(txs)` — modifie l'état de l'éditeur en mémoire à l'aide d'une ou plusieurs étapes de transaction créées avec les fonctions `editor.tx.*`.
+- `editor.pane(options)` — définit un [volet](#panes) qu'un script peut ajouter à l'éditeur.
 - `editor.ui.*` — diverses fonctions liées à l'interface utilisateur, voir le [manuel de l'interface utilisateur](/manuals/editor-scripts-ui).
 - `editor.prefs.*` — fonctions permettant d'interagir avec les préférences de l'éditeur, voir les [préférences](#preferences).
 
@@ -600,6 +605,50 @@ Comme cette commande appelle le programme shell en lecture seule (et en informe 
 Si vous souhaitez distribuer votre script de l'éditeur sous forme de bibliothèque, vous pouvez inclure dans la dépendance le programme binaire pour les plateformes de l'éditeur. Consultez la section [Scripts de l'éditeur dans les bibliothèques](#editor-scripts-in-libraries) pour plus de détails sur la marche à suivre.
 :::
 
+## Volets {#panes}
+
+::: sidenote
+Les volets créés par les scripts de l'éditeur sont disponibles à partir de Defold 1.14.3.
+:::
+
+Définissez `get_panes()` dans un module de script de l'éditeur pour ajouter des onglets aux côtés des volets intégrés. L'éditeur appelle cette fonction lorsqu'il charge ou recharge les scripts de l'éditeur. Renvoyez un tableau de définitions de volets créées avec `editor.pane()`.
+
+Enregistrez cet exemple sous `selected_asset.editor_script`, exécutez **Project → Reload Editor Scripts**, puis sélectionnez un seul fichier dans **Assets**. L'onglet **Selected Asset** apparaît dans le groupe en bas à gauche et affiche le chemin du fichier sélectionné dans le projet.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (obligatoire) — une chaîne stable, unique parmi les volets intégrés et ceux de tous les scripts de l'éditeur. Utilisez un préfixe propre à votre projet ou à votre bibliothèque. L'éditeur signale les conflits d'identifiants dans la console et charge les autres volets.
+- `title` (obligatoire) — le titre de l'onglet, sous forme de chaîne ou de message traduisible de l'éditeur.
+- `location` (obligatoire) — l'une des valeurs `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"` ou `"bottom"`.
+- `query` (facultatif) — utilise les clauses `selection` et `active_view` décrites dans la section [Commandes](#commands). Les valeurs correspondantes sont transmises à `render` dans `opts.selection` et `opts.active_view`. Une sélection de ressource peut être représentée par un identifiant de nœud ou un chemin dans le projet. Les volets de gauche utilisent le contexte global du projet, qui comprend la sélection dans Assets. Les volets de droite et du bas essaient d'abord le contexte de la zone de travail, puis le contexte global du projet. L'onglet disparaît lorsque la requête ne trouve plus de correspondance. Sans requête, `render` reçoit une table vide.
+- `render` (obligatoire) — renvoie un [composant d'interface utilisateur (UI component) de l'éditeur](/manuals/editor-scripts-ui#components) ou `nil` pour masquer l'onglet et supprimer son contenu et l'état de son interface. Veillez à ce que cette fonction s'exécute rapidement, car elle s'exécute en [mode immédiat](#execution-modes). Pour utiliser des hooks comme `editor.ui.use_state()`, renvoyez un composant créé avec `editor.ui.component()`. Si ce composant renvoie `nil`, l'onglet disparaît et le composant conserve l'état de ses hooks tant qu'il reste monté.
+
+Vous pouvez afficher ou masquer chaque onglet depuis **View → Panes**.
+
 ## Hooks de cycle de vie {#lifecycle-hooks}
 
 Un fichier de script de l'éditeur bénéficie d'un traitement particulier : `hooks.editor_script`, situé à la racine de votre projet, dans le même répertoire que *game.project*. Ce script de l'éditeur, et lui seul, reçoit les événements de cycle de vie de l'éditeur. Exemple d'un tel fichier :
@@ -790,6 +839,7 @@ Les fonctions suivantes sont considérées comme des fonctions à exécution lon
 
 Les contextes d'exécution de code suivants utilisent le mode immédiat :
 - Les callbacks `active` des commandes de menu : l'éditeur a besoin d'une réponse du script pendant le même cycle d'affichage de l'interface utilisateur.
+- Les fonctions `get_panes()` et `render` des volets s'exécutent en mode immédiat, car l'éditeur doit obtenir sans délai les définitions des volets ou le contenu de leur interface.
 - Le niveau supérieur des scripts de l'éditeur : nous ne nous attendons pas à ce que le rechargement des scripts de l'éditeur produise des effets de bord.
 
 ## Actions {#actions}

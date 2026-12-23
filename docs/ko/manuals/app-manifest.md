@@ -9,9 +9,11 @@ brief: 이 매뉴얼은 어플리케이션 메니페스트를 사용해 엔진�
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# 메니페스트 적용
+<a id="메니페스트-적용"></a>
 
-`game.project`에서 메니페스트를 `Native Extensions` -> `App Manifest`에 지정합니다.
+## 메니페스트 적용 {#applying-the-manifest}
+
+`game.project`의 **Native Extension → App Manifest**에서 메니페스트를 지정합니다.
 
 ## Physics 2D
 
@@ -25,7 +27,13 @@ Box2D solver 설정은 버전마다 다릅니다. 자세한 내용은 [Box2D 프
 
 ## Physics 3D
 
-Bullet 3D 물리 구현을 포함합니다. 기본적으로 포함되며, 3D 물리를 제외하려면 이 설정을 비활성화하세요.
+포함할 3D 물리 엔진을 선택합니다.
+
+* **Bullet** - Bullet 3D를 포함합니다. 기본값입니다.
+* **Box3D** - Box3D와 `b3d` Lua 모듈을 포함합니다.
+* **None** - 3D 물리를 제외합니다.
+
+3D 시뮬레이션을 실행하려면 `game.project`의 [Physics → Type](/manuals/project-settings/#physics)을 `3D`로 설정합니다. 자세한 내용은 [Box3D 설정 및 마이그레이션 가이드](/manuals/physics/#box3d)를 참고하세요.
 
 ## Rig + Model
 

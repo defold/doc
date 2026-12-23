@@ -5,13 +5,26 @@ brief: Defold intègre des moteurs physiques pour la 2D et la 3D. Ils vous perme
 
 # Physique {#physics}
 
-Defold intègre [Box2D](https://box2d.org/) pour les simulations physiques en 2D et Bullet pour la physique en 3D. Le [paramètre Physics 2D de l'App Manifest](/manuals/app-manifest/#physics-2d) permet de sélectionner **Box2D Version 3**, **Box2D (Legacy Defold version)** ou **None**. L'implémentation historique est utilisée par défaut ; Box2D 3 doit être activé explicitement. Un changement d'implémentation peut modifier les résultats de la simulation et vous obliger à ajuster les [paramètres Box2D du projet](/manuals/project-settings/#box2d) propres à chaque version.
+Les moteurs physiques de Defold détectent les chevauchements entre les objets de collision et simulent la façon dont les objets dynamiques réagissent à la gravité, aux forces et aux collisions. Utilisez la physique 2D pour les interactions dans le plan XY et la physique 3D pour celles qui dépendent aussi de la profondeur.
 
-Le flux de travail des objets de collision, centré sur la notion de composant (component), et le module `physics` décrits dans ces manuels fonctionnent avec les deux implémentations de Box2D ; sélectionner **None** supprime la physique en 2D. Defold expose également les API de plus bas niveau [`b2d`](/ref/b2d/), `b2d.body`, `b2d.fixture`, `b2d.shape`, `b2d.joint`, `b2d.chain` et `b2d.world` pour accéder directement aux corps, formes, articulations, chaînes et mondes en 2D. Certaines fonctions de bas niveau ne sont pas disponibles dans les deux implémentations de Box2D ; vérifiez la documentation d'API générée de chaque fonction en fonction de l'implémentation sélectionnée dans l'App Manifest.
+Voici les moteurs pris en charge par Defold.
+
+- **2D**
+  - Box2D v2 (par défaut)
+  - Box2D v3
+- **3D**
+  - Bullet 3D (par défaut)
+  - [Box3D](#box3d)
+
+Dans l'éditeur Defold, ouvrez `game.project` et accédez à la section **Physics**. Réglez **Type** sur **2D** ou **3D**.
+
+Dans le manifeste d'application, utilisez les paramètres [Physics 2D](/manuals/app-manifest/#physics-2d) et [Physics 3D](/manuals/app-manifest/#physics-3d) pour sélectionner les moteurs à inclure. Sélectionnez **None** pour exclure un type de simulation.
+
+Le module `physics` fournit des opérations courantes, comme écouter les événements de collision et lancer des rayons. Pour accéder directement aux mondes et aux corps physiques, utilisez `b2d` avec Box2D, `bullet3d` avec Bullet 3D ou `b3d` avec Box3D.
 
 Les principaux concepts des moteurs physiques utilisés dans Defold sont les suivants :
 
-* **Objets de collision** - Un objet de collision est un composant qui vous permet de donner un comportement physique à un objet de jeu (game object). Un objet de collision possède des propriétés physiques telles que le poids, le frottement et la forme. [Découvrez comment créer un objet de collision](/manuals/physics-objects).
+* **Objets de collision** - Un objet de collision est un composant (component) qui vous permet de donner un comportement physique à un objet de jeu (game object). Un objet de collision possède des propriétés physiques telles que le poids, le frottement et la forme. [Découvrez comment créer un objet de collision](/manuals/physics-objects).
 * **Formes de collision** - Un objet de collision peut utiliser plusieurs formes primitives ou une seule forme complexe pour définir son étendue dans l'espace. [Découvrez comment ajouter des formes à un objet de collision](/manuals/physics-shapes).
 * **Groupes de collision** - Tous les objets de collision doivent appartenir à un groupe prédéfini et chaque objet de collision peut spécifier une liste d'autres groupes avec lesquels il peut entrer en collision. [Découvrez comment utiliser les groupes de collision](/manuals/physics-groups).
 * **Messages de collision** - Lorsque deux objets de collision entrent en collision, le moteur physique envoie des messages aux objets de jeu auxquels appartiennent les composants. [En savoir plus sur les messages de collision](/manuals/physics-messages)
@@ -20,6 +33,24 @@ En plus des objets de collision eux-mêmes, vous pouvez définir des **contraint
 
 Vous pouvez également sonder le monde physique et en lire les informations le long d'un rayon rectiligne à l'aide d'un **lancer de rayon**. [En savoir plus sur les lancers de rayons](/manuals/physics-ray-casts).
 
+
+## Box3D {#box3d}
+
+[Box3D](https://github.com/erincatto/box3d) utilise les mêmes composants d'objet de collision, groupes et masques, messages et événements de collision, ainsi que la même API `physics.raycast()` que Bullet.
+
+### Activer Box3D {#enable-box3d}
+
+1. Ouvrez ou créez un [manifeste d'application](/manuals/app-manifest) et réglez **Physics 3D** sur **Box3D**.
+2. Dans `game.project`, affectez le manifeste sous **Native Extension → App Manifest** et réglez **Physics → Type** sur **3D**.
+3. Créez un build ou un bundle du projet pour l'exécuter avec le moteur Box3D.
+
+Pour régler le solveur ou activer les threads de travail en arrière-plan, consultez les [paramètres Box3D du projet](/manuals/project-settings/#box3d).
+
+### Migrer depuis Bullet {#switching-from-bullet}
+
+Box3D prend en charge les boîtes, les sphères, les capsules, les enveloppes convexes et les maillages triangulés statiques. Pour les objets mobiles qui utilisent un maillage triangulé avec Bullet, utilisez une enveloppe convexe ou une combinaison de formes primitives. Gardez la position et la rotation locales d'une forme de maillage statique à leurs valeurs par défaut et utilisez la transformation de l'objet de jeu pour la placer. [En savoir plus sur les formes de collision 3D](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
+
+Après la migration, vérifiez les mécaniques de jeu qui dépendent du moment où les contacts se produisent, des rebonds ou des corps au repos. Vous devrez peut-être ajuster les propriétés des objets de collision ou les paramètres du solveur. Box3D utilise son propre nombre de sous-étapes. L'[API `bullet3d.constraint`](/manuals/physics-joints) est propre à Bullet.
 
 ## Unités utilisées par la simulation du moteur physique {#units-used-by-the-physics-engine-simulation}
 

@@ -275,7 +275,7 @@ Maksymalna liczba nakładających się triggerów fizyki.
 Minimalna prędkość powodująca zderzenia sprężyste.
 
 #### Max Fixed Timesteps
-Maksymalna liczba kroków symulacji przy użyciu stałego kroku czasu. Dotyczy tylko 3D.
+Maksymalna liczba podkroków symulacji Bullet 3D na aktualizację. Ogranicza liczbę obliczeń potrzebnych do nadrobienia opóźnienia po klatce, której przetwarzanie trwało dłużej. Wpływa też na działanie Bullet, gdy opcja **Use Fixed Timestep** jest wyłączona. Ustawienia solvera Box3D znajdziesz w sekcji [Box3D](/manuals/project-settings/#box3d).
 
 ---
 
@@ -588,6 +588,20 @@ Ustawienie `box2d.worker_count` określa liczbę wątków roboczych, które Defo
 Przy wartości domyślnej (`0`) symulacja działa w wątku wywołującym. Jeśli podasz wartość od `1` do `31`, silnik utworzy tyle wątków roboczych do wykonywania obliczeń wspólnie z wątkiem głównym. Defold kończy każdy krok symulacji, zanim wznowi logikę gry. Odczytuje to ustawienie tylko przy uruchomieniu, więc nie możesz go zmienić w trakcie gry. Na platformach bez obsługi wielowątkowości obliczenia wykonuje wątek wywołujący.
 
 Listę obsługiwanych platform i wskazówki dotyczące wydajności znajdziesz w sekcji [Wątki robocze Box2D](/manuals/physics/#box2d-worker-threads).
+
+---
+
+### Box3D
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+Ustawienie `box3d.sub_step_count` określa liczbę podkroków solvera na aktualizację fizyki Box3D. Wartość domyślna to `2`, a minimalna to `1`. Zwiększenie tej wartości może poprawić stabilność kontaktów kosztem dłuższego czasu pracy procesora. Ustawienia [Use Fixed Timestep](#use-fixed-timestep) i [Fixed Update Frequency](#fixed-update-frequency) określają, kiedy odbywają się aktualizacje fizyki.
+
+#### Worker Count {#box3d-worker-count}
+
+Ustawienie `box3d.worker_count` określa liczbę wątków roboczych działających w tle dla każdego świata Box3D, oprócz wątku wywołującego. Wartość domyślna to `0`, a zakres to `0`–`31`. Na platformach bez obsługi wątków roboczych solver działa w wątku wywołującym.
+
+W przypadku HTML5 wybierz [wariant WebAssembly z obsługą wątków](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) i zarezerwuj z wyprzedzeniem wystarczającą liczbę wątków roboczych dla światów fizyki, które mogą działać jednocześnie.
 
 ---
 

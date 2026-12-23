@@ -278,7 +278,7 @@ Le nombre maximal de déclencheurs physiques qui se chevauchent.
 La vitesse minimale à partir de laquelle les collisions sont élastiques.
 
 #### Max Fixed Timesteps {#max-fixed-timesteps}
-Le nombre maximal d'étapes de simulation avec un pas de temps fixe (3D uniquement).
+Le nombre maximal de sous-étapes de simulation par mise à jour de Bullet 3D. Cette limite borne les calculs de rattrapage après une image lente et s'applique également à Bullet lorsque **Use Fixed Timestep** est désactivé. Consultez la section [Box3D](/manuals/project-settings/#box3d) pour les paramètres de son solveur.
 
 ---
 
@@ -593,6 +593,20 @@ Le nombre de sous-étapes du solveur physique Box2D 3.x.
 Avec la valeur par défaut (`0`), Defold exécute la simulation physique sur le thread appelant. Avec une valeur entre `1` et `31`, il crée autant de threads de travail pour partager les calculs avec le thread principal. Defold termine chaque pas de simulation avant de poursuivre l'exécution du jeu. Il ne lit ce paramètre qu'au démarrage. Sa valeur reste fixe pendant l'exécution. Sur les plateformes qui ne prennent pas en charge le multithreading, Defold exécute la physique sur le thread appelant.
 
 Consultez la section sur les [threads de travail de Box2D](/manuals/physics/#box2d-worker-threads) pour connaître les plateformes compatibles et évaluer l'effet de ce paramètre sur les performances.
+
+---
+
+### Box3D {#box3d}
+
+#### Sub Step Count {#box3d-sub-step-count}
+
+`box3d.sub_step_count` définit le nombre de sous-étapes du solveur par mise à jour de la physique dans Box3D. La valeur par défaut est `2` et la valeur minimale est `1`. Augmenter cette valeur peut stabiliser les contacts et augmente le temps de calcul du processeur. Les paramètres [Use Fixed Timestep](#use-fixed-timestep) et [Fixed Update Frequency](#fixed-update-frequency) déterminent quand ont lieu les mises à jour de la physique.
+
+#### Worker Count {#box3d-worker-count}
+
+`box3d.worker_count` définit le nombre de threads de travail en arrière-plan par monde Box3D, en plus du thread appelant. La valeur par défaut est `0` et la plage va de `0` à `31`. Les cibles qui ne prennent pas en charge les threads de travail exécutent le solveur sur le thread appelant.
+
+Pour HTML5, utilisez la [cible WebAssembly avec prise en charge des threads](/manuals/html5/#creating-html5-bundle) (`wasm_pthread-web`) et préallouez suffisamment de threads de travail pour les mondes physiques susceptibles d'être actifs en même temps.
 
 ---
 

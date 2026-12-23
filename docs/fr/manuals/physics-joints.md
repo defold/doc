@@ -5,9 +5,11 @@ brief: Defold prend en charge les articulations pour la physique en 2D. Ce manue
 
 # Articulations {#joints}
 
-Une articulation relie deux objets de collision au moyen d'une contrainte. Defold prend en charge les articulations en physique 2D et 3D, avec des API différentes.
+Une articulation relie deux objets de collision au moyen d'une contrainte. Ce manuel décrit les articulations 2D exposées par le module `physics`.
 
-Ce manuel décrit les articulations 2D exposées par le module `physics`. Les projets 3D peuvent créer et contrôler des contraintes avec [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/), notamment des charnières, des glissières et des ressorts. Utilisez cette API avec des corps rigides obtenus via [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
+L'API C native de Box3D prend en charge des articulations telles que les pivots et les glissières. Le module Lua `b3d` de Defold donne accès aux mondes et aux corps de Box3D.
+
+Defold expose les contraintes 3D de Bullet à Lua via [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Sélectionnez **Bullet** dans le [manifeste d'application](/manuals/app-manifest/#physics-3d) pour utiliser ce module. Il permet de créer et de contrôler des pivots, des glissières et des ressorts entre des corps rigides obtenus avec [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 Les types d'articulations pris en charge dans l'API 2D `physics` sont les suivants :
 

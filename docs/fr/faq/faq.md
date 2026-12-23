@@ -29,7 +29,7 @@ R : Absolument. Defold est utilisé par un nombre croissant de développeurs de
 
 #### Q : Quel type de suivi des utilisateurs effectuez-vous ? {#q-what-kind-of-user-tracking-are-you-doing}
 
-R : Nous recueillons automatiquement des données sur l'utilisation de nos sites web et de l'éditeur Defold afin d'améliorer nos services et notre produit. Les données d'utilisation et les rapports d'erreur de l'éditeur partagent un identifiant qui permet de relier plusieurs sessions. Nous les traitons comme des données personnelles. Aucun suivi des utilisateurs n'est effectué dans les jeux que vous créez (sauf si vous ajoutez vous-même un service d'analyse). Pour en savoir plus, consultez notre [politique de confidentialité](/privacy-policy/).
+R : Notre site web et l'éditeur Defold recueillent automatiquement des données d'utilisation pour nous aider à améliorer Defold. L'éditeur active également le signalement des erreurs dès son démarrage. Les données d'utilisation et les rapports d'erreur de l'éditeur partagent un identifiant qui permet de relier l'activité entre plusieurs sessions. Nous les traitons donc comme des données personnelles. Defold n'intègre aucun suivi des joueurs à vos jeux. Vous pouvez y ajouter vos propres outils d'analyse. Consultez notre [politique de confidentialité](/privacy-policy/).
 
 
 #### Q : Qui a créé Defold ? {#q-who-made-defold}

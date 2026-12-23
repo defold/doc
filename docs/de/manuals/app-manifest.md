@@ -9,9 +9,9 @@ Das Anwendungsmanifest (app manifest) steuert, welche Funktionen und Backends in
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Das Manifest anwenden {#applying-the-manifest}
+## Das Manifest anwenden {#applying-the-manifest}
 
-Weise das Manifest in `game.project` unter `Native Extensions` -> `App Manifest` zu.
+Weise das Manifest in `game.project` unter **Native Extension → App Manifest** zu.
 
 ## Physics 2D
 
@@ -25,7 +25,13 @@ Die Einstellungen des Box2D-Solvers sind versionsabhängig. Einzelheiten findest
 
 ## Physics 3D
 
-Bindet die 3D-Physikimplementierung Bullet ein. Sie ist standardmäßig enthalten; deaktiviere diese Einstellung, um die 3D-Physik auszuschließen.
+Wähle aus, welche 3D-Physik-Engine eingebunden werden soll.
+
+* **Bullet** - Bindet Bullet 3D ein. Dies ist die Standardeinstellung.
+* **Box3D** - Bindet Box3D und das zugehörige Lua-Modul `b3d` ein.
+* **None** - Schließt die 3D-Physik aus.
+
+Setze für eine 3D-Simulation [Physics → Type](/manuals/project-settings/#physics) in `game.project` auf `3D`. Einzelheiten findest du in der [Anleitung zur Einrichtung von Box3D und zum Umstieg](/manuals/physics/#box3d).
 
 ## Rig + Model
 

@@ -64,9 +64,9 @@ Verwende eine Form vom Typ *Hull* für eine konvexe Annäherung an ein Mesh oder
 2. Klicke in der Ansicht *Outline* mit der rechten Maustaste auf das Kollisionsobjekt und wähle <kbd>Add Shape ▸ Hull</kbd> oder <kbd>Add Shape ▸ Mesh</kbd>.
 3. Wähle die neue Form aus und setze ihre Eigenschaft *Scene* auf eine *.gltf*- oder *.glb*-Datei.
 4. Wähle im Feld *Mesh* ein benanntes Mesh aus. Falls es in der Liste fehlt, benenne das Mesh in deinem Modellierungswerkzeug und exportiere die Szene erneut.
-5. Positioniere und drehe die Form, um sie an der sichtbaren Geometrie des Spielobjekts (game object) auszurichten. Wiederhole diese Schritte bei Bedarf, um weitere Formen hinzuzufügen.
+5. Positioniere und drehe die Form, um sie an der sichtbaren Geometrie des Spielobjekts (game object) auszurichten. Lass bei einer *Mesh*-Form in Box3D die lokale Position und Drehung auf ihren Standardwerten und platziere die Form über die Transformation des Spielobjekts. Wiederhole diese Schritte bei Bedarf, um weitere Formen hinzuzufügen.
 
-Das ausgewählte Mesh liefert seine lokale Geometrie; Transformationen von glTF-Knoten werden nicht angewendet. Mesh-Kollisionsformen werden vom Bullet-3D-Backend unterstützt, auch für statische und nicht statische Kollisionsobjekte. Von den 2D-Physik-Backends werden sie nicht unterstützt.
+Die Kollisionsform verwendet die lokalen Vertexpositionen des Meshes. Übertrage vor dem Export alle glTF-Knotentransformationen, die für Kollisionen relevant sind, direkt in die Mesh-Geometrie. Für *Mesh*-Formen muss der *Type* des Kollisionsobjekts in Box3D auf `Static` gesetzt sein. Bullet unterstützt *Mesh*-Formen auch für nicht statische Kollisionsobjekte.
 
 Auf die Geometrie eines Dreiecksmeshes kann über die Laufzeit-APIs für Formen nur lesend zugegriffen werden. Bearbeite das Quellmesh und erstelle einen neuen Build, um seine Dreiecke zu ändern. Informationen zur Skalierung des Spielobjekts findest du unter [Kollisionsformen skalieren](#scaling-collision-shapes).
 
@@ -135,7 +135,10 @@ Es gibt verschiedene externe Werkzeuge, mit denen sich Kollisionsformen erstelle
 
 
 # Kollisionsformen skalieren {#scaling-collision-shapes}
-Das Kollisionsobjekt und seine Formen erben die Skalierung des Spielobjekts. Um dieses Verhalten zu deaktivieren, entferne das Häkchen im Kontrollkästchen [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) im Bereich Physics von *game.project*. Beachte, dass nur eine gleichmäßige Skalierung unterstützt wird und der kleinste Skalierungswert verwendet wird, wenn die Skalierung nicht gleichmäßig ist.
+
+Das Kollisionsobjekt und seine Formen erben die Skalierung des Spielobjekts. Das Kontrollkästchen [Allow Dynamic Transforms](/manuals/project-settings/#allow-dynamic-transforms) im Bereich Physics von *game.project* legt fest, ob Änderungen der Skalierung zur Laufzeit angewendet werden.
+
+Box3D unterstützt für Quader und Hüllen unterschiedliche Skalierungsfaktoren je Achse. Kugeln und Kapseln skaliert Box3D gleichmäßig mit dem kleinsten Skalierungsfaktor des Spielobjekts in Weltkoordinaten. Die Backends von Box2D und Bullet skalieren gleichmäßig. Wenn sich die Skalierungsfaktoren des Spielobjekts je Achse unterscheiden, verwenden sie den kleinsten Wert.
 
 # Die Größe von Kollisionsformen ändern {#resizing-collision-shapes}
 Die Größe primitiver Formen kann zur Laufzeit mit `physics.set_shape()` geändert werden. Diese Funktion ersetzt weder die Vertices einer Hülle noch die Geometrie eines Dreiecksmeshes. Beispiel:

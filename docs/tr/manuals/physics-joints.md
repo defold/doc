@@ -5,9 +5,11 @@ brief: Defold, 2B fizik için eklemleri destekler. Bu kılavuz, eklemlerin nası
 
 # Eklemler {#joints}
 
-Eklem (joint), bir kısıt (constraint) kullanarak iki çarpışma nesnesini (collision object) birbirine bağlar. Defold, farklı API'ler aracılığıyla hem 2B hem de 3B fizikte eklemleri destekler.
+Eklem (joint), bir kısıt (constraint) kullanarak iki çarpışma nesnesini (collision object) birbirine bağlar. Bu kılavuz, `physics` modülünün sunduğu 2B eklemleri açıklar.
 
-Bu kılavuz, `physics` modülünün sunduğu 2B eklemleri açıklar. 3B projeler, [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) aracılığıyla menteşeler, kayar eklemler ve yaylar dahil çeşitli kısıtlar oluşturabilir ve bunları kontrol edebilir. Bu API'yi, [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) aracılığıyla elde edilen katı cisimlerle (rigid body) kullanın.
+Box3D, kendi yerel C API'sinde menteşe eklemi (hinge joint) ve kayar eklem (slider joint) gibi eklemleri destekler. Defold'un `b3d` Lua modülü Box3D dünyalarına ve cisimlerine erişim sağlar.
+
+Defold, Bullet'ın 3B kısıtlarını [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/) modülü aracılığıyla Lua'ya sunar. Bu modülü kullanmak için [uygulama bildiriminde](/manuals/app-manifest/#physics-3d) **Bullet** seçeneğini seçin. Bu modülle, [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body) aracılığıyla elde edilen katı cisimler (rigid bodies) arasında menteşe eklemleri, kayar eklemler ve yaylar oluşturup bunları denetleyebilirsiniz.
 
 2B `physics` API'sinde desteklenen eklem türleri şunlardır:
 

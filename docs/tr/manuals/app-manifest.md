@@ -9,9 +9,9 @@ Uygulama bildirimi (application manifest), hangi özelliklerin ve arka uçların
 
 ![](images/app_manifest/create-app-manifest.png)
 
-# Bildirimi uygulama {#applying-the-manifest}
+## Bildirimi uygulama {#applying-the-manifest}
 
-`game.project` dosyasında bildirimi `Native Extensions` -> `App Manifest` alanına atayın.
+`game.project` dosyasında bildirimi **Native Extension → App Manifest** alanına atayın.
 
 ## Physics 2D
 
@@ -25,7 +25,13 @@ Box2D çözücü ayarları sürüme özgüdür. Ayrıntılar için [Box2D proje 
 
 ## Physics 3D
 
-Bullet 3B fizik uygulamasını dahil edin. Varsayılan olarak dahildir; 3B fiziği çıkarmak için bu ayarı devre dışı bırakın.
+Dahil edilecek 3B fizik motorunu seçin.
+
+* **Bullet** - Bullet 3D'yi dahil edin. Bu varsayılan seçenektir.
+* **Box3D** - Box3D'yi ve `b3d` Lua modülünü dahil edin.
+* **None** - 3B fiziği çıkarın.
+
+3B simülasyon çalıştırmak için `game.project` dosyasındaki [Physics → Type](/manuals/project-settings/#physics) ayarını `3D` olarak belirleyin. Ayrıntılar için [Box3D kurulum ve geçiş kılavuzuna](/manuals/physics/#box3d) bakın.
 
 ## Rig + Model
 

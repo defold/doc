@@ -5,9 +5,22 @@ brief: Defold에는 2D와 3D용 물리 엔진이 포함되어 있습니다. 이 
 
 # 물리
 
-Defold에는 2D 물리 시뮬레이션용 [Box2D](https://box2d.org/)와 3D 물리용 Bullet이 포함되어 있습니다. [App Manifest의 Physics 2D 설정](/manuals/app-manifest/#physics-2d)에서 **Box2D Version 3**, **Box2D (Legacy Defold version)** 또는 **None**을 선택합니다. 레거시 구현이 기본값이고 Box2D 3은 선택적으로 활성화합니다. 구현을 바꾸면 시뮬레이션 결과가 달라질 수 있으며 버전별 [Box2D 프로젝트 설정](/manuals/project-settings/#box2d)을 다시 조정해야 할 수 있습니다.
+Defold의 물리 엔진은 충돌 오브젝트(collision object) 사이의 겹침을 감지하고, 동적 오브젝트가 중력, 힘, 충돌에 어떻게 반응하는지 시뮬레이션합니다. XY 평면에서 일어나는 상호작용에는 2D 물리를, 깊이에도 영향을 받는 상호작용에는 3D 물리를 사용합니다.
 
-이 매뉴얼에서 설명하는 컴포넌트 중심의 충돌 오브젝트 워크플로와 `physics` 모듈은 두 Box2D 구현 모두에서 동작합니다. **None**을 선택하면 2D 물리가 제거됩니다. 또한 Defold는 2D body, shape, joint, chain, world에 직접 액세스할 수 있는 저수준 [`b2d`](/ref/b2d/), `b2d.body`, `b2d.fixture`, `b2d.shape`, `b2d.joint`, `b2d.chain`, `b2d.world` API를 제공합니다. 모든 저수준 함수를 두 Box2D 구현에서 사용할 수 있는 것은 아니므로 각 함수의 생성된 API 문서를 App Manifest에서 선택한 구현과 대조해 확인하세요.
+Defold가 지원하는 물리 엔진은 다음과 같습니다.
+
+- **2D**
+  - Box2D v2 (기본값)
+  - Box2D v3
+- **3D**
+  - Bullet 3D (기본값)
+  - [Box3D](#box3d)
+
+Defold 에디터에서 `game.project`를 열고 **Physics** 섹션의 **Type**을 **2D** 또는 **3D**로 설정합니다.
+
+어플리케이션 메니페스트의 [Physics 2D](/manuals/app-manifest/#physics-2d)와 [Physics 3D](/manuals/app-manifest/#physics-3d)에서 포함할 엔진을 선택합니다. 사용하지 않는 유형은 **None**으로 설정해 제외할 수 있습니다.
+
+`physics` 모듈은 충돌 이벤트 수신, 레이 캐스트(ray cast) 같은 공통 기능을 제공합니다. 물리 월드(physics world)와 바디(body)에 직접 액세스하려면 Box2D에서는 `b2d`, Bullet 3D에서는 `bullet3d`, Box3D에서는 `b3d`를 사용합니다.
 
 Defold에서 사용하는 물리 엔진의 주요 개념은 다음과 같습니다:
 
@@ -20,6 +33,24 @@ Defold에서 사용하는 물리 엔진의 주요 개념은 다음과 같습니�
 
 또한 **레이 캐스트**라고 하는 선형 광선을 따라 물리 월드를 검사하고 읽을 수 있습니다. [레이 캐스트에 대해 더 알아보세요](/manuals/physics-ray-casts).
 
+
+## Box3D
+
+[Box3D](https://github.com/erincatto/box3d)는 Bullet과 같은 충돌 오브젝트 컴포넌트, 그룹과 마스크, 충돌 메세지와 이벤트, `physics.raycast()` API를 사용합니다.
+
+### Box3D 활성화 {#enable-box3d}
+
+1. [어플리케이션 메니페스트](/manuals/app-manifest)를 열거나 새로 만들고 **Physics 3D**를 **Box3D**로 설정합니다.
+2. `game.project`의 **Native Extension → App Manifest**에서 메니페스트를 지정하고 **Physics → Type**을 **3D**로 설정합니다.
+3. Box3D 엔진으로 실행하려면 프로젝트를 빌드하거나 번들링합니다.
+
+솔버(solver)를 조정하거나 백그라운드 작업 스레드(worker thread)를 활성화하려면 [Box3D 프로젝트 설정](/manuals/project-settings/#box3d)을 참고하세요.
+
+### Bullet에서 전환 {#switching-from-bullet}
+
+Box3D는 상자, 구, 캡슐, 볼록 껍질(convex hull), 정적 삼각형 메쉬를 지원합니다. Bullet에서 삼각형 메쉬를 사용하던 움직이는 오브젝트에는 볼록 껍질이나 여러 기본 모양의 조합을 사용하세요. 정적 메쉬 모양의 로컬 위치와 회전은 기본값으로 유지하고 게임 오브젝트의 트랜스폼(transform)으로 배치합니다. [3D 충돌 모양에 대해 더 알아보세요](/manuals/physics-shapes/#hull-and-mesh-shapes-in-3d).
+
+전환한 뒤에는 접촉 시점, 튕기는 동작, 정지 상태의 바디에 의존하는 게임플레이를 다시 확인하세요. 충돌 오브젝트의 프로퍼티나 솔버 설정을 다시 조정해야 할 수 있습니다. Box3D는 자체 하위 스텝(substep) 수를 사용합니다. [`bullet3d.constraint` API](/manuals/physics-joints)는 Bullet 전용입니다.
 
 ## 물리 엔진 시뮬레이션에서 사용하는 단위
 

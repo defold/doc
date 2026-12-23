@@ -83,15 +83,17 @@ Um Man-in-the-Middle-Angriffe auf deine Netzwerkkommunikation zu verhindern, kan
 ## Drittanbietersoftware sicher verwenden {#securing-your-use-of-third-party-software}
 Obwohl du keine Bibliotheken oder nativen Erweiterungen von Drittanbietern benötigst, um ein Spiel zu erstellen, ist es unter Entwicklern sehr üblich geworden, Assets aus dem offiziellen [Asset Portal](https://defold.com/assets/) zu verwenden, um die Entwicklung zu beschleunigen. Das Asset Portal enthält eine große Auswahl an Assets, von Integrationen mit SDKs von Drittanbietern über Bildschirmmanager, UI-Bibliotheken und Kameras bis hin zu vielem mehr.
 
-Wir empfehlen dir, jedes Asset vor der Verwendung zu prüfen. Sobald du es als für dein Projekt geeignet beurteilt hast, solltest du einen Fork oder eine Kopie des Assets erstellen, damit es sich nicht unbemerkt ändert. Das Kleingedruckte findest du in unseren [Allgemeinen Geschäftsbedingungen](https://defold.com/terms-and-conditions/#3-no-warranties).
+Die Aufnahme ins Asset Portal bietet keine Gewähr dafür, dass die Defold Foundation das Asset geprüft hat oder dass es sicher ist. Siehe unsere [Nutzungsbedingungen](https://defold.com/terms-and-conditions/#3-no-warranties).
+
+Prüfe jedes Asset vor der Verwendung. Wenn du dich für ein Asset entscheidest, kannst du einen Fork oder eine Kopie anlegen, um selbst zu bestimmen, wann du Änderungen übernimmst.
 
 
 ## Cloud-Build-Server sicher nutzen {#securing-your-use-of-cloud-build-servers}
-Die Defold-Cloud-Build-Server (auch als Extender-Server bekannt) wurden entwickelt, um Entwicklern das Hinzufügen neuer Funktionen zur Defold-Engine zu ermöglichen, ohne die Engine selbst neu erstellen zu müssen. Wenn ein Defold-Projekt mit nativem Code zum ersten Mal erstellt wird, werden der native Code und alle zugehörigen Ressourcen an die Cloud-Build-Server gesendet. Dort wird eine angepasste Version der Defold-Engine erstellt und an den Entwickler zurückgesendet. Derselbe Vorgang kommt zum Einsatz, wenn ein Projekt mit einem benutzerdefinierten Anwendungsmanifest erstellt wird, um nicht verwendete Komponenten aus der Engine zu entfernen. Mehr dazu erfährst du in unserer [Datenschutzerklärung](https://defold.com/privacy-policy/#cloud-builds).
+Die Defold-Cloud-Build-Server (auch als Extender-Server bekannt) wurden entwickelt, um Entwicklern das Hinzufügen neuer Funktionen zur Defold-Engine zu ermöglichen, ohne die Engine selbst neu erstellen zu müssen. Wenn ein Defold-Projekt mit nativem Code zum ersten Mal erstellt wird, werden der native Code und alle zugehörigen Ressourcen an die Cloud-Build-Server gesendet. Dort wird eine angepasste Version der Defold-Engine erstellt und an den Entwickler zurückgesendet. Derselbe Vorgang kommt zum Einsatz, wenn ein Projekt mit einem benutzerdefinierten Anwendungsmanifest erstellt wird, um nicht verwendete Komponenten aus der Engine zu entfernen.
 
-Die Defold Foundation garantiert nicht, dass die Cloud-Build-Server deine Anforderungen erfüllen, frei von Mängeln, virenfrei, sicher oder fehlerfrei sind oder dass deine Nutzung der Server unterbrechungsfrei oder sicher ist. Das Kleingedruckte findest du in unseren [Allgemeinen Geschäftsbedingungen](https://defold.com/terms-and-conditions/#3-no-warranties).
+Unsere [Datenschutzerklärung](https://defold.com/privacy-policy/#cloud-builds) erklärt, wie der Build-Dienst mit deinen Dateien, Protokollen und Build-Ergebnissen umgeht. Die Defold Foundation kann weder die ständige Verfügbarkeit noch den sicheren oder fehlerfreien Betrieb des Dienstes garantieren. Siehe unsere [Nutzungsbedingungen](https://defold.com/terms-and-conditions/#3-no-warranties).
 
-Wenn dir die Sicherheit und Verfügbarkeit der Build-Server Sorgen bereiten, empfehlen wir dir, eigene private Build-Server einzurichten. Eine Anleitung zum Einrichten deines eigenen Servers findest du in der [zentralen Readme-Datei](https://github.com/defold/extender) des Extender-Repositorys auf GitHub.
+Wenn du deine Build-Dateien lieber auf deiner eigenen Infrastruktur behalten möchtest, kannst du [einen eigenen Build-Server betreiben](https://github.com/defold/extender).
 
 
 ## Deine herunterladbaren Inhalte absichern {#securing-your-downloadable-content}

@@ -5,9 +5,11 @@ brief: Defold supporta i giunti per la fisica 2D. Questo manuale spiega come cre
 
 # Giunti {#joints}
 
-Un giunto (joint) collega due oggetti di collisione applicando un vincolo. Defold supporta giunti sia nella fisica 2D sia in quella 3D, attraverso API diverse.
+Un giunto (joint) collega due oggetti di collisione applicando un vincolo. Questo manuale descrive i giunti 2D esposti dal modulo `physics`.
 
-Questo manuale descrive i giunti 2D esposti dal modulo `physics`. I progetti 3D possono creare e controllare vincoli tramite [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/), comprese cerniere, guide e molle. Usa questa API con i corpi rigidi ottenuti tramite [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
+L'API C nativa di Box3D supporta giunti come quelli a cerniera e a scorrimento. Il modulo Lua `b3d` di Defold consente di accedere ai mondi e ai corpi di Box3D.
+
+Defold espone a Lua i vincoli 3D di Bullet tramite [`bullet3d.constraint`](/ref/beta/bullet3d.constraint/). Per usare questo modulo, seleziona **Bullet** nel [manifest dell'applicazione](/manuals/app-manifest/#physics-3d). Il modulo consente di creare e controllare giunti a cerniera, a scorrimento e a molla tra corpi rigidi ottenuti tramite [`bullet3d.get_rigid_body()`](/ref/beta/bullet3d/#bullet3d.get_rigid_body).
 
 I tipi di giunto supportati dall'API 2D `physics` sono:
 

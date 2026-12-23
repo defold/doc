@@ -5,7 +5,7 @@ brief: Questo manuale spiega come estendere l'editor usando Lua
 
 # Script dell'editor {#editor-scripts}
 
-Puoi creare voci di menu personalizzate e hook del ciclo di vita dell'editor usando file Lua con un'estensione speciale: `.editor_script`. Questo sistema ti consente di personalizzare l'editor per migliorare il tuo flusso di lavoro di sviluppo.
+Puoi creare voci di menu personalizzate, pannelli (panes) e hook del ciclo di vita dell'editor usando file Lua con l'estensione speciale `.editor_script`. Questo sistema ti consente di personalizzare l'editor per migliorare il tuo flusso di lavoro di sviluppo.
 
 ## Runtime degli script dell'editor {#editor-script-runtime}
 
@@ -29,6 +29,10 @@ function M.get_commands()
   -- TODO - define editor commands
 end
 
+function M.get_panes()
+  -- TODO - define editor panes
+end
+
 function M.get_language_servers()
   -- TODO - define language servers
 end
@@ -39,7 +43,7 @@ end
 
 return M
 ```
-L'editor raccoglie quindi tutti gli script dell'editor definiti nel progetto e nelle librerie, li carica in un'unica macchina virtuale Lua e li chiama quando necessario (per maggiori dettagli, consulta le sezioni [comandi](#commands) e [hook del ciclo di vita](#lifecycle-hooks)).
+L'editor raccoglie quindi tutti gli script dell'editor definiti nel progetto e nelle librerie, li carica in un'unica macchina virtuale Lua e li chiama quando necessario (per maggiori dettagli, consulta le sezioni [Comandi](#commands), [Pannelli](#panes) e [Hook del ciclo di vita](#lifecycle-hooks)).
 
 ## API dell'editor {#editor-api}
 
@@ -79,6 +83,7 @@ Puoi interagire con l'editor usando il pacchetto `editor`, che definisce questa 
 - `editor.execute(cmd, [...args], [options])` — esegue un comando della shell, acquisendone facoltativamente l'output.
 - `editor.save()` — salva su disco tutte le modifiche non salvate.
 - `editor.transact(txs)` — modifica lo stato dell'editor in memoria usando uno o più passaggi di transazione creati con le funzioni `editor.tx.*`.
+- `editor.pane(options)` — definisce un [pannello](#panes) che uno script dell'editor può aggiungere all'editor.
 - `editor.ui.*` — varie funzioni relative all'interfaccia utente; consulta il [manuale dell'interfaccia utente](/manuals/editor-scripts-ui).
 - `editor.prefs.*` — funzioni per interagire con le preferenze dell'editor; consulta [preferenze](#preferences).
 
@@ -600,6 +605,50 @@ Poiché questo comando richiama un programma della shell in sola lettura (e lo c
 Se vuoi distribuire il tuo script dell'editor come libreria, puoi includere nella dipendenza l'eseguibile del programma per le piattaforme dell'editor. Consulta [Script dell'editor nelle librerie](#editor-scripts-in-libraries) per maggiori dettagli su come farlo.
 :::
 
+## Pannelli {#panes}
+
+::: sidenote
+I pannelli degli script dell'editor sono disponibili a partire da Defold 1.14.3.
+:::
+
+Definisci `get_panes()` in un modulo di script dell'editor per aggiungere schede accanto ai pannelli integrati dell'editor. L'editor chiama questa funzione quando carica o ricarica gli script dell'editor. Restituisci un array di definizioni di pannelli create con `editor.pane()`.
+
+Salva questo esempio come `selected_asset.editor_script`, esegui **Project → Reload Editor Scripts** e seleziona un solo file in **Assets**. La scheda **Selected Asset** compare nel gruppo in basso a sinistra e mostra il percorso del file selezionato all'interno del progetto.
+
+```lua
+local M = {}
+
+function M.get_panes()
+  return {
+    editor.pane({
+      id = "example.selected-asset",
+      title = "Selected Asset",
+      location = "left-bottom",
+      query = {
+        selection = {type = "resource", cardinality = "one"}
+      },
+      render = function(opts)
+        local path = editor.get(opts.selection, "path")
+        return editor.ui.vertical({
+          padding = editor.ui.PADDING.SMALL,
+          children = {editor.ui.label({text = path})}
+        })
+      end
+    })
+  }
+end
+
+return M
+```
+
+- `id` (obbligatorio) — una stringa stabile e univoca tra i pannelli integrati e quelli di tutti gli script dell'editor. Usa un prefisso specifico del tuo progetto o della tua libreria. L'editor segnala nella console gli ID in conflitto e carica gli altri pannelli.
+- `title` (obbligatorio) — il titolo della scheda, sotto forma di stringa o di messaggio traducibile dell'editor.
+- `location` (obbligatorio) — uno dei valori `"left-top"`, `"left-bottom"`, `"right-top"`, `"right-bottom"` o `"bottom"`.
+- `query` (facoltativo) — usa le clausole `selection` e `active_view` descritte in [Comandi](#commands). I valori corrispondenti vengono passati a `render` come `opts.selection` e `opts.active_view`. Una risorsa selezionata può essere rappresentata dall'ID di un nodo o da un percorso nel progetto. I pannelli a sinistra usano il contesto dell'intero progetto, compresa la selezione in Assets. I pannelli a destra e in basso cercano una corrispondenza prima nel contesto dell'area di lavoro, poi in quello dell'intero progetto. La scheda scompare quando le condizioni della query non sono più soddisfatte. Se ometti la query, `render` riceve una tabella vuota.
+- `render` (obbligatorio) — restituisce un [componente dell'interfaccia utente dell'editor](/manuals/editor-scripts-ui#components) oppure `nil` per nascondere la scheda e scartarne il contenuto e lo stato dell'interfaccia utente. Assicurati che la funzione sia veloce, poiché viene eseguita in [modalità immediata](#execution-modes). Per usare hook come `editor.ui.use_state()`, restituisci un componente creato con `editor.ui.component()`. Se quel componente restituisce `nil`, la scheda scompare e il componente conserva lo stato dei propri hook finché rimane montato.
+
+Gli utenti possono mostrare o nascondere le singole schede da **View → Panes**.
+
 ## Hook del ciclo di vita {#lifecycle-hooks}
 
 Esiste un file di script dell'editor che viene trattato in modo speciale: `hooks.editor_script`, situato nella radice del progetto, nella stessa directory di *game.project*. Soltanto questo script dell'editor riceve gli eventi del ciclo di vita dall'editor. Ecco un esempio di questo file:
@@ -790,6 +839,7 @@ Le funzioni seguenti sono considerate di lunga durata e non possono essere usate
 
 I contesti di esecuzione del codice seguenti usano la modalità immediata:
 - Le callback `active` dei comandi di menu: l'editor richiede una risposta dallo script entro lo stesso frame dell'interfaccia utente.
+- Le funzioni `get_panes()` e `render` dei pannelli, perché l'editor deve ricevere subito le definizioni o il contenuto dell'interfaccia utente.
 - Il livello principale degli script dell'editor: il ricaricamento degli script dell'editor non deve avere effetti collaterali.
 
 ## Azioni {#actions}

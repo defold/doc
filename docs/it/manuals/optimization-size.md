@@ -33,7 +33,7 @@ Defold crea un albero delle dipendenze durante la build e la creazione del bundl
 ## Ottimizzare le dimensioni del motore {#optimize-engine-size}
 Un modo rapido per ridurre le dimensioni del motore è rimuovere le funzionalità che non usi. Puoi farlo tramite il [file manifest dell'applicazione](https://defold.com/manuals/app-manifest/), che consente di rimuovere i componenti del motore di cui non hai bisogno. Esempi:
 
-* Fisica - Se il gioco non usa la fisica di Box2D o Bullet3D, è fortemente consigliato rimuovere i motori fisici
+* Fisica - Per ogni tipo di simulazione che non usi, imposta su **None** la voce corrispondente nel manifest dell'applicazione, [Physics 2D](/manuals/app-manifest/#physics-2d) o [Physics 3D](/manuals/app-manifest/#physics-3d).
 * GUI, effetti particellari e tilemap - Puoi escludere separatamente questi componenti con le [opzioni dei componenti nell'App Manifest](/manuals/app-manifest/#exclude-gui). Rimuovi i riferimenti ai componenti e le chiamate API per ogni funzionalità che escludi. Escludere gli effetti particellari rimuove anche il supporto per i nodi particellari nelle scene GUI.
 * Testo formattato - Disabilita [Use Rich Text](/manuals/app-manifest/#use-rich-text) se alle etichette e al testo GUI serve soltanto testo semplice. Questo rimuove l'analisi del testo formattato e gli effetti di stile, mantenendo il normale rendering del testo.
 * LiveUpdate - Se il gioco non usa LiveUpdate, puoi rimuoverlo
