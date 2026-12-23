@@ -81,8 +81,6 @@ editor.ui.open_resource("/main/main.script", "code", {
 
 ## 基本概念
 
-<a id="组件"></a>
-
 ### 组件 {#components}
 
 编辑器提供了各种UI**组件**，可以组合这些组件来创建所需的UI。按照惯例，所有组件都使用一个称为**props**的表进行配置。组件本身不是表，而是编辑器用于创建UI的**不可变用户数据**。

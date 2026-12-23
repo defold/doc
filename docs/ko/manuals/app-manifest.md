@@ -9,8 +9,6 @@ brief: 이 매뉴얼은 어플리케이션 메니페스트를 사용해 엔진�
 
 ![](images/app_manifest/create-app-manifest.png)
 
-<a id="메니페스트-적용"></a>
-
 ## 메니페스트 적용 {#applying-the-manifest}
 
 `game.project`의 **Native Extension → App Manifest**에서 메니페스트를 지정합니다.

@@ -81,8 +81,6 @@ Yapılandırılmış kaynak görünümü düzenleyicide veya haricî bir uygulam
 
 ## Temel kavramlar
 
-<a id="bileşenler"></a>
-
 ### Bileşenler {#components}
 
 Düzenleyici, istenen arayüzü oluşturmak için bir araya getirilebilen çeşitli arayüz **bileşenleri** sunar. Geleneksel olarak tüm bileşenler, **özellikler** (props) adı verilen tek bir tablo kullanılarak yapılandırılır. Bileşenlerin kendileri tablo değildir; düzenleyicinin arayüzü oluşturmak için kullandığı **değiştirilemez userdata** değerleridir.

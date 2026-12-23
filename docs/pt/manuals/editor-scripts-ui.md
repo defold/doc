@@ -81,8 +81,6 @@ A visualização configurada para o recurso pode abrir no editor ou em uma aplic
 
 ## Conceitos básicos
 
-<a id="componentes"></a>
-
 ### Componentes {#components}
 
 O editor fornece vários **componentes** de UI que podem ser compostos para criar a UI desejada. Por convenção, todos os componentes são configurados usando uma única tabela chamada **props**. Os componentes em si não são tabelas, mas **userdata imutável** usado pelo editor para criar a UI.

@@ -81,8 +81,6 @@ La vista configurada para el recurso puede abrirse en el editor o en una aplicac
 
 ## Conceptos básicos
 
-<a id="componentes"></a>
-
 ### Componentes {#components}
 
 El editor proporciona varios **componentes** de interfaz que se pueden componer para crear la interfaz deseada. Por convención, todos los componentes se configuran usando una única tabla llamada **props**. Los componentes en sí no son tablas, sino **userdata inmutable** que usa el editor para crear la interfaz.

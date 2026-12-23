@@ -81,8 +81,6 @@ Skonfigurowany widok zasobu może otworzyć się w edytorze lub zewnętrznej apl
 
 ## Podstawowe pojęcia
 
-<a id="komponenty"></a>
-
 ### Komponenty {#components}
 
 Edytor udostępnia różne **komponenty** UI, które można składać, aby uzyskać pożądany interfejs. Zgodnie z konwencją wszystkie komponenty są konfigurowane pojedynczą tabelą o nazwie **props**. Same komponenty nie są tabelami, lecz **niezmiennymi userdata** używanymi przez edytor do tworzenia UI.

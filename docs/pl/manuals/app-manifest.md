@@ -11,8 +11,6 @@ Manifest aplikacji określa, które funkcje i backendy są dołączane do silnik
 
 
 
-<a id="stosowanie-manifestu"></a>
-
 ## Stosowanie manifestu {#applying-the-manifest}
 
 W pliku `game.project` przypisz manifest w polu **<kbd>Native Extension → App Manifest</kbd>**.

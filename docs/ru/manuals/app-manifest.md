@@ -9,8 +9,6 @@ brief: В этом руководстве описано, как использ�
 
 ![](images/app_manifest/create-app-manifest.png)
 
-<a id="применение-манифеста"></a>
-
 ## Применение манифеста {#applying-the-manifest}
 
 В `game.project` укажите манифест в поле **Native Extension → App Manifest**.

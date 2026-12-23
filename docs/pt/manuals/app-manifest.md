@@ -9,8 +9,6 @@ O manifesto do aplicativo controla quais recursos e backends são vinculados à 
 
 ![](images/app_manifest/create-app-manifest.png)
 
-<a id="aplicando-o-manifesto"></a>
-
 ## Aplicando o manifesto {#applying-the-manifest}
 
 Em `game.project`, atribua o manifesto em <kbd>Extensão Nativa ▸ Manifesto de App</kbd> (**Native Extension → App Manifest**).
@@ -24,8 +22,6 @@ Selecione qual implementação do Box2D incluir:
 * **None** - Exclui a física 2D.
 
 As configurações do solver do Box2D são específicas de cada versão. Consulte as [configurações de projeto do Box2D](/manuals/project-settings/#box2d) para obter detalhes.
-
-<a id="física-3d"></a>
 
 ## Física 3D {#physics-3d}
 
