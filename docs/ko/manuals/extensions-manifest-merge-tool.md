@@ -42,67 +42,67 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
 기본 메니페스트
 
 ```xml
-    <?xml version='1.0' encoding='utf-8'?>
-    <manifest xmlns:android='http://schemas.android.com/apk/res/android'
-            package='com.defold.testmerge'
-            android:versionCode='14'
-            android:versionName='1.0'
-            android:installLocation='auto'>
-        <uses-feature android:required='true' android:glEsVersion='0x00020000' />
-        <uses-sdk android:minSdkVersion='21' android:targetSdkVersion='26' />
-        <application android:label='Test Project' android:hasCode='true'>
-        </application>
-        <uses-permission android:name='android.permission.VIBRATE' />
-    </manifest>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android='http://schemas.android.com/apk/res/android'
+        package='com.defold.testmerge'
+        android:versionCode='14'
+        android:versionName='1.0'
+        android:installLocation='auto'>
+    <uses-feature android:required='true' android:glEsVersion='0x00020000' />
+    <uses-sdk android:minSdkVersion='21' android:targetSdkVersion='26' />
+    <application android:label='Test Project' android:hasCode='true'>
+    </application>
+    <uses-permission android:name='android.permission.VIBRATE' />
+</manifest>
 ```
 
 익스텐션 메니페스트:
 
 ```xml
-    <?xml version='1.0' encoding='utf-8'?>
-    <manifest xmlns:android='http://schemas.android.com/apk/res/android' package='com.defold.testmerge'>
-         <uses-sdk android:targetSdkVersion="{{android.target_sdk_version}}" />
-        <uses-feature android:required='true' android:glEsVersion='0x00030000' />
-        <application>
-            <meta-data android:name='com.facebook.sdk.ApplicationName'
-                android:value='Test Project' />
-            <activity android:name='com.facebook.FacebookActivity'
-              android:theme='@android:style/Theme.Translucent.NoTitleBar'
-              android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
-              android:label='Test Project' />
-        </application>
-    </manifest>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android='http://schemas.android.com/apk/res/android' package='com.defold.testmerge'>
+     <uses-sdk android:targetSdkVersion="{{android.target_sdk_version}}" />
+    <uses-feature android:required='true' android:glEsVersion='0x00030000' />
+    <application>
+        <meta-data android:name='com.facebook.sdk.ApplicationName'
+            android:value='Test Project' />
+        <activity android:name='com.facebook.FacebookActivity'
+          android:theme='@android:style/Theme.Translucent.NoTitleBar'
+          android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
+          android:label='Test Project' />
+    </application>
+</manifest>
 ```
 
 결과
 
 ```xml
-    <?xml version='1.0' encoding='utf-8'?>
-    <manifest xmlns:android='http://schemas.android.com/apk/res/android'
-        package='com.defold.testmerge'
-        android:installLocation='auto'
-        android:versionCode='14'
-        android:versionName='1.0' >
-        <uses-sdk
-            android:minSdkVersion='21'
-            android:targetSdkVersion='26' />
-        <uses-permission android:name='android.permission.VIBRATE' />
-        <uses-feature
-            android:glEsVersion='0x00030000'
-            android:required='true' />
-        <application
-            android:hasCode='true'
-            android:label='Test Project' >
-            <meta-data
-                android:name='com.facebook.sdk.ApplicationName'
-                android:value='Test Project' />
-            <activity
-                android:name='com.facebook.FacebookActivity'
-                android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
-                android:label='Test Project'
-                android:theme='@android:style/Theme.Translucent.NoTitleBar' />
-        </application>
-    </manifest>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android='http://schemas.android.com/apk/res/android'
+    package='com.defold.testmerge'
+    android:installLocation='auto'
+    android:versionCode='14'
+    android:versionName='1.0' >
+    <uses-sdk
+        android:minSdkVersion='21'
+        android:targetSdkVersion='26' />
+    <uses-permission android:name='android.permission.VIBRATE' />
+    <uses-feature
+        android:glEsVersion='0x00030000'
+        android:required='true' />
+    <application
+        android:hasCode='true'
+        android:label='Test Project' >
+        <meta-data
+            android:name='com.facebook.sdk.ApplicationName'
+            android:value='Test Project' />
+        <activity
+            android:name='com.facebook.FacebookActivity'
+            android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
+            android:label='Test Project'
+            android:theme='@android:style/Theme.Translucent.NoTitleBar' />
+    </application>
+</manifest>
 ```
 
 ## iOS / macOS
@@ -114,9 +114,111 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
 기본 메니페스트
 
 ```xml
-    <?xml version='1.0' encoding='UTF-8'?>
-    <!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
-    <plist version='1.0'>
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>foobar.net</key>
+            <dict>
+                <key>testproperty</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>8</integer>
+
+    <key>REAL</key>
+    <real>8.0</real>
+
+    <key merge='keep'>BASE64</key>
+    <data>SEVMTE8gV09STEQ=</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+
+    <key merge='keep'>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+익스텐션 메니페스트:
+
+```xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>facebook.com</key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+                <false/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>42</integer>
+
+    <key merge='replace'>REAL</key>
+    <real>16.0</real>
+
+    <key>BASE64</key>
+    <data>Rk9PQkFS</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+
+    <key>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+결과:
+
+```xml
+<?xml version='1.0'?>
+<!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
+<plist version='1.0'>
     <dict>
         <key>NSAppTransportSecurity</key>
         <dict>
@@ -127,51 +229,6 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
                     <key>testproperty</key>
                     <true/>
                 </dict>
-            </dict>
-        </dict>
-        <key>INT</key>
-        <integer>8</integer>
-
-        <key>REAL</key>
-        <real>8.0</real>
-
-        <key merge='keep'>BASE64</key>
-        <data>SEVMTE8gV09STEQ=</data>
-
-        <key>Array1</key>
-        <array>
-            <dict>
-                <key>Foobar</key>
-                <array>
-                    <string>a</string>
-                </array>
-            </dict>
-        </array>
-
-        <key merge='keep'>Array2</key>
-        <array>
-            <dict>
-                <key>Foobar</key>
-                <array>
-                    <string>a</string>
-                </array>
-            </dict>
-        </array>
-    </dict>
-    </plist>
-```
-
-익스텐션 메니페스트:
-
-```xml
-    <?xml version='1.0' encoding='UTF-8'?>
-    <!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
-    <plist version='1.0'>
-    <dict>
-        <key>NSAppTransportSecurity</key>
-        <dict>
-            <key>NSExceptionDomains</key>
-            <dict>
                 <key>facebook.com</key>
                 <dict>
                     <key>NSIncludesSubdomains</key>
@@ -181,20 +238,25 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
                 </dict>
             </dict>
         </dict>
-        <key>INT</key>
-        <integer>42</integer>
 
-        <key merge='replace'>REAL</key>
+        <key>INT</key>
+        <integer>8</integer>
+
+        <key>REAL</key>
         <real>16.0</real>
 
         <key>BASE64</key>
-        <data>Rk9PQkFS</data>
+        <data>SEVMTE8gV09STEQ=</data>
+
+        <key>INT</key>
+        <integer>42</integer>
 
         <key>Array1</key>
         <array>
             <dict>
                 <key>Foobar</key>
                 <array>
+                    <string>a</string>
                     <string>b</string>
                 </array>
             </dict>
@@ -205,80 +267,18 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
             <dict>
                 <key>Foobar</key>
                 <array>
+                    <string>a</string>
+                </array>
+            </dict>
+            <dict>
+                <key>Foobar</key>
+                <array>
                     <string>b</string>
                 </array>
             </dict>
         </array>
     </dict>
-    </plist>
-```
-
-결과:
-
-```xml
-    <?xml version='1.0'?>
-    <!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
-    <plist version='1.0'>
-        <dict>
-            <key>NSAppTransportSecurity</key>
-            <dict>
-                <key>NSExceptionDomains</key>
-                <dict>
-                    <key>foobar.net</key>
-                    <dict>
-                        <key>testproperty</key>
-                        <true/>
-                    </dict>
-                    <key>facebook.com</key>
-                    <dict>
-                        <key>NSIncludesSubdomains</key>
-                        <true/>
-                        <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
-                        <false/>
-                    </dict>
-                </dict>
-            </dict>
-
-            <key>INT</key>
-            <integer>8</integer>
-
-            <key>REAL</key>
-            <real>16.0</real>
-
-            <key>BASE64</key>
-            <data>SEVMTE8gV09STEQ=</data>
-
-            <key>INT</key>
-            <integer>42</integer>
-
-            <key>Array1</key>
-            <array>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>a</string>
-                        <string>b</string>
-                    </array>
-                </dict>
-            </array>
-
-            <key>Array2</key>
-            <array>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>a</string>
-                    </array>
-                </dict>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>b</string>
-                    </array>
-                </dict>
-            </array>
-        </dict>
-    </plist>
+</plist>
 ```
 
 결과에는 두 예외 도메인과 두 `INT` 항목이 모두 포함됩니다. 확장 기능은 `replace`로 `REAL` 값을 덮어씁니다. 기본 매니페스트에서 `keep`을 사용하면 `BASE64` 값이 유지되고 `Array2` 끝에 별도의 딕셔너리가 추가됩니다. `Array1`에서는 기본적으로 딕셔너리가 병합됩니다.

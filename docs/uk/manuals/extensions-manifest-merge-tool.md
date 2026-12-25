@@ -42,67 +42,67 @@ brief: У цьому посібнику описано, як працює зли
 Базовий маніфест
 
 ```xml
-    <?xml version='1.0' encoding='utf-8'?>
-    <manifest xmlns:android='http://schemas.android.com/apk/res/android'
-            package='com.defold.testmerge'
-            android:versionCode='14'
-            android:versionName='1.0'
-            android:installLocation='auto'>
-        <uses-feature android:required='true' android:glEsVersion='0x00020000' />
-        <uses-sdk android:minSdkVersion='21' android:targetSdkVersion='26' />
-        <application android:label='Test Project' android:hasCode='true'>
-        </application>
-        <uses-permission android:name='android.permission.VIBRATE' />
-    </manifest>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android='http://schemas.android.com/apk/res/android'
+        package='com.defold.testmerge'
+        android:versionCode='14'
+        android:versionName='1.0'
+        android:installLocation='auto'>
+    <uses-feature android:required='true' android:glEsVersion='0x00020000' />
+    <uses-sdk android:minSdkVersion='21' android:targetSdkVersion='26' />
+    <application android:label='Test Project' android:hasCode='true'>
+    </application>
+    <uses-permission android:name='android.permission.VIBRATE' />
+</manifest>
 ```
 
 Маніфест розширення:
 
 ```xml
-    <?xml version='1.0' encoding='utf-8'?>
-    <manifest xmlns:android='http://schemas.android.com/apk/res/android' package='com.defold.testmerge'>
-         <uses-sdk android:targetSdkVersion="{{android.target_sdk_version}}" />
-        <uses-feature android:required='true' android:glEsVersion='0x00030000' />
-        <application>
-            <meta-data android:name='com.facebook.sdk.ApplicationName'
-                android:value='Test Project' />
-            <activity android:name='com.facebook.FacebookActivity'
-              android:theme='@android:style/Theme.Translucent.NoTitleBar'
-              android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
-              android:label='Test Project' />
-        </application>
-    </manifest>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android='http://schemas.android.com/apk/res/android' package='com.defold.testmerge'>
+     <uses-sdk android:targetSdkVersion="{{android.target_sdk_version}}" />
+    <uses-feature android:required='true' android:glEsVersion='0x00030000' />
+    <application>
+        <meta-data android:name='com.facebook.sdk.ApplicationName'
+            android:value='Test Project' />
+        <activity android:name='com.facebook.FacebookActivity'
+          android:theme='@android:style/Theme.Translucent.NoTitleBar'
+          android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
+          android:label='Test Project' />
+    </application>
+</manifest>
 ```
 
 Результат
 
 ```xml
-    <?xml version='1.0' encoding='utf-8'?>
-    <manifest xmlns:android='http://schemas.android.com/apk/res/android'
-        package='com.defold.testmerge'
-        android:installLocation='auto'
-        android:versionCode='14'
-        android:versionName='1.0' >
-        <uses-sdk
-            android:minSdkVersion='21'
-            android:targetSdkVersion='26' />
-        <uses-permission android:name='android.permission.VIBRATE' />
-        <uses-feature
-            android:glEsVersion='0x00030000'
-            android:required='true' />
-        <application
-            android:hasCode='true'
-            android:label='Test Project' >
-            <meta-data
-                android:name='com.facebook.sdk.ApplicationName'
-                android:value='Test Project' />
-            <activity
-                android:name='com.facebook.FacebookActivity'
-                android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
-                android:label='Test Project'
-                android:theme='@android:style/Theme.Translucent.NoTitleBar' />
-        </application>
-    </manifest>
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android='http://schemas.android.com/apk/res/android'
+    package='com.defold.testmerge'
+    android:installLocation='auto'
+    android:versionCode='14'
+    android:versionName='1.0' >
+    <uses-sdk
+        android:minSdkVersion='21'
+        android:targetSdkVersion='26' />
+    <uses-permission android:name='android.permission.VIBRATE' />
+    <uses-feature
+        android:glEsVersion='0x00030000'
+        android:required='true' />
+    <application
+        android:hasCode='true'
+        android:label='Test Project' >
+        <meta-data
+            android:name='com.facebook.sdk.ApplicationName'
+            android:value='Test Project' />
+        <activity
+            android:name='com.facebook.FacebookActivity'
+            android:configChanges='keyboard|keyboardHidden|screenLayout|screenSize|orientation'
+            android:label='Test Project'
+            android:theme='@android:style/Theme.Translucent.NoTitleBar' />
+    </application>
+</manifest>
 ```
 
 ## iOS / macOS
@@ -114,9 +114,111 @@ brief: У цьому посібнику описано, як працює зли
 Базовий маніфест
 
 ```xml
-    <?xml version='1.0' encoding='UTF-8'?>
-    <!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
-    <plist version='1.0'>
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>foobar.net</key>
+            <dict>
+                <key>testproperty</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>8</integer>
+
+    <key>REAL</key>
+    <real>8.0</real>
+
+    <key merge='keep'>BASE64</key>
+    <data>SEVMTE8gV09STEQ=</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+
+    <key merge='keep'>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+Маніфест розширення:
+
+```xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>facebook.com</key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+                <false/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>42</integer>
+
+    <key merge='replace'>REAL</key>
+    <real>16.0</real>
+
+    <key>BASE64</key>
+    <data>Rk9PQkFS</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+
+    <key>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+Результат:
+
+```xml
+<?xml version='1.0'?>
+<!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
+<plist version='1.0'>
     <dict>
         <key>NSAppTransportSecurity</key>
         <dict>
@@ -127,51 +229,6 @@ brief: У цьому посібнику описано, як працює зли
                     <key>testproperty</key>
                     <true/>
                 </dict>
-            </dict>
-        </dict>
-        <key>INT</key>
-        <integer>8</integer>
-
-        <key>REAL</key>
-        <real>8.0</real>
-
-        <key merge='keep'>BASE64</key>
-        <data>SEVMTE8gV09STEQ=</data>
-
-        <key>Array1</key>
-        <array>
-            <dict>
-                <key>Foobar</key>
-                <array>
-                    <string>a</string>
-                </array>
-            </dict>
-        </array>
-
-        <key merge='keep'>Array2</key>
-        <array>
-            <dict>
-                <key>Foobar</key>
-                <array>
-                    <string>a</string>
-                </array>
-            </dict>
-        </array>
-    </dict>
-    </plist>
-```
-
-Маніфест розширення:
-
-```xml
-    <?xml version='1.0' encoding='UTF-8'?>
-    <!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
-    <plist version='1.0'>
-    <dict>
-        <key>NSAppTransportSecurity</key>
-        <dict>
-            <key>NSExceptionDomains</key>
-            <dict>
                 <key>facebook.com</key>
                 <dict>
                     <key>NSIncludesSubdomains</key>
@@ -181,20 +238,25 @@ brief: У цьому посібнику описано, як працює зли
                 </dict>
             </dict>
         </dict>
-        <key>INT</key>
-        <integer>42</integer>
 
-        <key merge='replace'>REAL</key>
+        <key>INT</key>
+        <integer>8</integer>
+
+        <key>REAL</key>
         <real>16.0</real>
 
         <key>BASE64</key>
-        <data>Rk9PQkFS</data>
+        <data>SEVMTE8gV09STEQ=</data>
+
+        <key>INT</key>
+        <integer>42</integer>
 
         <key>Array1</key>
         <array>
             <dict>
                 <key>Foobar</key>
                 <array>
+                    <string>a</string>
                     <string>b</string>
                 </array>
             </dict>
@@ -205,80 +267,18 @@ brief: У цьому посібнику описано, як працює зли
             <dict>
                 <key>Foobar</key>
                 <array>
+                    <string>a</string>
+                </array>
+            </dict>
+            <dict>
+                <key>Foobar</key>
+                <array>
                     <string>b</string>
                 </array>
             </dict>
         </array>
     </dict>
-    </plist>
-```
-
-Результат:
-
-```xml
-    <?xml version='1.0'?>
-    <!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
-    <plist version='1.0'>
-        <dict>
-            <key>NSAppTransportSecurity</key>
-            <dict>
-                <key>NSExceptionDomains</key>
-                <dict>
-                    <key>foobar.net</key>
-                    <dict>
-                        <key>testproperty</key>
-                        <true/>
-                    </dict>
-                    <key>facebook.com</key>
-                    <dict>
-                        <key>NSIncludesSubdomains</key>
-                        <true/>
-                        <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
-                        <false/>
-                    </dict>
-                </dict>
-            </dict>
-
-            <key>INT</key>
-            <integer>8</integer>
-
-            <key>REAL</key>
-            <real>16.0</real>
-
-            <key>BASE64</key>
-            <data>SEVMTE8gV09STEQ=</data>
-
-            <key>INT</key>
-            <integer>42</integer>
-
-            <key>Array1</key>
-            <array>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>a</string>
-                        <string>b</string>
-                    </array>
-                </dict>
-            </array>
-
-            <key>Array2</key>
-            <array>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>a</string>
-                    </array>
-                </dict>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>b</string>
-                    </array>
-                </dict>
-            </array>
-        </dict>
-    </plist>
+</plist>
 ```
 
 Результат містить обидва домени зі списку винятків і обидва записи `INT`. Розширення замінює значення `REAL` за допомогою `replace`. У базовому маніфесті `keep` зберігає значення `BASE64` і дає змогу додати окремий словник у кінець `Array2`. У `Array1` словники типово об’єднуються.
