@@ -30,6 +30,8 @@ Quindi aggiungi i nodi da ritagliare come figli del nodo di ritaglio.
 
 Il ritaglio funziona tramite nodi che scrivono in un *buffer stencil*. Questo buffer contiene maschere di ritaglio: informazioni che indicano alla scheda grafica se un pixel deve essere visualizzato o meno.
 
+Per ritagliare i nodi GUI disegnati direttamente sullo schermo, lascia attiva l’opzione [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable). Se disegni la GUI su un render target, assegna a quest’ultimo un buffer di stencil.
+
 - Un nodo senza un genitore di ritaglio, ma con la modalità di ritaglio impostata su `Stencil`, scrive la propria forma (o il suo inverso) in una nuova maschera di ritaglio memorizzata nel buffer stencil.
 - Se un nodo di ritaglio ha un genitore di ritaglio, ritaglia invece la maschera del genitore. Un nodo figlio di ritaglio non può mai _estendere_ la maschera di ritaglio corrente, ma soltanto ritagliarla ulteriormente.
 - I nodi che non eseguono ritagli e sono figli di nodi di ritaglio vengono visualizzati con la maschera di ritaglio creata dalla gerarchia dei genitori.

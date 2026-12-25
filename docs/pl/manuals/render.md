@@ -169,7 +169,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-Emitery Particle FX są odrzucane na podstawie swoich brył ograniczających, gdy używana jest jedna z tych metod.
+W obu przypadkach Defold sprawdza bryły ograniczające emiterów Particle FX. Może też odrzucać poszczególne [instancje modeli](/manuals/material/#instancing) na GPU.
 
 Odrzucanie poza bryłą widokową jest w silniku implementowane osobno dla każdego typu komponentu. Aktualny stan:
 
@@ -204,7 +204,7 @@ Sprite'y, mapy kafelków i inne komponenty używane przez obiekty gry istniejąc
 
 ## Skrypt do renderowania {#the-render-script}
 
-Poniżej znajduje się kod niestandardowego skryptu do renderowania, który jest lekko zmodyfikowaną wersją wbudowanego.
+W kopii pliku `default.render_script` zachowaj stałe i funkcje pomocnicze znajdujące się przed `init()`. Zastąp `init()`, `update()` i `on_message()` poniższymi funkcjami.
 
 init()
 : Funkcja `init()` służy do ustawienia predykatów, widoku i koloru czyszczenia. Te zmienne będą używane podczas właściwego renderowania.
@@ -222,22 +222,19 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
 end
 ```
 
 update()
-: Funkcja `update()` jest wywoływana raz na klatkę. Rejestruje polecenia renderowania, które silnik wykonuje za pomocą aktywnego backendu graficznego. Użyj jej, aby wybrać kamery, skonfigurować stan renderowania i rysować obiekty wskazane przez predykaty.
+: Defold wywołuje funkcję `update()` raz na każdą renderowaną klatkę. Rejestruje polecenia renderowania, które silnik wykonuje za pomocą aktywnego backendu graficznego. Użyj jej, aby wybrać kamery, skonfigurować stan renderowania i rysować obiekty wskazane przez predykaty.
 
-  Ten przykład zawiera konfigurację potrzebną do rysowania modeli 3D. Funkcja `init()` zdefiniowała predykat `self.predicates.model`. Gdzie indziej został utworzony materiał z tagiem "model". Są też komponenty modelu, które używają tego materiału:
+  Ten przykład rysuje modele 3D z tagiem `model`. Pozostaw włączoną opcję [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable), aby skrypt mógł wykonać testy głębi i szablonu. Wbudowany skrypt renderowania automatycznie dostosowuje się do tego ustawienia.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -259,7 +256,7 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, camera_world.options)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
@@ -270,8 +267,8 @@ function update(self)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, camera_world.options)
+    render.draw(predicates.particle, camera_world.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
@@ -284,8 +281,8 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```
@@ -296,21 +293,19 @@ on_message()
 : Skrypt do renderowania może zdefiniować funkcję `on_message()` i odbierać wiadomości z innych części gry lub aplikacji. Częstym przypadkiem, gdy zewnętrzny komponent wysyła informacje do skryptu do renderowania, jest _kamera_. Komponent kamery, który przejął fokus kamery, automatycznie będzie wysyłał swój widok i projekcję do skryptu do renderowania w każdej klatce. Ta wiadomość nazywa się `"set_view_projection"`:
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Ktoś wysłał nam nowy kolor czyszczenia do użycia.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- Komponent kamery z przechwyconym fokusem kamery będzie wysyłał wiadomości set_view_projection
-        -- do gniazda @render. Możemy użyć informacji o kamerze, aby
-        -- ustawić widok (i ewentualnie projekcję) renderowania.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
     end
 end
 ```
@@ -475,7 +470,7 @@ API skryptu do renderowania Defold tłumaczy operacje renderowania na następuj�
 : Ta wiadomość jest wysyłana przez komponenty kamery, które zdobyły fokus kamery.
 
 `"window_resized"`
-: Silnik wyśle tę wiadomość przy zmianie rozmiaru okna. Możesz nasłuchiwać tej wiadomości, aby zmieniać renderowanie, gdy zmienia się docelowy rozmiar okna. Na desktopie oznacza to zmianę rzeczywistego rozmiaru okna gry, a na urządzeniach mobilnych wiadomość jest wysyłana przy każdej zmianie orientacji.
+: Defold wysyła tę wiadomość, gdy zmienia się rozmiar okna lub płótna HTML5, na przykład po obróceniu urządzenia mobilnego. Zarówno wiadomość, jak i `window.get_size()` mogą podać zerową szerokość lub wysokość. Dopóki którykolwiek z wymiarów wynosi zero, renderowanie jest wstrzymane. Zachowaj ostatnią prawidłową projekcję, aż oba wymiary będą dodatnie.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

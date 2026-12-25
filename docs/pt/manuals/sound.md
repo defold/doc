@@ -24,7 +24,7 @@ O componente criado tem um conjunto de propriedades que devem ser configuradas:
 ![Select component](images/sound/sound_properties.png)
 
 *Sound*
-: Deve ser definido para um arquivo de som no seu projeto. O arquivo deve estar no formato _Wave_, _Ogg Vorbis_ ou _Ogg Opus_. O Defold oferece suporte a arquivos Wave PCM de 8 e 16 bits. A reprodução de Ogg Opus é opcional e exige **Include Sound Decoder: Opus** no [Manifesto do aplicativo](/manuals/app-manifest/#sound); o decodificador Opus não é incluído por padrão.
+: Escolha um arquivo _Wave_ PCM de 8 ou 16 bits, _Ogg Vorbis_ ou _Ogg Opus_ do projeto. Para reproduzir arquivos Opus, ative o decodificador opcional **Include Sound Decoder: Opus** no [Manifesto do aplicativo](/manuals/app-manifest/#sound). Se você cortar o início de um arquivo Ogg Vorbis sem recodificá-lo, as amostras removidas ainda poderão ser reproduzidas. Recodifique o arquivo para preservar o corte.
 
 *Looping*
 : Se marcado, o som será reproduzido _Loopcount_ vezes ou até ser explicitamente interrompido.
@@ -53,12 +53,13 @@ Quando você tiver um componente de som configurado corretamente, pode fazê-lo 
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Cada reprodução é uma *voz* separada. `sound.play()` retorna seu identificador numérico de reprodução (`play_id`); salve esse ID para [controlar a voz individual](#controlling-individual-voices).
+Cada reprodução utiliza uma *voz* separada. `sound.play()` retorna o identificador numérico da solicitação (`play_id`). Salve-o para [controlar essa voz](#controlling-individual-voices).
+
+A solicitação recebe um identificador mesmo que o dispositivo de áudio esteja indisponível ou todas as vozes estejam em uso. Se nenhuma voz iniciar a reprodução, o callback de conclusão nunca será chamado.
 
 ::: sidenote
 Um som continuará tocando mesmo que o objeto de jogo ao qual o componente de som pertencia seja excluído. Você pode chamar [`sound.stop()`](/ref/sound/#sound.stop:url) para parar o som (veja abaixo).
 :::
-Cada mensagem enviada a um componente fará com que ele reproduza outra instância do som, até que o buffer de som disponível fique cheio e a engine imprima erros no console. Recomenda-se implementar algum tipo de mecanismo de bloqueio e agrupamento de som.
 
 ### Controlando vozes individuais {#controlling-individual-voices}
 

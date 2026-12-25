@@ -44,6 +44,8 @@ Lua デバッガーは、ネイティブのデバッグビルドとヘッドレ�
 
 デバイスに接続するには、<kbd>Project ▸ Targets</kbd> でデバイスを選択し、<kbd>Debug ▸ Start/Attach</kbd> を選びます。接続すると、次の Lua 行で一時停止します。対応するローカルおよびリモートのターゲットでは、エディターがデバッガー接続を自動的に設定します。接続要件は[リモートターゲット](#remote-targets)を、外部デバッガーの接続方法は[ネイティブ DAP 接続](#native-dap-connections)を参照してください。
 
+実行を一時停止すると、右側に *Call Stack* と *Variables* のタブが表示されます。シーンを開いている場合は、引き続き *Outline* や *Properties* にも切り替えられます。
+
 ![概要](images/debugging/overview.png)
 
 デバッガーが接続されると、コンソールのデバッガー操作ボタン、または <kbd>Debug</kbd> メニューからゲームの実行を制御できます。

@@ -8,13 +8,16 @@ brief: 利用可能な Docker イメージと、それらを使用していた D
 
 |SDK               |イメージタグ                                                                                                |プラットフォーム名（Extender の設定内） |このイメージを使用していた Defold のバージョン |
 |------------------|---------------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------|
-|Linux 最新版      |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest`         |`linux-latest`                       |Defold のすべてのバージョン            |
+|Linux             |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest` |`linux-latest`, `linux-arm64-latest` |1.14.2 まで                      |
+|Linux (Ubuntu 24.04)|`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-ubuntu2404-env:latest` |`linux-ubuntu2404`, `linux-arm64-ubuntu2404` |1.14.3 以降                      |
 |Android NDK25     |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-android-ndk25-env:latest` |`android-ndk25`                      |1.4.3 以降                    |
 |Emscripten 2.0.11 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-2011-env:latest`    |`emsdk-2011`                         |1.7.0 まで                    |
 |Emscripten 3.1.55 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-3155-env:latest`    |`emsdk-3155`                         |[1.8.0-1.9.3]                  |
 |Emscripten 3.1.65 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-3165-env:latest`    |`emsdk-3165`                         |1.9.4 以降                    |
 |Winsdk 2019       |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-winsdk-2019-env:latest`   |`winsdk-2019`                        |1.6.1 まで                    |
 |Winsdk 2022       |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-winsdk-2022-env:latest`   |`winsdk-2022`                        |1.6.2 以降                    |
+
+Extender を自分でホストする場合は、[`docker-compose.yml`](https://github.com/defold/extender/blob/dev/server/docker/docker-compose.yml) から Ubuntu 24.04 用のサービスを、[`application-local-dev-app.yml`](https://github.com/defold/extender/blob/dev/server/configs/application-local-dev-app.yml) から対応するプラットフォームの設定を追加してください。古い SDK でもビルドする場合は、従来の Linux 用サービスと設定も残しておきます。
 
 # 古い Docker イメージの使用方法 {#how-to-use-old-docker-images}
 古い環境を使用するには、次の手順に従います。

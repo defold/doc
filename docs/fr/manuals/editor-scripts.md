@@ -91,6 +91,8 @@ Vous trouverez la référence complète de l'API de l'éditeur [ici](/ref/editor
 
 ## Commandes {#commands}
 
+Lorsque plusieurs scripts d’éditeur ajoutent des commandes au même menu, l’éditeur les classe selon le chemin de chaque script.
+
 Si un module de script de l'éditeur définit `get_commands()`, cette fonction est appelée lors du rechargement des extensions. Les commandes renvoyées peuvent apparaître dans les menus de la barre de menus et dans les menus contextuels Assets, Outline, Scene et Code, selon leurs `locations`. Exemple :
 
 ```lua

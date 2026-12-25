@@ -23,7 +23,9 @@ Bu işlev yalnızca derleme bildiriminin üst verilerini bildirir. Bir arşivin 
 
 `zip:` URI'si kullanarak eksiksiz bir ZIP arşivi indirip bağlayın. [Arşiv bildirimiyle](/manuals/archive-manifest/) oluşturulan içerik için bölümün ve bağımlılıklarının hangi paketlerde olduğunu takip edin. Bölümü yüklemeden önce tüm bu paketleri bağlayın.
 
-## Bağlama kayıtlarını alma
+<a id="bağlama-kayıtlarını-alma"></a>
+
+## Bağlama kayıtlarını alma {#get-mounts}
 
 `liveupdate.get_mounts()`, geçerli oturumda etkin olan bağlama kayıtlarını döndürür. Her kayıtta bir `uri` dizesi, sayısal bir `priority` değeri ve bir `name` karma değeri bulunur. Liste ayrıca motorun öncelikleri sıfırın altında olan ve kaldırılamayan temel bağlama kayıtlarını da içerir.
 

@@ -37,18 +37,9 @@ Du kannst Play Asset Delivery verwenden, um Live-Update-Inhalte herunterzuladen 
 
 ## Inhaltsprüfung {#content-verification}
 
-Eine der wichtigsten Funktionen des Live-Update-Systems ist, dass du nun viele Inhaltsarchive verwenden kannst, möglicherweise aus vielen verschiedenen Defold-Versionen.
+`liveupdate.add_mount()` prüft die Engine-Version nicht. Lege für jedes Paket eine Versionsdatei mit einem eindeutigen Ressourcenpfad an. Lies die Datei nach dem erfolgreichen Einbinden mit `sys.load_resource()`, bevor du den Paketinhalt lädst.
 
-Standardmäßig führt `liveupdate.add_mount()` beim Hinzufügen einer Einbindung (mount) eine Prüfung der Engine-Version durch.
-Das bedeutet, dass sowohl das Basisarchiv des Spiels als auch die Live-Update-Archive zur selben Zeit mit derselben Engine-Version über die Bundle-Option erstellt werden müssen. Dadurch werden alle zuvor vom Client heruntergeladenen Archive ungültig, sodass die Inhalte erneut heruntergeladen werden müssen.
-
-Dieses Verhalten lässt sich über ein Options-Flag deaktivieren.
-Wenn es deaktiviert ist, liegt die Verantwortung für die Inhaltsprüfung vollständig bei dir als Entwickler. Du musst sicherstellen, dass jedes Live-Update-Archiv mit der laufenden Engine funktioniert.
-
-Wir empfehlen, Metadaten für jede Einbindung zu speichern, damit die Anwendung entscheiden kann, ob das Paket eingebunden bleiben soll. Führe die Prüfung nach dem Hinzufügen der Einbindung durch, auch wenn die Anwendung beim Start ihre benötigten Einbindungen erneut hinzufügt.
-Eine Möglichkeit dazu ist, nach der Bundle-Erstellung des Spiels eine zusätzliche Datei in das Zip-Archiv einzufügen. Füge beispielsweise eine `metadata.json` mit allen Informationen ein, die das Spiel benötigt, und rufe sie nach dem Einbinden mit `sys.load_resource("/metadata.json")` ab. _Verwende für die benutzerdefinierten Daten jeder Einbindung einen eindeutigen Ressourcenpfad, sonst gibt die Ressourcensuche die Datei aus der Einbindung mit der höchsten Priorität zurück._
-
-Wenn du das nicht tust, kann es passieren, dass die Inhalte überhaupt nicht mit der Engine kompatibel sind und diese sich deshalb beenden muss.
+Ist die Version inkompatibel, rufe `liveupdate.remove_mount()` auf und lade ein kompatibles Paket herunter. Wiederhole die Prüfung, wenn du beim Start ein gespeichertes Paket einbindest. Das Beispiel zeigt, [wie du die Version jedes Pakets prüfst](/manuals/live-update-scripting/#get-mounts).
 
 ## Einbindungen {#mounts}
 

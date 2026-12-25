@@ -135,11 +135,9 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
         <key>REAL</key>
         <real>8.0</real>
 
-        <!-- Keep this value even if an extension manifest contains the same key -->
         <key merge='keep'>BASE64</key>
         <data>SEVMTE8gV09STEQ=</data>
 
-        <!-- If an extension manifest also has an array with this key then any dictionary values will be merged with the first dictionary value of the base array -->
         <key>Array1</key>
         <array>
             <dict>
@@ -150,7 +148,6 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
             </dict>
         </array>
 
-        <!-- Do not attempt to merge the values of this array, instead values from extension manifests should be added to the end of the array -->
         <key merge='keep'>Array2</key>
         <array>
             <dict>
@@ -187,9 +184,8 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
         <key>INT</key>
         <integer>42</integer>
 
-        <!-- Replace the existing value in the base manifest -->
         <key merge='replace'>REAL</key>
-        <integer>16.0</integer>
+        <real>16.0</real>
 
         <key>BASE64</key>
         <data>Rk9PQkFS</data>
@@ -223,7 +219,6 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
     <?xml version='1.0'?>
     <!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
     <plist version='1.0'>
-        <!-- Nested merge of dictionaries from base and extension manifests -->
         <dict>
             <key>NSAppTransportSecurity</key>
             <dict>
@@ -244,23 +239,18 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
                 </dict>
             </dict>
 
-            <!-- From the base manifest -->
             <key>INT</key>
             <integer>8</integer>
 
-            <!-- The value from the base manifest was replaced since the merge marker was set to "replace" in the extension manifest -->
             <key>REAL</key>
             <real>16.0</real>
 
-            <!-- The value from the base manifest was used since the merge marker was set to "keep" in the base manifest -->
             <key>BASE64</key>
             <data>SEVMTE8gV09STEQ=</data>
 
-            <!-- The value from the extender manifest was added since no merge marker was specified -->
             <key>INT</key>
             <integer>42</integer>
 
-            <!-- The dictionary values of the array were merged since the base manifest defaults to "merge" -->
             <key>Array1</key>
             <array>
                 <dict>
@@ -272,7 +262,6 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
                 </dict>
             </array>
 
-            <!-- The dictionary values were added to the array since the base manifest used "keep" -->
             <key>Array2</key>
             <array>
                 <dict>
@@ -292,6 +281,7 @@ Android 메니페스트를 수정하는 방법에 대한 전체 지침은 [해�
     </plist>
 ```
 
+결과에는 두 예외 도메인과 두 `INT` 항목이 모두 포함됩니다. 확장 기능은 `replace`로 `REAL` 값을 덮어씁니다. 기본 매니페스트에서 `keep`을 사용하면 `BASE64` 값이 유지되고 `Array2` 끝에 별도의 딕셔너리가 추가됩니다. `Array1`에서는 기본적으로 딕셔너리가 병합됩니다.
 
 ## HTML5
 

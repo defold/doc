@@ -255,6 +255,10 @@ attribute mediump vec4 instance_color;
 
 ![インスタンシングのドローコール](images/materials/instancing-draw-calls.png)
 
+[Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) を使うには、インデックス付きジオメトリとローカル頂点空間を使う静的モデルを選び、インスタンスごとの属性をワールド行列または法線行列だけにします。[視錐台を指定する](/manuals/render/#frustum-culling)と、GPU は間接描画の前にインスタンスをカリングできます。スキニングやモーフターゲットを使うモデルや、上の例の `instance_color` のような追加のインスタンス属性を持つマテリアルでは、CPU がカリングを行います。GPU カリングを無効にしてもインスタンシングは使えます。
+
+GPU カリングには、Metal、Vulkan、WebGPU、DirectX 12、OpenGL 4.3+または OpenGL ES 3.1+ でコンピュートシェーダー、ストレージバッファー、間接描画をサポートするデバイスが必要です。WebGL では CPU がカリングを行います。
+
 #### 後方互換性 {#backwards-compatibility}
 
 デスクトップの OpenGL 3.1 とモバイルの OpenGL ES 3.0 は、インスタンシングをコア機能として提供しています。古い OpenGL ES や WebGL のコンテキストでも、`ANGLE_instanced_arrays` などの拡張機能を通じて対応している場合がありますが、対応していない古いアダプターもあります。インスタンシングを使用できない場合でも、既定では描画は機能しますが、パフォーマンスが低下することがあります。

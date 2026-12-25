@@ -91,6 +91,8 @@ Puoi trovare [qui](/ref/editor/) il riferimento completo dell'API dell'editor.
 
 ## Comandi {#commands}
 
+Se più script dell’editor aggiungono comandi allo stesso menu, l’editor li ordina in base al percorso di ciascuno script.
+
 Se un modulo di script dell'editor definisce `get_commands()`, questa funzione viene chiamata al ricaricamento delle estensioni. I comandi restituiti possono comparire nei menu della barra dei menu e nei menu contestuali di Assets, Outline, Scene e Code, a seconda delle loro `locations`. Esempio:
 
 ```lua

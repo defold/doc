@@ -24,7 +24,7 @@ Il componente creato ha una serie di proprietà da impostare:
 ![Selezionare un componente](images/sound/sound_properties.png)
 
 *Sound*
-: Deve indicare un file audio del progetto. Il file deve essere in formato _Wave_, _Ogg Vorbis_ o _Ogg Opus_. Defold supporta i file Wave PCM a 8 e 16 bit. La riproduzione Ogg Opus è facoltativa e richiede **Include Sound Decoder: Opus** nel [manifest dell'applicazione](/manuals/app-manifest/#sound); il decoder Opus non è incluso per impostazione predefinita.
+: Scegli un file _Wave_ PCM a 8 o 16 bit, _Ogg Vorbis_ o _Ogg Opus_ del progetto. Per riprodurre i file Opus, abilita il decoder facoltativo **Include Sound Decoder: Opus** nel [manifest dell’applicazione](/manuals/app-manifest/#sound). Se tagli l’inizio di un file Ogg Vorbis senza ricodificarlo, potresti ancora sentire i campioni rimossi. Ricodifica il file per mantenere il taglio.
 
 *Looping*
 : Se selezionata, il suono viene riprodotto per il numero di volte specificato in _Loopcount_ oppure finché non viene interrotto esplicitamente.
@@ -53,12 +53,13 @@ Una volta configurato correttamente un componente audio, puoi avviare la riprodu
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Ogni riproduzione è una *voce* separata. `sound.play()` restituisce il suo identificatore numerico di riproduzione (`play_id`); salva questo ID per [controllare quella singola voce](#controlling-individual-voices).
+Ogni riproduzione usa una *voce* separata. `sound.play()` restituisce l’identificatore numerico della richiesta (`play_id`). Salvalo per [controllare quella voce](#controlling-individual-voices).
+
+La richiesta riceve un identificatore anche se il dispositivo audio non è disponibile o tutte le voci sono occupate. Se non si avvia alcuna voce, il callback di fine riproduzione non viene mai chiamato.
 
 ::: sidenote
 Un suono continua a essere riprodotto anche se l'oggetto di gioco a cui apparteneva il componente audio viene eliminato. Puoi chiamare [`sound.stop()`](/ref/sound/#sound.stop:url) per interrompere il suono (vedi sotto).
 :::
-Ogni messaggio inviato a un componente avvia un'altra istanza del suono, finché il buffer audio disponibile non si riempie e il motore non stampa errori nella console. È consigliabile implementare un meccanismo di limitazione delle ripetizioni e di raggruppamento dei suoni.
 
 ### Controllo delle singole voci {#controlling-individual-voices}
 

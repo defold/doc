@@ -166,6 +166,8 @@ I font vettoriali renderizzano le forme dei glifi a partire dalle curve, mantene
 
 Le forme dei glifi Vector usano texture di curve, ma i contorni e le ombre abilitati continuano a generare dati bitmap SDF e consumano memoria delle texture della cache dei glifi. *Outline/Shadow Bitmap Size* imposta tale risoluzione bitmap indipendentemente da *Font Size* del Label o del nodo di testo GUI. Imposta *Outline Alpha* e *Shadow Alpha* a `0` quando questi effetti non servono, per evitarne la generazione dei dati bitmap.
 
+Per i glifi complessi, prova ad aumentare il valore di [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) per ridurre il numero di curve che lo shader controlla per pixel. Confronta il tempo di rendering e la memoria usata dalla cache dei glifi sui dispositivi di destinazione.
+
 ### Emoji a colori {#color-emoji}
 
 I font vettoriali possono renderizzare emoji a colori COLRv1, compresi i colori della palette e i gradienti lineari e radiali. Le modalità Bitmap e SDF non renderizzano i colori COLRv1. Usa la configurazione Dynamic Vector precedente, quindi aggiungi un font emoji COLRv1 come ripiego alla collezione di font. Il testo ordinario continua a usare il font originale.

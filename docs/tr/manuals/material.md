@@ -255,6 +255,10 @@ Bu durumda örneklerle çizimin çalıştığını doğrulamak için web profil 
 
 ![Örneklerle çizimde çizim çağrıları](images/materials/instancing-draw-calls.png)
 
+[Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) için indeksli geometri ve yerel köşe uzayı kullanan statik modeller seçin. Örnek başına öznitelik olarak yalnızca dünya veya normal matrislerini kullanın. [Görüş hacmini belirttiğinizde](/manuals/render/#frustum-culling) GPU, dolaylı çizim çağrısından önce örnekleri eleyebilir. İskelet kaplaması veya biçim değiştirme hedefleri kullanan modellerde ve yukarıdaki `instance_color` gibi ek örnek öznitelikleri olan materyallerde elemeyi CPU yapar. GPU üzerinde elemeyi kapatsanız bile örneklerle çizim kullanabilirsiniz.
+
+GPU üzerinde eleme için Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ veya OpenGL ES 3.1+ ile hesaplama gölgelendiricileri, depolama arabellekleri ve dolaylı çizim desteği gerekir. WebGL’de elemeyi CPU yapar.
+
 #### Geriye dönük uyumluluk {#backwards-compatibility}
 
 Masaüstünde OpenGL 3.1 ve mobilde OpenGL ES 3.0, örneklerle çizimi temel bir özellik olarak sağlar. Daha eski OpenGL ES ve WebGL bağlamları bunu `ANGLE_instanced_arrays` gibi bir uzantıyla destekleyebilir; diğer eski bağdaştırıcılar ise desteklemez. Örneklerle çizim kullanılamadığında işleme varsayılan olarak yine çalışır, ancak performansı daha düşük olabilir.

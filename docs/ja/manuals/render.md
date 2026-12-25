@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-どちらの方法を使った場合も、Particle FX のエミッターは自身の境界に基づいてカリングされます。
+どちらの方法でも、Defold は Particle FX エミッターの境界を調べてカリングします。また、[モデルのインスタンス](/manuals/material/#instancing)を GPU 上で個別にカリングすることもできます。
 
 エンジンには、コンポーネント（component）の種類ごとに視錐台カリングが実装されています。現在の対応状況は次のとおりです。
 
@@ -205,7 +205,7 @@ GUI コンポーネントとそのノードは、通常、スクリーン座標�
 
 ## レンダースクリプト {#the-render-script}
 
-以下は、組み込みのレンダースクリプトを少し変更したカスタムレンダースクリプトのコードです。
+コピーした `default.render_script` の `init()` より前にある定数とヘルパー関数はそのまま残します。`init()`、`update()`、`on_message()` を以下の関数に置き換えてください。
 
 init()
 : `init()` 関数は、述語、ビュー、クリアカラーを設定するために使います。これらの変数は、実際のレンダリングで使われます。
@@ -216,29 +216,26 @@ function init(self)
     -- that allows us to change the state of OpenGL between the draws.
     self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
 
-    -- Create and fill data tables will be used in update()
+    -- Initialize the state used by update().
     local state = create_state()
     self.state = state
     local camera_world = create_camera(state, "camera_world", true)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
 end
 ```
 
 update()
-: `update()` 関数はフレームごとに 1 回呼び出されます。アクティブなグラフィックスバックエンドでエンジンが実行するレンダリングコマンドを記録します。この関数でカメラを選択し、レンダリング状態を設定し、述語を指定して描画します。
+: Defold は描画するフレームごとに 1 回 `update()` 関数を呼び出します。アクティブなグラフィックスバックエンドでエンジンが実行するレンダリングコマンドを記録します。この関数でカメラを選択し、レンダリング状態を設定し、述語を指定して描画します。
 
-  この例には、3D モデルの描画に必要な設定が含まれています。`init()` 関数で `self.predicates.model` という述語を定義しています。別の場所には「model」タグを持つマテリアルが作成されており、そのマテリアルを使うモデルコンポーネントもあります。
+  この例では `model` タグを持つ 3D モデルを描画します。このスクリプトで深度テストとステンシルテストを行うため、[Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) は有効のままにしてください。組み込みのレンダースクリプトはこの設定に合わせて動作を自動的に切り替えます。
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -260,7 +257,7 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, camera_world.options)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
@@ -271,8 +268,8 @@ function update(self)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, camera_world.options)
+    render.draw(predicates.particle, camera_world.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
@@ -285,8 +282,8 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```
@@ -297,21 +294,19 @@ on_message()
 : レンダースクリプトには `on_message()` 関数を定義でき、ゲームやアプリのほかの部分からメッセージを受信できます。外部のコンポーネントがレンダースクリプトに情報を送る一般的な例が、_カメラ_ です。カメラフォーカスを取得したカメラコンポーネントは、毎フレーム、自身のビューと投影をレンダースクリプトに自動的に送信します。このメッセージの名前は `"set_view_projection"` です。
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Someone sent us a new clear color to be used.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- The camera component that has camera focus will sent set_view_projection
-        -- messages to the @render socket. We can use the camera information to
-        -- set view (and possibly projection) of the rendering.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
     end
 end
 ```
@@ -476,7 +471,7 @@ Defold のレンダースクリプト API は、描画操作を次のグラフ�
 : このメッセージは、カメラフォーカスを取得したカメラコンポーネントから送信されます。
 
 `"window_resized"`
-: ウィンドウのサイズが変わると、エンジンがこのメッセージを送信します。このメッセージを受信することで、対象のウィンドウサイズが変わったときにレンダリングを変更できます。デスクトップでは実際のゲームウィンドウのサイズが変更されたことを意味し、モバイルデバイスでは画面の向きが変わるたびにこのメッセージが送信されます。
+: ウィンドウや HTML5 キャンバスのサイズが変わると、Defold はこのメッセージを送信します。モバイル端末を回転させたときも同様です。このメッセージや `window.get_size()` が返す幅や高さは 0 になることがあります。どちらかが 0 の間は描画が一時停止します。両方が正の値に戻るまで、最後に有効だった投影行列を使い続けてください。
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

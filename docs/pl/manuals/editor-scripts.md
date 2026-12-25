@@ -95,6 +95,8 @@ Pełne API edytora znajdziesz [tutaj](/ref/editor/).
 
 ## Polecenia {#commands}
 
+Jeśli kilka skryptów edytora dodaje polecenia do tego samego menu, edytor porządkuje je według ścieżek do skryptów.
+
 Jeśli moduł skryptu edytora definiuje funkcję `get_commands()`, jest ona wywoływana podczas przeładowywania rozszerzeń. Zwrócone polecenia mogą pojawiać się w menu paska menu oraz w menu kontekstowych Assets, Outline, Scene i Code, zależnie od ich `locations`. Przykład:
 
 ```lua

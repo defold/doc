@@ -255,6 +255,10 @@ Pour vérifier que l'instanciation fonctionne dans ce cas, vous pouvez consulter
 
 ![Appels de rendu avec instanciation](images/materials/instancing-draw-calls.png)
 
+Pour utiliser [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), choisissez des modèles statiques à géométrie indexée dont les sommets sont en coordonnées locales. Les seuls attributs par instance doivent être des matrices de transformation vers l’espace monde ou des matrices de normales. Si vous [fournissez un volume de visibilité](/manuals/render/#frustum-culling), le GPU peut écarter des instances avant un appel de dessin indirect. Le CPU se charge de cette opération pour les modèles avec skinning ou cibles de morphing et les matériaux avec des attributs par instance supplémentaires comme `instance_color` dans l’exemple ci-dessus. L’instanciation reste disponible si vous désactivez cette opération sur le GPU.
+
+L’élimination sur le GPU nécessite des shaders de calcul, des tampons de stockage et des appels de dessin indirects avec Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ou OpenGL ES 3.1+. Avec WebGL, c’est le CPU qui s’en charge.
+
 #### Rétrocompatibilité {#backwards-compatibility}
 
 OpenGL 3.1 sur ordinateur et OpenGL ES 3.0 sur mobile proposent l'instanciation comme fonctionnalité de base. Les anciens contextes OpenGL ES et WebGL peuvent encore la prendre en charge grâce à une extension telle que `ANGLE_instanced_arrays` ; d'autres anciens adaptateurs ne la prennent pas en charge. Lorsque l'instanciation n'est pas disponible, le rendu fonctionne toujours par défaut, mais ses performances peuvent être moindres.

@@ -11,6 +11,15 @@ macOS 플랫폼용 Defold 어플리케이션 개발은 고려할 사항이 거�
 
 macOS 전용 어플리케이션 구성은 *game.project* 설정 파일의 [macOS section](/manuals/project-settings/#macos)에서 수행합니다.
 
+macOS에서 번들을 만들면 Bob이 앱에 임시 서명(ad hoc)을 적용합니다. 디버그 또는 릴리스 빌드의 기본 권한을 추가하거나 재정의하려면 *game.project*의 [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements)에서 XML 속성 목록을 선택하세요.
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+앱을 배포할 때는 필요한 모든 권한을 포함해 다시 서명하고 배포 경로에 따른 공증 요건을 충족하세요.
+
 ## 어플리케이션 아이콘
 
 macOS 게임에 사용되는 어플리케이션 아이콘은 .`icns` 포멧이어야 합니다. `.iconset`으로 모은 `.png` 파일 세트에서 `.icns` 파일을 쉽게 만들 수 있습니다. [`.icns` 파일 생성에 대한 공식 안내](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html)를 따르세요. 관련 단계의 간단한 요약은 다음과 같습니다.

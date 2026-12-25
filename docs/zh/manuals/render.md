@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-使用任一方法时，Particle FX 发射器都会根据其边界进行剔除。
+使用任一方法时，Defold 都会根据 Particle FX 发射器的边界进行剔除。Defold 还可以在 GPU 上逐个剔除[模型实例](/manuals/material/#instancing)。
 
 视锥体剔除在引擎中按组件类型实现。当前状态：
 
@@ -205,7 +205,7 @@ GUI 组件及其节点通常在屏幕空间坐标中绘制，屏幕左下角具�
 
 ## 渲染脚本 {#the-render-script}
 
-下面是一个自定义渲染脚本的代码，它是内置版本的稍作修改版本。
+在 `default.render_script` 的副本中，保留 `init()` 之前的常量和辅助函数。用下面的函数替换 `init()`、`update()` 和 `on_message()`。
 
 init()
 : 函数 `init()` 用于设置判定、视图和清除颜色。这些变量将在实际渲染期间使用。
@@ -223,22 +223,19 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
 end
 ```
 
 update()
-: 每帧调用一次 `update()` 函数。该函数记录渲染命令，随后由引擎通过当前图形后端执行。可以用它选择相机、配置渲染状态和绘制符合指定谓词的对象。
+: Defold 每渲染一帧就调用一次 `update()` 函数。该函数记录渲染命令，随后由引擎通过当前图形后端执行。可以用它选择相机、配置渲染状态和绘制符合指定谓词的对象。
 
-  本示例包含绘制 3D 模型所需的设置。`init()` 函数定义了一个 `self.predicates.model` 判定。在其他地方创建了一个带有 "model" 标签的材质。还有一些使用该材质的模型组件：
+  此示例绘制带有 `model` 标签的 3D 模型。请保持 [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) 处于启用状态，以便此脚本执行深度测试和模板测试。内置渲染脚本会自动适应此设置。
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -260,7 +257,7 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, camera_world.options)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
@@ -271,8 +268,8 @@ function update(self)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, camera_world.options)
+    render.draw(predicates.particle, camera_world.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
@@ -285,8 +282,8 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```
@@ -297,21 +294,19 @@ on_message()
 : 渲染脚本可以定义一个 `on_message()` 函数并接收来自游戏或应用程序其他部分的消息。外部组件向渲染脚本发送信息的常见情况是_摄像机_。获得摄像机焦点的摄像机组件将自动每帧将其视图和投影发送到渲染脚本。此消息名为 `"set_view_projection"`：
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- 有人发送给我们一个新的要使用的清除颜色。
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- 具有摄像机焦点的摄像机组件将向 @render 套接字发送 set_view_projection
-        -- 消息。我们可以使用摄像机信息来
-        -- 设置渲染的视图（可能还有投影）。
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
     end
 end
 ```
@@ -476,7 +471,7 @@ Defold 渲染脚本 API 将渲染操作转换为以下图形 API：
 : 此消息从已获得摄像机焦点的摄像机组件发送。
 
 `"window_resized"`
-: 引擎将在窗口大小更改时发送此消息。您可以监听此消息以在目标窗口大小更改时更改渲染。在桌面上，这意味着实际的游戏窗口已被调整大小，在移动设备上，每当发生方向更改时都会发送此消息。
+: 当窗口或 HTML5 画布的大小改变时，例如旋转移动设备时，Defold 会发送此消息。此消息和 `window.get_size()` 返回的宽度或高度都可能为零。只要其中一项为零，渲染就会暂停。请保留上一次有效的投影，直到宽度和高度都大于零。
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

@@ -255,6 +255,10 @@ attribute mediump vec4 instance_color;
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
+使用 [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) 时，请选择采用索引几何体和局部顶点空间的静态模型，且每个实例的属性只能是世界矩阵或法线矩阵。[指定视锥体](/manuals/render/#frustum-culling)后，GPU 可以在间接绘制调用之前剔除实例。蒙皮模型、带有变形目标的模型，以及使用额外实例属性（例如上文的 `instance_color`）的材质都由 CPU 执行剔除。关闭 GPU 剔除后仍可使用实例化。
+
+要使用 GPU 剔除，设备必须在 Metal、Vulkan、WebGPU、DirectX 12、OpenGL 4.3+ 或 OpenGL ES 3.1+ 下支持计算着色器、存储缓冲区和间接绘制。WebGL 使用 CPU 剔除。
+
 #### 向后兼容性 {#backwards-compatibility}
 
 桌面上的 OpenGL 3.1 和移动设备上的 OpenGL ES 3.0 将实例化作为核心功能提供。较旧的 OpenGL ES 和 WebGL 上下文仍可能通过 `ANGLE_instanced_arrays` 等扩展支持它；其他旧适配器则不支持。当实例化不可用时，渲染默认仍可工作，但性能可能较低。

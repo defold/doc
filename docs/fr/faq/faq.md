@@ -100,7 +100,7 @@ R : Les plateformes suivantes sont prises en charge :
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows            | 10                 | `x86-64`           |
-  | Ubuntu (1)         | 22.04 LTS          | `x86-64`           |
+  | Ubuntu (1)         | 24.04 LTS          | `x86-64`           |
 
   (1 L'éditeur est compilé et testé pour Ubuntu 64 bits. Il devrait également fonctionner sur d'autres distributions, mais nous ne donnons aucune garantie.)
 
@@ -110,12 +110,12 @@ R : Les plateformes suivantes sont prises en charge :
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows (3)        | Vista              | `x86-64`           |
-  | Linux (2)          | Toutes             | `x86-64`, `arm-64` |
+  | Linux (2)          | Ubuntu 24.04 LTS   | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (niveau d'API 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
-  (2 Le moteur d'exécution devrait fonctionner sur la plupart des distributions Linux 64 bits tant que les pilotes graphiques sont à jour. Voir ci-dessous pour plus d'informations sur les API graphiques.)
+  (2 Le moteur peut aussi fonctionner sur d’autres distributions Linux 64 bits. Vérifiez que vos pilotes graphiques prennent en charge l’un des [backends graphiques pour Linux](/manuals/linux/#graphics-backends).)
 
   (3 Depuis Defold 1.14.2, le moteur Windows utilise DX12 par défaut et nécessite Windows 10 ou une version ultérieure, ainsi qu’un périphérique graphique et un pilote compatibles. Pour cibler des versions antérieures de Windows, sélectionnez uniquement **OpenGL** dans le paramètre **Graphics (Windows)** du manifeste de l’application, puis recréez le bundle. Le minimum indiqué, Vista, s’applique au backend OpenGL. Le moteur par défaut utilise uniquement DX12. Voir [les backends graphiques sous Windows](/manuals/windows/#graphics-backends).)
 

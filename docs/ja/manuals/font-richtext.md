@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+シーンで、`<wave>Hello</wave>` などのアニメーション効果を設定した Label コンポーネントまたは GUI テキストノードを選択します。<kbd>View ▸ Play</kbd> を選ぶか <kbd>Space</kbd> キーを押すと、アニメーションを再生または一時停止できます。<kbd>View ▸ Stop</kbd> を選ぶと最初の状態に戻ります。
+
 ## タグリファレンス {#tag-reference}
 
 | タグ | 用途 | 例 |

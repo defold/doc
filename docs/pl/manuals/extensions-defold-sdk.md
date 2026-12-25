@@ -25,6 +25,8 @@ Zbiorczy nagłówek zawiera deklaracje C++ i nie można go dołączać z pliku �
 
 Tylko część dmSDK ma obecnie interfejs w czystym C; nie każdy podsystem C++ ma odpowiednik w C. Dostępne funkcje i typy są opisane w [przeglądzie API C](/ref/overview_defoldc/) oraz [przeglądzie API C++](/ref/overview_defoldcpp/). Pliki nagłówkowe Defold SDK są udostępniane jako osobne archiwum `defoldsdk_headers.zip` dla każdego wydania Defold opublikowanego na [GitHub](https://github.com/defold/defold/releases). Możesz używać tych plików nagłówkowych do podpowiadania kodu w wybranym edytorze.
 
+W systemie macOS Defold używa AppKit do obsługi okna gry. Jeśli rozszerzenie korzystało z okna GLFW, dołącz `<dmsdk/graphics/graphics_native.h>` i wywołaj `dmGraphics::GetNativeOSXNSView()`, aby uzyskać widok zawartości okna (`NSView`).
+
 ## Instalowanie adaptera graficznego w wersji 1.14.2 {#graphics-adapter-installation-in-1142}
 
 Silnik zwykle instaluje adapter graficzny przed inicjalizacją rozszerzeń. Poniższe zmiany dotyczą własnych aplikacji uruchamiających silnik i kodu natywnego odpowiedzialnego za inicjalizację grafiki. Zwykłe rozszerzenia powinny korzystać z istniejącego kontekstu graficznego silnika.

@@ -30,6 +30,8 @@ Luego agrega como hijos del nodo de clipping los nodos que quieres que se recort
 
 El clipping funciona haciendo que los nodos escriban en un *stencil buffer*. Este buffer contiene máscaras de clipping: información que indica a la tarjeta gráfica si un pixel debe renderizarse o no.
 
+Para recortar nodos GUI que se dibujan directamente en la pantalla, mantén activada la opción [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable). Si dibujas la GUI en un destino de renderizado, asígnale su propio búfer de stencil.
+
 - Un nodo sin un nodo clipper padre, pero con el modo de clipping definido como `Stencil`, escribirá su forma (o su forma inversa) en una nueva máscara de clipping almacenada en el stencil buffer.
 - Si un nodo de clipping tiene un nodo clipper padre, recortará la máscara de clipping del padre. Un nodo hijo de clipping nunca puede _extender_ la máscara de clipping actual; solo puede recortarla más.
 - Los nodos que no son nodos clipper y son hijos de nodos clipper se renderizarán con la máscara de clipping creada por la jerarquía de padres.

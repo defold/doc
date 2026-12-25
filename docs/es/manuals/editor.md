@@ -36,7 +36,7 @@ SAMPLES
 
   ![New project](images/editor/start_templates.png)
 
-Cuando creas un nuevo proyecto, se almacena en tu unidad local y cualquier edición que hagas se guarda localmente.
+Defold guarda el proyecto en tu equipo. Si sales del editor con cambios sin guardar, elige <kbd>Save and Quit</kbd> para guardarlos antes de cerrar el editor.
 
 Puedes aprender más sobre las distintas opciones en el [manual de configuración de proyecto](https://www.defold.com/manuals/project-setup/).
 
@@ -48,7 +48,7 @@ En la esquina inferior izquierda de la pantalla de inicio puedes ver una selecci
 
 ## Paneles del editor {#the-editor-views}
 
-El Defold Editor está separado en un conjunto de paneles, o vistas, que muestran información específica.
+El editor agrupa las vistas en pestañas. Los [scripts del editor](/manuals/editor-scripts/#panes) pueden añadir pestañas junto a las integradas.
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ También puedes <kbd>Arrastrar</kbd> la flecha arriba-abajo `↕` y mover el mou
 
 ![Properties](images/editor/properties.png)
 
-### 5. Panel Tools {#5-tools-pane}
+### 5. Panel inferior {#5-tools-pane}
 
-Esta vista tiene varias pestañas.
+Consulta *Console* para ver la salida del motor y los mensajes de tu juego, y *Build Errors* para ver los errores de compilación del proyecto. Con *Curve Editor* puedes editar curvas en el [editor de partículas](/manuals/particlefx/).
 
-Pestaña *Console* : muestra cualquier salida de error, advertencia e información del motor, o impresiones intencionales que hagas mientras tu juego se está ejecutando,
+La pestaña *Search Results* permanece oculta hasta que haya resultados que mostrar. Para conservar los resultados de una búsqueda en todo el proyecto (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), haz clic en <kbd>Keep Results</kbd>.
 
-*Build Errors* : muestra errores del proceso de build,
-
-*Search Results* : muestra los resultados de buscar (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) en todo el proyecto, si haces click en `Keep Results`,
-
-*Curve Editor* : se usa al editar curvas en el [Particle Editor](/manuals/particlefx/).
-
-El panel Tools también se usa para interactuar con el depurador integrado. Lee más sobre esto en el [manual de depuración](/manuals/debugging/).
+También puedes controlar el [depurador](/manuals/debugging/) desde *Console*.
 
 ### 6. Panel Changed Files {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Las ventanas de las instancias del motor seleccionadas que están en ejecución 
 
 ## Tamaño y visibilidad de los paneles {#panes-size-and-visibility}
 
-El tamaño de los paneles se puede ajustar dentro del editor con la acción <kbd>Arrastrar</kbd> sobre los bordes de sección entre los 6 paneles descritos arriba.
+Arrastra los bordes entre los paneles para cambiar su tamaño. Elige <kbd>View ▸ Panes</kbd> para mostrar u ocultar pestañas individuales.
 
-La visibilidad de los paneles se puede alternar en el editor usando opciones del menú `View` o usando los atajos indicados:
-- `Toggle Assets Pane` (<kbd>F6</kbd>) para alternar la visibilidad de los paneles Assets y Changed Files
-- `Toggle Changed Files` para alternar solo la visibilidad del panel Changed Files
-- `Toggle Tools Pane` (<kbd>F7</kbd>) para alternar la visibilidad del panel Tools
-- `Toggle Properties Pane` (<kbd>F8</kbd>) para alternar la visibilidad de los paneles Outline y Properties
+Usa estos comandos del menú <kbd>View</kbd> para mostrar u ocultar un grupo entero de pestañas.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Panes Visibility](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Servidor del editor {#editor-server}
 
-Cuando el editor abre un proyecto, iniciará un servidor web en un puerto aleatorio. El servidor puede usarse para interactuar con el editor desde otras aplicaciones. El puerto se escribe en el archivo `.internal/editor.port`.
+Cuando abres un proyecto, el editor inicia un servidor HTTP local y escribe el número de puerto que utiliza en `.internal/editor.port`.
+
+Para automatizar tareas sin interfaz gráfica, [inicia el editor en modo headless](/manuals/editor-http-api/#headless-editor).
 
 El servidor proporciona una especificación OpenAPI en `http://localhost:$(cat .internal/editor.port)/openapi.json`. Es un punto de partida mínimo útil para flujos de trabajo con agentes.
 
-Además, el ejecutable del editor tiene una opción de línea de comando `--port` (o `-p`), que permite especificar el puerto durante el inicio, por ejemplo::
+Usa `--port` o `-p` para solicitar un puerto concreto al iniciar el editor. Si está ocupado, el editor elige uno libre.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

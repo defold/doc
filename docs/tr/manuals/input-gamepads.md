@@ -75,16 +75,15 @@ end
 ## Bağlanma ve bağlantının kesilmesi {#connect-and-disconnect}
 Oyun kumandası girdi eşlemeleri, bir oyun kumandasının bağlandığını (başlangıçtan itibaren bağlı olanlar dahil) veya bağlantısının kesildiğini algılamak için `Connected` ve `Disconnected` adlı iki ayrı eşleme de sağlar.
 
+Oyun kumandası bağlandığında hem `.script` hem de `.gui_script` kumandanın adını (`action.gamepad_name`), SDL uyumlu GUID değerini (`action.gamepad_guid`) ve bu değerden ayrıştırılan alanları (`action.gamepad_guid_info`) alır. GUID yalnızca sıfırlardan oluşabilir. Bağlı kumandaları ayırt etmek için `action.gamepad` alanını kullanın.
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was connected
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was disconnected
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```

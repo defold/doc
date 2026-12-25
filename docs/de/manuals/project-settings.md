@@ -175,7 +175,7 @@ Erstellt auf unterstützten Bildschirmen einen Backbuffer mit hoher Pixeldichte.
 Verwende unter HTML5 [Min Pixel Ratio](#min-pixel-ratio) und [Max Pixel Ratio](#max-pixel-ratio), um den Rendermaßstab bei aktivierter Einstellung zu begrenzen.
 
 #### Samples
-Die Anzahl der Samples für die Kantenglättung durch Supersampling. Damit wird der Fensterhinweis `GLFW_FSAA_SAMPLES` gesetzt. Der Wert `0` bedeutet, dass die Kantenglättung ausgeschaltet ist.
+Die Anzahl der Samples für die Kantenglättung. Der Standardwert `0` deaktiviert die Kantenglättung.
 
 Diese Einstellung steuert das Fenster. Außerhalb des Bildschirms gerenderte [Renderziele mit Multisampling](/manuals/render/#multisampled-render-targets) haben eine eigene Sample-Anzahl.
 
@@ -215,6 +215,12 @@ Blaukanal der Löschfarbe, verwendet vom Render-Skript und beim Erstellen des Fe
 
 #### Clear Color Alpha
 Alphakanal der Löschfarbe, verwendet vom Render-Skript und beim Erstellen des Fensters.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+Auf unterstützten Geräten verwendet Defold standardmäßig GPU-Culling und indirekte Zeichenaufrufe für [geeignete Modellinstanzen](/manuals/material/#instancing). Fehlt die Unterstützung oder setzt du `render.gpu_driven_instancing` auf `0`, verwendet Defold CPU-Culling und direkte Zeichenaufrufe.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` legt die Anzahl der Kurvenbänder pro Achse für [Vektorschriftarten](/manuals/font/#vector-fonts) fest. Mehr Bänder können den Aufwand für den Fragment-Shader verringern, belegen aber mehr Platz im Glyphen-Cache. Bei Werten außerhalb des Bereichs `1`–`32` gibt Defold zur Laufzeit eine Warnung aus und verwendet den Standardwert `8`.
 
 ---
 
@@ -307,6 +313,9 @@ Die maximale Anzahl der Debug-Vertices. Sie werden unter anderem zum Rendern von
 
 #### Texture Profiles
 Die für dieses Projekt zu verwendende Texturprofildatei; standardmäßig `/builtins/graphics/default.texture_profiles`.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+Der Hauptframebuffer enthält standardmäßig einen Tiefen- und einen Stencil-Puffer. Setze `graphics.depth_stencil_enable` nur dann auf `0`, wenn du beim Zeichnen auf den Bildschirm weder Tiefentests noch Stencil-Clipping benötigst. Fordert ein Render-Skript diese Vorgänge bei deaktivierten Puffern an, gibt Defold einmal pro Grafikkontext eine Warnung aus und zeichnet die Farben weiter. Offscreen-Renderziele verwenden eigene Puffer.
 
 #### Verify Graphics Calls
 Prüft den Rückgabewert nach jedem Grafikaufruf und meldet Fehler im Protokoll.
@@ -447,18 +456,16 @@ Anzahl der Samples, die für jede Audioaktualisierung verwendet werden. 0 bedeut
 Wenn diese Option aktiviert ist, verwendet das Audiosystem Threads für die Audiowiedergabe, um das Risiko von Aussetzern bei hoher Auslastung des Hauptthreads zu verringern.
 
 #### Stream Enabled
-Wenn diese Option aktiviert ist, verwendet das Audiosystem Streaming, um Quelldateien zu laden.
+Aktiviere [Audio-Streaming](/manuals/sound-streaming/), um Audiodaten in Blöcken aus dem Ressourcenarchiv zu laden.
 
 #### Stream Cache Size
-Die maximale Größe des Audio-Chunk-Caches, der _alle_ Chunks enthält. Standardmäßig `2097152` Byte.
-Diese Zahl sollte größer sein als die Anzahl der geladenen Audiodateien multipliziert mit der Stream-Chunk-Größe.
-Andernfalls besteht das Risiko, dass neue Chunks in jedem Frame aus dem Cache verdrängt werden.
+Der gemeinsame Audio-Cache fasst standardmäßig `2097152` Byte. Der erste Block jeder geladenen Audiodatei bleibt im Cache. Plane zusätzlichen Platz für die während der Wiedergabe benötigten Blöcke ein.
 
 #### Stream Chunk Size
-Die Größe jedes gestreamten Chunks in Byte.
+Die Anzahl der Bytes, die nach dem Vorladen pro Block gelesen werden.
 
 #### Stream Preload Size
-Bestimmt die Größe des ersten Chunks in Byte für Audiodateien, die aus dem Archiv gelesen werden.
+Die Anzahl der Bytes, die aus jeder Audiodatei im Archiv vorgeladen werden. Passt eine Datei in den ersten Block, wird sie vollständig geladen.
 
 ---
 
@@ -669,7 +676,7 @@ Der Kurzname des Bundles (15 Zeichen) (siehe [`CFBundleName`](https://developer.
 Die Version des Bundles, entweder eine Zahl oder x.y.z. (siehe [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430)).
 
 #### Info.plist
-Wenn angegeben, verwende beim Erstellen des App-Bundles diese Datei *`Info.plist`* anstelle des integrierten iOS-Basismanifests `/builtins/manifests/ios/Info.plist`. Projekte mit der integrierten Vorlage erhalten Manifestaktualisierungen automatisch; benutzerdefinierte Dateien müssen ausdrücklich aktualisiert werden.
+Eine [eigene `Info.plist`](/manuals/ios/#custom-infoplist-and-local-target-discovery) ersetzt beim Erstellen des App-Bundles die Datei `/builtins/manifests/ios/Info.plist`. Aktualisiere eigene Dateien von Hand. Entferne XML-Kommentare oder wandle sie in Mustache-Kommentare um.
 
 #### Privacy Manifest
 Das Apple-Datenschutzmanifest für die Anwendung. Der Standardwert des Felds ist `/builtins/manifests/ios/PrivacyInfo.xcprivacy`.
@@ -761,6 +768,9 @@ Wenn gesetzt, wird bei der Bundle-Erstellung die angegebene Datei info.plist ver
 
 #### Privacy Manifest {#privacy-manifest-1}
 Das Apple-Datenschutzmanifest für die Anwendung. Der Standardwert des Felds ist `/builtins/manifests/osx/PrivacyInfo.xcprivacy`.
+
+#### Custom entitlements {#osx-entitlements}
+Wähle für `osx.entitlements` eine XML-Eigenschaftsliste (`.entitlements`, `.xcent` oder `.plist`), um beim Signieren Berechtigungen für die gewählte Build-Variante hinzuzufügen oder zu überschreiben. Lass das Feld leer, um die Standardwerte beizubehalten.
 
 #### Bundle Identifier {#bundle-identifier-1}
 Anhand der Bundle-ID erkennt macOS Aktualisierungen deiner App. Deine Bundle-ID muss bei Apple registriert und für deine App eindeutig sein. Du kannst nicht dieselbe Kennung für iOS- und macOS-Apps verwenden. Sie muss aus zwei oder mehr durch einen Punkt getrennten Segmenten bestehen. Jedes Segment muss mit einem Buchstaben beginnen. Jedes Segment darf nur alphanumerische Zeichen, Unterstriche oder Bindestriche (-) enthalten.

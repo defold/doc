@@ -237,6 +237,8 @@ Pour afficher une boîte de dialogue, vous devez utiliser la fonction `editor.ui
 
 Les boutons de boîte de dialogue sont eux aussi particuliers : ils sont créés à l'aide du composant **`dialog_button`**. Contrairement aux boutons ordinaires, ils n'ont pas de callback `on_pressed`. Ils définissent à la place une prop `result` dont la valeur sera renvoyée par la fonction `editor.ui.show_dialog` à la fermeture de la boîte de dialogue. Les boutons de boîte de dialogue définissent aussi les props booléennes `cancel` et `default` : un bouton avec la prop `cancel` est déclenché lorsque l'utilisateur appuie sur <kbd>Escape</kbd> ou ferme la boîte de dialogue avec le bouton de fermeture du système d'exploitation, et le bouton `default` est déclenché lorsque l'utilisateur appuie sur <kbd>Enter</kbd>. Les props `cancel` et `default` d'un même bouton peuvent toutes deux être définies sur `true`.
 
+Dans l’[éditeur sans interface graphique](/manuals/editor-http-api/#headless-editor), `editor.ui.show_dialog()` et `editor.ui.show_resource_dialog()` provoquent une erreur. `editor.ui.show_external_file_dialog()` et `editor.ui.show_external_directory_dialog()` renvoient `nil`.
+
 ### Composants utilitaires {#utility-components}
 
 L'éditeur définit également quelques composants utilitaires :

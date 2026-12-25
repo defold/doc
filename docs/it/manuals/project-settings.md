@@ -175,7 +175,7 @@ Crea un back buffer ad alta densità di pixel sugli schermi che lo supportano. I
 Su HTML5, usa [Min Pixel Ratio](#min-pixel-ratio) e [Max Pixel Ratio](#max-pixel-ratio) per limitare la scala di rendering quando questa impostazione è abilitata.
 
 #### Samples
-Il numero di campioni da usare per l'antialiasing tramite supercampionamento. Imposta il parametro della finestra `GLFW_FSAA_SAMPLES`. Un valore di `0` indica che l'antialiasing è disattivato.
+Il numero di campioni per l'antialiasing. Il valore predefinito `0` disattiva l'antialiasing.
 
 Questa impostazione controlla la finestra. I [render target multicampionati](/manuals/render/#multisampled-render-targets) fuori schermo hanno un proprio numero di campioni.
 
@@ -215,6 +215,12 @@ Il canale blu del colore di cancellazione, usato dallo script di rendering e all
 
 #### Clear Color Alpha
 Il canale alfa del colore di cancellazione, usato dallo script di rendering e alla creazione della finestra.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+Sui dispositivi supportati, Defold usa per impostazione predefinita il culling sulla GPU e le chiamate di disegno indirette per le [istanze dei modelli compatibili](/manuals/material/#instancing). Se manca il supporto o imposti `render.gpu_driven_instancing` su `0`, Defold usa il culling sulla CPU e le chiamate di disegno dirette.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` imposta il numero di bande di curve per asse per i [font vettoriali](/manuals/font/#vector-fonts). Aumentare il numero di bande può ridurre il lavoro del fragment shader, ma occupa più spazio nella cache dei glifi. Per valori fuori dall'intervallo `1`–`32`, Defold emette un avviso in fase di esecuzione e usa il valore predefinito `8`.
 
 ---
 
@@ -307,6 +313,9 @@ Il numero massimo di vertici di debug. Vengono usati, tra le altre cose, per il 
 
 #### Texture Profiles
 Il file dei profili delle texture da usare per questo progetto; il valore predefinito è `/builtins/graphics/default.texture_profiles`.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+Il framebuffer principale include per impostazione predefinita i buffer di profondità e stencil. Imposta `graphics.depth_stencil_enable` su `0` solo se disegni sullo schermo senza test di profondità né ritaglio con stencil. Se richiedi queste operazioni, Defold emette un avviso una sola volta per contesto grafico e continua a disegnare il colore. I render target fuori schermo usano buffer propri.
 
 #### Verify Graphics Calls
 Verifica il valore restituito da ogni chiamata grafica e segnala eventuali errori nel log.
@@ -447,18 +456,16 @@ Il numero di campioni usati per ogni aggiornamento audio. 0 indica una scelta au
 Se selezionata, il sistema audio usa i thread per riprodurre i suoni e ridurre il rischio di interruzioni quando il thread principale è sottoposto a un carico elevato.
 
 #### Stream Enabled
-Se selezionata, il sistema audio usa lo streaming per caricare i file sorgenti.
+Attiva lo [streaming audio](/manuals/sound-streaming/) per caricare l'audio a blocchi dall'archivio delle risorse.
 
 #### Stream Cache Size
-La dimensione massima della cache dei blocchi audio, contenente _tutti_ i blocchi. Il valore predefinito è `2097152` byte.
-Questo numero dovrebbe essere maggiore del prodotto tra il numero di file audio caricati e la dimensione dei blocchi dello streaming.
-Altrimenti, rischi che i nuovi blocchi vengano rimossi dalla cache a ogni frame.
+La cache audio condivisa ha una capacità predefinita di `2097152` byte. Il primo blocco di ogni suono caricato rimane nella cache. Prevedi spazio aggiuntivo per i blocchi necessari durante la riproduzione.
 
 #### Stream Chunk Size
-La dimensione in byte di ogni blocco trasmesso in streaming.
+Il numero di byte da leggere per blocco dopo il precaricamento iniziale.
 
 #### Stream Preload Size
-Determina la dimensione in byte del blocco iniziale per i file audio letti dall'archivio.
+Il numero di byte da precaricare per ogni suono nell'archivio. I suoni che rientrano nel primo blocco vengono caricati per intero.
 
 ---
 
@@ -669,7 +676,7 @@ Il nome breve del bundle (15 caratteri) (consulta [`CFBundleName`](https://devel
 La versione del bundle, espressa come numero o nel formato x.y.z. (consulta [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430))
 
 #### Info.plist
-Se specificato, usa questo file *`Info.plist`* al posto del manifest di base iOS integrato, `/builtins/manifests/ios/Info.plist`, durante la creazione del bundle dell'applicazione. I progetti che usano il modello integrato ricevono automaticamente gli aggiornamenti del manifest; i file personalizzati devono essere aggiornati esplicitamente.
+Un [file `Info.plist` personalizzato](/manuals/ios/#custom-infoplist-and-local-target-discovery) sostituisce `/builtins/manifests/ios/Info.plist` quando crei il bundle dell'app. Aggiorna manualmente i file personalizzati. Rimuovi i commenti XML o convertili in commenti Mustache.
 
 #### Privacy Manifest
 L'Apple Privacy Manifest dell'applicazione. Il valore predefinito del campo è `/builtins/manifests/ios/PrivacyInfo.xcprivacy`.
@@ -761,6 +768,9 @@ Se impostato, usa il file info.plist specificato durante la creazione del bundle
 
 #### Privacy Manifest
 L'Apple Privacy Manifest dell'applicazione. Il valore predefinito del campo è `/builtins/manifests/osx/PrivacyInfo.xcprivacy`.
+
+#### Custom entitlements {#osx-entitlements}
+In `osx.entitlements` seleziona un elenco di proprietà XML (`.entitlements`, `.xcent` o `.plist`) per aggiungere o sostituire le autorizzazioni di firma della variante di build selezionata. Lascia vuoto il campo per mantenere i valori predefiniti.
 
 #### Bundle Identifier
 L'identificatore del bundle permette a macOS di riconoscere gli aggiornamenti dell'applicazione. L'ID del bundle deve essere registrato presso Apple e deve essere univoco per la tua applicazione. Non puoi usare lo stesso identificatore per applicazioni iOS e macOS. Deve essere composto da due o più segmenti separati da un punto. Ogni segmento deve iniziare con una lettera e contenere solo caratteri alfanumerici, trattini bassi o trattini (-).

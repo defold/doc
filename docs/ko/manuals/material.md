@@ -257,6 +257,10 @@ attribute mediump vec4 instance_color;
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
+[Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) 기능을 사용하려면 인덱스가 있는 지오메트리와 로컬 정점 공간을 사용하는 정적 모델을 선택하고 인스턴스별 속성에는 월드 행렬이나 법선 행렬만 지정하세요. [절두체를 지정하면](/manuals/render/#frustum-culling) GPU가 간접 그리기 호출 전에 인스턴스를 컬링할 수 있습니다. 스키닝이나 모프 타깃을 사용하는 모델과 위 예제의 `instance_color`처럼 인스턴스별 속성이 더 있는 메터리얼은 CPU에서 컬링됩니다. GPU 컬링을 꺼도 인스턴싱은 계속 사용할 수 있습니다.
+
+GPU 컬링을 사용하려면 Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ 또는 OpenGL ES 3.1+ 환경에서 컴퓨트 셰이더, 스토리지 버퍼, 간접 그리기를 지원하는 기기가 필요합니다. WebGL에서는 CPU가 컬링을 수행합니다.
+
 #### 하위 호환성
 
 데스크탑의 OpenGL 3.1과 모바일의 OpenGL ES 3.0은 인스턴싱을 핵심 기능으로 제공합니다. 이전 OpenGL ES 및 WebGL context도 `ANGLE_instanced_arrays` 같은 extension을 통해 지원할 수 있지만, 이를 지원하지 않는 오래된 어댑터도 있습니다. 인스턴싱을 사용할 수 없어도 렌더링은 기본적으로 계속 동작하지만 성능이 낮을 수 있습니다.

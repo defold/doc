@@ -228,6 +228,10 @@ function init(self)
     local display_scale = window.get_display_scale()
     window.set_listener(function(self, event, data)
         if event == window.WINDOW_EVENT_RESIZED then
+            if data.width == 0 or data.height == 0 then
+                return
+            end
+
             local window_width = data.width
             local window_height = data.height
             local design_width = DISPLAY_WIDTH / initial_zoom

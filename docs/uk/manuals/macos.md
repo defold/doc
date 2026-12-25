@@ -11,6 +11,15 @@ brief: Цей посібник описує, як збирати й запуск
 
 Параметри застосунку, специфічні для macOS, задають у [розділі macOS](/manuals/project-settings/#macos) файлу налаштувань *game.project*.
 
+Коли ви створюєте пакет у macOS, Bob підписує застосунок у режимі ad hoc. Щоб додати дозволи або перевизначити стандартні дозволи для налагоджувальної чи випускної збірки, виберіть список властивостей у форматі XML у полі [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) у *game.project*.
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+Перед розповсюдженням підпишіть застосунок повторно з усіма потрібними дозволами й виконайте вимоги до нотаризації для вибраного каналу розповсюдження.
+
 ## Піктограма застосунку {#application-icon}
 
 Піктограма застосунку для гри на macOS має бути у форматі .`icns`. Ви можете легко створити файл `.icns` із набору файлів `.png`, зібраних у `.iconset`. Дотримуйтеся [офіційних інструкцій зі створення файлу `.icns`](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html). Стислий опис потрібних кроків:

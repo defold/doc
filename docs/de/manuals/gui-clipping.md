@@ -30,6 +30,8 @@ Füge anschließend die Knoten, die du beschneiden möchtest, als untergeordnete
 
 Das Beschneiden funktioniert, indem Knoten in einen *Stencil-Puffer* schreiben. Dieser Puffer enthält Beschneidemasken: Informationen, die der Grafikkarte mitteilen, ob ein Pixel gerendert werden soll oder nicht.
 
+Um direkt auf dem Bildschirm gezeichnete GUI-Knoten zu beschneiden, lass [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) aktiviert. Wenn du die GUI in ein Renderziel zeichnest, benötigt dieses einen eigenen Stencil-Puffer.
+
 - Ein Knoten, der keinen übergeordneten beschneidenden Knoten hat und dessen Beschneidemodus auf `Stencil` gesetzt ist, schreibt seine Form (oder deren Umkehrung) in eine neue Beschneidemaske, die im Stencil-Puffer gespeichert wird.
 - Hat ein beschneidender Knoten einen übergeordneten beschneidenden Knoten, beschneidet er stattdessen dessen Beschneidemaske. Ein untergeordneter beschneidender Knoten kann die aktuelle Beschneidemaske niemals _erweitern_, sondern nur weiter beschneiden.
 - Knoten, die selbst nicht beschneiden und beschneidenden Knoten untergeordnet sind, werden mit der Beschneidemaske gerendert, die durch die Hierarchie der übergeordneten Knoten entsteht.

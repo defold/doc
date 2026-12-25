@@ -35,20 +35,14 @@ Paketlerin dağıtımını sınamak için uygulamanın dağıtım paketini oluş
 
 Live Update içeriğini indirmek ve bağlamak için Play Asset Delivery kullanabilirsiniz. Daha fazla bilgiyi [resmî kılavuzda](https://defold.com/extension-pad/) bulabilirsiniz.
 
-## İçerik doğrulama
+<a id="içerik-doğrulama"></a>
+<a id="i̇çerik-doğrulama"></a>
 
-Live Update sisteminin başlıca özelliklerinden biri, artık birçok farklı Defold sürümünden gelebilen çok sayıda içerik arşivini kullanabilmenizdir.
+## İçerik doğrulama {#content-verification}
 
-`liveupdate.add_mount()` işlevinin varsayılan davranışı, bir bağlama eklerken motor sürümünü kontrol etmektir.
-Bu, hem oyunun temel arşivinin hem de Live Update arşivlerinin paketleme seçeneği kullanılarak aynı anda, aynı motor sürümüyle oluşturulması gerektiği anlamına gelir. Bu işlem, istemcinin daha önce indirdiği tüm arşivleri geçersiz kılar ve istemcinin içeriği yeniden indirmesini gerektirir.
+`liveupdate.add_mount()` motor sürümünü denetlemez. Her pakete benzersiz bir kaynak yoluna sahip bir sürüm dosyası ekleyin. Paketi başarıyla bağladıktan sonra içeriğini yüklemeden önce bu dosyayı `sys.load_resource()` ile okuyun.
 
-Bu davranış bir seçenek bayrağıyla kapatılabilir.
-Kapatıldığında, her Live Update arşivinin kullanılmakta olan motorla çalışacağını garanti etmek için içeriği doğrulama sorumluluğu tamamen geliştiriciye aittir.
-
-Uygulamanın paketin bağlı kalıp kalmayacağına karar verebilmesi için her bağlamaya ait üst verileri saklamanızı öneririz. Uygulamanın başlangıç sırasında gereken bağlamaları yeniden eklediği durumlar da dahil olmak üzere, bağlamayı ekledikten sonra bu verileri doğrulayın.
-Bunu yapmanın bir yolu, oyunun dağıtım paketi oluşturulduktan sonra zip arşivine ek bir dosya koymaktır. Örneğin, oyunun ihtiyaç duyduğu bilgileri içeren bir `metadata.json` dosyası ekleyin ve ardından bağlama işleminden sonra `sys.load_resource("/metadata.json")` ile bu dosyayı alın. _Her bağlamanın özel verileri için benzersiz bir kaynak yolu kullanın; aksi takdirde kaynak araması en yüksek önceliğe sahip bağlamadaki dosyayı döndürür._
-
-Bunu yapmazsanız içeriğin motorla hiç uyumlu olmadığı ve motorun kapanmak zorunda kaldığı bir durumla karşılaşabilirsiniz.
+Sürüm uyumsuzsa `liveupdate.remove_mount()` işlevini çağırın ve uyumlu bir paket indirin. Oyun başlatılırken kayıtlı bir paketi bağladığınızda bu denetimi tekrarlayın. [Her paketin sürümünü denetleme örneğine](/manuals/live-update-scripting/#get-mounts) bakın.
 
 ## Bağlamalar
 

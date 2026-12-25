@@ -17,7 +17,7 @@ Ein externes Werkzeug benötigt die ausführbare Datei des Editors und den absol
 
 Installierte Defold-Versionen lassen sich über `installations.json` ermitteln, wie im [Editorhandbuch](/manuals/editor/#editor-installation-metadata) beschrieben. Das Feld `launcherPath` enthält die ausführbare Datei, die gestartet werden soll. Übergib den Pfad zu `game.project` als erstes positionsabhängiges Argument, um dieses Projekt direkt zu öffnen.
 
-Das optionale Argument `--port` oder `-p` legt den Port des Editorservers fest. Wenn du es weglässt, wählt Defold einen verfügbaren Port. Das ist in der Regel vorzuziehen, wenn mehrere Projekte geöffnet sein können.
+Mit `--port` oder `-p` kannst du einen Serverport anfordern. Lässt du die Option weg oder ist der Port belegt, wählt Defold einen freien Port.
 
 ```sh
 # Linux
@@ -34,13 +34,21 @@ Das optionale Argument `--port` oder `-p` legt den Port des Editorservers fest. 
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-Der Editor ist eine grafische Desktopanwendung. Starte ihn in einer interaktiven Benutzersitzung mit Zugriff auf die Anzeige. Verwende [Bob](/manuals/bob), wenn keine grafische Sitzung verfügbar ist, etwa in einer CI-Umgebung ohne grafische Oberfläche, oder um eigenständige Bundles zu erstellen. Ein geöffneter Editor unterstützt über `/command/compile` auch die Automatisierung einer reinen Kompilierung.
-
 Warte nach dem Start des Editors, bis das Projekt geöffnet wurde und `.internal/editor.port` vorhanden ist. Frage anschließend `/openapi.json` wiederholt ab, bis ein gültiges Dokument zurückgegeben wird. Gehe nicht davon aus, dass das Projekt bereits bereit ist, sobald der Prozess erstellt wurde.
+
+### Editor ohne grafische Oberfläche {#headless-editor}
+
+Um den Editor ohne grafische Oberfläche zu starten, etwa in einer CI-Umgebung, übergib `--headless` und den Pfad zu `game.project`. Verwende unter Windows `Defold-console.exe`.
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+Prüfe den Build mit `POST /command/compile` oder [erstelle ein Bundle mit Bob](#bundling-with-bob). Editorskripte können Ressourcen bearbeiten und speichern. Interaktive Dialoge und Szenenvorschauen sind nicht verfügbar.
 
 ## Den Editorserver ermitteln {#locating-the-editor-server}
 
-Der Editor startet einen lokalen HTTP-Server, solange ein Projekt geöffnet ist. Wähle <kbd>Help ▸ Open Editor Server</kbd>, um dessen Startseite im Standardbrowser zu öffnen:
+Der Editor startet einen lokalen HTTP-Server, solange ein Projekt geöffnet ist. Wähle in der grafischen Oberfläche <kbd>Help ▸ Open Editor Server</kbd>, um dessen Startseite im Standardbrowser zu öffnen.
 
 ![Die Startseite des lokalen Editorservers](images/automation/editor_server.png)
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 Die Portdatei gehört zur aktuellen Editorsitzung. Lies sie nach einem Neustart des Editors erneut ein.
+
+Rufe `GET /info` auf, um den Projekttitel (`project_title`) und die Prozess-ID des Editors (`pid`) zu prüfen. Die Antwort enthält außerdem `version`, `channel`, `editor_sha1` und `engine_sha1`.
+
+`GET /targets` listet die vom Editor gestarteten oder erkannten Engines auf. Erkannte Engines können inaktiv sein oder ein anderes Projekt ausführen.
 
 ::: important
 Der Editorserver ist eine vertrauenswürdige lokale Steuerschnittstelle. Mache ihn nicht über eine öffentliche Adresse, eine Portweiterleitung oder einen nicht vertrauenswürdigen Tunnel zugänglich.
@@ -209,6 +221,17 @@ Andere Befehle können weiterhin `202` zurückgeben, zum Beispiel `debugger-brea
 
 Eine HTTP-Antwort mit `202` ist kein Nachweis dafür, dass das angeforderte Ergebnis vorhanden ist. Warte auf die relevante Ausgabe, Ressource, Konsolenmarkierung oder bereitgestellte URL und setze eine Zeitbegrenzung durch.
 
+### Bundles mit Bob erstellen {#bundling-with-bob}
+
+Um ein eigenständiges HTML5-Bundle zu erstellen, sende diese JSON-Daten mit `POST /bob` und demselben Bearer-Token wie für [`POST /eval`](#executing-editor-lua). Gib die Optionsnamen von [Bob](/manuals/bob) ohne führendes `--` an.
+
+```json
+{
+  "options": {"platform": "wasm-web", "archive": true},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### Builds für HTML5 erstellen {#building-html5}
 
 Wenn das aktuelle OpenAPI-Dokument `/command/build-html5` aufführt, rufe den Befehl über diesen Pfad auf. Erfasse in einem Shell-Skript den HTTP-Status getrennt vom Antwortinhalt und brich bei einer fehlgeschlagenen Anfrage oder einem fehlgeschlagenen Build ab:
@@ -337,6 +360,7 @@ Der Pfad nach `/preview/` enthält keinen führenden Schrägstrich. Die optional
 | `400` | Die Abmessungen sind ungültig |
 | `404` | Die Ressource wurde nicht gefunden |
 | `422` | Die Ressource ist nicht geladen oder unterstützt keine Szenenvorschauen |
+| `501` | Der Editor läuft [ohne grafische Oberfläche](#headless-editor). In diesem Modus fehlt `/preview/{path}` in `/openapi.json`. |
 
 Vorschauen können für die visuelle Analyse des Projekts sehr nützlich sein: zum Prüfen von Level-Layouts, GUI-Layouts, Shader- und Beleuchtungseinstellungen sowie visuellen Regressionen oder zum Erstellen von Vorschaubildern für die Dokumentation.
 
@@ -496,7 +520,7 @@ Ein von `on_build_started()` ausgelöster Fehler bricht den Build im Editor ab. 
 Behandle den gesamten Editorserver als vertrauenswürdige lokale Schnittstelle:
 
 * Mache den Zugriff auf den Port nicht öffentlich zugänglich.
-* Schütze `.internal/editor.token`; es autorisiert `/eval` für die aktuelle Sitzung.
+* Schütze `.internal/editor.token`. Das Token autorisiert `/eval` und `/bob` für die aktuelle Sitzung.
 * Gewähre externen Stellen keinen uneingeschränkten Zugriff auf `/eval`.
 * Bewahre das Token in der lokalen Integrationsschicht auf, nicht in Prompts, Berichten oder Protokollen.
 * Denke daran, dass im Projekt definierte Routen die Authentifizierung von `/eval` nicht übernehmen.

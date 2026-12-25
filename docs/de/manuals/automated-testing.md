@@ -150,7 +150,7 @@ Ein multimodales Modell kann bei der visuellen Prüfung semantische Bedingungen 
 
 ## Tests ohne grafische Oberfläche und CI {#headless-tests-and-ci}
 
-Verwende das Kommandozeilenwerkzeug Bob the builder für CI unabhängig vom Editor.
+Wenn dein CI-Job Editor-Skripte verwendet, starte den [Editor](/manuals/editor-http-api/#headless-editor) mit `--headless`. Für Builds, die unabhängig vom Editor laufen, verwende das Kommandozeilenwerkzeug Bob.
 
 Du kannst damit Abhängigkeiten auflösen, ein Spiel, ein Archiv oder ein eigenständiges Bundle erstellen und einen JSON-Bericht erzeugen:
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-Erstelle ein Test-Bundle ohne grafische Oberfläche mit eigenen Einstellungen:
+Um das Spiel ohne Grafikausgabe zu testen, übergib Bob beim Erstellen des Test-Bundles die Option `--variant headless`.
 
 ```sh
 java -jar bob.jar \

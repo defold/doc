@@ -24,7 +24,7 @@ Die erstellte Komponente hat einige Eigenschaften, die du festlegen solltest:
 ![Komponente auswählen](images/sound/sound_properties.png)
 
 *Sound*
-: Sollte auf eine Audiodatei in deinem Projekt gesetzt werden. Die Datei sollte im Format _Wave_, _Ogg Vorbis_ oder _Ogg Opus_ vorliegen. Defold unterstützt Wave-Dateien mit 8-Bit- und 16-Bit-PCM. Die Wiedergabe von Ogg Opus ist optional und erfordert **Include Sound Decoder: Opus** im [App-Manifest](/manuals/app-manifest/#sound); der Opus-Decoder ist standardmäßig nicht enthalten.
+: Wähle eine _Wave_-Datei mit 8-Bit- oder 16-Bit-PCM, eine _Ogg Vorbis_- oder eine _Ogg Opus_-Datei aus deinem Projekt. Für die Opus-Wiedergabe musst du den optionalen Decoder mit **Include Sound Decoder: Opus** im [App-Manifest](/manuals/app-manifest/#sound) aktivieren. Wenn du den Anfang einer Ogg-Vorbis-Datei ohne erneute Kodierung abschneidest, können die entfernten Samples trotzdem zu hören sein. Kodiere die Datei nach dem Schnitt neu, um das zu vermeiden.
 
 *Looping*
 : Wenn diese Option aktiviert ist, wird der Ton so oft wiedergegeben, wie in _Loopcount_ angegeben, oder bis er ausdrücklich gestoppt wird.
@@ -53,12 +53,13 @@ Wenn du eine Audiokomponente richtig eingerichtet hast, kannst du ihren Ton durc
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Jede Wiedergabe ist eine eigene *Stimme*. `sound.play()` gibt ihre numerische Wiedergabekennung (`play_id`) zurück; speichere diese ID, um [die einzelne Stimme zu steuern](#controlling-individual-voices).
+Jede Wiedergabe belegt eine eigene *Stimme*. `sound.play()` gibt eine numerische ID für die Anfrage zurück (`play_id`). Speichere sie, um [diese Stimme zu steuern](#controlling-individual-voices).
+
+Auch wenn das Audiogerät nicht verfügbar ist oder alle Stimmen belegt sind, erhält die Anfrage eine ID. Wenn keine Stimme startet, wird der Callback für das Wiedergabeende nie aufgerufen.
 
 ::: sidenote
 Ein Ton wird auch dann weiter abgespielt, wenn das Spielobjekt, zu dem die Audiokomponente gehörte, gelöscht wird. Du kannst [`sound.stop()`](/ref/sound/#sound.stop:url) aufrufen, um den Ton zu stoppen (siehe unten).
 :::
-Jede an eine Komponente gesendete Nachricht bewirkt, dass sie eine weitere Instanz des Tons wiedergibt, bis der verfügbare Audiopuffer voll ist und die Engine Fehler in der Konsole ausgibt. Es empfiehlt sich, einen Mechanismus zur Begrenzung der Wiedergabe und zur Gruppierung von Tönen zu implementieren.
 
 ### Einzelne Stimmen steuern {#controlling-individual-voices}
 

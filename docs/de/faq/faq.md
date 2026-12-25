@@ -100,7 +100,7 @@ A: Die folgenden Plattformen werden unterstützt:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows            | 10                 | `x86-64`           |
-  | Ubuntu (1)         | 22.04 LTS          | `x86-64`           |
+  | Ubuntu (1)         | 24.04 LTS          | `x86-64`           |
 
   (1 Der Editor wird für 64-Bit-Ubuntu erstellt und getestet. Er sollte auch auf anderen Distributionen funktionieren, aber dafür geben wir keine Garantie.)
 
@@ -110,12 +110,12 @@ A: Die folgenden Plattformen werden unterstützt:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows (3)        | Vista              | `x86-64`           |
-  | Linux (2)          | Beliebig           | `x86-64`, `arm-64` |
+  | Linux (2)          | Ubuntu 24.04 LTS   | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (API-Level 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
-  (2 Die Laufzeitumgebung der Engine sollte auf den meisten 64-Bit-Linux-Distributionen laufen, solange die Grafiktreiber aktuell sind. Weitere Informationen zu Grafik-APIs findest du unten.)
+  (2 Die Engine kann auch auf anderen 64-Bit-Linux-Distributionen laufen. Prüfe, ob deine Grafiktreiber eines der [Grafik-Backends für Linux](/manuals/linux/#graphics-backends) unterstützen.)
 
   (3 Ab Defold 1.14.2 verwendet die Standard-Engine für Windows DX12 und benötigt Windows 10 oder neuer sowie ein kompatibles Grafikgerät mit passendem Treiber. Für ältere Windows-Versionen wähle im Anwendungsmanifest unter **Graphics (Windows)** ausschließlich **OpenGL** und erstelle das Bundle erneut. Vista ist die Mindestversion für das OpenGL-Backend. Die Standard-Engine mit DX12 setzt Windows 10 voraus. Siehe [Grafik-Backends unter Windows](/manuals/windows/#graphics-backends).)
 

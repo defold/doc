@@ -17,7 +17,7 @@ Defold 에디터는 자동화 동작을 위한 특수 서버를 엽니다. HTTP 
 
 설치된 Defold 버전은 [에디터 매뉴얼](/manuals/editor/#editor-installation-metadata)에 설명된 대로 `installations.json`을 통해 찾을 수 있습니다. 이 파일의 `launcherPath` 필드에는 시작할 실행 파일이 들어 있습니다. 해당 프로젝트를 바로 열려면 `game.project` 경로를 첫 번째 위치 인자로 전달하세요.
 
-선택적 `--port` 또는 `-p` 인자는 에디터 서버 포트를 선택합니다. 여러 프로젝트가 열려 있을 수 있다면 이 인자를 생략하여 Defold에서 사용 가능한 포트를 선택하도록 하는 편이 일반적으로 좋습니다.
+서버 포트를 지정하려면 `--port` 또는 `-p`를 사용하세요. 이 옵션을 생략하거나 지정한 포트가 이미 사용 중이면 Defold가 빈 포트를 선택합니다.
 
 ```sh
 # Linux
@@ -34,13 +34,21 @@ Defold 에디터는 자동화 동작을 위한 특수 서버를 엽니다. HTTP 
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-에디터는 그래픽 데스크톱 어플리케이션입니다. 디스플레이에 액세스할 수 있는 대화형 사용자 세션에서 시작하세요. headless CI처럼 그래픽 세션을 사용할 수 없거나 독립 실행 번들을 생성하려면 [Bob](/manuals/bob)을 사용하세요. 열린 에디터에서는 `/command/compile`을 통한 컴파일 전용 자동화도 지원합니다.
-
 에디터를 시작한 후 프로젝트가 열리고 `.internal/editor.port`가 생성될 때까지 기다리세요. 그런 다음 유효한 문서를 반환할 때까지 `/openapi.json`을 폴링하세요. 프로세스를 생성했다고 해서 프로젝트가 준비된 것은 아닙니다.
+
+### 헤드리스 모드로 에디터 실행하기 {#headless-editor}
+
+CI 환경 등에서 디스플레이 없이 에디터를 실행하려면 `--headless`와 `game.project` 경로를 전달하세요. Windows에서는 `Defold-console.exe`를 사용하세요.
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+`POST /command/compile`로 빌드를 확인하거나 [Bob으로 번들을 만들 수 있습니다](#bundling-with-bob). 에디터 스크립트로 리소스를 편집하고 저장할 수 있습니다. 대화형 대화 상자와 씬 미리보기는 사용할 수 없습니다.
 
 ## 에디터 서버 찾기 {#locating-the-editor-server}
 
-에디터는 프로젝트가 열려 있는 동안 로컬 HTTP 서버를 시작합니다. 기본 브라우저에서 홈 페이지를 열려면 <kbd>Help ▸ Open Editor Server</kbd>를 선택하세요.
+에디터는 프로젝트가 열려 있는 동안 로컬 HTTP 서버를 시작합니다. 그래픽 모드에서 기본 브라우저로 홈 페이지를 열려면 <kbd>Help ▸ Open Editor Server</kbd>를 선택하세요.
 
 ![로컬 에디터 서버 홈 페이지](images/automation/editor_server.png)
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 포트 파일은 현재 에디터 세션에 속합니다. 에디터를 다시 시작한 후에는 이 파일을 다시 읽으세요.
+
+`GET /info` 요청으로 프로젝트 제목(`project_title`)과 에디터 프로세스 ID(`pid`)를 확인하세요. 응답에는 `version`, `channel`, `editor_sha1`, `engine_sha1`도 포함됩니다.
+
+`GET /targets`는 에디터가 실행하거나 감지한 엔진 목록을 반환합니다. 감지된 엔진은 대기 상태이거나 다른 프로젝트를 실행 중일 수 있습니다.
 
 ::: important
 에디터 서버는 신뢰할 수 있는 로컬 제어 인터페이스입니다. 공개 주소, 포트 포워딩 또는 신뢰할 수 없는 터널을 통해 노출하지 마세요.
@@ -209,6 +221,17 @@ Defold 1.13.2부터 `/command/build`는 `/command/run`의 사용 중단된 호�
 
 HTTP `202` 응답은 요청한 결과가 존재한다는 증거가 아닙니다. 관련 출력, 리소스, 콘솔 마커 또는 제공되는 URL을 기다리고 타임아웃을 적용하세요.
 
+### Bob으로 번들 만들기 {#bundling-with-bob}
+
+독립 실행형 HTML5 번들을 만들려면 [`POST /eval`](#executing-editor-lua)과 동일한 Bearer 토큰을 사용하여 다음 JSON을 `POST /bob` 요청으로 보내세요. [Bob](/manuals/bob) 옵션 이름에서 앞의 `--`는 생략하세요.
+
+```json
+{
+  "options": {"platform": "wasm-web", "archive": true},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### HTML5 빌드하기 {#building-html5}
 
 현재 OpenAPI 문서에 `/command/build-html5`가 나열되어 있으면 해당 경로로 호출하세요. 셸 스크립트에서는 HTTP 상태와 응답 본문을 따로 저장하고 요청이나 빌드가 실패하면 중단합니다.
@@ -337,6 +360,7 @@ curl -sS \
 | `400` | 크기가 유효하지 않음 |
 | `404` | 리소스를 찾을 수 없음 |
 | `422` | 리소스가 로드되지 않았거나 씬 미리보기를 지원하지 않음 |
+| `501` | 에디터가 [헤드리스 모드](#headless-editor)로 실행 중입니다. 이 모드에서는 `/openapi.json`에 `/preview/{path}`가 포함되지 않습니다. |
 
 미리보기는 레벨 레이아웃, GUI 레이아웃, 쉐이더와 조명 설정, 시각적 회귀를 확인하거나 문서 썸네일을 만드는 등 프로젝트의 시각적 분석에 매우 유용할 수 있습니다.
 
@@ -496,7 +520,7 @@ return M
 에디터 서버 전체를 신뢰할 수 있는 로컬 인터페이스로 취급하세요.
 
 * 포트 액세스를 공개적으로 노출하지 마세요.
-* `.internal/editor.token`을 보호하세요. 이 토큰은 현재 세션의 `/eval` 사용을 승인합니다.
+* `.internal/editor.token`을 보호하세요. 이 토큰은 현재 세션에서 `/eval` 및 `/bob`에 대한 접근을 허용합니다.
 * 외부에 제한 없는 `/eval` 액세스 권한을 부여하지 마세요.
 * 토큰을 프롬프트, 보고서 또는 로그가 아닌 로컬 연동 계층에 보관하세요.
 * 프로젝트에서 정의한 경로는 `/eval` 인증을 상속하지 않는다는 점에 유의하세요.

@@ -35,17 +35,13 @@ Aby przetestować dostarczanie pakietów, spakuj i uruchom aplikację. Polecenie
 
 Możesz użyć Play Asset Delivery do pobierania i montowania zawartości Live Update. Więcej informacji znajdziesz [w oficjalnej instrukcji](https://defold.com/extension-pad/).
 
-## Weryfikacja zawartości
+<a id="weryfikacja-zawartości"></a>
 
-Jedną z głównych cech systemu live update jest to, że możesz korzystać z wielu archiwów zawartości, potencjalnie pochodzących z wielu różnych wersji Defold.
+## Weryfikacja zawartości {#content-verification}
 
-Domyślne zachowanie `liveupdate.add_mount()` polega na dodaniu sprawdzenia wersji silnika podczas dołączania mounta. Oznacza to, że zarówno bazowe archiwum gry, jak i archiwa Live update muszą zostać utworzone jednocześnie, z tą samą wersją silnika i przy użyciu opcji bundle. W przeciwnym razie klient unieważni wcześniej pobrane archiwa i wymusi ponowne pobranie zawartości.
+`liveupdate.add_mount()` nie sprawdza wersji silnika. Do każdego pakietu dodaj plik z numerem wersji o unikalnej ścieżce zasobu. Po pomyślnym zamontowaniu pakietu odczytaj plik za pomocą `sys.load_resource()`, zanim wczytasz zawartość pakietu.
 
-To zachowanie można wyłączyć odpowiednią flagą opcji. Po wyłączeniu pełna odpowiedzialność za weryfikację zawartości spoczywa na deweloperze, który musi zagwarantować, że każde archiwum Live update będzie działało z uruchomionym silnikiem.
-
-Zalecamy przechowywanie metadanych dla każdego mounta, aby aplikacja mogła zdecydować, czy pakiet powinien pozostać zamontowany. Sprawdź je po dodaniu mounta, także gdy aplikacja ponownie dodaje wymagane mounty podczas startu. Możesz dodać do archiwum Zip plik `metadata.json` i odczytać go przez `sys.load_resource("/metadata.json")` po zamontowaniu. _Użyj unikalnej ścieżki zasobu dla danych każdego mounta, inaczej zostanie zwrócony plik z mounta o najwyższym priorytecie._
-
-Jeśli tego nie zrobisz, możesz doprowadzić do sytuacji, w której zawartość w ogóle nie będzie zgodna z silnikiem, co zmusi go do zamknięcia się.
+Jeśli wersja jest niezgodna, wywołaj `liveupdate.remove_mount()` i pobierz zgodny pakiet. Powtórz sprawdzenie, gdy montujesz zapisany pakiet przy uruchamianiu gry. Zobacz, [jak sprawdzić wersję każdego pakietu](/manuals/live-update-scripting/#get-mounts).
 
 ## Mounts
 

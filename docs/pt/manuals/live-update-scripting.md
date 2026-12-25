@@ -23,7 +23,9 @@ Essa função informa apenas os metadados do manifesto de build. Ela não signif
 
 Baixe e monte um arquivo ZIP completo usando uma URI `zip:`. Para conteúdo criado com um [manifesto de arquivo](/manuals/archive-manifest/), acompanhe quais pacotes fornecem uma fase e suas dependências e monte todos eles antes de carregar a fase.
 
-## Obter mounts
+<a id="obter-mounts"></a>
+
+## Obter mounts {#get-mounts}
 
 `liveupdate.get_mounts()` retorna os mounts ativos na sessão atual. Cada entrada contém uma string `uri`, uma prioridade numérica `priority` e um hash `name`. A lista também contém os mounts-base da engine, cujas prioridades são menores que zero e que não podem ser removidos.
 

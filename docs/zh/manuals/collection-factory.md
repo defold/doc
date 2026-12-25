@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. 添加了前缀`/collection[N]/`，其中`[N]`是一个计数器，以唯一标识每个实例：
+1. Defold 会添加 `/__collection0/` 这样的前缀来区分各个实例。请从返回的表中获取 ID，例如 `bean_ids[hash("/bean")]`，不要用前缀拼接路径。
 
 ## 属性
 

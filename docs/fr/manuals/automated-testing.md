@@ -150,7 +150,7 @@ Un modèle multimodal peut évaluer lors de l'inspection visuelle des conditions
 
 ## Tests sans interface graphique et CI {#headless-tests-and-ci}
 
-Utilisez Bob, l'outil de build en ligne de commande, pour une CI indépendante de l'éditeur.
+Si votre tâche de CI utilise des scripts de l’éditeur, démarrez l’[éditeur](/manuals/editor-http-api/#headless-editor) avec `--headless`. Pour les builds indépendants de l’éditeur, utilisez Bob en ligne de commande.
 
 Vous pouvez l'utiliser pour résoudre les dépendances, compiler un jeu, créer une archive ou un bundle autonome, et générer un rapport JSON :
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-Créez un bundle de test sans interface graphique avec des paramètres dédiés :
+Pour exécuter les tests du jeu sans affichage graphique, passez l’option `--variant headless` à Bob lors de la création du bundle de test.
 
 ```sh
 java -jar bob.jar \

@@ -255,6 +255,10 @@ Per verificare che l'instancing funzioni in questo caso, puoi consultare il prof
 
 ![Chiamate di disegno con instancing](images/materials/instancing-draw-calls.png)
 
+Per usare [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), scegli modelli statici con geometria indicizzata, spazio dei vertici locale e solo matrici di trasformazione nello spazio mondo o matrici delle normali come attributi per istanza. Se [specifichi un frustum](/manuals/render/#frustum-culling), la GPU può escludere le istanze prima di una chiamata di disegno indiretta. Per i modelli con skinning o morph target e i materiali con attributi per istanza aggiuntivi come `instance_color` nell’esempio precedente, la CPU si occupa del culling. L’instancing resta disponibile anche se disattivi il culling sulla GPU.
+
+Il culling sulla GPU richiede compute shader, buffer di archiviazione e disegno indiretto con Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ o OpenGL ES 3.1+. Con WebGL il culling viene eseguito dalla CPU.
+
 #### Compatibilità con le versioni precedenti {#backwards-compatibility}
 
 OpenGL 3.1 su desktop e OpenGL ES 3.0 su dispositivi mobili offrono l'instancing come funzionalità di base. I contesti OpenGL ES e WebGL meno recenti possono comunque supportarlo tramite un'estensione come `ANGLE_instanced_arrays`; altri adattatori meno recenti non lo supportano. Quando l'instancing non è disponibile, il rendering continua a funzionare per impostazione predefinita, ma le prestazioni possono essere inferiori.

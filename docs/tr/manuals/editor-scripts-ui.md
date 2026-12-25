@@ -237,6 +237,8 @@ Bir iletişim kutusu göstermek için `editor.ui.show_dialog` işlevini kullanma
 
 İletişim kutusu düğmeleri de özeldir: **`dialog_button`** bileşeni kullanılarak oluşturulurlar. Olağan düğmelerin aksine, iletişim kutusu düğmelerinin `on_pressed` geri çağırımı yoktur. Bunun yerine, iletişim kutusu kapatıldığında `editor.ui.show_dialog` işlevinin döndüreceği değeri içeren bir `result` özelliği tanımlarlar. İletişim kutusu düğmeleri ayrıca mantıksal değer alan `cancel` ve `default` özelliklerini tanımlar: `cancel` özelliğine sahip düğme, kullanıcı <kbd>Escape</kbd> tuşuna bastığında veya iletişim kutusunu işletim sisteminin kapatma düğmesiyle kapattığında tetiklenir; `default` düğmesi ise kullanıcı <kbd>Enter</kbd> tuşuna bastığında tetiklenir. Bir iletişim kutusu düğmesinin hem `cancel` hem de `default` özelliği aynı anda `true` olarak ayarlanabilir.
 
+[Grafik arayüzü olmadan çalışan düzenleyicide](/manuals/editor-http-api/#headless-editor) `editor.ui.show_dialog()` ve `editor.ui.show_resource_dialog()` işlevleri hata verir. `editor.ui.show_external_file_dialog()` ve `editor.ui.show_external_directory_dialog()` işlevleri `nil` döndürür.
+
 ### Yardımcı bileşenler
 
 Düzenleyici ayrıca bazı yardımcı bileşenler tanımlar: 

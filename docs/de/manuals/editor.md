@@ -36,7 +36,7 @@ SAMPLES
 
   ![Neues Projekt](images/editor/start_templates.png)
 
-Wenn du ein neues Projekt erstellst, wird es auf deinem lokalen Laufwerk gespeichert. Alle Änderungen, die du vornimmst, werden lokal gespeichert.
+Defold speichert dein Projekt auf deinem Computer. Wenn du den Editor mit ungespeicherten Änderungen beendest, wähle <kbd>Save and Quit</kbd>, um sie vor dem Schließen zu speichern.
 
 Mehr über die verschiedenen Möglichkeiten erfährst du im [Handbuch zur Projekteinrichtung](https://www.defold.com/manuals/project-setup/).
 
@@ -48,7 +48,7 @@ Unten links auf dem Startbildschirm findest du eine Sprachauswahl. Wähle eine d
 
 ## Die Bereiche des Editors {#the-editor-views}
 
-Der Defold-Editor ist in mehrere Bereiche oder Ansichten unterteilt, die jeweils bestimmte Informationen anzeigen.
+Der Editor gruppiert Ansichten in Tabs. Mit [Editor-Skripten](/manuals/editor-scripts/#panes) kannst du neben den integrierten Tabs weitere hinzufügen.
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Du kannst auch den Auf-Ab-Pfeil `↕` <kbd>ziehen</kbd> und die Maus bewegen, um
 
 ![Properties](images/editor/properties.png)
 
-### 5. Bereich Tools {#5-tools-pane}
+### 5. Unterer Bereich {#5-tools-pane}
 
-Diese Ansicht enthält mehrere Registerkarten.
+In *Console* siehst du die Ausgaben der Engine und die Meldungen deines Spiels. *Build Errors* zeigt Fehler beim Erstellen des Projekts an. Mit *Curve Editor* bearbeitest du Kurven im [Partikeleditor](/manuals/particlefx/).
 
-Registerkarte *Console*: zeigt alle Fehler-, Warn- und Informationsausgaben der Engine sowie die Ausgaben an, die du während der Ausführung deines Spiels gezielt erzeugst,
+Der Tab *Search Results* bleibt ausgeblendet, bis Ergebnisse vorliegen. Klicke nach einer projektweiten Suche (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) auf <kbd>Keep Results</kbd>, um die Ergebnisse zu behalten.
 
-*Build Errors*: zeigt Fehler aus dem Build-Vorgang an,
-
-*Search Results*: zeigt die Ergebnisse der Suche (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) im gesamten Projekt an, wenn du auf `Keep Results` klickst
-
-*Curve Editor*: wird beim Bearbeiten von Kurven im [Partikeleditor](/manuals/particlefx/) verwendet.
-
-Der Bereich Tools dient außerdem zur Bedienung des integrierten Debuggers. Mehr dazu erfährst du im [Handbuch zur Fehlersuche](/manuals/debugging/).
+Über *Console* kannst du auch den [Debugger](/manuals/debugging/) steuern.
 
 ### 6. Bereich Changed Files {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Die Fenster der ausgewählten laufenden Engine-Instanzen werden auf die [Display
 
 ## Größe und Sichtbarkeit der Bereiche {#panes-size-and-visibility}
 
-Du kannst die Größe der Bereiche im Editor anpassen, indem du die Trennlinien zwischen den 6 oben beschriebenen Bereichen <kbd>ziehst</kbd>.
+Ziehe an den Grenzen zwischen den Bereichen, um ihre Größe zu ändern. Unter <kbd>View ▸ Panes</kbd> kannst du einzelne Tabs ein- und ausblenden.
 
-Du kannst die Sichtbarkeit der Bereiche im Editor über die Optionen im Menü `View` oder die angegebenen Tastenkombinationen umschalten:
-- `Toggle Assets Pane` (<kbd>F6</kbd>) schaltet die Sichtbarkeit der Bereiche Assets und Changed Files um
-- `Toggle Changed Files` schaltet nur die Sichtbarkeit des Bereichs Changed Files um
-- `Toggle Tools Pane` (<kbd>F7</kbd>) schaltet die Sichtbarkeit des Bereichs Tools um
-- `Toggle Properties Pane` (<kbd>F8</kbd>) schaltet die Sichtbarkeit der Bereiche Outline und Properties um
+Mit diesen Befehlen im Menü <kbd>View</kbd> blendest du eine ganze Gruppe von Tabs ein oder aus.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Sichtbarkeit der Bereiche](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Editorserver {#editor-server}
 
-Wenn der Editor ein Projekt öffnet, startet er einen Webserver auf einem zufälligen Port. Über den Server können andere Anwendungen mit dem Editor interagieren. Der Port wird in die Datei `.internal/editor.port` geschrieben.
+Wenn du ein Projekt öffnest, startet der Editor einen lokalen HTTP-Server und schreibt die verwendete Portnummer in `.internal/editor.port`.
+
+Für die Automatisierung ohne grafische Oberfläche kannst du [den Editor im Headless-Modus starten](/manuals/editor-http-api/#headless-editor).
 
 Der Server stellt unter `http://localhost:$(cat .internal/editor.port)/openapi.json` eine OpenAPI-Spezifikation bereit. Dies ist ein nützlicher minimaler Ausgangspunkt für Arbeitsabläufe mit Agenten.
 
-Außerdem unterstützt die ausführbare Datei des Editors die Kommandozeilenoption `--port` (oder `-p`), mit der sich der Port beim Start angeben lässt, zum Beispiel:
+Mit `--port` oder `-p` kannst du beim Start einen bestimmten Port anfordern. Ist dieser belegt, wählt der Editor einen freien Port.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

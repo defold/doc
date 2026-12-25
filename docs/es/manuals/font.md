@@ -166,6 +166,8 @@ Las fuentes vectoriales renderizan las caras de los glifos a partir de curvas, p
 
 Las caras de los glifos Vector usan texturas de curvas, pero los contornos y las sombras activados siguen generando datos bitmap SDF y consumiendo memoria de textura de la caché de glifos. *Outline/Shadow Bitmap Size* establece esa resolución de bitmap independientemente del *Font Size* del Label o nodo de texto GUI. Establece *Outline Alpha* y *Shadow Alpha* en `0` cuando no necesites esos efectos para evitar generar sus datos bitmap.
 
+Para glifos complejos, prueba a aumentar el valor de [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) para reducir la cantidad de curvas que el shader comprueba por píxel. Compara el tiempo de renderizado y el uso de la caché de glifos en los dispositivos de destino.
+
 ### Emoji a color {#color-emoji}
 
 Las fuentes Vector pueden renderizar emoji a color COLRv1, incluidos colores de paleta y degradados lineales y radiales. Los modos Bitmap y SDF no renderizan colores COLRv1. Usa la configuración Dynamic Vector anterior y agrega una fuente de emoji COLRv1 como alternativa a la colección de fuentes. El texto normal sigue usando la fuente original.

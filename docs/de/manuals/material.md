@@ -255,6 +255,10 @@ Um zu überprüfen, ob Instancing in diesem Fall funktioniert, kannst du den Web
 
 ![Zeichenaufrufe beim Instancing](images/materials/instancing-draw-calls.png)
 
+Verwende für [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) statische Modelle mit indizierter Geometrie im lokalen Vertex-Raum und ausschließlich Welt- oder Normalenmatrizen als Instanzattribute. Wenn du [ein Sichtvolumen angibst](/manuals/render/#frustum-culling), kann die GPU vor einem indirekten Zeichenaufruf Instanzen aussondern. Bei Modellen mit Skinning oder Morph-Targets sowie bei Materialien mit zusätzlichen Instanzattributen wie `instance_color` im obigen Beispiel übernimmt die CPU diese Aufgabe. Instancing funktioniert auch bei deaktiviertem GPU-Culling.
+
+GPU-Culling erfordert Compute-Shader, Speicherpuffer und indirekte Zeichenaufrufe mit Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ oder OpenGL ES 3.1+. Unter WebGL übernimmt die CPU das Culling.
+
 #### Abwärtskompatibilität {#backwards-compatibility}
 
 OpenGL 3.1 auf Desktop-Geräten und OpenGL ES 3.0 auf Mobilgeräten bieten Instancing als Kernfunktion. Ältere OpenGL-ES- und WebGL-Kontexte können es weiterhin über eine Erweiterung wie `ANGLE_instanced_arrays` unterstützen; andere ältere Adapter unterstützen es nicht. Wenn Instancing nicht verfügbar ist, funktioniert das Rendering standardmäßig weiterhin, kann jedoch weniger leistungsfähig sein.

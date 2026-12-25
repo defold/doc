@@ -37,18 +37,9 @@ Puoi usare Play Asset Delivery per scaricare e montare contenuti Live Update. Pe
 
 ## Verifica dei contenuti {#content-verification}
 
-Una delle funzionalità principali del sistema Live Update è la possibilità di usare numerosi archivi di contenuti, potenzialmente provenienti da molte versioni diverse di Defold.
+`liveupdate.add_mount()` non verifica la versione del motore. Includi in ogni pacchetto un file di versione con un percorso di risorsa univoco. Una volta montato il pacchetto, leggi il file con `sys.load_resource()` prima di caricare il contenuto.
 
-Per impostazione predefinita, `liveupdate.add_mount()` verifica la versione del motore quando aggiunge un punto di montaggio.
-Questo significa che sia l'archivio di base del gioco sia gli archivi di Live Update devono essere creati contemporaneamente con la stessa versione del motore, usando l'opzione per la creazione del bundle. Questo invaliderà gli archivi precedentemente scaricati dal client, costringendolo a scaricare nuovamente i contenuti.
-
-Puoi disattivare questo comportamento tramite un flag nelle opzioni.
-Quando è disattivato, la responsabilità di verificare i contenuti ricade interamente sullo sviluppatore, che deve garantire che ogni archivio di Live Update funzioni con il motore in esecuzione.
-
-Consigliamo di memorizzare metadati per ogni punto di montaggio, così che l'applicazione possa decidere se il pacchetto debba rimanere montato. Esegui la verifica dopo aver aggiunto il punto di montaggio, anche quando l'applicazione aggiunge nuovamente all'avvio i punti di montaggio necessari.
-Un modo per farlo è aggiungere un file supplementare all'archivio zip dopo aver creato il bundle del gioco. Per esempio, inserisci un `metadata.json` con le informazioni necessarie al gioco, poi recuperalo con `sys.load_resource("/metadata.json")` dopo il montaggio. _Usa un percorso di risorsa univoco per i dati personalizzati di ciascun punto di montaggio, altrimenti la ricerca delle risorse restituirà il file del punto di montaggio con la priorità più alta._
-
-Se non lo fai, potresti ritrovarti con contenuti del tutto incompatibili con il motore, costringendolo a terminare.
+Se la versione è incompatibile, chiama `liveupdate.remove_mount()` e scarica un pacchetto compatibile. Ripeti il controllo quando monti un pacchetto salvato all’avvio del gioco. Vedi [come verificare la versione di ogni pacchetto](/manuals/live-update-scripting/#get-mounts).
 
 ## Punti di montaggio {#mounts}
 

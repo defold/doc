@@ -23,7 +23,9 @@ Esto solo informa sobre los metadatos del manifiesto de build. No significa que 
 
 Descarga y monta un archivo ZIP completo mediante una URI `zip:`. Para el contenido creado con un [manifiesto de archivo](/manuals/archive-manifest/), lleva un registro de los paquetes que contienen cada nivel y sus dependencias, y móntalos todos antes de cargar el nivel.
 
-## Obtener montajes
+<a id="obtener-montajes"></a>
+
+## Obtener montajes {#get-mounts}
 
 `liveupdate.get_mounts()` devuelve los montajes activos en la sesión actual. Cada entrada contiene una cadena `uri`, una prioridad numérica `priority` y un hash `name`. La lista también incluye los montajes base del motor, que tienen prioridades inferiores a cero y no pueden eliminarse.
 

@@ -91,6 +91,8 @@ Die vollständige Editor-API-Referenz findest du [hier](/ref/editor/).
 
 ## Befehle {#commands}
 
+Wenn mehrere Editor-Skripte demselben Menü Befehle hinzufügen, ordnet der Editor diese nach den Dateipfaden der Skripte.
+
 Wenn ein Editor-Skriptmodul `get_commands()` definiert, wird diese Funktion beim Neuladen der Erweiterungen aufgerufen. Die zurückgegebenen Befehle können abhängig von ihren `locations` in den Menüs der Menüleiste und in den Kontextmenüs von Assets, Outline, Scene und Code erscheinen. Beispiel:
 
 ```lua

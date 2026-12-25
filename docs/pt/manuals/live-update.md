@@ -35,20 +35,13 @@ Empacote e inicie a aplicação para testar a distribuição dos pacotes. <kbd>P
 
 É possível usar Play Asset Delivery para baixar e montar conteúdo Live Update. Saiba mais [no manual oficial](https://defold.com/extension-pad/).
 
-## Verificação de conteúdo
+<a id="verificação-de-conteúdo"></a>
 
-Uma das principais funcionalidades do sistema live update é que agora você pode usar muitos arquivos de conteúdo, potencialmente de muitas versões diferentes do Defold.
+## Verificação de conteúdo {#content-verification}
 
-O comportamento padrão de `liveupdate.add_mount()` é adicionar uma verificação de versão da engine ao anexar um mount.
-Isso significa que tanto o arquivo base do jogo quanto o(s) arquivo(s) live update precisam ser criados ao mesmo tempo com a mesma versão da engine, usando a opção de empacotamento. Isso invalidará quaisquer arquivos baixados anteriormente pelo cliente, forçando-o a baixar o conteúdo novamente.
+`liveupdate.add_mount()` não verifica a versão da engine. Inclua em cada pacote um arquivo de versão com um caminho de recurso exclusivo. Após montar o pacote com sucesso, leia o arquivo com `sys.load_resource()` antes de carregar o conteúdo.
 
-Esse comportamento pode ser desativado com uma flag de opções.
-Quando desativado, a responsabilidade pela verificação de conteúdo fica inteiramente com o desenvolvedor, para garantir que cada arquivo live update funcionará com a engine em execução.
-
-Recomendamos armazenar metadados para cada mount, para que a aplicação possa decidir se o pacote deve permanecer montado. Valide-os depois de adicionar o mount, inclusive quando a aplicação readicionar os mounts necessários na inicialização.
-Uma forma é adicionar um arquivo `metadata.json` ao Zip e recuperá-lo com `sys.load_resource("/metadata.json")` após a montagem. _Use um caminho de recurso exclusivo para os dados de cada mount; caso contrário, será retornado o arquivo do mount com maior prioridade._
-
-Se você não fizer isso, pode acabar em uma situação em que o conteúdo não é compatível com a engine de forma alguma, forçando-a a encerrar.
+Se a versão for incompatível, chame `liveupdate.remove_mount()` e baixe um pacote compatível. Repita a verificação ao montar um pacote salvo durante a inicialização do jogo. Veja [como verificar a versão de cada pacote](/manuals/live-update-scripting/#get-mounts).
 
 ## Mounts
 

@@ -255,6 +255,10 @@ Para verificar que o instancing funciona neste caso, você pode olhar o perfilad
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
+Para usar [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), escolha modelos estáticos com geometria indexada, espaço de vértices local e apenas matrizes de mundo ou de normais como atributos por instância. Quando você [especifica um frustum](/manuals/render/#frustum-culling), a GPU pode descartar instâncias antes de uma chamada de desenho indireta. A CPU faz o descarte para modelos com skinning ou morph targets e materiais com atributos por instância adicionais, como `instance_color` no exemplo acima. O instancing continua disponível mesmo que você desative o descarte na GPU.
+
+O descarte na GPU requer shaders de computação, buffers de armazenamento e desenho indireto em Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ou OpenGL ES 3.1+. No WebGL, a CPU faz o descarte.
+
 #### Compatibilidade retroativa
 
 OpenGL 3.1 no desktop e OpenGL ES 3.0 no mobile fornecem instancing como recurso principal. Contextos mais antigos do OpenGL ES e WebGL ainda podem oferecer suporte por meio de uma extensão como `ANGLE_instanced_arrays`; outros adaptadores antigos não oferecem esse suporte. Quando o instancing não está disponível, a renderização ainda funciona por padrão, mas pode ter desempenho inferior.

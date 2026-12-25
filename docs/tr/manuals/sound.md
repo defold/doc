@@ -24,7 +24,7 @@ Oluşturulan bileşenin ayarlanması gereken bir dizi özelliği vardır:
 ![Bileşen seçme](images/sound/sound_properties.png)
 
 *Sound*
-: Projenizdeki bir ses dosyasına ayarlamanız önerilir. Dosyanın _Wave_, _Ogg Vorbis_ veya _Ogg Opus_ biçiminde olması önerilir. Defold, 8 bit ve 16 bit PCM Wave dosyalarını destekler. Ogg Opus oynatma isteğe bağlıdır ve [App Manifest](/manuals/app-manifest/#sound) içinde **Include Sound Decoder: Opus** seçeneğini gerektirir; Opus kod çözücüsü varsayılan olarak dahil edilmez.
+: Projenizden 8 veya 16 bit PCM _Wave_, _Ogg Vorbis_ ya da _Ogg Opus_ biçiminde bir dosya seçin. Opus dosyalarını oynatmak için [App Manifest](/manuals/app-manifest/#sound) içinde isteğe bağlı **Include Sound Decoder: Opus** seçeneğini etkinleştirin. Bir Ogg Vorbis dosyasının başını yeniden kodlamadan kırparsanız çıkardığınız örnekler hâlâ duyulabilir. Kırpma işleminin sonucunu korumak için dosyayı yeniden kodlayın.
 
 *Looping*
 : İşaretlendiğinde ses, _Loopcount_ kez veya açıkça durdurulana kadar oynatılır.
@@ -53,12 +53,13 @@ Bir ses bileşenini doğru şekilde ayarladığınızda, [`sound.play()`](/ref/s
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Her oynatma ayrı bir *ses örneğidir* (voice). `sound.play()`, oynatmanın sayısal tanımlayıcısını (`play_id`) döndürür; [o ses örneğini ayrı olarak kontrol etmek](#controlling-individual-voices) için bu kimliği kaydedin.
+Her oynatma ayrı bir *ses örneği* (voice) kullanır. `sound.play()` isteğin sayısal kimliğini (`play_id`) döndürür. [Bu ses örneğini ayrı olarak kontrol etmek](#controlling-individual-voices) için kimliği kaydedin.
+
+Ses aygıtı kullanılamadığında veya tüm ses örnekleri kullanımdayken de isteğe bir kimlik atanır. Hiçbir ses örneği oynatılmaya başlamazsa tamamlanma geri çağırma işlevi çağrılmaz.
 
 ::: sidenote
 Ses bileşeninin ait olduğu oyun nesnesi silinse bile ses oynatılmaya devam eder. Sesi durdurmak için [`sound.stop()`](/ref/sound/#sound.stop:url) işlevini çağırabilirsiniz (aşağıya bakın).
 :::
-Bileşene gönderilen her ileti, kullanılabilir ses arabelleği dolana ve motor konsola hatalar yazdırana kadar sesin başka bir örneğini oynatmasına neden olur. Ses oynatma aralığını sınırlayan (gating) ve sesleri gruplayan bir mekanizma uygulamanız önerilir.
 
 ### Ses örneklerini ayrı ayrı kontrol etme {#controlling-individual-voices}
 

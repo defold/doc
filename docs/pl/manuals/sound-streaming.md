@@ -17,17 +17,14 @@ Istnieje przykładowy projekt demonstrujący to rozwiązanie: [https://github.co
 
 ### Najprostszy sposób
 
-Najprostszym sposobem korzystania ze strumieniowania dźwięku jest włączenie ustawienia [`sound.stream_enabled`](https://defold.com/manuals/project-settings/#stream-enabled) w pliku *game.project*. Gdy ta opcja jest włączona, silnik zacznie strumieniować dźwięki.
-
-Uwaga: jeśli jednocześnie załadowanych jest wiele plików dźwiękowych, może być konieczne zwiększenie wartości `sound.stream_cache_size` (zobacz niżej).
+Aby strumieniować pliki WAV, Ogg Vorbis lub Ogg Opus z archiwum zasobów, włącz [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled) w pliku *game.project*. W przypadku formatu Opus włącz też **Include Sound Decoder: Opus** w [manifeście aplikacji](/manuals/app-manifest/#sound).
 
 ### Zasoby w czasie działania
 
 Możesz też utworzyć nowy zasób danych dźwięku i przypisać go do komponentu dźwięku.
 
 Zrób to w ten sposób:
-* Wczytaj początkową część danych pliku dźwiękowego
-    * Uwaga: to surowy plik dźwiękowy, łącznie z nagłówkiem ogg/wav
+* Wczytaj początek pliku dźwiękowego wraz z nagłówkiem.
 * Utwórz nowy zasób danych dźwięku, wywołując [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data).
 * Ustaw nowy zasób danych dźwięku na komponencie dźwięku, używając [`go.set()`](/ref/go#go.set)
 
@@ -126,12 +123,12 @@ end
 
 ## Pamięć podręczna fragmentów dźwięku
 
-Ilość pamięci zużywanej przez dźwięki w czasie działania jest kontrolowana przez ustawienie [`sound.stream_cache_size`](https://defold.com/manuals/project-settings/#stream-cache-size) w pliku *game.project*. Przy tym limicie wczytane dane dźwiękowe nigdy go nie przekroczą.
+W pliku *game.project* ustawienie [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) określa rozmiar pamięci podręcznej wspólnej dla wszystkich strumieniowanych dźwięków.
 
-Początkowej części każdego pliku dźwiękowego nie można usunąć z pamięci podręcznej i będzie ona zajmować miejsce tak długo, jak zasoby pozostają załadowane. Rozmiar początkowej części jest kontrolowany przez ustawienie [`sound.stream_preload_size`](https://defold.com/manuals/project-settings/#stream-preload-size) w pliku *game.project*.
+Ustawienie [`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) określa, ile bajtów Defold początkowo wczytuje z każdego pliku dźwiękowego w archiwum. Pliki mieszczące się w tym limicie są wczytywane w całości. W przypadku większych plików pierwszy fragment pozostaje w pamięci podręcznej tak długo, jak długo zasób jest załadowany.
 
-Rozmiar każdego fragmentu dźwięku możesz też kontrolować, zmieniając ustawienie [`sound.stream_chunk_size`](https://defold.com/manuals/project-settings/#stream-chunk-size) w pliku *game.project*. Może to pomóc jeszcze bardziej zmniejszyć rozmiar pamięci podręcznej dźwięku, jeśli jednocześnie masz załadowanych wiele plików dźwiękowych. Pliki dźwiękowe mniejsze niż rozmiar fragmentu dźwięku nie są strumieniowane, a jeśli nowa część nie mieści się w pamięci podręcznej, usuwana jest najstarsza część.
+Ustawienie [`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) określa rozmiar kolejnych odczytów. Defold może usuwać te fragmenty z pamięci podręcznej, aby zrobić miejsce na nowe.
 
 ::: important
-Całkowity rozmiar pamięci podręcznej fragmentów dźwięku powinien być większy niż liczba załadowanych plików dźwiękowych pomnożona przez rozmiar fragmentu strumieniowania. W przeciwnym razie ryzykujesz usuwanie nowych części w każdej klatce i dźwięki nie będą odtwarzane poprawnie.
+Zarezerwuj miejsce na wszystkie przechowywane pierwsze fragmenty oraz dodatkowe fragmenty potrzebne podczas odtwarzania. Jeśli pamięć podręczna się zapełni, dźwięk może się zacinać lub odtwarzanie może się nie powieść.
 :::

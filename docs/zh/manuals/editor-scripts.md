@@ -91,6 +91,8 @@ return M
 
 ## 命令 {#commands}
 
+如果多个编辑器脚本向同一菜单添加命令，编辑器会按脚本的文件路径排列这些命令。
+
 如果编辑器脚本模块定义了 `get_commands()`，则会在扩展重新加载时调用它。根据命令的 `locations`，返回的命令可以出现在菜单栏菜单以及 Assets、Outline、Scene 和 Code 上下文菜单中。例如：
 
 ```lua

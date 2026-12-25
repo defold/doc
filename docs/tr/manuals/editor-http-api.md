@@ -17,7 +17,7 @@ Harici bir araç, düzenleyicinin yürütülebilir dosyasına ve projenin `game.
 
 Kurulu Defold sürümlerinin konumları, [Düzenleyici kılavuzunda](/manuals/editor/#editor-installation-metadata) açıklandığı gibi `installations.json` aracılığıyla bulunabilir. Bu dosyanın `launcherPath` alanı, başlatılacak yürütülebilir dosyayı içerir. Projeyi doğrudan açmak için `game.project` yolunu ilk konumsal bağımsız değişken olarak geçirin.
 
-İsteğe bağlı `--port` veya `-p` bağımsız değişkeni, düzenleyici sunucusunun bağlantı noktasını seçer. Bu bağımsız değişkeni belirtmezseniz Defold kullanılabilir bir bağlantı noktası seçer; birden fazla projenin açık olabileceği durumlarda genellikle bu tercih edilir.
+Sunucu için belirli bir bağlantı noktası istemek üzere `--port` veya `-p` kullanın. Bu seçeneği belirtmezseniz veya bağlantı noktası meşgulse Defold boş bir bağlantı noktası seçer.
 
 ```sh
 # Linux
@@ -34,13 +34,21 @@ Kurulu Defold sürümlerinin konumları, [Düzenleyici kılavuzunda](/manuals/ed
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-Düzenleyici, grafik arayüzü olan bir masaüstü uygulamasıdır. Ekrana erişimi olan etkileşimli bir kullanıcı oturumunda başlatın. Grafik arayüzü olmadan çalışan sürekli tümleştirme (CI) ortamlarında olduğu gibi grafik oturumun kullanılamadığı durumlarda veya bağımsız dağıtım paketleri (bundle) oluşturmak için [Bob](/manuals/bob) kullanın. Açık bir düzenleyici, `/command/compile` aracılığıyla yalnızca kod derleyen otomasyonu da destekler.
-
 Düzenleyiciyi başlattıktan sonra projenin açılmasını ve `.internal/editor.port` dosyasının oluşmasını bekleyin. Ardından geçerli bir belge dönene kadar `/openapi.json` yolunu düzenli aralıklarla sorgulayın. Sürecin oluşturulmasının projenin hazır olduğu anlamına geldiğini varsaymayın.
+
+### Düzenleyiciyi grafik arayüzü olmadan çalıştırma {#headless-editor}
+
+Düzenleyiciyi örneğin bir CI ortamında ekran olmadan başlatmak için `--headless` seçeneğini ve `game.project` dosyasının yolunu belirtin. Windows'ta `Defold-console.exe` kullanın.
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+Derlemeyi `POST /command/compile` ile denetleyin veya [Bob ile bir dağıtım paketi oluşturun](#bundling-with-bob). Düzenleyici betikleri kaynakları düzenleyip kaydedebilir. Etkileşimli iletişim kutuları ve sahne önizlemeleri kullanılamaz.
 
 ## Düzenleyici sunucusunu bulma
 
-Düzenleyici, bir proje açıkken yerel bir HTTP sunucusu başlatır. Ana sayfasını varsayılan tarayıcıda açmak için <kbd>Help ▸ Open Editor Server</kbd> seçeneğini seçin:
+Düzenleyici, bir proje açıkken yerel bir HTTP sunucusu başlatır. Ana sayfasını varsayılan tarayıcıda açmak için grafik arayüzünde <kbd>Help ▸ Open Editor Server</kbd> seçeneğini seçin.
 
 ![Yerel düzenleyici sunucusunun ana sayfası](images/automation/editor_server.png)
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 Bağlantı noktası dosyası geçerli düzenleyici oturumuna aittir. Düzenleyiciyi yeniden başlattıktan sonra dosyayı yeniden okuyun.
+
+Proje başlığını (`project_title`) ve düzenleyicinin işlem kimliğini (`pid`) denetlemek için `GET /info` isteği gönderin. Yanıtta `version`, `channel`, `editor_sha1` ve `engine_sha1` alanları da bulunur.
+
+`GET /targets`, düzenleyicinin başlattığı veya algıladığı motorları listeler. Algılanan motorlar boşta olabilir veya başka bir proje çalıştırıyor olabilir.
 
 ::: important
 Düzenleyici sunucusu, güvenilir bir yerel denetim arayüzüdür. Herkese açık bir adres, bağlantı noktası yönlendirmesi veya güvenilmeyen bir tünel üzerinden erişime açmayın.
@@ -209,6 +221,17 @@ Diğer komutlar, örneğin `debugger-break`, hâlâ `202` döndürebilir. Geçer
 
 Bir HTTP `202` yanıtı, istenen sonucun mevcut olduğunu kanıtlamaz. İlgili çıktıyı, kaynağı, konsol işaretini veya sunulan URL adresini bekleyin ve bir zaman aşımı uygulayın.
 
+### Bob ile dağıtım paketi oluşturma {#bundling-with-bob}
+
+Bağımsız bir HTML5 paketi oluşturmak için aşağıdaki JSON verisini `POST /bob` isteğinde [`POST /eval`](#executing-editor-lua) ile aynı Bearer belirtecini kullanarak gönderin. [Bob](/manuals/bob) seçeneklerinin adlarını başlarındaki `--` olmadan yazın.
+
+```json
+{
+  "options": {"platform": "wasm-web", "archive": true},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### HTML5 için derleme {#building-html5}
 
 Geçerli OpenAPI belgesinde `/command/build-html5` listeleniyorsa komutu bu yol üzerinden çağırın. Bir kabuk betiğinde HTTP durumunu yanıt gövdesinden ayrı olarak alın ve istek veya derleme başarısız olduğunda durun:
@@ -337,6 +360,7 @@ curl -sS \
 | `400` | Boyutlar geçersiz |
 | `404` | Kaynak bulunamadı |
 | `422` | Kaynak yüklenmemiş veya sahne önizlemelerini desteklemiyor |
+| `501` | Düzenleyici [grafik arayüzü olmadan](#headless-editor) çalışıyor. Bu modda `/openapi.json` belgesinde `/preview/{path}` yer almaz. |
 
 Önizlemeler; bölüm yerleşimlerini, GUI yerleşimlerini, gölgelendirici ve aydınlatma kurulumunu ya da görsel gerilemeleri kontrol etmek gibi projenin görsel analizi için veya belgeler için küçük resimler oluşturmakta çok yararlı olabilir.
 
@@ -344,7 +368,9 @@ curl -sS \
 Düzenleyici önizlemesi, çalışan oyunun ekran görüntüsü değildir. Dinamik olarak oluşturulan nesneleri, çalışma sırasındaki son işlemeyi veya platforma özgü işlemeyi doğrulamaz. Bu öğeler gerektiğinde [çalışan oyundan alınan bir ekran görüntüsünü](/manuals/automated-testing/#editor-previews-and-runtime-screenshots) kullanın.
 :::
 
-## Düzenleyicide Lua yürütme
+<a id="düzenleyicide-lua-yürütme"></a>
+
+## Düzenleyicide Lua yürütme {#executing-editor-lua}
 
 Kimlik doğrulaması gerektiren `POST /eval` işlemi, Lua kodunu düzenleyici eklenti ortamında yürütür. Her oturuma ait taşıyıcı belirteç (bearer token) şu dosyada saklanır:
 
@@ -496,7 +522,7 @@ return M
 Düzenleyici sunucusunun tamamını güvenilir bir yerel arayüz olarak ele alın:
 
 * Bağlantı noktasını herkese açık erişime açmayın.
-* `.internal/editor.token` dosyasını koruyun; bu dosya geçerli oturum için `/eval` yetkisi verir.
+* `.internal/editor.token` dosyasını koruyun. Bu belirteç, geçerli oturumda `/eval` ve `/bob` için erişim yetkisi verir.
 * Dışarıya sınırsız `/eval` erişimi vermeyin.
 * Belirteci istemlerde, raporlarda veya günlüklerde değil, yerel tümleştirme katmanında tutun.
 * Projede tanımlanan rotaların `/eval` kimlik doğrulamasını devralmadığını unutmayın.

@@ -57,6 +57,8 @@ A configuração do manifesto do aplicativo controla se o código do profiler é
 
 Os controles de som determinam quais sistemas e decodificadores de som são vinculados à engine.
 
+Por padrão, o Defold usa o decodificador escalar de Vorbis. Para ativar SIMD, edite a seção `context` da plataforma de destino no manifesto do aplicativo. Adicione `decoder_ogg` a `libs` e `decoder_ogg_nosimd` a `excludeLibs`.
+
 ### Excluir Som
 
 Exclui todas as capacidades de reprodução de som da engine.

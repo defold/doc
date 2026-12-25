@@ -236,6 +236,8 @@ Para mostrar un diálogo, necesitas usar la función `editor.ui.show_dialog`. Es
 
 Los botones de diálogo también son especiales: se crean usando el componente **`dialog_button`**. A diferencia de los botones normales, los botones de diálogo no tienen callback `on_pressed`. En su lugar, definen una prop `result` con un valor que devolverá la función `editor.ui.show_dialog` cuando se cierre el diálogo. Los botones de diálogo también definen las props booleanas `cancel` y `default`: el botón con una prop `cancel` se activa cuando el usuario presiona <kbd>Escape</kbd> o cierra el diálogo con el botón de cerrar del sistema operativo, y el botón `default` se activa cuando el usuario presiona <kbd>Enter</kbd>. Un botón de diálogo puede tener las props `cancel` y `default` establecidas en `true` al mismo tiempo.
 
+En el [editor en modo headless](/manuals/editor-http-api/#headless-editor), `editor.ui.show_dialog()` y `editor.ui.show_resource_dialog()` generan un error. `editor.ui.show_external_file_dialog()` y `editor.ui.show_external_directory_dialog()` devuelven `nil`.
+
 ### Componentes de utilidad
 
 Además, el editor define algunos componentes de utilidad:

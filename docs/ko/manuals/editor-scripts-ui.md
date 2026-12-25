@@ -237,6 +237,8 @@ dialog를 표시하려면 `editor.ui.show_dialog` 함수를 사용해야 합니�
 
 Dialog 버튼도 특별합니다. **`dialog_button`** 컴포넌트를 사용해 만듭니다. 일반 버튼과 달리 dialog 버튼에는 `on_pressed` callback이 없습니다. 대신 dialog가 닫힐 때 `editor.ui.show_dialog` 함수가 반환할 값을 담는 `result` prop을 정의합니다. Dialog 버튼은 `cancel`과 `default` boolean props도 정의합니다. `cancel` prop이 있는 버튼은 사용자가 <kbd>Escape</kbd>를 누르거나 OS 닫기 버튼으로 dialog를 닫을 때 트리거되고, `default` 버튼은 사용자가 <kbd>Enter</kbd>를 누를 때 트리거됩니다. 하나의 dialog 버튼은 `cancel`과 `default` props를 동시에 `true`로 설정할 수 있습니다.
 
+[헤드리스 에디터](/manuals/editor-http-api/#headless-editor)에서 `editor.ui.show_dialog()`와 `editor.ui.show_resource_dialog()`를 호출하면 오류가 발생합니다. `editor.ui.show_external_file_dialog()`와 `editor.ui.show_external_directory_dialog()`는 `nil`을 반환합니다.
+
 ### 유틸리티 컴포넌트 {#utility-components}
 
 추가로 에디터는 몇 가지 유틸리티 컴포넌트를 정의합니다.

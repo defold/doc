@@ -237,6 +237,8 @@ Um ein Dialogfeld anzuzeigen, musst du die Funktion `editor.ui.show_dialog` verw
 
 Dialogschaltflächen sind ebenfalls besonders: Sie werden mit der Komponente **`dialog_button`** erstellt. Anders als gewöhnliche Schaltflächen haben Dialogschaltflächen keinen Callback `on_pressed`. Stattdessen definieren sie eine Eigenschaft `result` mit einem Wert, den die Funktion `editor.ui.show_dialog` zurückgibt, wenn das Dialogfeld geschlossen wird. Dialogschaltflächen definieren außerdem die booleschen Eigenschaften `cancel` und `default`: Eine Schaltfläche mit der Eigenschaft `cancel` wird ausgelöst, wenn du <kbd>Escape</kbd> drückst oder das Dialogfeld mit der Schließen-Schaltfläche des Betriebssystems schließt. Die Schaltfläche `default` wird ausgelöst, wenn du <kbd>Enter</kbd> drückst. Bei einer Dialogschaltfläche können die Eigenschaften `cancel` und `default` gleichzeitig auf `true` gesetzt sein.
 
+Im [Editor ohne grafische Oberfläche](/manuals/editor-http-api/#headless-editor) lösen `editor.ui.show_dialog()` und `editor.ui.show_resource_dialog()` einen Fehler aus. `editor.ui.show_external_file_dialog()` und `editor.ui.show_external_directory_dialog()` geben `nil` zurück.
+
 ### Hilfskomponenten {#utility-components}
 
 Zusätzlich definiert der Editor einige Hilfskomponenten: 

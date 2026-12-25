@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-Bei beiden Methoden werden Partikeleffekt-Emitter anhand ihrer Begrenzungen ausgesondert.
+Bei beiden Methoden prüft Defold die Begrenzungen der Partikeleffekt-Emitter. Außerdem kann Defold einzelne [Modellinstanzen](/manuals/material/#instancing) auf der GPU aussondern.
 
 Das Aussondern von Geometrie außerhalb des Sichtvolumens ist in der Engine für jeden Komponententyp einzeln implementiert. Aktueller Stand:
 
@@ -205,7 +205,7 @@ Sprites, Kachelkarten und andere Komponenten von Spielobjekten (game objects) in
 
 ## Das Render-Skript {#the-render-script}
 
-Im Folgenden siehst du den Code für ein benutzerdefiniertes Render-Skript, das eine leicht abgewandelte Version des integrierten Skripts ist.
+Behalte in deiner Kopie von `default.render_script` die Konstanten und Hilfsfunktionen oberhalb von `init()` bei. Ersetze `init()`, `update()` und `on_message()` durch die folgenden Funktionen.
 
 init()
 : Die Funktion `init()` richtet die Prädikate, die Ansicht und die Löschfarbe ein. Diese Variablen werden beim eigentlichen Rendern verwendet.
@@ -216,29 +216,26 @@ function init(self)
     -- that allows us to change the state of OpenGL between the draws.
     self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
 
-    -- Create and fill data tables will be used in update()
+    -- Initialize the state used by update().
     local state = create_state()
     self.state = state
     local camera_world = create_camera(state, "camera_world", true)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
 end
 ```
 
 update()
-: Die Funktion `update()` wird einmal pro Frame aufgerufen. Sie zeichnet Renderbefehle auf, die die Engine über das aktive Grafik-Backend ausführt. Verwende sie, um Kameras auszuwählen, den Renderzustand einzurichten und Prädikate zu zeichnen.
+: Defold ruft die Funktion `update()` einmal pro gerendertem Frame auf. Sie zeichnet Renderbefehle auf, die die Engine über das aktive Grafik-Backend ausführt. Verwende sie, um Kameras auszuwählen, den Renderzustand einzurichten und Prädikate zu zeichnen.
 
-  Dieses Beispiel enthält die zum Zeichnen von 3D-Modellen notwendige Einrichtung. Die Funktion `init()` hat ein Prädikat `self.predicates.model` definiert. An anderer Stelle wurde ein Material mit dem Tag "model" erstellt. Außerdem gibt es einige Modellkomponenten, die dieses Material verwenden:
+  Dieses Beispiel zeichnet 3D-Modelle mit dem Tag `model`. Lass [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) für die Tiefen- und Stencil-Tests in diesem Skript aktiviert. Das integrierte Render-Skript passt sich automatisch an diese Einstellung an.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -260,7 +257,7 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, camera_world.options)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
@@ -271,8 +268,8 @@ function update(self)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, camera_world.options)
+    render.draw(predicates.particle, camera_world.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
@@ -285,8 +282,8 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```
@@ -297,21 +294,19 @@ on_message()
 : Ein Render-Skript kann eine Funktion `on_message()` definieren und Nachrichten aus anderen Teilen deines Spiels oder deiner Anwendung empfangen. Ein häufiger Fall, in dem eine externe Komponente Informationen an das Render-Skript sendet, ist die _Kamera_. Eine Kamerakomponente, die den Kamerafokus erhalten hat, sendet in jedem Frame automatisch ihre Ansicht und Projektion an das Render-Skript. Diese Nachricht heißt `"set_view_projection"`:
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Someone sent us a new clear color to be used.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- The camera component that has camera focus will sent set_view_projection
-        -- messages to the @render socket. We can use the camera information to
-        -- set view (and possibly projection) of the rendering.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
     end
 end
 ```
@@ -476,7 +471,7 @@ Die Render-Skript-API von Defold übersetzt Renderoperationen in die folgenden G
 : Diese Nachricht wird von Kamerakomponenten gesendet, die den Kamerafokus erhalten haben.
 
 `"window_resized"`
-: Die Engine sendet diese Nachricht, wenn sich die Fenstergröße ändert. Du kannst auf diese Nachricht reagieren, um das Rendering bei einer Änderung der Größe des Zielfensters anzupassen. Auf Desktopgeräten bedeutet dies, dass die Größe des eigentlichen Spielfensters geändert wurde. Auf Mobilgeräten wird diese Nachricht bei jeder Änderung der Ausrichtung gesendet.
+: Defold sendet diese Nachricht, wenn sich die Größe des Fensters oder des HTML5-Canvas ändert, etwa beim Drehen eines Mobilgeräts. Die Nachricht und `window.get_size()` können eine Breite oder Höhe von null melden. Solange einer der beiden Werte null ist, pausiert das Rendering. Behalte die letzte gültige Projektion bei, bis beide Werte positiv sind.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

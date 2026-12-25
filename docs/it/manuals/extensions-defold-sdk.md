@@ -25,6 +25,8 @@ Il file di intestazione aggregato include dichiarazioni C++ e non può essere in
 
 Attualmente solo una parte di dmSDK dispone di un'interfaccia in C puro; non tutti i sottosistemi C++ hanno un equivalente in C. Le funzioni e i tipi disponibili sono documentati nella [panoramica dell'API C](/ref/overview_defoldc/) e nella [panoramica dell'API C++](/ref/overview_defoldcpp/). I file di intestazione dell'SDK di Defold sono inclusi in un archivio separato `defoldsdk_headers.zip` per ogni [release di Defold su GitHub](https://github.com/defold/defold/releases). Puoi utilizzare questi file di intestazione per il completamento del codice nell'editor che preferisci.
 
+Su macOS, Defold usa AppKit per la finestra del gioco. Se la tua estensione usava una finestra GLFW, includi `<dmsdk/graphics/graphics_native.h>` e chiama `dmGraphics::GetNativeOSXNSView()` per ottenere la vista del contenuto (`NSView`) della finestra.
+
 ## Installazione dell'adattatore grafico nella versione 1.14.2 {#graphics-adapter-installation-in-1142}
 
 Di norma il motore installa l'adattatore grafico prima di inizializzare le estensioni. Le istruzioni di migrazione che seguono riguardano gli host personalizzati del motore e il codice nativo che gestisce l'inizializzazione grafica. Le normali estensioni devono usare il contesto grafico già creato dal motore.

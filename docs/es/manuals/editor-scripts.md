@@ -91,6 +91,8 @@ Puedes encontrar la referencia completa de la API del editor [aquí](/ref/editor
 
 ## Comandos {#commands}
 
+Cuando varios scripts del editor añaden comandos al mismo menú, el editor los ordena según la ruta de cada script.
+
 Si un módulo de script del editor define `get_commands()`, se llama cuando se recargan las extensiones. Los comandos devueltos pueden aparecer en los menús de la barra de menús y en los menús contextuales de Assets, Outline, Scene y Code, según sus `locations`. Ejemplo:
 
 ```lua

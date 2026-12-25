@@ -44,6 +44,8 @@ Per avviare il debugger, seleziona <kbd>Debug ▸ Start/Attach</kbd>. Il comando
 
 Per collegarti a un dispositivo, selezionalo in <kbd>Project ▸ Targets</kbd>, quindi scegli <kbd>Debug ▸ Start/Attach</kbd>. Il collegamento sospende l'esecuzione alla riga Lua successiva. L'editor configura automaticamente la connessione del debugger per le destinazioni locali e remote supportate. Consulta [Destinazioni remote](#remote-targets) per i requisiti di connessione oppure scopri come [collegare un debugger esterno](#native-dap-connections).
 
+Quando l’esecuzione si interrompe, le schede *Call Stack* e *Variables* appaiono a destra. Quando è aperta una scena, puoi ancora passare a *Outline* e *Properties*.
+
 ![panoramica](images/debugging/overview.png)
 
 Non appena il debugger è collegato, puoi controllare l'esecuzione del gioco tramite i pulsanti del debugger nella console o tramite il menu <kbd>Debug</kbd>:

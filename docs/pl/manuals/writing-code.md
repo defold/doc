@@ -25,6 +25,8 @@ Defold ma wbudowany edytor kodu, który pozwala otwierać i edytować pliki Lua 
 
 ![](images/editor/code-editor.png)
 
+Aby znaleźć kolejne wystąpienie w bieżącym pliku, naciśnij <kbd>Ctrl</kbd> + <kbd>G</kbd> w systemie Windows lub Linux albo <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> w systemie macOS. W systemie Windows działa też klawisz <kbd>F3</kbd>.
+
 ### Uzupełnianie kodu {#code-completion}
 
 Wbudowany edytor kodu wyświetla podpowiedzi dotyczące funkcji podczas pisania:

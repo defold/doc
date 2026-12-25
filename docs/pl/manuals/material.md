@@ -255,6 +255,10 @@ Aby sprawdzić, czy instancing działa w tym przypadku, możesz zajrzeć do web 
 
 ![Wywołania rysowania instancing](images/materials/instancing-draw-calls.png)
 
+Aby użyć [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), wybierz modele statyczne z indeksowaną geometrią i wierzchołkami w przestrzeni lokalnej. Jako atrybuty instancji stosuj wyłącznie macierze świata lub macierze normalnych. Gdy [określisz bryłę widokową](/manuals/render/#frustum-culling), GPU może odrzucić instancje przed pośrednim wywołaniem rysowania. W przypadku modeli ze skinningiem lub celami morfingu oraz materiałów z dodatkowymi atrybutami instancji, takimi jak `instance_color` w powyższym przykładzie, odrzucaniem zajmuje się CPU. Instancjonowanie działa również po wyłączeniu odrzucania na GPU.
+
+Odrzucanie na GPU wymaga obsługi shaderów obliczeniowych, buforów danych i rysowania pośredniego w Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ lub OpenGL ES 3.1+. W WebGL odrzucaniem zajmuje się CPU.
+
 #### Zgodność wsteczna
 
 OpenGL 3.1 na komputerach i OpenGL ES 3.0 na urządzeniach mobilnych udostępniają instancing jako funkcję podstawową. Starsze konteksty OpenGL ES i WebGL mogą nadal obsługiwać go przez rozszerzenie, takie jak `ANGLE_instanced_arrays`; inne starsze adaptery go nie obsługują. Gdy instancing jest niedostępny, renderowanie domyślnie nadal działa, ale może być mniej wydajne.

@@ -175,7 +175,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 HTML5에서는 이 설정을 활성화했을 때 [Min Pixel Ratio](#min-pixel-ratio)와 [Max Pixel Ratio](#max-pixel-ratio)로 렌더링 배율을 제한할 수 있습니다.
 
 #### Samples
-슈퍼 샘플링 안티앨리어싱에 사용할 샘플 수입니다. 이 값은 `GLFW_FSAA_SAMPLES` window hint를 설정합니다. 값이 `0`이면 안티앨리어싱이 꺼집니다.
+안티앨리어싱에 사용할 샘플 수입니다. 기본값인 `0`은 안티앨리어싱을 비활성화합니다.
 
 이 설정은 창을 제어합니다. 오프스크린 [멀티샘플 렌더 타겟](/manuals/render/#multisampled-render-targets)은 자체 샘플 수를 사용합니다.
 
@@ -215,6 +215,12 @@ HTML5에서는 이 설정을 활성화했을 때 [Min Pixel Ratio](#min-pixel-ra
 
 #### Clear Color Alpha
 렌더 스크립트와 창 생성 시 사용하는 clear color의 alpha 채널입니다.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+지원되는 기기에서는 기본적으로 [조건에 맞는 모델 인스턴스](/manuals/material/#instancing)에 GPU 컬링과 간접 드로우를 사용합니다. 이 기능을 지원하지 않거나 `render.gpu_driven_instancing` 값을 `0`으로 설정하면 CPU 컬링과 직접 드로우를 사용합니다.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands`는 [벡터 폰트](/manuals/font/#vector-fonts)의 축별 곡선 밴드 수를 설정합니다. 밴드를 늘리면 프래그먼트 셰이더의 연산량을 줄일 수 있지만 글리프 캐시를 더 많이 사용합니다. 값이 `1`에서 `32` 사이를 벗어나면 런타임에 경고가 표시되고 기본값 `8`을 사용합니다.
 
 ---
 
@@ -307,6 +313,9 @@ triad와 normal 같은 물리의 단위 오브젝트를 얼마나 크게 그릴�
 
 #### Texture Profiles
 이 프로젝트에서 사용할 텍스쳐 프로파일 파일입니다. 기본값은 `/builtins/graphics/default.texture_profiles`입니다.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+기본 프레임 버퍼에는 깊이 버퍼와 스텐실 버퍼가 기본으로 포함됩니다. 화면에 그릴 때 깊이 테스트와 스텐실 클리핑이 모두 필요 없는 경우에만 `graphics.depth_stencil_enable` 값을 `0`으로 설정하세요. 비활성화한 상태에서 이러한 작업을 요청하면 그래픽 컨텍스트마다 한 번씩 경고가 표시되고 색상 렌더링은 계속됩니다. 오프스크린 렌더 타깃은 자체 버퍼를 사용합니다.
 
 #### Verify Graphics Calls
 각 그래픽 호출 후 반환값을 확인하고 오류가 있으면 로그에 보고합니다.
@@ -450,18 +459,16 @@ SSL handshake 중 인증서 체인을 검증할 때 사용할 SSL 루트 인증�
 체크하면 메인 thread 부하가 높을 때 끊김 위험을 줄이기 위해 사운드 시스템이 thread를 사용하여 사운드를 재생합니다.
 
 #### Stream Enabled
-체크하면 사운드 시스템이 소스 파일을 로드할 때 스트리밍을 사용합니다.
+[사운드 스트리밍](/manuals/sound-streaming/)을 활성화하면 리소스 아카이브에서 오디오를 청크 단위로 로드합니다.
 
 #### Stream Cache Size
-_모든_ 청크를 포함하는 사운드 청크 캐쉬의 최대 크기입니다. 기본값은 `2097152` bytes입니다.
-이 수는 로드된 사운드 파일 수에 stream chunk size를 곱한 값보다 커야 합니다.
-그렇지 않으면 매 프레임 새 청크가 제거될 위험이 있습니다.
+공유 사운드 캐시의 기본 용량은 `2097152`바이트입니다. 로드된 각 사운드의 첫 번째 청크는 캐시에 남습니다. 재생 중 필요한 청크를 저장할 공간을 추가로 확보하세요.
 
 #### Stream Chunk Size
-각 스트리밍 청크의 크기입니다. 단위는 bytes입니다.
+초기 프리로드 이후 청크당 읽을 바이트 수입니다.
 
 #### Stream Preload Size
-아카이브에서 읽는 사운드 파일의 초기 청크 크기를 bytes 단위로 결정합니다.
+아카이브의 각 사운드에서 미리 로드할 바이트 수입니다. 첫 번째 청크에 들어가는 사운드는 전체가 로드됩니다.
 
 ---
 
@@ -677,7 +684,7 @@ Storyboard 파일(.storyboard)입니다. 만드는 방법에 대한 자세한 �
 
 #### Info.plist
 
-지정하면 앱 번들링 시 내장 iOS 기본 메니페스트인 `/builtins/manifests/ios/Info.plist` 대신 이 *`Info.plist`* 파일을 사용합니다. 내장 템플릿을 사용하는 프로젝트는 메니페스트 업데이트를 자동으로 받지만 커스텀 파일은 명시적으로 갱신해야 합니다.
+앱을 번들로 만들 때 `/builtins/manifests/ios/Info.plist` 대신 [커스텀 `Info.plist`](/manuals/ios/#custom-infoplist-and-local-target-discovery)를 사용합니다. 커스텀 파일은 직접 업데이트해야 합니다. XML 주석은 제거하거나 Mustache 주석으로 변환하세요.
 
 #### Privacy Manifest
 어플리케이션의 Apple Privacy Manifest입니다. 이 필드는 기본적으로 `/builtins/manifests/ios/PrivacyInfo.xcprivacy`를 사용합니다.
@@ -769,6 +776,9 @@ macOS에서 어플리케이션 아이콘으로 사용할 번들 아이콘 파일
 
 #### Privacy Manifest
 어플리케이션의 Apple Privacy Manifest입니다. 이 필드는 기본적으로 `/builtins/manifests/osx/PrivacyInfo.xcprivacy`를 사용합니다.
+
+#### Custom entitlements {#osx-entitlements}
+`osx.entitlements`에 XML 프로퍼티 목록(`.entitlements`, `.xcent` 또는 `.plist`)을 지정하면 선택한 빌드 변형의 서명 권한을 추가하거나 덮어쓸 수 있습니다. 비워 두면 기본값을 유지합니다.
 
 #### Bundle Identifier
 번들 식별자는 macOS가 앱 업데이트를 인식할 수 있게 합니다. 번들 ID는 Apple에 등록되어야 하며 앱마다 고유해야 합니다. iOS 앱과 macOS 앱에 같은 식별자를 사용할 수 없습니다. 점으로 구분된 둘 이상의 segment로 구성되어야 합니다. 각 segment는 문자로 시작해야 합니다. 각 segment는 영숫자 문자, 밑줄 또는 하이픈(-) 문자로만 구성되어야 합니다.

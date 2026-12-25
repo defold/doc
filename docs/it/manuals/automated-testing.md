@@ -150,7 +150,7 @@ Un modello multimodale può valutare durante l'ispezione visiva condizioni seman
 
 ## Test headless e CI {#headless-tests-and-ci}
 
-Utilizza Bob, lo strumento di build a riga di comando, per una CI indipendente dall'editor.
+Se il processo di CI utilizza script dell’editor, avvia l’[editor](/manuals/editor-http-api/#headless-editor) con `--headless`. Per le build indipendenti dall’editor, usa Bob dalla riga di comando.
 
 Puoi utilizzarlo per risolvere le dipendenze, creare una build del gioco, un archivio o un bundle autonomo e generare un report JSON:
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-Crea un bundle di test headless con impostazioni dedicate:
+Per eseguire i test del gioco senza grafica, passa l’opzione `--variant headless` a Bob quando crei il bundle di test.
 
 ```sh
 java -jar bob.jar \

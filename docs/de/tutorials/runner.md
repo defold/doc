@@ -200,7 +200,7 @@ Defold ergänzt Lua um mehrere APIs sowie ein System zur _Nachrichtenübermittlu
 :::
 
 ::: sidenote
-Du kannst die Editorbereiche Assets Pane, Console und Outline mit den Tasten <kbd>F6</kbd>, <kbd>F7</kbd> beziehungsweise <kbd>F8</kbd> ein- und ausblenden.
+Mit <kbd>F6</kbd> blendest du den linken Bereich ein oder aus, mit <kbd>F7</kbd> den unteren und mit <kbd>F8</kbd> den rechten.
 :::
 
 Jetzt, wo wir eine Skriptdatei haben, sollten wir eine Referenz darauf in einer Komponente eines Spielobjekts hinterlegen. So wird das Skript als Teil des Lebenszyklus des Spielobjekts ausgeführt. Dazu erstellen wir ein neues Spielobjekt in *ground.collection* und fügen ihm eine *Script*-Komponente hinzu, die auf die gerade erstellte Lua-Skriptdatei verweist:

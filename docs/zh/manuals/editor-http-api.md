@@ -17,7 +17,7 @@ Defold 编辑器会为自动化操作开放一个专用服务器。HTTP API 用�
 
 可以按照[编辑器手册](/manuals/editor/#editor-installation-metadata)中的说明，通过 `installations.json` 找到已安装的 Defold 版本。其 `launcherPath` 字段包含要启动的可执行文件。将 `game.project` 路径作为第一个位置参数传入，即可直接打开该项目。
 
-可选的 `--port` 或 `-p` 参数用于选择编辑器服务器端口。省略该参数会让 Defold 选择一个可用端口；当可能同时打开多个项目时，通常应采用这种方式。
+使用 `--port` 或 `-p` 指定服务器端口。如果省略该选项或指定的端口已被占用，Defold 会选择一个可用端口。
 
 ```sh
 # Linux
@@ -34,13 +34,21 @@ Defold 编辑器会为自动化操作开放一个专用服务器。HTTP API 用�
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-编辑器是图形桌面应用程序。请在可以访问显示器的交互式用户会话中启动它。当图形会话不可用（例如在无头 CI 中），或需要创建独立包时，请使用 [Bob](/manuals/bob)。已打开的编辑器还支持通过 `/command/compile` 自动执行只编译、不运行的操作。
-
 启动编辑器后，请等待项目打开且 `.internal/editor.port` 出现。然后轮询 `/openapi.json`，直到它返回有效文档。不要因为进程已创建就认为项目已经就绪。
+
+### 以无头模式运行编辑器 {#headless-editor}
+
+在 CI 等没有显示器的环境中启动编辑器时，请传入 `--headless` 和 `game.project` 的路径。在 Windows 上请使用 `Defold-console.exe`。
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+你可以使用 `POST /command/compile` 检查构建是否成功，或[使用 Bob 打包](#bundling-with-bob)。编辑器脚本可以编辑和保存资源。此模式下无法使用交互式对话框和场景预览。
 
 ## 定位编辑器服务器
 
-项目打开期间，编辑器会启动本地 HTTP 服务器。选择 <kbd>Help ▸ Open Editor Server</kbd>，可在默认浏览器中打开其主页：
+项目打开期间，编辑器会启动本地 HTTP 服务器。在图形界面中选择 <kbd>Help ▸ Open Editor Server</kbd>，可在默认浏览器中打开其主页。
 
 ![本地编辑器服务器主页](images/automation/editor_server.png)
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 端口文件属于当前编辑器会话。重新启动编辑器后应再次读取该文件。
+
+发送 `GET /info` 请求可查看项目标题（`project_title`）和编辑器进程 ID（`pid`）。响应还包含 `version`、`channel`、`editor_sha1` 和 `engine_sha1`。
+
+`GET /targets` 列出编辑器启动或发现的引擎。发现的引擎可能处于空闲状态，也可能正在运行其他项目。
 
 ::: important
 编辑器服务器是受信任的本地控制接口。不要通过公共地址、端口转发或不受信任的隧道将其公开。
@@ -209,6 +221,17 @@ curl -sS \
 
 HTTP `202` 响应并不能证明请求的结果已经存在。应等待相关输出、资源、控制台标记或服务 URL，并实施超时。
 
+### 使用 Bob 打包 {#bundling-with-bob}
+
+要创建独立的 HTML5 包，请使用与 [`POST /eval`](#executing-editor-lua) 相同的 Bearer 令牌，通过 `POST /bob` 发送以下 JSON 数据。[Bob](/manuals/bob) 的选项名称应省略前缀 `--`。
+
+```json
+{
+  "options": {"platform": "wasm-web", "archive": true},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### 构建 HTML5 {#building-html5}
 
 如果当前 OpenAPI 文档列出了 `/command/build-html5`，请通过该路径调用它。在 Shell 脚本中，将 HTTP 状态和响应正文分别保存，并在请求或构建失败时停止：
@@ -337,6 +360,7 @@ curl -sS \
 | `400` | 尺寸无效 |
 | `404` | 未找到资源 |
 | `422` | 资源未加载或不支持场景预览 |
+| `501` | 编辑器正以[无头模式](#headless-editor)运行。在此模式下，`/openapi.json` 不包含 `/preview/{path}`。 |
 
 预览对于项目的视觉分析非常有用，例如检查关卡布局、GUI 布局、着色器和光照设置、视觉回归，或创建文档缩略图。
 
@@ -344,7 +368,9 @@ curl -sS \
 编辑器预览不是运行中游戏的截图。它不会验证动态创建的对象、运行时后处理或特定于平台的渲染。当需要验证这些元素时，请使用[运行时截图](/manuals/automated-testing/#editor-previews-and-runtime-screenshots)。
 :::
 
-## 执行编辑器 Lua
+<a id="执行编辑器-lua"></a>
+
+## 执行编辑器 Lua {#executing-editor-lua}
 
 经过身份验证的 `POST /eval` 操作会在编辑器扩展环境中执行 Lua。每个会话的 bearer token 存储在：
 
@@ -496,7 +522,7 @@ return M
 将整个编辑器服务器视为受信任的本地接口：
 
 * 不要公开端口访问。
-* 保护 `.internal/editor.token`；它授权当前会话使用 `/eval`。
+* 请保护好 `.internal/editor.token`。此令牌授权当前会话访问 `/eval` 和 `/bob`。
 * 不要向外部提供不受限制的 `/eval` 访问权限。
 * 将令牌保留在本地集成层中，而不是放入提示、报告或日志。
 * 请记住，项目定义的路由不会继承 `/eval` 身份验证。

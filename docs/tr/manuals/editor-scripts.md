@@ -92,6 +92,8 @@ Düzenleyici API'sinin tüm başvuru belgelerini [burada](/ref/editor/) bulabili
 
 ## Komutlar {#commands}
 
+Birden fazla düzenleyici betiği aynı menüye komut eklerse düzenleyici bu komutları betiklerin dosya yollarına göre sıralar.
+
 Bir düzenleyici betiği modülü `get_commands()` tanımlıyorsa uzantılar yeniden yüklendiğinde bu işlev çağrılır. Döndürülen komutlar, `locations` değerlerine bağlı olarak menü çubuğu menülerinde ve Assets, Outline, Scene ve Code bağlam menülerinde görünebilir. Örnek:
 
 ```lua

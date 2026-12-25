@@ -44,6 +44,8 @@ Pour lancer le débogueur, sélectionnez <kbd>Debug ▸ Start/Attach</kbd>. Cett
 
 Pour l'attacher à un appareil, sélectionnez celui-ci sous <kbd>Project ▸ Targets</kbd>, puis choisissez <kbd>Debug ▸ Start/Attach</kbd>. L'attachement interrompt l'exécution à la prochaine ligne Lua. L'éditeur configure automatiquement la connexion du débogueur pour les cibles locales et distantes prises en charge. Consultez [Cibles distantes](#remote-targets) pour les conditions de connexion, ou découvrez comment [connecter un débogueur externe](#native-dap-connections).
 
+Lorsque l’exécution est suspendue, les onglets *Call Stack* et *Variables* apparaissent à droite. Si une scène est ouverte, les onglets *Outline* et *Properties* restent accessibles.
+
 ![vue d'ensemble](images/debugging/overview.png)
 
 Dès que le débogueur est attaché, vous pouvez contrôler l'exécution du jeu à l'aide des boutons de commande du débogueur dans la console ou du menu <kbd>Debug</kbd> :

@@ -36,7 +36,7 @@ SAMPLES
 
   ![새 프로젝트](images/editor/start_templates.png)
 
-새 프로젝트를 만들면 로컬 드라이브에 저장되며, 모든 편집 내용도 로컬에 저장됩니다.
+Defold는 프로젝트를 컴퓨터에 저장합니다. 에디터를 종료할 때 저장하지 않은 변경 사항이 있으면 <kbd>Save and Quit</kbd>를 선택해 변경 사항을 저장하고 종료하세요.
 
 여러 옵션에 대한 자세한 내용은 [Project Setup 매뉴얼](https://www.defold.com/manuals/project-setup/)에서 확인할 수 있습니다.
 
@@ -48,7 +48,7 @@ SAMPLES
 
 ## 에디터 창 {#the-editor-views}
 
-Defold Editor는 특정 정보를 표시하는 여러 창 또는 뷰로 나뉩니다.
+에디터에서는 여러 뷰를 탭으로 전환할 수 있습니다. [에디터 스크립트](/manuals/editor-scripts/#panes)로 기본 탭 옆에 새 탭을 추가할 수 있습니다.
 
 ![에디터 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Scene Editor가 제공하는 핵심 기능은 다음과 같습니다.
 
 ![Properties](images/editor/properties.png)
 
-### 5. Tools pane
+### 5. 하단 창 {#5-tools-pane}
 
-이 뷰에는 여러 탭이 있습니다.
+*Console*에서 엔진 출력과 게임 메시지를 확인하고 *Build Errors*에서 프로젝트 빌드 오류를 확인할 수 있습니다. *Curve Editor*에서는 [파티클 에디터](/manuals/particlefx/)의 곡선을 편집할 수 있습니다.
 
-*Console* tab : 게임이 실행되는 동안 발생하는 오류, 경고, 정보 엔진 출력 또는 사용자가 의도적으로 출력한 내용을 보여 줍니다.
+*Search Results* 탭은 표시할 결과가 있을 때 나타납니다. 프로젝트 전체 검색(<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) 결과를 유지하려면 <kbd>Keep Results</kbd>를 클릭하세요.
 
-*Build Errors* : 빌드 과정의 오류를 보여 줍니다.
-
-*Search Results* : `Keep Results`를 클릭했을 때 전체 프로젝트 검색(<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) 결과를 보여 줍니다.
-
-*Curve Editor* : [Particle Editor](/manuals/particlefx/)에서 커브를 편집할 때 사용됩니다.
-
-Tools pane은 통합 디버거와 상호작용하는 데에도 사용됩니다. 자세한 내용은 [Debugging 매뉴얼](/manuals/debugging/)에서 확인하세요.
+*Console*에서 [디버거](/manuals/debugging/)를 제어할 수도 있습니다.
 
 ### 6. Changed Files pane
 
@@ -152,13 +146,13 @@ Tools pane은 통합 디버거와 상호작용하는 데에도 사용됩니다. 
 
 ## 창 크기와 표시 여부
 
-창 크기는 위에서 설명한 6개 창 사이의 섹션 경계를 <kbd>Dragging</kbd>해서 에디터 안에서 조정할 수 있습니다.
+창 사이의 경계선을 드래그하여 크기를 조절하세요. <kbd>View ▸ Panes</kbd>에서 개별 탭을 표시하거나 숨길 수 있습니다.
 
-창 표시 여부는 `View` 메뉴의 옵션이나 지정된 단축키를 사용해서 에디터 안에서 토글할 수 있습니다.
-- `Toggle Assets Pane` (<kbd>F6</kbd>)으로 Assets 및 Changed Files 창의 표시 여부를 토글합니다.
-- `Toggle Changed Files`로 Changed Files 창만의 표시 여부를 토글합니다.
-- `Toggle Tools Pane` (<kbd>F7</kbd>)으로 Tools 창의 표시 여부를 토글합니다.
-- `Toggle Properties Pane` (<kbd>F8</kbd>)으로 Outline 및 Properties 창의 표시 여부를 토글합니다.
+탭 그룹 전체를 표시하거나 숨기려면 <kbd>View</kbd> 메뉴에서 다음 명령을 사용하세요.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![창 표시 여부](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## 에디터 서버
 
-에디터가 프로젝트를 열면 임의의 포트에서 웹 서버를 시작합니다. 서버는 다른 어플리케이션에서 에디터와 상호작용하는 데 사용할 수 있습니다. 포트는 `.internal/editor.port` 파일에 기록됩니다.
+프로젝트를 열면 에디터가 로컬 HTTP 서버를 시작하고 사용 중인 포트 번호를 `.internal/editor.port`에 기록합니다.
+
+화면 없이 작업을 자동화하려면 [에디터를 헤드리스 모드로 실행](/manuals/editor-http-api/#headless-editor)하세요.
 
 서버는 `http://localhost:$(cat .internal/editor.port)/openapi.json`에서 OpenAPI 명세를 제공합니다. 에이전트 기반 워크플로를 시작하기 위한 유용한 최소 출발점입니다.
 
-또한 에디터 실행 파일에는 실행 중 포트를 지정할 수 있는 커맨드 라인 옵션 `--port`(또는 `-p`)가 있습니다. 예:
+실행 시 `--port` 또는 `-p`로 특정 포트를 요청할 수 있습니다. 해당 포트가 이미 사용 중이면 에디터가 빈 포트를 선택합니다.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

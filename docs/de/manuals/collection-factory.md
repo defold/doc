@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. Der ID wird ein Präfix `/collection[N]/` hinzugefügt, wobei `[N]` ein Zähler ist, um jede Instanz eindeutig zu identifizieren:
+1. Defold fügt ein Präfix wie `/__collection0/` hinzu, um Instanzen zu unterscheiden. Verwende die ID aus der zurückgegebenen Tabelle, etwa `bean_ids[hash("/bean")]`, statt den Pfad aus dem Präfix zusammenzusetzen.
 
 ## Eigenschaften {#properties}
 

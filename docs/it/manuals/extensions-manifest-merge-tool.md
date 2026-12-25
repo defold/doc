@@ -135,11 +135,9 @@ Manifest di base
         <key>REAL</key>
         <real>8.0</real>
 
-        <!-- Keep this value even if an extension manifest contains the same key -->
         <key merge='keep'>BASE64</key>
         <data>SEVMTE8gV09STEQ=</data>
 
-        <!-- If an extension manifest also has an array with this key then any dictionary values will be merged with the first dictionary value of the base array -->
         <key>Array1</key>
         <array>
             <dict>
@@ -150,7 +148,6 @@ Manifest di base
             </dict>
         </array>
 
-        <!-- Do not attempt to merge the values of this array, instead values from extension manifests should be added to the end of the array -->
         <key merge='keep'>Array2</key>
         <array>
             <dict>
@@ -187,9 +184,8 @@ Manifest dell’estensione:
         <key>INT</key>
         <integer>42</integer>
 
-        <!-- Replace the existing value in the base manifest -->
         <key merge='replace'>REAL</key>
-        <integer>16.0</integer>
+        <real>16.0</real>
 
         <key>BASE64</key>
         <data>Rk9PQkFS</data>
@@ -223,7 +219,6 @@ Risultato:
     <?xml version='1.0'?>
     <!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
     <plist version='1.0'>
-        <!-- Nested merge of dictionaries from base and extension manifests -->
         <dict>
             <key>NSAppTransportSecurity</key>
             <dict>
@@ -244,23 +239,18 @@ Risultato:
                 </dict>
             </dict>
 
-            <!-- From the base manifest -->
             <key>INT</key>
             <integer>8</integer>
 
-            <!-- The value from the base manifest was replaced since the merge marker was set to "replace" in the extension manifest -->
             <key>REAL</key>
             <real>16.0</real>
 
-            <!-- The value from the base manifest was used since the merge marker was set to "keep" in the base manifest -->
             <key>BASE64</key>
             <data>SEVMTE8gV09STEQ=</data>
 
-            <!-- The value from the extender manifest was added since no merge marker was specified -->
             <key>INT</key>
             <integer>42</integer>
 
-            <!-- The dictionary values of the array were merged since the base manifest defaults to "merge" -->
             <key>Array1</key>
             <array>
                 <dict>
@@ -272,7 +262,6 @@ Risultato:
                 </dict>
             </array>
 
-            <!-- The dictionary values were added to the array since the base manifest used "keep" -->
             <key>Array2</key>
             <array>
                 <dict>
@@ -292,6 +281,7 @@ Risultato:
     </plist>
 ```
 
+Il risultato include entrambi i domini di eccezione e le due voci `INT`. L’estensione usa `replace` per sovrascrivere `REAL`. Nel manifest di base, `keep` conserva `BASE64` e aggiunge un dizionario separato in fondo a `Array2`. In `Array1` i dizionari vengono uniti per impostazione predefinita.
 
 ## HTML5
 

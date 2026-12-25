@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-При использовании любого из этих способов эмиттеры Particle FX отсекаются по их ограничивающим рамкам.
+В обоих случаях Defold проверяет границы эмиттеров Particle FX. Движок также может отсекать отдельные [экземпляры моделей](/manuals/material/#instancing) на GPU.
 
 Усечение реализовано в движке по типу компонента. Текущий статус:
 
@@ -205,7 +205,7 @@ GUI компоненты и их ноды обычно отрисовывают�
 
 ## Рендер скрипт {#the-render-script}
 
-Ниже представлен код для пользовательского рендер скрипта, который является слегка измененной версией встроенного. 
+В своей копии `default.render_script` оставьте константы и вспомогательные функции перед `init()` без изменений. Замените `init()`, `update()` и `on_message()` функциями из примеров ниже.
 
 init()
 : Функция `init()` применяется для установления предикатов, вида и цвета очистки. Эти переменные будут использоваться во время непосредственно рендеринга.
@@ -223,22 +223,19 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
 end
 ```
 
 update()
-: Функция `update()` вызывается один раз за кадр. Она записывает команды отрисовки, которые движок выполняет с помощью активного графического бэкенда. В ней можно выбирать камеры, настраивать состояние рендеринга и отрисовывать объекты по предикатам.
+: Defold вызывает функцию `update()` один раз на каждый отрисовываемый кадр. Она записывает команды отрисовки, которые движок выполняет с помощью активного графического бэкенда. В ней можно выбирать камеры, настраивать состояние рендеринга и отрисовывать объекты по предикатам.
 
-  Данный пример содержит настройки необходимые для отрисовки 3D моделей. В функции `init()` задан предикат `self.predicates.model`. В другом месте был создан материал с тегом "model". В примере присутствуют также компоненты моделей, которые используют этот материал:
+  В этом примере отрисовываются 3D-модели с тегом `model`. Оставьте параметр [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) включённым, чтобы в этом скрипте работали тесты глубины и трафарета. Встроенный скрипт рендеринга автоматически учитывает значение этого параметра.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -260,7 +257,7 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, camera_world.options)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
@@ -271,8 +268,8 @@ function update(self)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, camera_world.options)
+    render.draw(predicates.particle, camera_world.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
@@ -285,8 +282,8 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```
@@ -297,21 +294,19 @@ on_message()
 : Рендер скрипт может определить функцию `on_message()` и получать сообщения из других частей вашей игры. Типовой сценарий, где внешний компонент посылает информацию рендер скрипту --- это _камера_. Компонент камеры, который захватил фокус, будет автоматически в каждом кадре посылать свой вид и проекцию рендер скрипту. Это сообщение называется `"set_view_projection"`:
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Кто-то прислал нам новый цвет очистки.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- Компонент камеры с фокусом камеры отправляет сообщения set_view_projection
-        -- на сокет @render. Мы можем использовать данные камеры, чтобы
-        -- задать вид (и, возможно, проекцию) для отрисовки.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
     end
 end
 ```
@@ -476,7 +471,7 @@ API рендер-скрипта Defold транслирует операции �
 : Это сообщение посылается компонентами камеры, которые захватили фокусом камеры.
 
 `"window_resized"`
-: Движок пошлет это сообщение по изменению размеров окна. Вы можете прослушивать это сообщение для изменения рендеринга когда целевое окно меняет размеры. На десктопе это означает, что реальные размеры игрового окна были изменены, а на мобильных устройствах это сообщение посылается каждый раз, когда происходит смена ориентации.
+: Defold отправляет это сообщение при изменении размера окна или холста HTML5, например при повороте мобильного устройства. Как в сообщении, так и в результате вызова `window.get_size()` ширина или высота может быть равна нулю. Пока хотя бы один размер равен нулю, отрисовка приостанавливается. Сохраняйте последнюю корректную проекцию, пока оба размера не станут положительными.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

@@ -237,6 +237,8 @@ issue = {severity = editor.ui.ISSUE_SEVERITY.WARNING, message = "This value is d
 
 ダイアログボタンも特殊で、**`dialog_button`** コンポーネントを使用して作成します。通常のボタンとは異なり、ダイアログボタンには `on_pressed` コールバックがありません。代わりに `result` プロップを定義し、その値がダイアログを閉じたときに `editor.ui.show_dialog` 関数から返されます。ダイアログボタンには、真偽値の `cancel` と `default` プロップも定義されています。`cancel` プロップを持つボタンは、ユーザーが <kbd>Escape</kbd> を押すか、OS の閉じるボタンでダイアログを閉じると作動し、`default` ボタンは、ユーザーが <kbd>Enter</kbd> を押すと作動します。1つのダイアログボタンの `cancel` と `default` プロップを、同時にどちらも `true` に設定してもかまいません。
 
+[ヘッドレスエディター](/manuals/editor-http-api/#headless-editor)では、`editor.ui.show_dialog()` と `editor.ui.show_resource_dialog()` を呼び出すとエラーが発生します。`editor.ui.show_external_file_dialog()` と `editor.ui.show_external_directory_dialog()` は `nil` を返します。
+
 ### ユーティリティコンポーネント {#utility-components}
 
 さらに、エディターには次のユーティリティコンポーネントが定義されています。 

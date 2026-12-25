@@ -25,6 +25,8 @@ Birleştirilmiş başlık dosyası, C++ bildirimleri içerir ve bir C kaynak dos
 
 Şu anda dmSDK'nin yalnızca bir bölümünde saf C arayüzü bulunur; her C++ alt sisteminin C karşılığı yoktur. Kullanılabilir işlevler ve türler, [C API'sine genel bakış](/ref/overview_defoldc/) ve [C++ API'sine genel bakış](/ref/overview_defoldcpp/) sayfalarında belgelenmiştir. Defold SDK başlık dosyaları, ayrı bir `defoldsdk_headers.zip` arşivi olarak Defold'un [GitHub'da yayımlanan her sürümüne](https://github.com/defold/defold/releases) dahil edilir. Bu başlık dosyalarını, tercih ettiğiniz düzenleyicide kod tamamlama için kullanabilirsiniz.
 
+Defold, macOS'ta oyun penceresi için AppKit kullanır. Uzantınız daha önce bir GLFW penceresi kullanıyorsa pencerenin içerik görünümünü (`NSView`) almak için `<dmsdk/graphics/graphics_native.h>` başlık dosyasını ekleyin ve `dmGraphics::GetNativeOSXNSView()` çağrısı yapın.
+
 ## 1.14.2'de grafik bağdaştırıcısını kurma {#graphics-adapter-installation-in-1142}
 
 Motor normalde eklentileri başlatmadan önce grafik bağdaştırıcısını kurar. Aşağıdaki geçiş adımları, motoru barındıran özel uygulamalar ve grafikleri kendisi başlatan yerel kod için geçerlidir. Sıradan eklentiler motorun mevcut grafik bağlamını kullanmalıdır.

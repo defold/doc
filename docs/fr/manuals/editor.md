@@ -36,7 +36,7 @@ SAMPLES
 
   ![Nouveau projet](images/editor/start_templates.png)
 
-Lorsque vous créez un nouveau projet, il est stocké sur votre disque local et toutes vos modifications sont enregistrées localement.
+Defold enregistre votre projet sur votre ordinateur. Si vous quittez l’éditeur sans avoir enregistré vos modifications, choisissez <kbd>Save and Quit</kbd> pour les enregistrer avant la fermeture.
 
 Pour en savoir plus sur les différentes options, consultez le [manuel de configuration d'un projet](https://www.defold.com/manuals/project-setup/).
 
@@ -48,7 +48,7 @@ Dans le coin inférieur gauche de l'écran de démarrage, un sélecteur de langu
 
 ## Les volets de l'éditeur {#the-editor-views}
 
-L'éditeur Defold est divisé en plusieurs volets, ou vues, qui affichent des informations spécifiques.
+L’éditeur regroupe les vues dans des onglets. Les [scripts d’éditeur](/manuals/editor-scripts/#panes) peuvent ajouter des onglets à côté de ceux fournis par défaut.
 
 ![Éditeur 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Vous pouvez également <kbd>faire glisser</kbd> la flèche verticale `↕` en d�
 
 ![Propriétés](images/editor/properties.png)
 
-### 5. Volet Tools {#5-tools-pane}
+### 5. Volet inférieur {#5-tools-pane}
 
-Cette vue comporte plusieurs onglets.
+Consultez *Console* pour voir les messages du moteur et de votre jeu, et *Build Errors* pour les erreurs de compilation du projet. Utilisez *Curve Editor* pour modifier les courbes dans l’[éditeur de particules](/manuals/particlefx/).
 
-L'onglet *Console* : affiche les erreurs, avertissements et informations émis par le moteur, ainsi que les messages que vous choisissez d'afficher pendant l'exécution de votre jeu,
+L’onglet *Search Results* reste masqué tant qu’il n’y a pas de résultats à afficher. Pour conserver les résultats d’une recherche dans tout le projet (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), cliquez sur <kbd>Keep Results</kbd>.
 
-*Build Errors* : affiche les erreurs survenues lors du build,
-
-*Search Results* : affiche les résultats de la recherche (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) dans l'ensemble du projet si vous cliquez sur `Keep Results`
-
-*Curve Editor* : sert à modifier les courbes dans l'[éditeur de particules](/manuals/particlefx/).
-
-Le volet Tools sert également à interagir avec le débogueur intégré. Pour en savoir plus, consultez le [manuel de débogage](/manuals/debugging/).
+Vous pouvez aussi contrôler le [débogueur](/manuals/debugging/) depuis *Console*.
 
 ### 6. Volet Changed Files {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Les fenêtres des instances en cours d'exécution sélectionnées sont redimensi
 
 ## Taille et visibilité des volets {#panes-size-and-visibility}
 
-Vous pouvez ajuster la taille des volets dans l'éditeur en <kbd>faisant glisser</kbd> les bordures qui séparent les six volets décrits ci-dessus.
+Faites glisser les bordures entre les volets pour les redimensionner. Choisissez <kbd>View ▸ Panes</kbd> pour afficher ou masquer chaque onglet séparément.
 
-Vous pouvez afficher ou masquer les volets dans l'éditeur à l'aide des options du menu `View` ou des raccourcis correspondants :
-- `Toggle Assets Pane` (<kbd>F6</kbd>) pour afficher ou masquer les volets Assets et Changed Files
-- `Toggle Changed Files` pour afficher ou masquer uniquement le volet Changed Files
-- `Toggle Tools Pane` (<kbd>F7</kbd>) pour afficher ou masquer le volet Tools
-- `Toggle Properties Pane` (<kbd>F8</kbd>) pour afficher ou masquer les volets Outline et Properties
+Utilisez ces commandes du menu <kbd>View</kbd> pour afficher ou masquer un groupe entier d’onglets.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Visibilité des volets](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Serveur de l'éditeur {#editor-server}
 
-Lorsque l'éditeur ouvre un projet, il démarre un serveur web sur un port aléatoire. Ce serveur peut être utilisé pour interagir avec l'éditeur depuis d'autres applications. Le port est écrit dans le fichier `.internal/editor.port`.
+Lorsque vous ouvrez un projet, l’éditeur démarre un serveur HTTP local et écrit le numéro du port utilisé dans `.internal/editor.port`.
+
+Pour automatiser des tâches sans interface graphique, [lancez l’éditeur en mode headless](/manuals/editor-http-api/#headless-editor).
 
 Le serveur fournit une spécification OpenAPI à l'adresse `http://localhost:$(cat .internal/editor.port)/openapi.json`. Elle constitue un point de départ minimal utile pour les flux de travail agentiques.
 
-L'exécutable de l'éditeur propose également l'option de ligne de commande `--port` (ou `-p`), qui permet de spécifier le port au lancement, par exemple :
+Utilisez `--port` ou `-p` pour demander un port précis au démarrage. Si ce port est occupé, l’éditeur en choisit un autre disponible.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

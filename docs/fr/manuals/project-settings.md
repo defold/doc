@@ -175,7 +175,7 @@ Crée un tampon arrière à haute densité de pixels sur les écrans compatibles
 Sur HTML5, utilisez [Min Pixel Ratio](#min-pixel-ratio) et [Max Pixel Ratio](#max-pixel-ratio) pour borner l'échelle de rendu lorsque ce paramètre est activé.
 
 #### Samples {#samples}
-Le nombre d'échantillons à utiliser pour l'anticrénelage par suréchantillonnage. Ce paramètre définit l'indication de fenêtre `GLFW_FSAA_SAMPLES`. Une valeur de `0` signifie que l'anticrénelage est désactivé.
+Nombre d'échantillons utilisés pour l'anticrénelage. La valeur par défaut `0` désactive l'anticrénelage.
 
 Ce paramètre contrôle la fenêtre. Les [cibles de rendu multi-échantillonnées](/manuals/render/#multisampled-render-targets) hors écran possèdent leur propre nombre d'échantillons.
 
@@ -215,6 +215,12 @@ Canal bleu de la couleur d'effacement, utilisé par le script de rendu et lors d
 
 #### Clear Color Alpha {#clear-color-alpha}
 Canal alpha de la couleur d'effacement, utilisé par le script de rendu et lors de la création de la fenêtre.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+Sur les appareils compatibles, Defold utilise par défaut le culling sur le GPU et des appels de dessin indirects pour les [instances de modèles admissibles](/manuals/material/#instancing). Si l'appareil ne le permet pas ou si vous réglez `render.gpu_driven_instancing` sur `0`, Defold utilise le culling sur le CPU et des appels de dessin directs.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` définit le nombre de bandes de courbes par axe pour les [polices vectorielles](/manuals/font/#vector-fonts). Augmenter ce nombre peut réduire le travail du shader de fragment, mais occupe davantage de place dans le cache des glyphes. Si la valeur n'est pas comprise entre `1` et `32`, Defold émet un avertissement à l'exécution et utilise la valeur par défaut `8`.
 
 ---
 
@@ -307,6 +313,9 @@ Le nombre maximal de sommets de débogage. Ils sont notamment utilisés pour le 
 
 #### Texture Profiles {#texture-profiles}
 Le fichier de profils de texture à utiliser pour ce projet, `/builtins/graphics/default.texture_profiles` par défaut.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+Le framebuffer principal comprend par défaut un tampon de profondeur et un tampon de stencil. Ne réglez `graphics.depth_stencil_enable` sur `0` que si le dessin à l'écran ne nécessite ni test de profondeur ni découpage au stencil. Si vous demandez ces opérations alors que les tampons sont désactivés, Defold émet un seul avertissement par contexte graphique et poursuit le rendu des couleurs. Les cibles de rendu hors écran disposent de leurs propres tampons.
 
 #### Verify Graphics Calls {#verify-graphics-calls}
 Vérifie la valeur de retour après chaque appel graphique et signale les éventuelles erreurs dans le journal.
@@ -447,18 +456,16 @@ Le nombre d'échantillons utilisés pour chaque mise à jour audio. 0 signifie a
 Si cette option est cochée, le système audio utilise des threads pour la lecture audio afin de réduire le risque de saccades lorsque le thread principal est fortement sollicité.
 
 #### Stream Enabled {#stream-enabled}
-Si cette option est cochée, le système audio charge les fichiers sources en continu.
+Activez le [chargement audio en continu](/manuals/sound-streaming/) pour lire les données audio par blocs à partir de l'archive de ressources.
 
 #### Stream Cache Size {#stream-cache-size}
-La taille maximale du cache de blocs audio contenant _tous_ les blocs. `2097152` octets par défaut.
-Ce nombre devrait être supérieur au nombre de fichiers audio chargés multiplié par la taille d'un bloc du flux.
-Sinon, vous risquez d'évincer de nouveaux blocs du cache à chaque image.
+Le cache audio partagé peut contenir `2097152` octets par défaut. Le premier bloc de chaque son chargé reste en cache. Prévoyez de l'espace supplémentaire pour les blocs nécessaires à la lecture.
 
 #### Stream Chunk Size {#stream-chunk-size}
-La taille en octets de chaque bloc lu en continu.
+Nombre d'octets à lire par bloc après le préchargement initial.
 
 #### Stream Preload Size {#stream-preload-size}
-Détermine la taille en octets du bloc initial des fichiers audio lus depuis l'archive.
+Nombre d'octets à précharger pour chaque son de l'archive. Les sons qui tiennent dans ce premier bloc sont chargés en entier.
 
 ---
 
@@ -670,7 +677,7 @@ Le nom court du bundle (15 caractères) (voir [`CFBundleName`](https://developer
 La version du bundle, sous la forme d'un nombre ou de x.y.z. (voir [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430))
 
 #### Info.plist {#infoplist}
-S'il est indiqué, ce fichier *`Info.plist`* est utilisé à la place du manifeste de base iOS intégré, `/builtins/manifests/ios/Info.plist`, lors de la création du bundle de votre application. Les projets utilisant le modèle intégré reçoivent automatiquement les mises à jour du manifeste ; les fichiers personnalisés doivent être mis à jour explicitement.
+Un [fichier `Info.plist` personnalisé](/manuals/ios/#custom-infoplist-and-local-target-discovery) remplace `/builtins/manifests/ios/Info.plist` lors de la création du bundle de votre application. Mettez à jour vos fichiers personnalisés manuellement. Supprimez les commentaires XML ou convertissez-les en commentaires Mustache.
 
 #### Privacy Manifest {#privacy-manifest}
 Le manifeste de confidentialité Apple de l'application. La valeur par défaut du champ est `/builtins/manifests/ios/PrivacyInfo.xcprivacy`.
@@ -762,6 +769,9 @@ Si ce paramètre est défini, le fichier info.plist indiqué est utilisé lors d
 
 #### Privacy Manifest {#privacy-manifest}
 Le manifeste de confidentialité Apple de l'application. La valeur par défaut du champ est `/builtins/manifests/osx/PrivacyInfo.xcprivacy`.
+
+#### Custom entitlements {#osx-entitlements}
+Pour `osx.entitlements`, sélectionnez une liste de propriétés XML (`.entitlements`, `.xcent` ou `.plist`) afin d'ajouter ou de remplacer des droits de signature pour la variante de compilation choisie. Laissez ce champ vide pour conserver les valeurs par défaut.
 
 #### Bundle Identifier {#bundle-identifier}
 L'identifiant du bundle permet à macOS de reconnaître les mises à jour de votre application. Il doit être enregistré auprès d'Apple et être propre à votre application. Vous ne pouvez pas utiliser le même identifiant pour les applications iOS et macOS. Il doit comporter au moins deux segments séparés par un point. Chaque segment doit commencer par une lettre et ne contenir que des caractères alphanumériques, le trait de soulignement ou le trait d'union (-).

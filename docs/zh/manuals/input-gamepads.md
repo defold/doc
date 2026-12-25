@@ -75,16 +75,15 @@ end
 ## 连接和断开 {#connect-and-disconnect}
 游戏手柄输入绑定还提供两个名为`Connected`和`Disconnected`的独立绑定，用于检测游戏手柄何时连接（包括从一开始就连接的手柄）或断开。
 
+连接游戏手柄时，`.script` 和 `.gui_script` 都会收到手柄名称（`action.gamepad_name`）、与 SDL 兼容的 GUID（`action.gamepad_guid`）以及从 GUID 中解析出的各个字段（`action.gamepad_guid_info`）。GUID 可能全为零。请使用 `action.gamepad` 区分已连接的手柄。
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- 游戏手柄0已连接
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- 游戏手柄0已断开连接
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```

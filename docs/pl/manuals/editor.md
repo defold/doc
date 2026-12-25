@@ -33,7 +33,7 @@ SAMPLES
 
   ![New project](images/editor/start_templates.png)
 
-Gdy utworzysz nowy projekt, zostanie on zapisany na lokalnym dysku, a wszystkie kolejne zmiany również będą zapisywane lokalnie.
+Defold zapisuje projekt na dysku komputera. Jeśli zamykasz edytor z niezapisanymi zmianami, wybierz <kbd>Save and Quit</kbd>, aby zapisać je przed zamknięciem.
 
 Więcej o dostępnych opcjach przeczytasz w [instrukcji o konfiguracji projektu](https://www.defold.com/manuals/project-setup/).
 
@@ -45,7 +45,7 @@ W lewym dolnym rogu ekranu startowego znajduje się wybór języka. Możesz wybr
 
 ## Panele edytora {#the-editor-views}
 
-Edytor Defold jest podzielony na zestaw paneli, czyli widoków pokazujących określone informacje.
+Edytor grupuje widoki w kartach. Za pomocą [skryptów edytora](/manuals/editor-scripts/#panes) możesz dodawać własne karty obok wbudowanych.
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -96,23 +96,15 @@ Możesz też <kbd>Drag</kbd> ikonę strzałki `↕` i poruszać myszą, aby zmie
 
 ![Properties](images/editor/properties.png)
 
-### 5. Panel Tools
+<a id="5-panel-tools"></a>
 
-Ten widok zawiera kilka kart:
+### 5. Panel dolny {#5-tools-pane}
 
-*Console*
-: pokazuje błędy, ostrzeżenia, informacje wypisywane przez silnik oraz komunikaty, które sam wypisujesz, gdy gra jest uruchomiona.
+Na karcie *Console* znajdziesz komunikaty silnika i gry, a na karcie *Build Errors* błędy kompilacji projektu. Karta *Curve Editor* pozwala zmieniać krzywe w [edytorze cząsteczek](/manuals/particlefx/).
 
-*Build Errors*
-: pokazuje błędy z procesu budowania.
+Karta *Search Results* jest ukryta, dopóki nie ma wyników do wyświetlenia. Aby zachować wyniki wyszukiwania w całym projekcie (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), kliknij <kbd>Keep Results</kbd>.
 
-*Search Results*
-: pokazuje wyniki wyszukiwania w całym projekcie po użyciu <kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>, jeśli klikniesz `Keep Results`.
-
-*Curve Editor*
-: jest używany podczas edytowania krzywych w [Particle Editor](/manuals/particlefx/).
-
-Panel Tools służy również do pracy ze zintegrowanym debuggerem. Więcej informacji znajdziesz w [instrukcji debugowania](/manuals/debugging/).
+Na karcie *Console* możesz również sterować [debuggerem](/manuals/debugging/).
 
 ### 6. Panel Changed Files
 
@@ -155,14 +147,13 @@ Okna wybranych działających instancji silnika są zmieniane do wartości [Disp
 
 ## Rozmiar i widoczność paneli
 
-Rozmiar paneli można zmieniać w edytorze przez <kbd>Dragging</kbd> granic pomiędzy opisanymi wyżej sześcioma panelami.
+Przeciągnij krawędzie między panelami, aby zmienić ich rozmiar. Wybierz <kbd>View ▸ Panes</kbd>, aby pokazać lub ukryć poszczególne karty.
 
-Widoczność paneli można przełączać z menu `View` albo skrótami:
+Aby pokazać lub ukryć całą grupę kart, użyj jednego z poniższych poleceń w menu <kbd>View</kbd>.
 
-- `Toggle Assets Pane` (<kbd>F6</kbd>) przełącza widoczność paneli `Assets` i `Changed Files`
-- `Toggle Changed Files` przełącza widoczność samego panelu `Changed Files`
-- `Toggle Tools Pane` (<kbd>F7</kbd>) przełącza widoczność panelu `Tools`
-- `Toggle Properties Pane` (<kbd>F8</kbd>) przełącza widoczność paneli `Outline` i `Properties`
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Panes Visibility](images/editor/editor_panes.png)
 
@@ -271,11 +262,13 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Serwer edytora
 
-Gdy edytor otwiera projekt, uruchamia serwer WWW na losowym porcie. Serwer może służyć do komunikacji z edytorem z poziomu innych aplikacji. Numer portu jest zapisywany w pliku `.internal/editor.port`.
+Gdy otwierasz projekt, edytor uruchamia lokalny serwer HTTP i zapisuje numer używanego portu w pliku `.internal/editor.port`.
+
+Aby zautomatyzować zadania bez interfejsu graficznego, [uruchom edytor w trybie headless](/manuals/editor-http-api/#headless-editor).
 
 Serwer udostępnia specyfikację OpenAPI pod adresem `http://localhost:$(cat .internal/editor.port)/openapi.json`. To przydatny minimalny punkt startowy dla przepływów pracy opartych na agentach.
 
-Dodatkowo plik wykonywalny edytora obsługuje opcję wiersza poleceń `--port` lub `-p`, która pozwala wskazać port przy uruchamianiu. Na przykład:
+Aby wskazać port przy uruchamianiu, użyj opcji `--port` lub `-p`. Jeśli port jest zajęty, edytor wybierze wolny.
 
 ```shell
 # Windows

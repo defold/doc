@@ -166,6 +166,8 @@ Vektör yazı tipleri, glif yüzlerini eğrilerden işlediği için görüntüle
 
 Vektör glif yüzleri eğri dokuları kullanır; ancak etkin dış çizgiler ve gölgeler yine SDF bit eşlem verileri oluşturur ve glif önbelleği doku belleği tüketir. *Outline/Shadow Bitmap Size*, bu bit eşlem çözünürlüğünü Label veya GUI metin düğümünün *Font Size* değerinden bağımsız olarak ayarlar. Bu efektlere ihtiyaç duyulmadığında bit eşlem verilerinin oluşturulmasını önlemek için *Outline Alpha* ve *Shadow Alpha* değerlerini `0` yapın.
 
+Karmaşık gliflerde gölgelendiricinin piksel başına kontrol ettiği eğri sayısını azaltmak için [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) değerini artırmayı deneyin. Hedef cihazlarınızda çizim süresini ve glif önbelleği kullanımını karşılaştırın.
+
 ### Renkli emoji {#color-emoji}
 
 Vektör yazı tipleri, palet renkleri ile doğrusal ve dairesel renk geçişleri dahil COLRv1 renkli emoji işleyebilir. Bitmap ve SDF modları COLRv1 renklerini işlemez. Yukarıdaki Dynamic Vector kurulumunu kullanın, ardından yazı tipi koleksiyonuna yedek olarak bir COLRv1 emoji yazı tipi ekleyin. Normal metin özgün yazı tipini kullanmaya devam eder.

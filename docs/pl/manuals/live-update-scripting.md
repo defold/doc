@@ -23,7 +23,9 @@ Funkcja informuje wyłącznie o metadanych manifestu budowania. Nie oznacza to, 
 
 Pobierz i zamontuj całe archiwum ZIP za pomocą identyfikatora URI ze schematem `zip:`. Jeśli zawartość powstała z użyciem [manifestu archiwów](/manuals/archive-manifest/), śledź, które pakiety dostarczają poziom i jego zależności. Zamontuj je wszystkie przed wczytaniem poziomu.
 
-## Pobieranie mountów
+<a id="pobieranie-mountów"></a>
+
+## Pobieranie mountów {#get-mounts}
 
 `liveupdate.get_mounts()` zwraca mounty aktywne w bieżącej sesji. Każdy wpis zawiera łańcuch znaków `uri`, liczbowy priorytet `priority` oraz hash `name`. Lista zawiera również podstawowe mounty silnika, których priorytety są ujemne i których nie można usunąć.
 
