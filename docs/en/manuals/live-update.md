@@ -37,18 +37,9 @@ It is possible to use Play Asset Delivery to download and mount Live Update cont
 
 ## Content verification
 
-One of the major features of the live update system, is that you can now use many content archives, potentially from many different Defold versions.
+`liveupdate.add_mount()` does not check the engine version. Give each package a version file with a unique resource path. After the mount succeeds, read the file with `sys.load_resource()` before loading the package’s content.
 
-The `liveupdate.add_mount()` default behavior, is to add an engine version check when attaching a mount.
-This means that both the game base archive and live update archive(s) need to be created at the same time  with the same engine version, using the bundle option. This will invalidate any previously downloaded archives by the client, forcing them to re-download the content.
-
-This behavior can be turned off with an options flag.
-When turned off, the content verification responsibility lies entirely with the developer, to guarantee that each live update archive will work with the running engine.
-
-We recommend storing metadata for each mount so the application can decide whether the package should remain mounted. Validate it after adding the mount, including when the application re-adds its required mounts during startup.
-One way to do so is to add an extra file to the zip archive after the game has been bundled. For instance, insert a `metadata.json` with any information that the game requires, then retrieve it with `sys.load_resource("/metadata.json")` after mounting. _Use a unique resource path for each mount's custom data, or resource lookup will return the file from the mount with the highest priority._
-
-Failure to do so, you may end up in a situation where the content is not compatible with the engine at all, forcing it to quit.
+If the version is incompatible, call `liveupdate.remove_mount()` and download a compatible package. Repeat the check when you mount a saved package at startup. See [how to check each package’s version](/manuals/live-update-scripting/#get-mounts).
 
 ## Mounts
 

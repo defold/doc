@@ -99,10 +99,4 @@ If you prefer to keep build files on your own infrastructure, you can [run your 
 ## Securing your downloadable content
 The Defold Live Update system allows developers to exclude content from the main game bundle for download and use at a later time. A typical use case is to download additional levels, maps or worlds as the player progresses through the game.
 
-When excluded content is downloaded and prepared for use in a game, the content will be verified by the engine before use. The verification consists of a number of checks:
-
-* Is the binary format correct?
-* Is the downloaded content supported by the currently running engine version?
-* Is the downloaded content complete and not missing any files?
-
-You can read more about this process in the [Live Update manual](https://defold.com/manuals/live-update/#content-verification).
+A successful mount does not guarantee that the package is complete or compatible with your game. [Check the package version](/manuals/live-update/#content-verification) and handle missing resources before starting the level.

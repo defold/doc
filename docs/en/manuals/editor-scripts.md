@@ -91,6 +91,8 @@ You can find the full editor API reference [here](/ref/editor/).
 
 ## Commands
 
+When several editor scripts add commands to the same menu, the editor orders them by script path.
+
 If an editor script module defines `get_commands()`, it is called when extensions reload. The returned commands can appear in menu-bar menus and in the Assets, Outline, Scene, and Code context menus, depending on their `locations`. Example:
 
 ```lua

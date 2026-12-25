@@ -24,7 +24,7 @@ The created component has a set of properties that should be set:
 ![Select component](images/sound/sound_properties.png)
 
 *Sound*
-: Should be set to a sound file in your project. The file should be in _Wave_, _Ogg Vorbis_ or _Ogg Opus_ format. Defold supports 8-bit and 16-bit PCM Wave files. Ogg Opus playback is optional and requires **Include Sound Decoder: Opus** in the [App Manifest](/manuals/app-manifest/#sound); the Opus decoder is not included by default.
+: Choose a sound file in _Wave_ (8-bit or 16-bit PCM), _Ogg Vorbis_ or _Ogg Opus_ format. To play Opus files, enable **Include Sound Decoder: Opus** in the [App Manifest](/manuals/app-manifest/#sound). If you trim the start of an Ogg Vorbis file without re-encoding it, the discarded samples may still play. Re-encode the file to preserve the trim.
 
 *Looping*
 : If checked the sound will play back in _Loopcount_ times or until explicitly stopped.
@@ -53,12 +53,13 @@ When you have a sound component set up properly, you can cause it to play its so
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Each playback is a separate *voice*. `sound.play()` returns its numeric playback identifier (`play_id`); save this ID to [control that individual voice](#controlling-individual-voices).
+Each playback uses a separate *voice*. `sound.play()` returns a numeric request ID (`play_id`). Save it to [control that voice](#controlling-individual-voices).
+
+If the audio device is unavailable or all voices are in use, the request still gets an ID. If no voice starts, the completion callback never runs.
 
 ::: sidenote
 A sound will continue to play even if the game object the sound component belonged to is deleted. You can call [`sound.stop()`](/ref/sound/#sound.stop:url) to stop the sound (see below).
 :::
-Each message sent to a component will cause it to play another instance of the sound, until the available sound buffer is full and the engine will print errors in the console. It is advised that you implement some sort of gating and sound grouping mechanism.
 
 ### Controlling individual voices
 

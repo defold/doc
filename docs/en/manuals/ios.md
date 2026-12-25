@@ -135,6 +135,8 @@ Rebundle and test on a device with a Home Indicator. iOS decides when the indica
 
 ### Custom Info.plist and local target discovery
 
+In a custom iOS `Info.plist`, remove XML comments or convert them to Mustache comments such as `{{! comment }}`. Keep the existing keys and values. If you use the built-in template, simply rebuild the bundle.
+
 The built-in iOS `Info.plist` contains the Bonjour service and local-network usage description required for automatic Editor target discovery in non-release builds. A custom `Info.plist` replaces that built-in base manifest. If a custom manifest is used for a debug build and you need target discovery, profiling, hot reload, or log streaming over the local network, include these entries:
 
 ```xml

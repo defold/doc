@@ -255,6 +255,10 @@ To verify that the instancing works in this case, you can look at the web profil
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
+For [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), use static models with indexed geometry, local vertex space and only world or normal matrices as instance attributes. When you [supply a frustum](/manuals/render/#frustum-culling), the GPU can cull instances before an indirect draw. Skinned models, models with morph targets and materials with extra instance attributes such as `instance_color` above use CPU culling. Disabling GPU culling still allows instancing.
+
+GPU culling requires compute shaders, storage buffers and indirect drawing on Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ or OpenGL ES 3.1+. WebGL uses CPU culling.
+
 #### Backwards compatibility
 
 OpenGL 3.1 on desktop and OpenGL ES 3.0 on mobile provide instancing as a core feature. Older OpenGL ES and WebGL contexts may still support it through an extension such as `ANGLE_instanced_arrays`; other older adapters do not. When instancing is unavailable, rendering still works by default, but may be less performant.

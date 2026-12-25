@@ -175,7 +175,7 @@ Creates a high dpi back buffer on displays that support it. Typically the game w
 On HTML5, use [Min Pixel Ratio](#min-pixel-ratio) and [Max Pixel Ratio](#max-pixel-ratio) to bound the rendering scale when this setting is enabled.
 
 #### Samples
-How many samples to use for super sampling anti-aliasing. It sets the `GLFW_FSAA_SAMPLES` window hint. A value of `0` means that anti-aliasing is turned off.
+The number of samples used for anti-aliasing. The default value of `0` disables anti-aliasing.
 
 This setting controls the window. Offscreen [multisampled render targets](/manuals/render/#multisampled-render-targets) have their own sample count.
 
@@ -215,6 +215,12 @@ Clear color blue channel, used by the render script and when the window is creat
 
 #### Clear Color Alpha
 Clear color alpha channel, used by the render script and when the window is created.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+On supported devices, Defold uses GPU culling and indirect draws for [eligible model instances](/manuals/material/#instancing) by default. If the device lacks support or you set `render.gpu_driven_instancing` to `0`, Defold uses CPU culling and direct draws.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` sets the number of curve bands per axis for [vector fonts](/manuals/font/#vector-fonts). More bands can reduce fragment shader work but use more glyph cache space. Values outside `1`–`32` trigger a warning at runtime and fall back to the default of `8`.
 
 ---
 
@@ -307,6 +313,9 @@ The maximum number of debug vertices. Used for physics shape rendering among oth
 
 #### Texture Profiles
 The texture profiles file to use for this project, `/builtins/graphics/default.texture_profiles` by default.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+The main framebuffer includes depth and stencil buffers by default. Set `graphics.depth_stencil_enable` to `0` only if you draw to the screen without depth testing or stencil clipping. If a render script requests either operation with the buffers disabled, Defold warns once per graphics context and continues rendering color. Offscreen render targets use their own buffers.
 
 #### Verify Graphics Calls
 Verify the return value after each graphics call and report any errors in the log.
@@ -447,18 +456,16 @@ Number of samples used for each audio update. 0 means automatic (1024 for 48 kHz
 If checked, the sound system will use threads for sound playback to reduce risk of stutter when the main thread is under heavy load.
 
 #### Stream Enabled
-If checked, the sound system will use streaming to load source files.
+Enable [sound streaming](/manuals/sound-streaming/) to load audio from the resource archive in chunks.
 
 #### Stream Cache Size
-The max size of the sound chunk cache containing _all_ chunks. `2097152` bytes by default.
-This number should be larger than the number of loaded sound files times the stream chunk size.
-Otherwise, you risk evicting new chunks each frame.
+The shared sound cache holds up to `2097152` bytes by default. The first chunk of each loaded sound stays in the cache. Allow extra space for the chunks needed during playback.
 
 #### Stream Chunk Size
-The size in bytes of each streamed chunk.
+The number of bytes to read per chunk after the initial preload.
 
 #### Stream Preload Size
-Determines the size in bytes of the initial chunk for sound files read from the archive.
+The number of bytes to preload from each sound in the archive. Sounds that fit in this first chunk load in full.
 
 ---
 
@@ -669,7 +676,7 @@ The bundle short name (15 characters) (see [`CFBundleName`](https://developer.ap
 The bundle version, either a number or x.y.z. (see [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430))
 
 #### Info.plist
-If specified, use this *`Info.plist`* file instead of the built-in iOS base manifest, `/builtins/manifests/ios/Info.plist`, when bundling your app. Projects using the built-in template receive manifest updates automatically; custom files need to be updated explicitly.
+A [custom `Info.plist`](/manuals/ios/#custom-infoplist-and-local-target-discovery) replaces `/builtins/manifests/ios/Info.plist` when you bundle your app. Update custom files manually. Remove XML comments or convert them to Mustache comments.
 
 #### Privacy Manifest
 The Apple Privacy Manifest for the application. The field will default to `/builtins/manifests/ios/PrivacyInfo.xcprivacy`.
@@ -761,6 +768,9 @@ If set, use the specified info.plist file when bundling.
 
 #### Privacy Manifest
 The Apple Privacy Manifest for the application. The field will default to `/builtins/manifests/osx/PrivacyInfo.xcprivacy`.
+
+#### Custom entitlements {#osx-entitlements}
+Set `osx.entitlements` to an XML property list (`.entitlements`, `.xcent` or `.plist`) to add or override signing entitlements for the selected build variant. Leave it empty to keep the defaults.
 
 #### Bundle Identifier
 The bundle identifier lets macOS recognize updates to your app. Your bundle ID must be registered with Apple and be unique to your app. You cannot use the same identifier for both iOS and macOS apps. Must consist of two or more segments separated by a dot. Each segment must start with a letter. Each segment must only consist of alphanumeric letters, the underscore or hyphen (-) character.

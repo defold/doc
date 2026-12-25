@@ -36,7 +36,7 @@ SAMPLES
 
   ![New project](images/editor/start_templates.png)
 
-When you create a new project it is stored on your local drive and any edits you do are saved locally.
+Defold stores your project on your computer. If you quit with unsaved changes, choose <kbd>Save and Quit</kbd> to save them before closing the editor.
 
 You can learn more about the different options in the [Project Setup manual](https://www.defold.com/manuals/project-setup/).
 
@@ -48,7 +48,7 @@ In the bottom left corner of the starting screen you can see a Language selectio
 
 ## The Editor panes {#the-editor-views}
 
-The Defold Editor is separated into a set of panes, or views, that display specific information.
+The editor groups views into tabs. [Editor scripts](/manuals/editor-scripts/#panes) can add tabs alongside the built-in ones.
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ You can also <kbd>Drag</kbd> the `↕` Up-Down Arrow and move mouse to change va
 
 ![Properties](images/editor/properties.png)
 
-### 5. Tools pane
+### 5. Bottom pane {#5-tools-pane}
 
-This view has several tabs.
+Check *Console* for engine output and messages from your game, and *Build Errors* for problems compiling your project. The *Curve Editor* lets you edit curves in the [particle editor](/manuals/particlefx/).
 
-*Console* tab : shows any error, warning and info engine output or purposeful printing that you do while your game is running,
+The *Search Results* tab is hidden until it has results to show. To keep the results of a project search (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), click <kbd>Keep Results</kbd>.
 
-*Build Errors* : shows errors from the building process,
-
-*Search Results* : shows results of searching (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) the whole project, if you click `Keep Results`
-
-*Curve Editor* : used when editing curves in the [Particle Editor](/manuals/particlefx/).
-
-The Tools pane is also used for interacting with the integrated debugger. Read more about it in the [Debugging Manual](/manuals/debugging/).
+You can also control the [debugger](/manuals/debugging/) from *Console*.
 
 ### 6. Changed Files pane
 
@@ -152,13 +146,13 @@ Windows for the selected running engine instances are resized to the project's [
 
 ## Panes Size and Visibility
 
-Panes size can be adjusted inside the Editor by <kbd>Dragging</kbd> the section borders between all described above 6 Panes.
+Drag the borders between panes to resize them. Choose <kbd>View ▸ Panes</kbd> to show or hide individual tabs.
 
-Panes visibility can be toggled in the Editor by using options in `View` menu or using given shortcuts:
-- `Toggle Assets Pane` (<kbd>F6</kbd>) to toggle Assets and Changed Files Panes visibility
-- `Toggle Changed Files` to toggle visibility of the Changed Files Pane alone
-- `Toggle Tools Pane` (<kbd>F7</kbd>) to toggle Tools Pane visibility
-- `Toggle Properties Pane` (<kbd>F8</kbd>) to toggle Outline and Properties Panes visibility
+Use these commands in the <kbd>View</kbd> menu to show or hide an entire group of tabs.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Panes Visibility](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Editor Server
 
-When the Editor opens a project, it will start a web server on a random port. The server may be used to interact with the editor from other applications. The port is written to the `.internal/editor.port` file.
+When you open a project, the editor starts a local HTTP server and writes the port it uses to `.internal/editor.port`.
+
+For automation without a display, [start the editor in headless mode](/manuals/editor-http-api/#headless-editor).
 
 The server provides an OpenAPI specification at `http://localhost:$(cat .internal/editor.port)/openapi.json`. This is a useful minimal starting point for agentic workflows.
 
-Additionally, the editor executable has a command line option `--port` (or `-p`), which allows specifying the port during launch, e.g.::
+Use `--port` or `-p` to request a specific port at launch. If that port is in use, the editor selects a free one.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

@@ -200,7 +200,7 @@ Defold adds a set of APIs on top of Lua, as well as a _message passing_ system t
 :::
 
 ::: sidenote
-You can toggle the Assets Pane, Console and Outline sections of the editor using the <kbd>F6</kbd>, <kbd>F7</kbd> and <kbd>F8</kbd> keys respectively
+Use <kbd>F6</kbd>, <kbd>F7</kbd> and <kbd>F8</kbd> to show or hide the left, bottom and right panes, respectively.
 :::
 
 Now that we have a script file, we should add a reference to it to a component in a game object. That way, the script will be executed as part of the game object lifecycle. We do this by creating a new game object in *ground.collection* and add a *Script* component to the object that refers to the Lua script file we just created:
