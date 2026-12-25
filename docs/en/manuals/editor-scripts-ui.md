@@ -237,6 +237,8 @@ To show a dialog, you need to use `editor.ui.show_dialog` function. It expects a
 
 Dialog buttons are special too: they are created using **`dialog_button`** component. Unlike usual buttons, dialog buttons don't have `on_pressed` callback. Instead, they define a `result` prop with a value that will be returned by the `editor.ui.show_dialog` function when the dialog is closed. Dialog buttons also define `cancel` and `default` boolean props: button with a `cancel` prop is triggered when user presses <kbd>Escape</kbd> or closes the dialog with the OS close button, and `default` button is triggered when the user presses <kbd>Enter</kbd>. A dialog button may have both `cancel` and `default` props set to `true` at the same time.
 
+In the [headless editor](/manuals/editor-http-api/#headless-editor), `editor.ui.show_dialog()` and `editor.ui.show_resource_dialog()` raise an error. `editor.ui.show_external_file_dialog()` and `editor.ui.show_external_directory_dialog()` return `nil`.
+
 ### Utility components
 
 Additionally, the editor defines some utility components: 

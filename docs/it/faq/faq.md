@@ -100,7 +100,7 @@ R: Le seguenti piattaforme sono supportate:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows            | 10                 | `x86-64`           |
-  | Ubuntu (1)         | 22.04 LTS          | `x86-64`           |
+  | Ubuntu (1)         | 24.04 LTS          | `x86-64`           |
 
   (1 L'editor è compilato e testato per Ubuntu a 64 bit. Dovrebbe funzionare anche su altre distribuzioni, ma non diamo garanzie.)
 
@@ -110,12 +110,12 @@ R: Le seguenti piattaforme sono supportate:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows (3)        | Vista              | `x86-64`           |
-  | Linux (2)          | Qualsiasi          | `x86-64`, `arm-64` |
+  | Linux (2)          | Ubuntu 24.04 LTS   | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (livello API 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
-  (2 Il runtime del motore dovrebbe funzionare sulla maggior parte delle distribuzioni Linux a 64 bit, purché i driver grafici siano aggiornati; vedi sotto per ulteriori informazioni sulle API grafiche)
+  (2 Il motore può funzionare anche su altre distribuzioni Linux a 64 bit. Verifica che i driver grafici supportino uno dei [backend grafici per Linux](/manuals/linux/#graphics-backends).)
 
   (3 Da Defold 1.14.2 il motore predefinito per Windows usa DX12 e richiede Windows 10 o successivo, con un dispositivo grafico e un driver compatibili. Per supportare versioni precedenti di Windows, seleziona solo **OpenGL** nell’impostazione **Graphics (Windows)** del manifest dell’applicazione e crea di nuovo il bundle. Vista è la versione minima per il backend OpenGL. Il motore predefinito usa solo DX12. Vedi [Backend grafici per Windows](/manuals/windows/#graphics-backends).)
 

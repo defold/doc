@@ -5,7 +5,7 @@ brief: Bu kılavuz, Linux'ta Defold uygulamalarının nasıl derleneceğini ve �
 
 # Linux için geliştirme
 
-Linux platformu için Defold uygulamaları geliştirmek basit bir süreçtir ve dikkate almanız gereken çok az nokta vardır.
+Defold, Ubuntu 24.04 LTS ve sonraki sürümleri destekler. Linux düzenleyicisi x86-64 üzerinde çalışır. Oyunları hem x86-64 hem de ARM64 için paketleyebilirsiniz.
 
 ## Grafik arka uçları {#graphics-backends}
 

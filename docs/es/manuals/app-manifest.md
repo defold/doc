@@ -58,6 +58,8 @@ El ajuste del manifiesto de la aplicación controla si el código del profiler s
 
 Los controles de sonido determinan qué sistema de sonido y decodificadores se enlazan con el motor.
 
+Defold usa de forma predeterminada el decodificador escalar de Vorbis. Para activar SIMD, edita la sección `context` de la plataforma de destino en el manifiesto de la aplicación. Añade `decoder_ogg` a `libs` y `decoder_ogg_nosimd` a `excludeLibs`.
+
 ### Excluir sonido (`Exclude Sound`) {#exclude-sound}
 
 Excluye todas las capacidades de reproducción de sonido del motor.

@@ -237,6 +237,8 @@ Per mostrare una finestra di dialogo, devi usare la funzione `editor.ui.show_dia
 
 Anche i pulsanti delle finestre di dialogo sono particolari: vengono creati usando il componente **`dialog_button`**. A differenza dei pulsanti normali, non hanno una callback `on_pressed`. Definiscono invece una proprietà `result` il cui valore viene restituito dalla funzione `editor.ui.show_dialog` alla chiusura della finestra di dialogo. I pulsanti delle finestre di dialogo definiscono anche le proprietà booleane `cancel` e `default`: un pulsante con la proprietà `cancel` viene attivato quando l'utente preme <kbd>Escape</kbd> o chiude la finestra di dialogo usando il pulsante di chiusura del sistema operativo; il pulsante `default` viene attivato quando l'utente preme <kbd>Enter</kbd>. Un pulsante della finestra di dialogo può avere entrambe le proprietà `cancel` e `default` impostate su `true` contemporaneamente.
 
+Nell’[editor in modalità headless](/manuals/editor-http-api/#headless-editor), `editor.ui.show_dialog()` e `editor.ui.show_resource_dialog()` generano un errore. `editor.ui.show_external_file_dialog()` e `editor.ui.show_external_directory_dialog()` restituiscono `nil`.
+
 ### Componenti di utilità {#utility-components}
 
 Inoltre, l'editor definisce alcuni componenti di utilità: 

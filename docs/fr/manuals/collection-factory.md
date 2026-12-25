@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. Un préfixe `/collection[N]/`, où `[N]` est un compteur, est ajouté à l'identifiant pour identifier chaque instance de manière unique :
+1. Defold ajoute un préfixe tel que `/__collection0/` pour distinguer les instances. Utilisez l’identifiant de la table renvoyée, par exemple `bean_ids[hash("/bean")]`, au lieu de construire un chemin à partir du préfixe.
 
 ## Propriétés {#properties}
 

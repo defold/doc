@@ -25,6 +25,8 @@ C++ 扩展可以包含聚合头文件 `dmsdk/sdk.h`：
 
 目前 dmSDK 只有一部分具有纯 C 接口；并非每个 C++ 子系统都有对应的 C 接口。可用函数和类型详见 [C API 概览](/ref/overview_defoldc/) 和 [C++ API 概览](/ref/overview_defoldcpp/)。Defold SDK 头文件作为单独的 `defoldsdk_headers.zip` 压缩包包含在每个 Defold [GitHub 发布版本](https://github.com/defold/defold/releases)中。您可以在自选编辑器中使用这些头文件进行代码补全。
 
+在 macOS 上，Defold 使用 AppKit 创建游戏窗口。如果扩展之前使用的是 GLFW 窗口，请包含头文件 `<dmsdk/graphics/graphics_native.h>` 并调用 `dmGraphics::GetNativeOSXNSView()` 来获取窗口的内容视图（`NSView`）。
+
 ## 1.14.2 中图形适配器的安装 {#graphics-adapter-installation-in-1142}
 
 引擎通常会先安装图形适配器，再初始化扩展。以下迁移说明适用于自定义引擎宿主和负责图形初始化的原生代码。常规扩展应使用引擎已有的图形上下文。

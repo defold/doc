@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+在场景中选择带有 `<wave>Hello</wave>` 等动画效果的 Label 组件或 GUI 文本节点。选择 <kbd>View ▸ Play</kbd> 或按 <kbd>Space</kbd> 键可播放或暂停动画。选择 <kbd>View ▸ Stop</kbd> 可将动画重置为初始状态。
+
 ## 标记参考 {#tag-reference}
 
 | 标记 | 用途 | 示例 |

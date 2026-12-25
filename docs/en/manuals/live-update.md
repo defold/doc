@@ -25,6 +25,8 @@ See the [Archive manifests manual](/manuals/archive-manifest/) for packages, fil
 
 Projects can still use a legacy `liveupdate.settings` file and the **Exclude** property of collection proxies. This workflow is deprecated. Select the settings file under **Live Update → Settings** in *game.project*. Clear that setting before selecting an archive manifest.
 
+Defold 1.14.3 removed **Supported Engine Versions**. The editor keeps any existing `liveupdate.supported-versions` entry as a user-defined setting. Bob ignores it and no longer writes engine version hashes to manifests.
+
 1. Check **Exclude** on the collection proxies whose content you want to publish separately. Resources also required by Base stay in the application.
 2. Open <kbd>Project ▸ Live Update Settings...</kbd> and select **Zip** (the default) or **Folder**. Configure the export path in the settings file.
 3. Enable **Publish Live Update content** in the bundle dialog. This exports one external package, which Bob can also select as `--package liveupdate`. The legacy published `liveupdate.game.dmanifest` retains the resource list needed for delivery. The application's manifest omits the entries exclusive to the external package.
@@ -37,18 +39,9 @@ It is possible to use Play Asset Delivery to download and mount Live Update cont
 
 ## Content verification
 
-One of the major features of the live update system, is that you can now use many content archives, potentially from many different Defold versions.
+`liveupdate.add_mount()` does not check the engine version. Give each package a version file with a unique resource path. After the mount succeeds, read the file with `sys.load_resource()` before loading the package’s content.
 
-The `liveupdate.add_mount()` default behavior, is to add an engine version check when attaching a mount.
-This means that both the game base archive and live update archive(s) need to be created at the same time  with the same engine version, using the bundle option. This will invalidate any previously downloaded archives by the client, forcing them to re-download the content.
-
-This behavior can be turned off with an options flag.
-When turned off, the content verification responsibility lies entirely with the developer, to guarantee that each live update archive will work with the running engine.
-
-We recommend storing metadata for each mount so the application can decide whether the package should remain mounted. Validate it after adding the mount, including when the application re-adds its required mounts during startup.
-One way to do so is to add an extra file to the zip archive after the game has been bundled. For instance, insert a `metadata.json` with any information that the game requires, then retrieve it with `sys.load_resource("/metadata.json")` after mounting. _Use a unique resource path for each mount's custom data, or resource lookup will return the file from the mount with the highest priority._
-
-Failure to do so, you may end up in a situation where the content is not compatible with the engine at all, forcing it to quit.
+If the version is incompatible, call `liveupdate.remove_mount()` and download a compatible package. Repeat the check when you mount a saved package at startup. See [how to check each package’s version](/manuals/live-update-scripting/#get-mounts).
 
 ## Mounts
 
@@ -57,7 +50,7 @@ Each archive is "mounted" to the engine's resource system, with a name and prior
 
 If two archives have the same file `sprite.texturec`, the engine will load the file from the mount with the highest priority.
 
-The engine doesn't keep a reference to any resource in a mount. Once a resource is loaded into memory, the archive may be unmounted. The resource will remain in memory until it is unloaded.
+After you remove a mount, fully loaded resources stay in memory until you unload them. Keep the archive mounted while the engine still needs to read data from it, for example when [streaming a sound](/manuals/sound-streaming/).
 
 Mounts are active for the current engine session only. The application must call `liveupdate.add_mount()` again for every package it needs after a restart. Store the package location, mount name and priority in application-managed persistent data if those choices need to survive between sessions.
 

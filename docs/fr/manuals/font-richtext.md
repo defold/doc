@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+Dans la scène, sélectionnez un composant Label ou un nœud de texte GUI avec un effet animé comme `<wave>Hello</wave>`. Choisissez <kbd>View ▸ Play</kbd> ou appuyez sur <kbd>Space</kbd> pour lancer ou suspendre l’animation. Choisissez <kbd>View ▸ Stop</kbd> pour la réinitialiser.
+
 ## Référence des balises {#tag-reference}
 
 | Balise | Fonction | Exemple |

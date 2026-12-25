@@ -25,6 +25,8 @@ C++ の拡張では、集約ヘッダーファイル `dmsdk/sdk.h` をインク�
 
 現時点で純粋な C インターフェースを備えているのは dmSDK の一部だけであり、すべての C++ サブシステムに C 版が用意されているわけではありません。利用できる関数と型は、[C API の概要](/ref/overview_defoldc/)と [C++ API の概要](/ref/overview_defoldcpp/)に記載されています。Defold SDK のヘッダーは、[GitHub 上の Defold の各リリース](https://github.com/defold/defold/releases)に、独立した `defoldsdk_headers.zip` アーカイブとして含まれています。これらのヘッダーを使うと、好みのエディターでコード補完を利用できます。
 
+macOS では、Defold はゲームウィンドウに AppKit を使用します。拡張機能で GLFW ウィンドウを使用していた場合は、`<dmsdk/graphics/graphics_native.h>` をインクルードし、`dmGraphics::GetNativeOSXNSView()` を呼び出してウィンドウのコンテンツビュー (`NSView`) を取得してください。
+
 ## 1.14.2 でのグラフィックスアダプターのインストール {#graphics-adapter-installation-in-1142}
 
 通常はエンジンが拡張の初期化前にグラフィックスアダプターをインストールします。以下の移行手順は、カスタムエンジンホストやグラフィックスの初期化を管理するネイティブコードが対象です。通常の拡張ではエンジンがすでに持つグラフィックスコンテキストを使ってください。

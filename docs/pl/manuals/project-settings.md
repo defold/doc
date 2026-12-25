@@ -172,7 +172,7 @@ Tworzy bufor o wysokim DPI na wyświetlaczach, które to obsługują. Zwykle gra
 W HTML5 użyj [Min Pixel Ratio](#min-pixel-ratio) i [Max Pixel Ratio](#max-pixel-ratio), aby ograniczyć skalę renderowania przy włączonym tym ustawieniu.
 
 #### Samples
-Liczba próbek używanych do supersamplingu antyaliasingu. Ustawia wartość podpowiedzi okna `GLFW_FSAA_SAMPLES`. Wartość `0` wyłącza antyaliasing.
+Liczba próbek używanych do wygładzania krawędzi. Wartość domyślna `0` wyłącza wygładzanie.
 
 To ustawienie dotyczy okna. Pozaekranowe [cele renderowania z wielokrotnym próbkowaniem](/manuals/render/#multisampled-render-targets) mają własną liczbę próbek.
 
@@ -212,6 +212,12 @@ Niebieski kanał koloru czyszczenia, używany przez skrypt renderujący i podcza
 
 #### Clear Color Alpha
 Kanał alfa koloru czyszczenia, używany przez skrypt renderujący i podczas tworzenia okna.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+Na obsługiwanych urządzeniach Defold domyślnie używa odrzucania niewidocznych instancji na GPU i pośrednich wywołań rysowania dla [instancji modeli spełniających wymagania](/manuals/material/#instancing). Gdy brakuje obsługi tej funkcji lub ustawisz `render.gpu_driven_instancing` na `0`, odrzucanie odbywa się na CPU, a wywołania rysowania są bezpośrednie.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` ustala liczbę pasm krzywych na każdej osi dla [fontów wektorowych](/manuals/font/#vector-fonts). Więcej pasm może zmniejszyć obciążenie shadera fragmentów, ale zajmuje więcej miejsca w pamięci podręcznej glifów. Dla wartości spoza zakresu `1`–`32` Defold wyświetla ostrzeżenie w czasie działania i używa domyślnej wartości `8`.
 
 ---
 
@@ -304,6 +310,9 @@ Maksymalna liczba wierzchołków debugowania. Używana między innymi do rendero
 
 #### Texture Profiles
 Plik profili teksturowania używany przez projekt, domyślnie `/builtins/graphics/default.texture_profiles`.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+Główny bufor ramki domyślnie zawiera bufory głębi i szablonu. Ustaw `graphics.depth_stencil_enable` na `0` tylko wtedy, gdy rysowanie na ekranie nie wymaga testu głębi ani przycinania za pomocą szablonu. Próba użycia tych operacji wywołuje ostrzeżenie raz na kontekst graficzny, a renderowanie koloru trwa nadal. Cele renderowania poza ekranem używają własnych buforów.
 
 #### Verify Graphics Calls
 Sprawdza wartość zwrotną po każdym wywołaniu grafiki i raportuje błędy w logu.
@@ -444,16 +453,16 @@ Liczba próbek używanych przy każdej aktualizacji audio. 0 oznacza tryb automa
 Po zaznaczeniu system dźwięku używa wątków do odtwarzania audio, aby zmniejszyć ryzyko zacięć, gdy główny wątek jest mocno obciążony.
 
 #### Stream Enabled
-Po zaznaczeniu system dźwięku używa streamingu do ładowania plików źródłowych.
+Włącz [strumieniowanie dźwięku](/manuals/sound-streaming/), aby wczytywać dźwięk fragmentami z archiwum zasobów.
 
 #### Stream Cache Size
-Maksymalny rozmiar cache fragmentów dźwięku zawierającego wszystkie fragmenty. Domyślnie `2097152` bajty. Ta wartość powinna być większa niż liczba załadowanych plików dźwiękowych pomnożona przez rozmiar fragmentu streamingu. W przeciwnym razie nowe fragmenty mogą być usuwane z cache w każdej klatce.
+Wspólna pamięć podręczna dźwięku ma domyślnie pojemność `2097152` bajtów. Pierwszy fragment każdego strumieniowanego dźwięku pozostaje w pamięci podręcznej. Zarezerwuj dodatkowe miejsce na fragmenty potrzebne podczas odtwarzania.
 
 #### Stream Chunk Size
-Rozmiar w bajtach każdego fragmentu ładowanego strumieniowo.
+Liczba bajtów odczytywanych na fragment po wstępnym załadowaniu danych.
 
 #### Stream Preload Size
-Określa rozmiar w bajtach początkowego fragmentu plików dźwiękowych wczytywanych z archiwum.
+Liczba bajtów wczytywanych z wyprzedzeniem dla każdego dźwięku w archiwum. Dźwięki mieszczące się w pierwszym fragmencie są wczytywane w całości.
 
 ---
 
@@ -664,7 +673,7 @@ Krótka nazwa bundla, maksymalnie 15 znaków. Zobacz [`CFBundleName`](https://de
 Wersja bundla zapisana jako liczba albo x.y.z. Zobacz [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430).
 
 #### Info.plist
-Jeśli określono ten plik *`Info.plist`*, będzie używany zamiast wbudowanego bazowego manifestu iOS `/builtins/manifests/ios/Info.plist` przy tworzeniu paczki aplikacji. Projekty korzystające z wbudowanego szablonu otrzymują aktualizacje manifestu automatycznie; własne pliki wymagają jawnej aktualizacji.
+Podczas tworzenia paczki aplikacji [własny plik `Info.plist`](/manuals/ios/#custom-infoplist-and-local-target-discovery) zastępuje `/builtins/manifests/ios/Info.plist`. Własne pliki aktualizuj ręcznie. Usuń komentarze XML lub przekształć je w komentarze Mustache.
 
 #### Privacy Manifest
 Apple Privacy Manifest dla aplikacji. Domyślna wartość pola to `/builtins/manifests/ios/PrivacyInfo.xcprivacy`.
@@ -756,6 +765,9 @@ Jeśli ustawiono, podczas bundlowania zostanie użyty wskazany plik info.plist.
 
 #### Privacy Manifest
 Apple Privacy Manifest dla aplikacji. Domyślna wartość pola to `/builtins/manifests/osx/PrivacyInfo.xcprivacy`.
+
+#### Custom entitlements {#osx-entitlements}
+W polu `osx.entitlements` wybierz listę właściwości XML (`.entitlements`, `.xcent` lub `.plist`), aby dodać lub zastąpić uprawnienia przy podpisywaniu wybranego wariantu kompilacji. Pozostaw pole puste, aby zachować ustawienia domyślne.
 
 #### Bundle Identifier
 Identyfikator bundla pozwalający macOS rozpoznawać aktualizacje aplikacji. Musi być zarejestrowany w Apple i unikalny dla aplikacji. Nie można używać tego samego identyfikatora dla aplikacji iOS i macOS. Musi składać się z co najmniej dwóch segmentów oddzielonych kropką. Każdy segment musi zaczynać się literą i może zawierać tylko litery alfanumeryczne, znak podkreślenia lub myślnik (-).

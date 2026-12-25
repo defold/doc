@@ -25,6 +25,8 @@ C++ 익스텐션은 통합 `dmsdk/sdk.h` 헤더 파일을 포함할 수 있습�
 
 현재 dmSDK의 일부만 순수 C 인터페이스를 제공하며, 모든 C++ 서브시스템에 대응하는 C 인터페이스가 있는 것은 아닙니다. 사용 가능한 함수와 타입은 [C API 개요](/ref/overview_defoldc/)와 [C++ API 개요](/ref/overview_defoldcpp/)에 문서화되어 있습니다. Defold SDK 헤더는 각 Defold [GitHub 릴리스](https://github.com/defold/defold/releases)마다 별도의 `defoldsdk_headers.zip` 아카이브로 포함되어 있습니다. 원하는 에디터에서 코드 완성에 이 헤더를 사용할 수 있습니다.
 
+macOS에서 Defold는 게임 창에 AppKit을 사용합니다. 확장 기능에서 GLFW 창을 사용했다면 `<dmsdk/graphics/graphics_native.h>`를 포함하고 `dmGraphics::GetNativeOSXNSView()`를 호출하여 창의 콘텐츠 뷰(`NSView`)를 가져오세요.
+
 ## 1.14.2에서 그래픽 어댑터 설치하기 {#graphics-adapter-installation-in-1142}
 
 일반적으로 엔진이 익스텐션을 초기화하기 전에 그래픽 어댑터를 설치합니다. 다음 변경 사항은 그래픽 초기화를 직접 관리하는 커스텀 엔진 호스트와 네이티브 코드에 적용됩니다. 일반 익스텐션에서는 엔진의 기존 그래픽 컨텍스트를 사용하세요.

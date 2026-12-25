@@ -17,7 +17,7 @@ An external tool needs the editor executable and the absolute path to the projec
 
 Installed Defold versions can be located through `installations.json`, as described in the [Editor manual](/manuals/editor/#editor-installation-metadata). Its `launcherPath` field contains the executable to start. Pass the `game.project` path as the first positional argument to open that project directly.
 
-The optional `--port` or `-p` argument selects the editor server port. Omitting it lets Defold choose an available port and is usually preferable when several projects may be open.
+Use `--port` or `-p` to request a server port. If you omit the option or the port is busy, Defold chooses a free port.
 
 ```sh
 # Linux
@@ -34,9 +34,17 @@ The optional `--port` or `-p` argument selects the editor server port. Omitting 
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-The editor is a graphical desktop application. Start it in an interactive user session with access to the display. Use [Bob](/manuals/bob) when a graphical session is unavailable, such as in headless CI, or for creating standalone bundles. An open editor also supports compile-only automation through `/command/compile`.
-
 After starting the editor, wait until the project has opened and `.internal/editor.port` exists. Then poll `/openapi.json` until it returns a valid document. Do not assume that creating the process means the project is ready.
+
+### Headless editor {#headless-editor}
+
+To run the editor without a display, for example in CI, pass `--headless` and the path to `game.project`. On Windows, use `Defold-console.exe`.
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+Check that your project compiles with `POST /command/compile`, or [bundle it with Bob](#bundling-with-bob). Editor scripts can edit and save resources. Interactive dialogs and scene previews are unavailable.
 
 ## Locating the editor server
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 The port file belongs to the current editor session. Read it again after restarting the editor.
+
+Send `GET /info` to check the project title (`project_title`) and editor process ID (`pid`). The response also includes `version`, `channel`, `editor_sha1` and `engine_sha1`.
+
+`GET /targets` lists engines launched or discovered by the editor. Discovered engines may be idle or running another project.
 
 ::: important
 The editor server is a trusted local control interface. Do not expose it through a public address, port forward, or untrusted tunnel.
@@ -209,6 +221,19 @@ Other commands can still return `202`, for example `debugger-break`. Inspect the
 
 An HTTP `202` response is not proof that the requested result exists. Wait for the relevant output, resource, console marker, or served URL and enforce a timeout.
 
+### Bundling with Bob {#bundling-with-bob}
+
+The editor saves all unsaved project changes to disk before running Bob.
+
+To create a standalone HTML5 bundle, send this JSON to `POST /bob` with the same bearer token as [`POST /eval`](#executing-editor-lua). Use [Bob](/manuals/bob) option names without the leading `--`.
+
+```json
+{
+  "options": {"platform": "wasm-web"},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### Building HTML5
 
 If the current OpenAPI document lists `/command/build-html5`, invoke it through that path. In a shell script, capture the HTTP status separately from the response body and stop on a failed request or build:
@@ -234,13 +259,15 @@ fi
 rm -f "$build_response_file"
 ```
 
-In Defold 1.13.2 and later, this request waits for the build to finish and returns a structured result. The example prints the response body, including any build issues, and proceeds only on HTTP `200` with `success: true`. After a successful build, the editor opens the game in a browser and serves it at:
+This request waits for the build to finish and returns a structured result. The example prints the response body, including any build issues, and proceeds only on HTTP `200` with `success: true`. After a successful build, the editor serves the game at the following URL:
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-A completed build does not mean that the game has finished loading in the browser. Wait for the canvas and application readiness before sending input or checking gameplay. See [Browser tests for HTML5](/manuals/automated-testing/#browser-tests-for-html5) for more details.
+The editor opens this URL automatically if <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> is enabled. With `--headless`, have your test script open the URL in its own browser.
+
+Wait for the canvas and the game to be ready before sending input or checking gameplay. See [Browser tests for HTML5](/manuals/automated-testing/#browser-tests-for-html5) for more details.
 
 ## Searching API documentation
 
@@ -337,6 +364,7 @@ The path after `/preview/` does not include a leading slash. The optional dimens
 | `400` | The dimensions are invalid |
 | `404` | The resource was not found |
 | `422` | The resource is not loaded or does not support scene previews |
+| `501` | The editor is running in [headless mode](#headless-editor). In this mode, `/openapi.json` omits `/preview/{path}`. |
 
 Previews might be very useful for visual analysis of the project - checking level layouts, GUI layouts, shader and lighting setup, visual regressions, or create documentation thumbnails.
 
@@ -496,7 +524,7 @@ An error raised from `on_build_started()` stops the editor build. Lifecycle hook
 Treat the entire editor server as a trusted local interface:
 
 * Do not expose the port access publicly.
-* Protect `.internal/editor.token`; it authorizes `/eval` for the current session.
+* Protect `.internal/editor.token`. It authorizes `/eval` and `/bob` for the current session.
 * Do not give outside unrestricted `/eval` access.
 * Keep the token in the local integration layer rather than prompts, reports, or logs.
 * Remember that project-defined routes do not inherit `/eval` authentication.

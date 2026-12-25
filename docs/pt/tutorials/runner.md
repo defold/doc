@@ -200,7 +200,7 @@ O Defold adiciona um conjunto de APIs sobre Lua, além de um sistema de _passage
 :::
 
 ::: sidenote
-Você pode alternar as seções Assets Pane, Console e Outline do editor usando as teclas <kbd>F6</kbd>, <kbd>F7</kbd> e <kbd>F8</kbd>, respectivamente
+Use <kbd>F6</kbd>, <kbd>F7</kbd> e <kbd>F8</kbd> para mostrar ou ocultar os painéis esquerdo, inferior e direito, respectivamente.
 :::
 
 Agora que temos um arquivo de script, devemos adicionar uma referência a ele em um componente de um objeto de jogo. Assim, o script será executado como parte do ciclo de vida do objeto de jogo. Fazemos isso criando um novo objeto de jogo em *ground.collection* e adicionando ao objeto um componente *Script* que se refere ao arquivo de script Lua que acabamos de criar:

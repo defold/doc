@@ -48,7 +48,7 @@ SAMPLES
 
 ## エディターのペイン {#the-editor-views}
 
-Defold エディターは、特定の情報を表示する複数のペイン（ビュー）に分かれています。
+エディターでは、複数のビューをタブで切り替えられます。[エディタースクリプト](/manuals/editor-scripts/#panes)を使って、標準のタブの隣に独自のタブを追加できます。
 
 ![エディター 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Defold エディターは、特定の情報を表示する複数のペイン（�
 
 ![プロパティ](images/editor/properties.png)
 
-### 5. Tools ペイン {#5-tools-pane}
+### 5. 下部ペイン {#5-tools-pane}
 
-このビューには複数のタブがあります。
+*Console* にはエンジンの出力やゲームからのメッセージが、*Build Errors* にはプロジェクトのビルド時に発生したエラーが表示されます。*Curve Editor* では[パーティクルエディター](/manuals/particlefx/)のカーブを編集できます。
 
-*Console* タブ : ゲームの実行中にエンジンが出力するエラー、警告、情報、および自分で意図的に出力した内容を表示します。
+*Search Results* タブは表示する結果があるときに現れます。プロジェクト全体を検索（<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>）した後に結果を残すには、<kbd>Keep Results</kbd> をクリックします。
 
-*Build Errors* : ビルド処理のエラーを表示します。
-
-*Search Results* : プロジェクト全体を検索（<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>）したときに、`Keep Results` をクリックすると検索結果を表示します。
-
-*Curve Editor* : [パーティクルエディター](/manuals/particlefx/)でカーブを編集するときに使用します。
-
-Tools ペインは、統合デバッガーの操作にも使用します。詳しくは、[デバッグマニュアル](/manuals/debugging/)を参照してください。
+*Console* から[デバッガー](/manuals/debugging/)も操作できます。
 
 ### 6. Changed Files ペイン {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Tools ペインは、統合デバッガーの操作にも使用します。詳�
 
 ## ペインのサイズと表示 {#panes-size-and-visibility}
 
-エディター内で、上記の6つのペインを区切る境界線を<kbd>ドラッグ</kbd>すると、ペインのサイズを調整できます。
+ペインの境界をドラッグするとサイズを調整できます。<kbd>View ▸ Panes</kbd> でタブごとに表示と非表示を切り替えられます。
 
-エディターの `View` メニューの項目、または次のショートカットを使うと、ペインの表示を切り替えられます。
-- `Toggle Assets Pane`（<kbd>F6</kbd>）で、Assets ペインと Changed Files ペインの表示を切り替えます。
-- `Toggle Changed Files` で、Changed Files ペインだけの表示を切り替えます。
-- `Toggle Tools Pane`（<kbd>F7</kbd>）で、Tools ペインの表示を切り替えます。
-- `Toggle Properties Pane`（<kbd>F8</kbd>）で、Outline ペインと Properties ペインの表示を切り替えます。
+タブのグループ全体の表示を切り替えるには、<kbd>View</kbd> メニューの以下のコマンドを使います。
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![ペインの表示](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## エディターサーバー {#editor-server}
 
-エディターはプロジェクトを開くと、ランダムなポートで Web サーバーを起動します。このサーバーを使用して、ほかのアプリケーションからエディターを操作できます。ポートは `.internal/editor.port` ファイルに書き込まれます。
+プロジェクトを開くと、エディターはローカル HTTP サーバーを起動し、使用するポート番号を `.internal/editor.port` に書き込みます。
+
+画面を使わずに処理を自動化するには、[エディターをヘッドレスモードで起動](/manuals/editor-http-api/#headless-editor)します。
 
 サーバーは `http://localhost:$(cat .internal/editor.port)/openapi.json` で OpenAPI 仕様を提供します。これは、エージェントを活用したワークフローを始める際の最小限の出発点として役立ちます。
 
-また、エディターの実行ファイルには、起動時にポートを指定できるコマンドラインオプション `--port`（または `-p`）があります。たとえば次のように指定します::
+起動時に `--port` または `-p` でポートを指定できます。指定したポートが使用中の場合、エディターは空いているポートを選びます。
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

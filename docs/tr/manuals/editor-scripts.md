@@ -92,6 +92,8 @@ Düzenleyici API'sinin tüm başvuru belgelerini [burada](/ref/editor/) bulabili
 
 ## Komutlar {#commands}
 
+Birden fazla düzenleyici betiği aynı menüye komut eklerse düzenleyici bu komutları betiklerin dosya yollarına göre sıralar.
+
 Bir düzenleyici betiği modülü `get_commands()` tanımlıyorsa uzantılar yeniden yüklendiğinde bu işlev çağrılır. Döndürülen komutlar, `locations` değerlerine bağlı olarak menü çubuğu menülerinde ve Assets, Outline, Scene ve Code bağlam menülerinde görünebilir. Örnek:
 
 ```lua
@@ -683,7 +685,7 @@ Yaşam döngüsü kancalarının şu anda yalnızca düzenleyicide kullanılabil
 
 ## Dil sunucuları {#language-servers}
 
-Düzenleyici, [Dil Sunucusu Protokolü'nün](https://microsoft.github.io/language-server-protocol/) (Language Server Protocol) bir alt kümesini destekler: tanılama (statik kod denetimleri), tamamlama, üzerine gelindiğinde gösterilen bilgiler, Structure bölmesinde belge simgeleri, tanıma gitme, başvuruları bulma, simgeyi yeniden adlandırma ve belgeyi/aralığı biçimlendirme. Dil sunucusundan gelen bilgileri görmek için bir simgenin üzerine gelin. İmleç bir simgenin üzerindeyken simgeyi yeniden adlandırmak için <kbd>F2</kbd>, tanımına gitmek için <kbd>F12</kbd> veya başvurularını bulmak için <kbd>Shift+F12</kbd> kullanın. Bu eylemlere <kbd>Edit</kbd> menüsünden de erişebilirsiniz. Biçimlendirme komutu ve kaydederken biçimlendirme tercihi için [kod biçimlendirme](/manuals/writing-code/#formatting-code) bölümüne bakın.
+Düzenleyici, [Dil Sunucusu Protokolü'nün](https://microsoft.github.io/language-server-protocol/) (Language Server Protocol) bir alt kümesini destekler: tanılama (statik kod denetimleri), tamamlama, üzerine gelindiğinde gösterilen bilgiler, *Symbols* sekmesinde belge simgeleri, tanıma gitme, başvuruları bulma, simgeyi yeniden adlandırma ve belgeyi/aralığı biçimlendirme. Dil sunucusundan gelen bilgileri görmek için bir simgenin üzerine gelin. İmleç bir simgenin üzerindeyken simgeyi yeniden adlandırmak için <kbd>F2</kbd>, tanımına gitmek için <kbd>F12</kbd> veya başvurularını bulmak için <kbd>Shift+F12</kbd> kullanın. Bu eylemlere <kbd>Edit</kbd> menüsünden de erişebilirsiniz. Biçimlendirme komutu ve kaydederken biçimlendirme tercihi için [kod biçimlendirme](/manuals/writing-code/#formatting-code) bölümüne bakın.
 
 Birlikte gelen Lua dil sunucusu, çalışma zamanı ve düzenleyici betiği API'leri için Defold tür ek açıklamalarını içerir. `.editor_script` dosyalarında tamamlama ve tanılama, `editor.*` işlevlerini ve bunların bağımsız değişken ve dönüş türlerini tanır. [Kod tamamlama](/manuals/writing-code/#code-completion) bölümüne bakın.
 

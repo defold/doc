@@ -168,6 +168,8 @@ Fonty wektorowe renderują kształty glifów z krzywych, dzięki czemu zachowuj�
 
 Kształty glifów Vector używają tekstur krzywych, ale włączone obrysy i cienie nadal generują dane bitmapowe SDF i zajmują pamięć tekstury cache glifów. *Outline/Shadow Bitmap Size* ustala rozdzielczość bitmapy niezależnie od *Font Size* etykiety lub węzła tekstowego GUI. Ustaw *Outline Alpha* i *Shadow Alpha* na `0`, gdy te efekty nie są potrzebne, aby uniknąć generowania ich danych bitmapowych.
 
+W przypadku złożonych glifów spróbuj zwiększyć wartość [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands), aby zmniejszyć liczbę krzywych sprawdzanych przez shader dla każdego piksela. Porównaj czas renderowania i zużycie pamięci podręcznej glifów na urządzeniach docelowych.
+
 ### Kolorowe emoji {#color-emoji}
 
 Fonty Vector mogą renderować kolorowe emoji COLRv1, w tym kolory palety oraz gradienty liniowe i promieniste. Tryby Bitmap i SDF nie renderują kolorów COLRv1. Użyj powyższej konfiguracji Dynamic Vector, a następnie dodaj font emoji COLRv1 jako font zapasowy do kolekcji. Zwykły tekst nadal korzysta z oryginalnego fontu.

@@ -175,7 +175,7 @@ Destekleyen ekranlarda yüksek DPI değerine sahip bir arka arabellek oluşturur
 HTML5'te bu ayar etkin olduğunda işleme ölçeğini sınırlamak için [Min Pixel Ratio](#min-pixel-ratio) ve [Max Pixel Ratio](#max-pixel-ratio) ayarlarını kullanın.
 
 #### Samples
-Süper örneklemeli kenar yumuşatma için kullanılacak örnek sayısı. `GLFW_FSAA_SAMPLES` pencere ipucunu ayarlar. `0` değeri, kenar yumuşatmanın kapalı olduğu anlamına gelir.
+Kenar yumuşatma için kullanılacak örnek sayısı. Varsayılan `0` değeri kenar yumuşatmayı kapatır.
 
 Bu ayar pencereyi denetler. Ekran dışı [çok örneklemeli işleme hedeflerinin](/manuals/render/#multisampled-render-targets) kendi örnek sayıları vardır.
 
@@ -215,6 +215,12 @@ Başlangıçta GPU bilgilerini konsola yazdırır.
 
 #### Clear Color Alpha
 İşleme betiğinde ve pencere oluşturulurken kullanılan temizleme renginin alfa kanalı.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+Defold, desteklenen cihazlarda [uygun model örnekleri](/manuals/material/#instancing) için varsayılan olarak GPU'da eleme ve dolaylı çizim çağrıları kullanır. Bu özellik desteklenmiyorsa veya `render.gpu_driven_instancing` değerini `0` olarak ayarlarsanız eleme CPU'da yapılır ve doğrudan çizim çağrıları kullanılır.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands`, [vektör yazı tiplerinde](/manuals/font/#vector-fonts) her eksendeki eğri bandı sayısını belirler. Bant sayısını artırmak fragment shader'ın iş yükünü azaltabilir ancak glif önbelleğinde daha fazla yer kaplar. Değer `1`–`32` aralığının dışındaysa Defold çalışma zamanında bir uyarı verir ve varsayılan `8` değerini kullanır.
 
 ---
 
@@ -307,6 +313,9 @@ En fazla hata ayıklama köşesi sayısı. Diğer kullanımların yanı sıra fi
 
 #### Texture Profiles
 Bu proje için kullanılacak doku profilleri dosyası; varsayılan olarak `/builtins/graphics/default.texture_profiles`.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+Ana kare arabelleği varsayılan olarak derinlik ve stencil arabelleklerini içerir. `graphics.depth_stencil_enable` değerini yalnızca ekrana çizim sırasında derinlik testi veya stencil ile kırpma gerekmiyorsa `0` olarak ayarlayın. Arabellekler kapalıyken bu işlemler istenirse Defold her grafik bağlamı için bir kez uyarı verir ve renkleri çizmeye devam eder. Ekran dışı çizim hedefleri kendi arabelleklerini kullanır.
 
 #### Verify Graphics Calls
 Her grafik çağrısından sonra dönüş değerini doğrular ve hataları günlüğe kaydeder.
@@ -447,18 +456,16 @@ Her ses güncellemesinde kullanılan örnek sayısı. 0, otomatik anlamına geli
 İşaretlenirse ses sistemi, ana iş parçacığı yoğun yük altındayken takılma riskini azaltmak için ses oynatmada iş parçacıkları kullanır.
 
 #### Stream Enabled
-İşaretlenirse ses sistemi, kaynak dosyaları yüklemek için akış yöntemini kullanır.
+Ses verilerini kaynak arşivinden parçalar hâlinde yüklemek için [ses akışını](/manuals/sound-streaming/) etkinleştirin.
 
 #### Stream Cache Size
-_Tüm_ parçaları içeren ses parçası önbelleğinin en büyük boyutu. Varsayılan olarak `2097152` bayt.
-Bu sayının, yüklü ses dosyası sayısıyla akış parçası boyutunun çarpımından büyük olması önerilir.
-Aksi takdirde yeni parçaların her karede önbellekten çıkarılması riski doğar.
+Paylaşılan ses önbelleğinin varsayılan kapasitesi `2097152` bayttır. Akış yoluyla oynatılan her sesin ilk parçası önbellekte kalır. Çalma sırasında gereken parçalar için ek yer ayırın.
 
 #### Stream Chunk Size
-Akışla aktarılan her parçanın bayt cinsinden boyutu.
+İlk ön yüklemeden sonra her parçada okunacak bayt sayısı.
 
 #### Stream Preload Size
-Arşivden okunan ses dosyaları için ilk parçanın bayt cinsinden boyutunu belirler.
+Arşivdeki her ses için önceden yüklenecek bayt sayısı. İlk parçaya sığan seslerin tamamı yüklenir.
 
 ---
 
@@ -669,7 +676,7 @@ Paketin kısa adı (15 karakter) (bkz. [`CFBundleName`](https://developer.apple.
 Paketin sürümü; bir sayı veya x.y.z biçiminde (bkz. [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430))
 
 #### Info.plist
-Belirtilirse uygulama paketlenirken yerleşik iOS temel bildirimi `/builtins/manifests/ios/Info.plist` yerine bu *`Info.plist`* dosyası kullanılır. Yerleşik şablonu kullanan projeler bildirim güncellemelerini otomatik alır; özel dosyaların açıkça güncellenmesi gerekir.
+Uygulamayı paketlerken [özel `Info.plist` dosyası](/manuals/ios/#custom-infoplist-and-local-target-discovery), `/builtins/manifests/ios/Info.plist` dosyasının yerini alır. Özel dosyaları elle güncelleyin. XML yorumlarını kaldırın veya Mustache yorumlarına dönüştürün.
 
 #### Privacy Manifest
 Uygulamanın Apple Privacy Manifest dosyası. Alanın varsayılan değeri `/builtins/manifests/ios/PrivacyInfo.xcprivacy` olacaktır.
@@ -761,6 +768,9 @@ Ayarlanırsa paketleme sırasında belirtilen info.plist dosyası kullanılır.
 
 #### Privacy Manifest
 Uygulamanın Apple Privacy Manifest dosyası. Alanın varsayılan değeri `/builtins/manifests/osx/PrivacyInfo.xcprivacy` olacaktır.
+
+#### Custom entitlements {#osx-entitlements}
+Seçili derleme çeşidi için imzalama yetkilerini eklemek veya geçersiz kılmak üzere `osx.entitlements` alanında bir XML özellik listesi (`.entitlements`, `.xcent` veya `.plist`) seçin. Varsayılanları korumak için alanı boş bırakın.
 
 #### Bundle Identifier
 Paket tanımlayıcısı, macOS'un uygulamanızın güncellemelerini tanımasını sağlar. Paket kimliğiniz Apple'a kaydedilmeli ve uygulamanıza özgü olmalıdır. iOS ve macOS uygulamaları için aynı tanımlayıcıyı kullanamazsınız. Noktayla ayrılmış iki veya daha fazla bölümden oluşmalıdır. Her bölüm bir harfle başlamalıdır. Her bölüm yalnızca harflerden, rakamlardan, alt çizgi veya kısa çizgi (-) karakterinden oluşmalıdır.

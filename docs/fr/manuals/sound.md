@@ -24,7 +24,7 @@ Le composant créé possède un ensemble de propriétés à configurer :
 ![Sélection du composant](images/sound/sound_properties.png)
 
 *Sound*
-: Doit désigner un fichier audio de votre projet. Le fichier doit être au format _Wave_, _Ogg Vorbis_ ou _Ogg Opus_. Defold prend en charge les fichiers Wave PCM 8 bits et 16 bits. La lecture Ogg Opus est facultative et nécessite **Include Sound Decoder: Opus** dans le [manifeste de l'application](/manuals/app-manifest/#sound) ; le décodeur Opus n'est pas inclus par défaut.
+: Choisissez un fichier _Wave_ PCM 8 ou 16 bits, _Ogg Vorbis_ ou _Ogg Opus_ de votre projet. Pour lire les fichiers Opus, activez le décodeur facultatif **Include Sound Decoder: Opus** dans le [manifeste de l’application](/manuals/app-manifest/#sound). Si vous coupez le début d’un fichier Ogg Vorbis sans le réencoder, les échantillons supprimés peuvent encore être audibles. Réencodez le fichier pour conserver la coupe.
 
 *Looping*
 : Si cette option est cochée, le son sera lu _Loopcount_ fois ou jusqu'à son arrêt explicite.
@@ -53,12 +53,13 @@ Une fois votre composant audio correctement configuré, vous pouvez déclencher 
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Chaque lecture constitue une *voix* distincte. `sound.play()` renvoie son identifiant numérique de lecture (`play_id`) ; conservez cet identifiant pour [contrôler cette voix individuellement](#controlling-individual-voices).
+Chaque lecture utilise une *voix* distincte. `sound.play()` renvoie l’identifiant numérique de la demande (`play_id`). Conservez-le pour [contrôler cette voix](#controlling-individual-voices).
+
+Si Defold rejette une demande parce que le périphérique audio est indisponible ou que toutes les voix sont occupées, `sound.play()` renvoie tout de même un `play_id`, mais la fonction de rappel de fin de lecture n’est pas appelée. Si vous arrêtez une voix à démarrage différé avec `sound.stop()` avant le début de la lecture, la fonction de rappel reçoit `hash("sound_stopped")` comme `message_id`.
 
 ::: sidenote
 Un son continue d'être lu même si l'objet de jeu auquel appartenait le composant audio est supprimé. Vous pouvez appeler [`sound.stop()`](/ref/sound/#sound.stop:url) pour arrêter le son (voir ci-dessous).
 :::
-Chaque message envoyé à un composant lui fait jouer une instance supplémentaire du son, jusqu'à ce que le tampon audio disponible soit plein et que le moteur affiche des erreurs dans la console. Il est conseillé de mettre en place un mécanisme de filtrage des déclenchements et de regroupement des sons.
 
 ### Contrôler les voix individuellement {#controlling-individual-voices}
 

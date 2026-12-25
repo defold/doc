@@ -30,6 +30,8 @@ Ajoutez ensuite les nœuds que vous souhaitez découper comme enfants du nœud d
 
 Le découpage fonctionne grâce à des nœuds qui écrivent dans un *tampon de stencil*. Ce tampon contient des masques de découpage : des informations qui indiquent à la carte graphique si un pixel doit être affiché ou non.
 
+Pour découper les nœuds GUI dessinés directement à l’écran, laissez [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) activé. Si vous dessinez l’interface dans une cible de rendu, dotez cette cible d’un tampon de stencil.
+
 - Un nœud sans parent de découpage, mais dont le mode de découpage est défini sur `Stencil`, écrit sa forme (ou l'inverse de sa forme) dans un nouveau masque de découpage stocké dans le tampon de stencil.
 - Si un nœud de découpage a un parent de découpage, il découpe alors le masque de découpage de ce parent. Un nœud enfant de découpage ne peut jamais _étendre_ le masque de découpage actuel, seulement le découper davantage.
 - Les nœuds qui ne servent pas au découpage et qui sont enfants de nœuds de découpage sont affichés avec le masque de découpage créé par la hiérarchie des parents.

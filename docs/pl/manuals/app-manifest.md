@@ -60,6 +60,8 @@ Ustawienie w manifeście aplikacji określa, czy kod profilera jest dołączany 
 
 Ustawienia dźwięku określają, który system dźwięku i które dekodery są dołączane do silnika.
 
+Domyślnie Defold używa skalarnego dekodera Vorbis. Aby włączyć SIMD, edytuj sekcję `context` platformy docelowej w manifeście aplikacji. Dodaj `decoder_ogg` do `libs` i `decoder_ogg_nosimd` do `excludeLibs`.
+
 ### Exclude Sound
 
 Wyklucza z silnika wszystkie możliwości odtwarzania dźwięku.

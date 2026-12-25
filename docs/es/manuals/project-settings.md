@@ -175,7 +175,7 @@ Crea un back buffer de alta densidad de pixeles en pantallas que lo soportan. No
 En HTML5, usa [Min Pixel Ratio](#min-pixel-ratio) y [Max Pixel Ratio](#max-pixel-ratio) para limitar la escala de renderizado cuando este ajuste está activado.
 
 #### Samples
-Cuántas muestras usar para super sampling anti-aliasing. Define el window hint `GLFW_FSAA_SAMPLES`. Un valor de `0` significa que el anti-aliasing está desactivado.
+Número de muestras para el suavizado de bordes. El valor predeterminado `0` desactiva el suavizado.
 
 Esta configuración controla la ventana. Los [render targets con multimuestreo](/manuals/render/#multisampled-render-targets) fuera de pantalla tienen su propio número de muestras.
 
@@ -215,6 +215,12 @@ Canal azul del color de limpieza, usado por el script de render y cuando se crea
 
 #### Clear Color Alpha
 Canal alfa del color de limpieza, usado por el script de render y cuando se crea la ventana.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+En los dispositivos compatibles, Defold usa por defecto el descarte en la GPU y las llamadas de dibujo indirectas para las [instancias de modelos compatibles](/manuals/material/#instancing). Si el dispositivo no lo admite o estableces `render.gpu_driven_instancing` en `0`, Defold usa el descarte en la CPU y las llamadas de dibujo directas.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` define el número de bandas de curvas por eje para las [fuentes vectoriales](/manuals/font/#vector-fonts). Usar más bandas puede reducir el trabajo del shader de fragmentos, pero ocupa más espacio en la caché de glifos. Si el valor está fuera del intervalo `1`–`32`, Defold emite una advertencia en tiempo de ejecución y usa el valor predeterminado `8`.
 
 ---
 
@@ -307,6 +313,9 @@ El número máximo de vértices de debug. Se usa, entre otras cosas, para render
 
 #### Texture Profiles
 El archivo de perfiles de textura que se usará para este proyecto, `/builtins/graphics/default.texture_profiles` de forma predeterminada.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+El framebuffer principal incluye por defecto búferes de profundidad y de esténcil. Establece `graphics.depth_stencil_enable` en `0` solo si dibujas en pantalla sin pruebas de profundidad ni recorte por esténcil. Si solicitas estas operaciones con los búferes desactivados, Defold emite una advertencia por contexto gráfico y sigue dibujando los colores. Los destinos de renderizado fuera de pantalla usan sus propios búferes.
 
 #### Verify Graphics Calls
 Verifica el valor de retorno después de cada llamada gráfica y reporta cualquier error en el log.
@@ -447,18 +456,16 @@ Número de muestras usadas para cada actualización de audio. 0 significa autom�
 Si está marcada, el sistema de sonido usará threads para la reproducción de sonido y así reducir el riesgo de tirones cuando el thread principal está bajo mucha carga.
 
 #### Stream Enabled
-Si está marcada, el sistema de sonido usará streaming para cargar archivos fuente.
+Activa el [streaming de sonido](/manuals/sound-streaming/) para cargar el audio por bloques desde el archivo de recursos.
 
 #### Stream Cache Size
-El tamaño máximo de la caché de chunks de sonido que contiene _todos_ los chunks. `2097152` bytes de forma predeterminada.
-Este número debe ser mayor que el número de archivos de sonido cargados multiplicado por el tamaño de chunk de stream.
-De lo contrario, corres el riesgo de expulsar chunks nuevos en cada frame.
+La caché de audio compartida tiene una capacidad predeterminada de `2097152` bytes. El primer bloque de cada sonido en streaming permanece en la caché. Reserva espacio adicional para los bloques necesarios durante la reproducción.
 
 #### Stream Chunk Size
-El tamaño en bytes de cada chunk transmitido por streaming.
+Número de bytes que se leen por bloque después de la precarga inicial.
 
 #### Stream Preload Size
-Determina el tamaño en bytes del chunk inicial para archivos de sonido leídos desde el archivo.
+Número de bytes que se precargan de cada sonido del archivo. Los sonidos que caben en el primer bloque se cargan por completo.
 
 ---
 
@@ -669,7 +676,7 @@ El nombre corto del bundle (15 caracteres) (consulta [`CFBundleName`](https://de
 La versión del bundle, ya sea un número o x.y.z. (consulta [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430))
 
 #### Info.plist
-Si se especifica, usa este archivo *`Info.plist`* en lugar del manifiesto base integrado de iOS, `/builtins/manifests/ios/Info.plist`, al crear el bundle de tu aplicación. Los proyectos que usan la plantilla integrada reciben las actualizaciones del manifiesto automáticamente; los archivos personalizados deben actualizarse explícitamente.
+Al crear el bundle de tu aplicación, un [`Info.plist` personalizado](/manuals/ios/#custom-infoplist-and-local-target-discovery) sustituye a `/builtins/manifests/ios/Info.plist`. Actualiza los archivos personalizados manualmente. Elimina los comentarios XML o conviértelos en comentarios de Mustache.
 
 #### Privacy Manifest
 El Apple Privacy Manifest para la aplicación. El campo tendrá como valor predeterminado `/builtins/manifests/ios/PrivacyInfo.xcprivacy`.
@@ -761,6 +768,9 @@ Si se define, usa el archivo info.plist especificado al crear el bundle.
 
 #### Privacy Manifest
 El Apple Privacy Manifest para la aplicación. El campo tendrá como valor predeterminado `/builtins/manifests/osx/PrivacyInfo.xcprivacy`.
+
+#### Custom entitlements {#osx-entitlements}
+En `osx.entitlements`, selecciona una lista de propiedades XML (`.entitlements`, `.xcent` o `.plist`) para añadir o sobrescribir los permisos de firma de la variante de compilación seleccionada. Deja el campo vacío para conservar los valores predeterminados.
 
 #### Bundle Identifier
 El identificador de bundle permite que macOS reconozca actualizaciones de tu app. Tu bundle ID debe estar registrado con Apple y ser único para tu app. No puedes usar el mismo identificador para apps de iOS y macOS. Debe constar de dos o más segmentos separados por un punto. Cada segmento debe empezar con una letra. Cada segmento debe contener solo letras alfanuméricas, el guion bajo o el carácter de guion (-).

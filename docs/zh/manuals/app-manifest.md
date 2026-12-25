@@ -58,6 +58,8 @@ App Manifest 设置控制是否将分析器代码链接到构建中。*game.proj
 
 声音设置控制将哪些声音系统和解码器链接到引擎中。
 
+Defold 默认使用标量版 Vorbis 解码器。要启用 SIMD，请在应用清单中编辑目标平台的 `context`，将 `decoder_ogg` 添加到 `libs`，将 `decoder_ogg_nosimd` 添加到 `excludeLibs`。
+
 ### 排除声音 {#exclude-sound}
 
 从引擎中排除所有声音播放功能。

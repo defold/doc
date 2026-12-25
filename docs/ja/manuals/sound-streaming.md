@@ -17,17 +17,14 @@ brief: このマニュアルでは、Defold ゲームエンジンにサウンド
 
 ### 簡単な方法 {#easy-way}
 
-サウンドストリーミングを使う最も簡単な方法は、*game.project* の [`sound.stream_enabled` 設定](https://defold.com/manuals/project-settings/#stream-enabled)を有効にすることです。このオプションを有効にすると、エンジンはサウンドのストリーミングを開始します。
-
-注意: 多数のサウンドファイルを同時に読み込む場合は、`sound.stream_cache_size` の値を増やす必要があるかもしれません（後述）。
+リソースアーカイブ内の WAV、Ogg Vorbis、Ogg Opus ファイルをストリーミング再生するには、*game.project* で [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled) を有効にします。Opus を使う場合は、[アプリマニフェスト](/manuals/app-manifest/#sound) の **Include Sound Decoder: Opus** も有効にしてください。
 
 ### 実行時のリソース {#runtime-resources}
 
 新しいサウンドデータリソース（sound data resource）を作成し、サウンドコンポーネント（sound component）に設定することもできます。
 
 手順は次のとおりです:
-* サウンドファイルのデータの先頭部分を読み込みます
-    * 注意: これは ogg/wav ヘッダーを含む、加工されていないサウンドファイルです
+* ヘッダーを含むサウンドファイルの先頭部分を読み込みます。
 * [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data) を呼び出して、新しいサウンドデータリソースを作成します。
 * [`go.set()`](/ref/go#go.set) を使って、新しいサウンドデータリソースをサウンドコンポーネントに設定します
 
@@ -126,12 +123,12 @@ end
 
 ## サウンドチャンクのキャッシュ {#sound-chunk-cache}
 
-サウンドが実行時に消費するメモリ容量は、*game.project* の [`sound.stream_cache_size` 設定](https://defold.com/manuals/project-settings/#stream-cache-size)で制御します。この上限により、読み込まれたサウンドデータがこの上限を超えることはありません。
+*game.project* の [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) で、すべてのストリーミングサウンドが共有するキャッシュのサイズを設定します。
 
-各サウンドファイルの最初のチャンクはキャッシュから削除できず、リソースが読み込まれている間はキャッシュを占有します。最初のチャンクのサイズは、*game.project* の [`sound.stream_preload_size` 設定](https://defold.com/manuals/project-settings/#stream-preload-size)で制御します。
+[`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) は、アーカイブ内の各サウンドファイルから Defold が最初に読み込むバイト数を指定します。このサイズに収まるファイルはすべてのデータが読み込まれます。それより大きなファイルでは、リソースが読み込まれている間、最初のチャンクがキャッシュに残ります。
 
-*game.project* の [`sound.stream_chunk_size` 設定](https://defold.com/manuals/project-settings/#stream-chunk-size)を変更することで、各サウンドチャンクのサイズも制御できます。多数のサウンドファイルを同時に読み込む場合に、サウンドキャッシュのサイズをさらに小さくできる可能性があります。サウンドチャンクのサイズより小さいサウンドファイルはストリーミングされません。また、新しいチャンクがキャッシュに収まらない場合は、最も古いチャンクが削除されます。
+[`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) は、2 回目以降の読み込みサイズを指定します。Defold は新しいチャンクのために、これらのチャンクをキャッシュから削除できます。
 
 ::: important
-サウンドチャンクキャッシュの合計サイズは、読み込まれたサウンドファイルの数にストリームチャンクのサイズを掛けた値より大きくしてください。そうしないと、毎フレーム新しいチャンクがキャッシュから削除されるおそれがあり、サウンドが正しく再生されなくなります。
+キャッシュには、保持されるすべての先頭チャンクと再生中に必要な追加チャンクが収まる容量を確保してください。容量が足りないと、音が途切れたり、再生に失敗したりすることがあります。
 :::

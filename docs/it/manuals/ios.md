@@ -135,6 +135,8 @@ Crea di nuovo il bundle e provalo su un dispositivo con indicatore Home. iOS dec
 
 ### Info.plist personalizzato e rilevamento delle destinazioni locali {#custom-infoplist-and-local-target-discovery}
 
+Se usi un file `Info.plist` personalizzato per iOS, rimuovi i commenti XML o convertili in commenti Mustache come `{{! comment }}`. Mantieni le chiavi e i valori esistenti. Se usi il modello integrato, basta ricreare il bundle.
+
 Il file `Info.plist` integrato per iOS contiene il servizio Bonjour e la descrizione dell'uso della rete locale necessari per il rilevamento automatico delle destinazioni da parte dell'editor nelle build che non sono di release. Un file `Info.plist` personalizzato sostituisce questo manifesto di base integrato. Se usi un manifesto personalizzato per una build di debug e hai bisogno del rilevamento delle destinazioni, della profilazione, dell'hot reload o dello streaming dei log sulla rete locale, includi queste voci:
 
 ```xml

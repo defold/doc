@@ -255,6 +255,12 @@ Para verificar que instancing funciona en este caso, puedes mirar el profiler we
 
 ![Draw calls de instancing](images/materials/instancing-draw-calls.png)
 
+Para usar [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), emplea mallas rígidas con geometría indexada y vértices en el espacio local. Puedes mover, rotar y escalar cada instancia. Usa solo matrices de mundo o de normales como atributos por instancia. Si [proporcionas un frustum](/manuals/render/#frustum-culling), la GPU puede descartar instancias antes de una llamada de dibujo indirecta.
+
+La CPU se encarga del descarte en las mallas con skinning o morph targets y cuando hay atributos por instancia adicionales como `instance_color` en el ejemplo anterior. También lo hace si sobrescribes atributos de vértice en tiempo de ejecución o pasas matrices de mundo o de normales como constantes por llamada de dibujo. El instancing sigue disponible aunque desactives el descarte en la GPU.
+
+El descarte en la GPU requiere shaders de cómputo y dibujo indirecto en Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ u OpenGL ES 3.1+. El shader de cómputo debe poder vincular cinco búferes de almacenamiento a la vez. En WebGL, la CPU se encarga del descarte.
+
 #### Compatibilidad hacia atrás {#backwards-compatibility}
 
 OpenGL 3.1 en escritorio y OpenGL ES 3.0 en móviles proporcionan instancing como funcionalidad básica. Los contextos OpenGL ES y WebGL más antiguos aún pueden admitirlo mediante una extensión como `ANGLE_instanced_arrays`; otros adaptadores antiguos no lo admiten. Cuando instancing no está disponible, el renderizado sigue funcionando de forma predeterminada, pero puede rendir peor.
@@ -373,6 +379,8 @@ Para que una constante de material de tipo `CONSTANT_TYPE_USER` o `CONSTANT_TYPE
 
 Los samplers se usan para muestrear la información de color de una textura (un tile source o atlas). La información de color se puede usar después para cálculos en el programa de shader.
 
+Si compilaste un programa de shader antes de Defold 1.14.3 y usa texturas tanto en el vertex shader como en el fragment shader, vuelve a compilarlo. Las versiones anteriores podían vincular un sampler a la textura equivocada.
+
 Los componentes sprite, tilemap, GUI y de efectos de partículas vinculan automáticamente su textura de imagen al primer `sampler2D` declarado. Los componentes sprite también admiten varias texturas: cada sampler declarado en el material se convierte en un slot de imagen con nombre en el componente Sprite. La primera textura proporciona los datos de animación del sprite y controla la secuencia de frames. Para cada frame, se usa su id de imagen para buscar la imagen correspondiente en cada textura adicional, que proporciona sus propias UV. Por lo tanto, los atlas o tile sources asignados deben contener ids de frame coincidentes e imágenes de formas similares; si las formas empaquetadas como polígonos son diferentes, pueden producirse filtraciones de textura. Consulta [Sprites con múltiples texturas](/manuals/sprite/#multi-textured-sprites) para obtener más información.
 
 Para un componente o flujo de render que no exponga un slot de textura adicional, usa [`render.enable_texture()`](/ref/render/#render.enable_texture) para vincular samplers de textura adicionales desde el script de render.
@@ -415,7 +423,7 @@ void main()
 ## Ajustes de sampler {#sampler-settings}
 
 Name
-: El nombre del sampler. Este nombre debe coincidir con el `sampler2D` declarado en el fragment shader.
+: Usa el nombre del sampler declarado en el vertex shader o en el fragment shader, como `MY_SAMPLER` en el ejemplo de sprite anterior.
 
 Wrap U/W
 : El modo wrap para los ejes U y V:

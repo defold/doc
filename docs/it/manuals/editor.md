@@ -48,7 +48,7 @@ Nell'angolo in basso a sinistra della schermata iniziale trovi un selettore dell
 
 ## I pannelli dell'editor {#the-editor-views}
 
-L'editor Defold è suddiviso in una serie di pannelli, o viste, che mostrano informazioni specifiche.
+L’editor raggruppa le viste in schede. Gli [script dell’editor](/manuals/editor-scripts/#panes) possono aggiungere schede accanto a quelle predefinite.
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Puoi anche <kbd>trascinare</kbd> la freccia verticale `↕` e muovere il mouse p
 
 ![Proprietà](images/editor/properties.png)
 
-### 5. Pannello Tools {#5-tools-pane}
+### 5. Pannello inferiore {#5-tools-pane}
 
-Questa vista contiene diverse schede.
+Consulta *Console* per vedere i messaggi del motore e del gioco e *Build Errors* per gli errori di compilazione del progetto. Con *Curve Editor* puoi modificare le curve nell’[editor di particelle](/manuals/particlefx/).
 
-Scheda *Console* : mostra gli errori, gli avvisi e le informazioni emessi dal motore, oltre all'output che produci esplicitamente mentre il gioco è in esecuzione,
+La scheda *Search Results* resta nascosta finché non ci sono risultati da visualizzare. Per conservare i risultati di una ricerca nell’intero progetto (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), fai clic su <kbd>Keep Results</kbd>.
 
-*Build Errors* : mostra gli errori del processo di build,
-
-*Search Results* : mostra i risultati della ricerca (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) nell'intero progetto, se fai clic su `Keep Results`
-
-*Curve Editor* : viene usato per modificare le curve nell'[editor delle particelle](/manuals/particlefx/).
-
-Il pannello Tools viene usato anche per interagire con il debugger integrato. Per saperne di più, consulta il [manuale sul debug](/manuals/debugging/).
+Puoi anche controllare il [debugger](/manuals/debugging/) da *Console*.
 
 ### 6. Pannello Changed Files {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Le finestre delle istanze in esecuzione selezionate vengono ridimensionate secon
 
 ## Dimensioni e visibilità dei pannelli {#panes-size-and-visibility}
 
-Puoi regolare le dimensioni dei pannelli nell'editor <kbd>trascinando</kbd> i bordi delle sezioni che separano i 6 pannelli descritti sopra.
+Trascina i bordi tra i pannelli per ridimensionarli. Scegli <kbd>View ▸ Panes</kbd> per mostrare o nascondere singole schede.
 
-Puoi mostrare o nascondere i pannelli dell'editor usando le opzioni del menu `View` o le relative scorciatoie:
-- `Toggle Assets Pane` (<kbd>F6</kbd>) per mostrare o nascondere i pannelli Assets e Changed Files
-- `Toggle Changed Files` per mostrare o nascondere soltanto il pannello Changed Files
-- `Toggle Tools Pane` (<kbd>F7</kbd>) per mostrare o nascondere il pannello Tools
-- `Toggle Properties Pane` (<kbd>F8</kbd>) per mostrare o nascondere i pannelli Outline e Properties
+Usa questi comandi del menu <kbd>View</kbd> per mostrare o nascondere un intero gruppo di schede.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Visibilità dei pannelli](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Server dell'editor {#editor-server}
 
-Quando l'editor apre un progetto, avvia un server web su una porta casuale. Il server può essere usato per interagire con l'editor da altre applicazioni. La porta viene scritta nel file `.internal/editor.port`.
+Quando apri un progetto, l’editor avvia un server HTTP locale e scrive il numero della porta utilizzata in `.internal/editor.port`.
+
+Per automatizzare le operazioni senza interfaccia grafica, [avvia l’editor in modalità headless](/manuals/editor-http-api/#headless-editor).
 
 Il server fornisce una specifica OpenAPI all'indirizzo `http://localhost:$(cat .internal/editor.port)/openapi.json`. È un punto di partenza minimo utile per i flussi di lavoro basati su agenti.
 
-Inoltre, l'eseguibile dell'editor dispone dell'opzione a riga di comando `--port` (o `-p`), che consente di specificare la porta all'avvio, ad esempio::
+Usa `--port` o `-p` per richiedere una porta specifica all’avvio. Se è occupata, l’editor ne sceglie una libera.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

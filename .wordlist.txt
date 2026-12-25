@@ -454,6 +454,7 @@ shift
 Shoebox
 Shorthands
 sidenote
+SIMD
 sketchup
 skyboxes
 SkriBidi

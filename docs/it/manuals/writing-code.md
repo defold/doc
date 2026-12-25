@@ -25,6 +25,8 @@ Defold dispone di un editor di codice integrato che ti permette di aprire e modi
 
 ![](images/editor/code-editor.png)
 
+Per trovare l’occorrenza successiva nel file corrente, premi <kbd>Ctrl</kbd> + <kbd>G</kbd> su Windows o Linux, oppure <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> su macOS. Su Windows puoi anche premere <kbd>F3</kbd>.
+
 ### Completamento del codice {#code-completion}
 
 L'editor di codice integrato mostra suggerimenti per completare i nomi delle funzioni mentre scrivi il codice:

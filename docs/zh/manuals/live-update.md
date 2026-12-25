@@ -25,6 +25,8 @@ Live Update 功能扩展了集合代理的概念，提供了一种机制，允�
 
 项目仍可使用旧版 `liveupdate.settings` 文件和集合代理的 **Exclude** 属性，但此流程已弃用。在 *game.project* 的 **Live Update → Settings** 中选择设置文件。要改用归档清单，请先清空该设置。
 
+Defold 1.14.3 移除了 **Supported Engine Versions** 选项。如果文件中已有 `liveupdate.supported-versions`，编辑器会将其保留为用户自定义设置。Bob 会忽略此设置，也不再将引擎版本的哈希值写入清单。
+
 1. 在需要单独发布内容的集合代理上勾选 **Exclude**。Base 也需要的资源会保留在应用中。
 2. 打开 <kbd>Project ▸ Live Update Settings...</kbd>，选择 **Zip**（默认）或 **Folder**。在设置文件中指定导出路径。
 3. 在打包对话框中启用 **Publish Live Update content**。这将导出一个外部资源包，Bob 中也可以通过 `--package liveupdate` 选择它。旧流程发布的 `liveupdate.game.dmanifest` 保留分发所需的资源列表。应用自身的清单则省略外部包独有的条目。
@@ -35,20 +37,13 @@ Live Update 功能扩展了集合代理的概念，提供了一种机制，允�
 
 可以使用 Play Asset Delivery 下载并挂载 Live Update 内容。请在[官方手册](https://defold.com/extension-pad/)中了解更多信息。
 
-## 内容验证
+<a id="内容验证"></a>
 
-live update 系统的主要特性之一是您现在可以使用许多内容归档文件，可能来自许多不同的 Defold 版本。
+## 内容验证 {#content-verification}
 
-`liveupdate.add_mount()` 的默认行为是在附加挂载点时添加引擎版本检查。
-这意味着游戏基础归档文件和 live update 归档文件需要同时使用相同的引擎版本创建，使用打包选项。这将使客户端以前下载的任何归档文件无效，强制它们重新下载内容。
+`liveupdate.add_mount()` 不会检查引擎版本。请在每个内容包中加入一个版本文件，并为其指定唯一的资源路径。挂载成功后，先用 `sys.load_resource()` 读取版本文件，再加载包中的内容。
 
-此行为可以通过选项标志关闭。
-关闭时，内容验证责任完全由开发者承担，以保证每个 live update 归档文件都能在运行的引擎上工作。
-
-建议为每个挂载点保存元数据，以便应用决定内容包是否应保持挂载。添加挂载点后进行验证，包括应用在启动时重新添加所需挂载点的情况。
-一种方法是在 Zip 中添加 `metadata.json` 文件，并在挂载后通过 `sys.load_resource("/metadata.json")` 读取。_请为每个挂载点的自定义数据使用唯一的资源路径，否则将返回最高优先级挂载点中的文件。_
-
-如果不这样做，您最终可能会面临内容与引擎完全不兼容的情况，迫使其退出。
+如果版本不兼容，请调用 `liveupdate.remove_mount()` 并下载兼容的内容包。游戏启动时重新挂载已保存的内容包，也要执行这项检查。请参阅[检查每个内容包版本的示例](/manuals/live-update-scripting/#get-mounts)。
 
 ## 挂载点
 
@@ -57,7 +52,7 @@ live update 系统可以同时使用多个内容归档文件。
 
 如果两个归档文件都有相同的文件 `sprite.texturec`，引擎将从具有最高优先级的挂载点加载文件。
 
-引擎不保留对挂载点中任何资源的引用。一旦资源加载到内存中，归档文件可能会被卸载。资源将保留在内存中，直到它们被卸载。
+卸载归档文件后，已完整加载的资源会保留在内存中，直到这些资源被释放。只要引擎还需要从归档文件中读取数据，例如在[流式播放音频](/manuals/sound-streaming/)时，就请保持挂载状态。
 
 挂载点仅在当前引擎会话中有效。重启后，应用必须为每个所需的内容包再次调用 `liveupdate.add_mount()`。如果这些选择需要跨会话保留，请在应用自行管理的持久数据中保存内容包的位置、挂载名称和优先级。
 

@@ -1,0 +1,725 @@
+---
+title: Μεταφράσεις για το Defold 1.14.3
+brief: Ελληνικά αποσπάσματα για τις αλλαγές της έκδοσης 1.14.3 σε σελίδες που δεν έχουν ακόμη μεταφραστεί.
+---
+
+# Defold 1.14.3 — Ελληνικά αποσπάσματα για τις σελίδες που εκκρεμούν
+
+Τα αποσπάσματα καλύπτουν τις αλλαγές της έκδοσης 1.14.3 στις σελίδες που δεν έχουν ακόμη ελληνική μετάφραση. Η διαδρομή δίπλα σε κάθε τίτλο δείχνει σε ποιο αρχείο θα ενσωματωθεί το αντίστοιχο κείμενο.
+
+## Υποστήριξη πλατφορμών · `docs/gr/faq/faq.md`
+
+| Εργαλείο | Σύστημα | Ελάχιστη έκδοση | Αρχιτεκτονικές |
+| --- | --- | --- | --- |
+| Επεξεργαστής και εργαλεία | Ubuntu | 24.04 LTS | `x86-64` |
+| Μηχανή | Linux | Ubuntu 24.04 LTS | `x86-64`, `arm-64` |
+
+Η μηχανή ενδέχεται να λειτουργεί και σε άλλες διανομές Linux 64 bit. Βεβαιωθείτε ότι τα προγράμματα οδήγησης της κάρτας γραφικών σας υποστηρίζουν ένα από τα [υποσυστήματα γραφικών για Linux](/manuals/linux/#graphics-backends).
+
+## Ανάπτυξη για Linux · `docs/gr/manuals/linux.md`
+
+Το Defold υποστηρίζει το Ubuntu 24.04 LTS και νεότερες εκδόσεις. Ο επεξεργαστής για Linux εκτελείται σε συστήματα x86-64. Μπορείτε να δημιουργήσετε πακέτα παιχνιδιών τόσο για x86-64 όσο και για ARM64.
+
+## Εικόνες Docker για το Extender · `docs/gr/manuals/extender-docker-images.md`
+
+| SDK | Ετικέτα εικόνας | Όνομα πλατφόρμας στις ρυθμίσεις του Extender | Έκδοση του Defold |
+| --- | --- | --- | --- |
+| Linux | `europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest` | `linux-latest`, `linux-arm64-latest` | Έως και την 1.14.2 |
+| Linux (Ubuntu 24.04) | `europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-ubuntu2404-env:latest` | `linux-ubuntu2404`, `linux-arm64-ubuntu2404` | Από την 1.14.3 |
+
+Αν φιλοξενείτε το Extender στον δικό σας διακομιστή, προσθέστε τις υπηρεσίες για το Ubuntu 24.04 από το [`docker-compose.yml`](https://github.com/defold/extender/blob/dev/server/docker/docker-compose.yml) και τις αντίστοιχες καταχωρίσεις πλατφόρμας από το [`application-local-dev-app.yml`](https://github.com/defold/extender/blob/dev/server/configs/application-local-dev-app.yml). Αν χρησιμοποιείτε και παλαιότερα SDK, διατηρήστε τις προηγούμενες υπηρεσίες και καταχωρίσεις για Linux.
+
+## Live Update · `docs/gr/manuals/live-update.md`
+
+### Παλιές ρυθμίσεις Live Update {#legacy-live-update-settings}
+
+Στο Defold 1.14.3 καταργήθηκε η ρύθμιση **Supported Engine Versions**. Ο επεξεργαστής διατηρεί τις υπάρχουσες καταχωρίσεις `liveupdate.supported-versions` ως ρυθμίσεις ορισμένες από τον χρήστη. Το Bob τις αγνοεί και δεν γράφει πλέον στα αρχεία δηλώσεων τις τιμές κατακερματισμού των εκδόσεων της μηχανής.
+
+### Επαλήθευση περιεχομένου {#content-verification}
+
+Η `liveupdate.add_mount()` δεν ελέγχει την έκδοση της μηχανής. Προσθέστε σε κάθε πακέτο ένα αρχείο έκδοσης με μοναδική διαδρομή πόρου. Μόλις ολοκληρωθεί με επιτυχία η προσάρτηση, διαβάστε το αρχείο με τη `sys.load_resource()` πριν φορτώσετε το περιεχόμενο του πακέτου.
+
+Αν η έκδοση δεν είναι συμβατή, καλέστε τη `liveupdate.remove_mount()` και κατεβάστε ένα συμβατό πακέτο. Επαναλάβετε τον έλεγχο όταν προσαρτάτε ένα αποθηκευμένο πακέτο κατά την εκκίνηση. Δείτε [πώς να ελέγχετε την έκδοση κάθε πακέτου](/manuals/live-update-scripting/#get-mounts).
+
+### Προσαρτήσεις {#mounts}
+
+Μετά την αποπροσάρτηση μιας αρχειοθήκης, οι πόροι που έχουν φορτωθεί πλήρως παραμένουν στη μνήμη μέχρι να αποδεσμευτούν. Διατηρήστε την αρχειοθήκη προσαρτημένη όσο η μηχανή χρειάζεται να διαβάζει επιπλέον δεδομένα από αυτήν, για παράδειγμα κατά την [αναπαραγωγή ήχου με ροή](/manuals/sound-streaming/).
+
+## Προγραμματισμός του Live Update · `docs/gr/manuals/live-update-scripting.md`
+
+### Ανάκτηση προσαρτήσεων {#get-mounts}
+
+Χρησιμοποιήστε την τιμή κατακερματισμού `mount.name` ως κλειδί στον πίνακα για να βρείτε το αρχείο έκδοσης κάθε πακέτου. Αποθηκεύστε τον αριθμό έκδοσης στο αρχείο JSON, για παράδειγμα `{"version": 2}`.
+
+Καλέστε τη `remove_old_mounts()` αφού προσαρτήσετε ένα πακέτο και πριν φορτώσετε το περιεχόμενό του. Το παράδειγμα ελέγχει μόνο τα πακέτα που αναφέρονται στον πίνακα `version_resources`. Αποπροσαρτά ένα πακέτο αν λείπει ο αριθμός έκδοσης, αν δεν είναι έγκυρος ή αν είναι μικρότερος από τον ελάχιστο απαιτούμενο. Αν παραλείψετε την προσαρμοσμένη ρύθμιση `game.minimum_lu_version`, το παράδειγμα χρησιμοποιεί το `1` ως ελάχιστη έκδοση.
+
+```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
+local function remove_old_mounts()
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
+	local version_resources = {
+		[hash("liveupdate")] = "/pack/version.json",
+		[hash("level-pack")] = "/version_level_pack.json",
+		[hash("season-pack")] = "/version_season_pack.json",
+	}
+
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
+			liveupdate.remove_mount(mount.name)
+		end
+	end
+end
+```
+
+### Φόρτωση επιπέδου μέσω collection proxy {#scripting-with-excluded-collection-proxies}
+
+Σε αυτό το παράδειγμα, το παιχνίδι φορτώνει ένα μόνο επίπεδο μέσω του collection proxy `#level1`. Στη [δήλωση αρχειοθήκης](/manuals/archive-manifest/), συμπεριλάβετε το επίπεδο και το αρχείο `/pack/version.json` μόνο στο πακέτο `liveupdate`. Για παράδειγμα, γράψτε `{"version": 2}` στο αρχείο και ορίστε τη ρύθμιση `game.minimum_lu_version` σε `2`. Ανεβάστε το `liveupdate.zip` στον διακομιστή και ορίστε τη ρύθμιση `game.http_url` στη διεύθυνση URL του καταλόγου χωρίς κάθετο στο τέλος.
+
+Το σενάριο ελέγχει την έκδοση πριν φορτώσει το επίπεδο. Αν απορρίψει το τοπικό αντίγραφο του αρχείου ZIP, κατεβάζει ένα νέο αντίγραφο μία φορά και ελέγχει και αυτό. Αγνοεί τυχόν επαναλαμβανόμενα αιτήματα όσο φορτώνεται το επίπεδο ή αφού ολοκληρωθεί η φόρτωσή του. Αν κάποιο άλλο σενάριο έχει ήδη προσαρτήσει το αρχείο ZIP ή χρησιμοποιεί το ίδιο όνομα προσάρτησης, το σενάριο αφήνει την προσάρτηση και το αρχείο ανέπαφα.
+
+```lua
+local filename = "liveupdate.zip"
+local path = sys.get_save_file("mygame", filename)
+local uri = "zip:" .. path
+local minimum = sys.get_config_int("game.minimum_lu_version", 1)
+
+local function has_compatible_version(resource_path, minimum_version)
+    local data = sys.load_resource(resource_path)
+    if not data then
+        return false
+    end
+    local ok, metadata = pcall(json.decode, data)
+    return ok and type(metadata) == "table"
+        and type(metadata.version) == "number" and metadata.version >= minimum_version
+end
+
+local function in_use()
+    for _, mount in ipairs(liveupdate.get_mounts()) do
+        if mount.name == hash("liveupdate") or mount.uri == uri then
+            return true
+        end
+    end
+    return false
+end
+
+local function fail(self, reason)
+    self.loading = false
+    print("Could not load level1", reason)
+end
+
+local function mount_zip(self, retry)
+    local function on_mount(self, name, url, result)
+        if result == liveupdate.LIVEUPDATE_OK then
+            if has_compatible_version("/pack/version.json", minimum) then
+                msg.post("#level1", "load")
+                return
+            end
+            if liveupdate.remove_mount(name) ~= liveupdate.LIVEUPDATE_OK then
+                return fail(self, "Could not unmount incompatible package")
+            end
+        end
+
+        if result == liveupdate.LIVEUPDATE_INVAL or in_use() then
+            return fail(self, "Package already in use")
+        end
+        if sys.exists(path) and not os.remove(path) then
+            return fail(self, "Could not remove rejected ZIP")
+        end
+        if retry then
+            retry(self)
+        else
+            fail(self, "Invalid or incompatible download")
+        end
+    end
+
+    local result = liveupdate.add_mount("liveupdate", uri, 10, on_mount)
+    if result ~= liveupdate.LIVEUPDATE_OK then
+        fail(self, result)
+    end
+end
+
+local function download(self)
+    local base_url = sys.get_config_string("game.http_url")
+    if not base_url then
+        return fail(self, "Set game.http_url in game.project")
+    end
+    local url = base_url .. "/" .. filename
+    http.request(url, "GET", function(self, id, response)
+        if response.status == 200 then
+            mount_zip(self)
+        else
+            fail(self, response.status)
+        end
+    end, nil, nil, { path = path, ignore_cache = true })
+end
+
+function init(self)
+    msg.post("#", "load_level")
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("load_level") then
+        if self.loading or self.loaded then
+            return
+        end
+        self.loading = true
+        if not liveupdate.is_built_with_excluded_files() then
+            msg.post("#level1", "load")
+        elseif in_use() then
+            fail(self, "Package already in use")
+        elseif sys.exists(path) then
+            mount_zip(self, download)
+        else
+            download(self)
+        end
+    elseif message_id == hash("proxy_loaded") then
+        self.loading = false
+        self.loaded = true
+        msg.post(sender, "init")
+        msg.post(sender, "enable")
+    end
+end
+```
+
+Δοκιμάστε τη λήψη σε πακέτο εφαρμογής που δημιουργήσατε με την επιλογή `--all-packages`. Όταν εκτελείτε το παιχνίδι από τον επεξεργαστή, το επίπεδο είναι ήδη διαθέσιμο και το σενάριο παραλείπει τη λήψη.
+
+## Ασφάλεια περιεχομένου προς λήψη · `docs/gr/manuals/application-security.md`
+
+Η επιτυχής προσάρτηση δεν εγγυάται ότι το πακέτο είναι πλήρες ή συμβατό με το παιχνίδι σας. [Ελέγξτε την έκδοση του πακέτου](/manuals/live-update/#content-verification) και φροντίστε να χειριστείτε την περίπτωση που λείπουν πόροι πριν ξεκινήσει το επίπεδο.
+
+## Αναγνωριστικά σε factory συλλογής · `docs/gr/manuals/collection-factory.md`
+
+```lua
+local bean_ids = collectionfactory.create("#bean_factory")
+go.set_scale_xy(0.5, bean_ids[hash("/bean")])
+pprint(bean_ids)
+-- DEBUG:SCRIPT:
+-- {
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
+-- }
+```
+
+1. Το Defold προσθέτει ένα πρόθεμα όπως `/__collection0/` για να διακρίνει τα στιγμιότυπα. Χρησιμοποιήστε το αναγνωριστικό από τον πίνακα που επιστρέφει η συνάρτηση, για παράδειγμα `bean_ids[hash("/bean")]`. Αποφύγετε τη σύνθεση της διαδρομής από το πρόθεμα.
+
+## Αντιστοιχίσεις εισόδου · `docs/gr/manuals/input.md`
+
+Κάντε κλικ στην κεφαλίδα της στήλης *Input* ή *Action* για να ταξινομήσετε τον πίνακα. Αλλάζει μόνο η σειρά εμφάνισης των γραμμών στον επεξεργαστή.
+
+## Σύνδεση και αποσύνδεση χειριστηρίων · `docs/gr/manuals/input-gamepads.md`
+
+Όταν συνδέεται ένα χειριστήριο, τόσο τα αρχεία `.script` όσο και τα αρχεία `.gui_script` λαμβάνουν το όνομά του (`action.gamepad_name`), το GUID του σε μορφή συμβατή με το SDL (`action.gamepad_guid`) και τα επιμέρους πεδία του GUID (`action.gamepad_guid_info`). Το GUID μπορεί να αποτελείται μόνο από μηδενικά. Χρησιμοποιήστε το `action.gamepad` για να διακρίνετε τα συνδεδεμένα χειριστήρια.
+
+```lua
+function on_input(self, action_id, action)
+    if action_id == hash("gamepad_connected") then
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
+    elseif action_id == hash("gamepad_disconnected") then
+        print("Disconnected", action.gamepad)
+    end
+end
+```
+
+### Μη αναγνωρισμένα χειριστήρια {#unidentified-gamepads}
+
+Για να ελέγξετε αν το Defold αναγνωρίζει το χειριστήριο που συνδέθηκε, διαβάστε την τιμή `action.gamepad_unknown`.
+
+```lua
+function on_input(self, action_id, action)
+    if action_id == hash("gamepad_connected") then
+        if action.gamepad_unknown then
+            print("Το χειριστήριο δεν αναγνωρίστηκε και παρέχει μόνο ανεπεξέργαστα δεδομένα εισόδου")
+        else
+            print("Το χειριστήριο αναγνωρίστηκε και παρέχει ενέργειες εισόδου για τα κουμπιά και τους μοχλούς")
+        end
+    end
+end
+```
+
+## Παράθυρα διαλόγου σε σενάρια επεξεργαστή · `docs/gr/manuals/editor-scripts-ui.md`
+
+Στον [επεξεργαστή χωρίς γραφικό περιβάλλον](/manuals/editor-http-api/#headless-editor), οι συναρτήσεις `editor.ui.show_dialog()` και `editor.ui.show_resource_dialog()` προκαλούν σφάλμα. Οι συναρτήσεις `editor.ui.show_external_file_dialog()` και `editor.ui.show_external_directory_dialog()` επιστρέφουν `nil`.
+
+## Ο επεξεργαστής · `docs/gr/manuals/editor.md`
+
+### Τα τμήματα του επεξεργαστή {#the-editor-views}
+
+Ο επεξεργαστής οργανώνει τις προβολές σε καρτέλες. Τα [σενάρια επεξεργαστή](/manuals/editor-scripts/#panes) μπορούν να προσθέσουν καρτέλες δίπλα στις ενσωματωμένες.
+
+### 5. Κάτω τμήμα {#5-tools-pane}
+
+Στην καρτέλα *Console* θα βρείτε την έξοδο της μηχανής και τα μηνύματα του παιχνιδιού σας. Στην καρτέλα *Build Errors* θα δείτε τα προβλήματα που προέκυψαν κατά τη μεταγλώττιση του έργου σας. Με το *Curve Editor* μπορείτε να επεξεργάζεστε καμπύλες στον [επεξεργαστή σωματιδίων](/manuals/particlefx/).
+
+Η καρτέλα *Search Results* παραμένει κρυφή μέχρι να υπάρχουν αποτελέσματα για προβολή. Για να διατηρήσετε τα αποτελέσματα μιας αναζήτησης σε ολόκληρο το έργο (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), κάντε κλικ στο <kbd>Keep Results</kbd>.
+
+Από την καρτέλα *Console* μπορείτε επίσης να χειριστείτε το [πρόγραμμα εντοπισμού σφαλμάτων](/manuals/debugging/).
+
+### Μέγεθος και ορατότητα τμημάτων {#panes-size-and-visibility}
+
+Σύρετε τα διαχωριστικά ανάμεσα στα τμήματα για να αλλάξετε το μέγεθός τους. Επιλέξτε <kbd>View ▸ Panes</kbd> για να εμφανίσετε ή να αποκρύψετε μεμονωμένες καρτέλες.
+
+Για να εμφανίσετε ή να αποκρύψετε μια ολόκληρη ομάδα καρτελών, χρησιμοποιήστε την αντίστοιχη εντολή του μενού <kbd>View</kbd>.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
+
+### Διακομιστής επεξεργαστή {#editor-server}
+
+Όταν ανοίγετε ένα έργο, ο επεξεργαστής εκκινεί έναν τοπικό διακομιστή HTTP και γράφει τη θύρα που χρησιμοποιεί στο αρχείο `.internal/editor.port`.
+
+Για αυτοματισμούς χωρίς οθόνη, [εκκινήστε τον επεξεργαστή χωρίς γραφικό περιβάλλον](/manuals/editor-http-api/#headless-editor).
+
+Χρησιμοποιήστε το όρισμα `--port` ή `-p` για να ζητήσετε μια συγκεκριμένη θύρα κατά την εκκίνηση. Αν η θύρα χρησιμοποιείται ήδη, ο επεξεργαστής επιλέγει μια ελεύθερη θύρα.
+
+## Διαχείριση των τμημάτων του επεξεργαστή · `docs/gr/tutorials/runner.md`
+
+::: sidenote
+Με τα πλήκτρα <kbd>F6</kbd>, <kbd>F7</kbd> και <kbd>F8</kbd> εμφανίζετε ή αποκρύπτετε το αριστερό, το κάτω και το δεξί τμήμα του επεξεργαστή αντίστοιχα.
+:::
+
+## Εντοπισμός σφαλμάτων στη λογική του παιχνιδιού · `docs/gr/manuals/debugging-game-logic.md`
+
+Όταν διακόπτεται προσωρινά η εκτέλεση, εμφανίζονται στα δεξιά οι καρτέλες *Call Stack* και *Variables*. Αν έχετε ανοιχτή μια σκηνή, εξακολουθείτε να έχετε πρόσβαση στις καρτέλες *Outline* και *Properties*.
+
+## Αναζήτηση στον κώδικα · `docs/gr/manuals/writing-code.md`
+
+Για να μεταβείτε στο επόμενο αποτέλεσμα της αναζήτησης στο τρέχον αρχείο, πατήστε <kbd>Ctrl</kbd> + <kbd>G</kbd> στα Windows ή στο Linux, ή <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> στο macOS. Στα Windows μπορείτε επίσης να πατήσετε <kbd>F3</kbd>.
+
+## Σενάρια επεξεργαστή · `docs/gr/manuals/editor-scripts.md`
+
+### Εντολές
+
+Όταν πολλά σενάρια επεξεργαστή προσθέτουν εντολές στο ίδιο μενού, ο επεξεργαστής ταξινομεί τις εντολές με βάση τη διαδρομή του αντίστοιχου σεναρίου.
+
+### Διακομιστές γλωσσών
+
+Ο επεξεργαστής υποστηρίζει ένα υποσύνολο του [Language Server Protocol](https://microsoft.github.io/language-server-protocol/). Μεταξύ άλλων, παρέχει διαγνωστικά μηνύματα, αυτόματη συμπλήρωση κώδικα και πληροφορίες όταν τοποθετείτε τον δείκτη πάνω σε ένα σύμβολο. Στην καρτέλα *Symbols* εμφανίζονται τα σύμβολα του τρέχοντος αρχείου. Μπορείτε επίσης να μεταβείτε στον ορισμό ενός συμβόλου, να βρείτε τις αναφορές του, να το μετονομάσετε και να μορφοποιήσετε ολόκληρο το αρχείο ή το επιλεγμένο τμήμα του.
+
+## Από το Godot στο Defold · `docs/gr/manuals/godot.md`
+
+| Godot | Defold | Περιγραφή |
+| --- | --- | --- |
+| Output και Debugger | Κάτω τμήμα | Περιλαμβάνει τις καρτέλες *Console*, *Build Errors* και *Search Results*, καθώς και τα χειριστήρια του προγράμματος εντοπισμού σφαλμάτων. |
+
+### Συγγραφή κώδικα
+
+Χρησιμοποιήστε τον ενσωματωμένο επεξεργαστή κώδικα του Defold για σενάρια και άλλα αρχεία κειμένου. Υποστηρίζει αυτόματη συμπλήρωση και μορφοποίηση κώδικα. Η καρτέλα *Symbols* εμφανίζει τις συναρτήσεις και τις μεταβλητές του τρέχοντος αρχείου. Δείτε την ενότητα [Χρήση του ενσωματωμένου επεξεργαστή κώδικα](/manuals/writing-code/#using-the-built-in-code-editor).
+
+### Κίνηση
+
+Για να αλλάξετε πολλές ιδιότητες, να αναπαραγάγετε ήχους ή να ενεργοποιήσετε συμβάντα του παιχνιδιού με συγκεκριμένη σειρά, συντονίστε τα βήματα σε Lua. Το Defold δεν διαθέτει ακόμη ειδικό επεξεργαστή κίνησης με χρονογραμμή. Χρησιμοποιήστε το *Curve Editor* στο κάτω τμήμα του επεξεργαστή για να επεξεργαστείτε τις καμπύλες των ιδιοτήτων ParticleFX κατά τη διάρκεια ζωής ενός σωματιδίου.
+
+## Πρόσβαση στο παράθυρο του παιχνιδιού · `docs/gr/manuals/extensions-defold-sdk.md`
+
+Στο macOS το Defold χρησιμοποιεί το AppKit για το παράθυρο του παιχνιδιού. Αν η επέκτασή σας χρησιμοποιούσε παράθυρο GLFW, συμπεριλάβετε το αρχείο κεφαλίδας `<dmsdk/graphics/graphics_native.h>` και καλέστε τη `dmGraphics::GetNativeOSXNSView()` για να αποκτήσετε πρόσβαση στην προβολή περιεχομένου του παραθύρου (`NSView`).
+
+## Συγχώνευση δηλώσεων · `docs/gr/manuals/extensions-manifest-merge-tool.md`
+
+### Βασική δήλωση
+
+```xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>foobar.net</key>
+            <dict>
+                <key>testproperty</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>8</integer>
+
+    <key>REAL</key>
+    <real>8.0</real>
+
+    <key merge='keep'>BASE64</key>
+    <data>SEVMTE8gV09STEQ=</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+
+    <key merge='keep'>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+### Δήλωση της επέκτασης
+
+```xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>facebook.com</key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+                <false/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>42</integer>
+
+    <key merge='replace'>REAL</key>
+    <real>16.0</real>
+
+    <key>BASE64</key>
+    <data>Rk9PQkFS</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+
+    <key>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+### Αποτέλεσμα
+
+```xml
+<?xml version='1.0'?>
+<!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
+<plist version='1.0'>
+    <dict>
+        <key>NSAppTransportSecurity</key>
+        <dict>
+            <key>NSExceptionDomains</key>
+            <dict>
+                <key>foobar.net</key>
+                <dict>
+                    <key>testproperty</key>
+                    <true/>
+                </dict>
+                <key>facebook.com</key>
+                <dict>
+                    <key>NSIncludesSubdomains</key>
+                    <true/>
+                    <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+                    <false/>
+                </dict>
+            </dict>
+        </dict>
+
+        <key>INT</key>
+        <integer>8</integer>
+
+        <key>REAL</key>
+        <real>16.0</real>
+
+        <key>BASE64</key>
+        <data>SEVMTE8gV09STEQ=</data>
+
+        <key>INT</key>
+        <integer>42</integer>
+
+        <key>Array1</key>
+        <array>
+            <dict>
+                <key>Foobar</key>
+                <array>
+                    <string>a</string>
+                    <string>b</string>
+                </array>
+            </dict>
+        </array>
+
+        <key>Array2</key>
+        <array>
+            <dict>
+                <key>Foobar</key>
+                <array>
+                    <string>a</string>
+                </array>
+            </dict>
+            <dict>
+                <key>Foobar</key>
+                <array>
+                    <string>b</string>
+                </array>
+            </dict>
+        </array>
+    </dict>
+</plist>
+```
+
+Το αποτέλεσμα περιλαμβάνει και τους δύο τομείς εξαιρέσεων και τις δύο καταχωρίσεις `INT`. Η επέκταση χρησιμοποιεί το `replace` για να αντικαταστήσει την τιμή του `REAL`. Η βασική δήλωση χρησιμοποιεί το `keep` για να διατηρήσει την τιμή του `BASE64` και να προσθέσει ένα ξεχωριστό λεξικό στο τέλος του `Array2`. Στο `Array1`, τα λεξικά συγχωνεύονται από προεπιλογή.
+
+## Προσαρμοσμένο αρχείο Info.plist για iOS · `docs/gr/manuals/ios.md`
+
+Αν χρησιμοποιείτε δικό σας αρχείο `Info.plist` για iOS, αφαιρέστε τα σχόλια XML ή μετατρέψτε τα σε σχόλια Mustache, όπως `{{! comment }}`. Διατηρήστε τα υπάρχοντα κλειδιά και τις τιμές τους. Αν χρησιμοποιείτε το ενσωματωμένο πρότυπο, αρκεί να δημιουργήσετε ξανά το πακέτο.
+
+## Υπογραφή εφαρμογής για macOS · `docs/gr/manuals/macos.md`
+
+Όταν δημιουργείτε πακέτο σε macOS, το Bob υπογράφει την εφαρμογή ad hoc. Για να προσθέσετε δικαιώματα ή να αλλάξετε τα προεπιλεγμένα δικαιώματα των εκδόσεων Debug ή Release, επιλέξτε μια λίστα ιδιοτήτων σε μορφή XML στη ρύθμιση [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) του *game.project*.
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+Για τη διανομή, υπογράψτε ξανά την εφαρμογή με όλα τα απαραίτητα δικαιώματα και ακολουθήστε τις απαιτήσεις επικύρωσης από την Apple (notarization) που ισχύουν για το κανάλι διανομής σας.
+
+## Αποκωδικοποίηση Vorbis · `docs/gr/manuals/app-manifest.md`
+
+Από προεπιλογή, το Defold χρησιμοποιεί τον βαθμωτό αποκωδικοποιητή Vorbis. Για να ενεργοποιήσετε τις εντολές SIMD, επεξεργαστείτε το `context` της πλατφόρμας-στόχου στη δήλωση εφαρμογής. Προσθέστε το `decoder_ogg` στη λίστα `libs` και το `decoder_ogg_nosimd` στη λίστα `excludeLibs`.
+
+## Συνεχής ροή ήχου · `docs/gr/manuals/sound-streaming.md`
+
+Για να αναπαράγετε αρχεία WAV, Ogg Vorbis ή Ogg Opus με συνεχή ροή από την αρχειοθήκη πόρων, ενεργοποιήστε τη ρύθμιση [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled) στο *game.project*. Για το Opus, ενεργοποιήστε επίσης την επιλογή **Include Sound Decoder: Opus** στη [δήλωση εφαρμογής](/manuals/app-manifest/#sound).
+
+### Πόροι κατά τον χρόνο εκτέλεσης {#runtime-resources}
+
+* Φορτώστε το αρχικό τμήμα του αρχείου ήχου μαζί με την κεφαλίδα του.
+
+### Κρυφή μνήμη τμημάτων ήχου {#sound-chunk-cache}
+
+Η ρύθμιση [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) στο *game.project* ορίζει το μέγεθος της κρυφής μνήμης που μοιράζονται όλοι οι ήχοι συνεχούς ροής.
+
+Η ρύθμιση [`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) ορίζει πόσα byte διαβάζει αρχικά το Defold από κάθε αρχείο ήχου στην αρχειοθήκη. Όσα αρχεία χωρούν σε αυτό το όριο φορτώνονται ολόκληρα. Για μεγαλύτερα αρχεία, το πρώτο τμήμα παραμένει στην κρυφή μνήμη όσο ο πόρος είναι φορτωμένος.
+
+Η ρύθμιση [`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) ορίζει το μέγεθος κάθε επόμενης ανάγνωσης. Το Defold μπορεί να αφαιρεί αυτά τα τμήματα από την κρυφή μνήμη για να ελευθερώνει χώρο για τα νέα.
+
+::: important
+Προβλέψτε αρκετό χώρο για όλα τα αρχικά τμήματα που διατηρούνται στην κρυφή μνήμη και για τα επιπλέον τμήματα που χρειάζονται κατά την αναπαραγωγή. Αν γεμίσει η κρυφή μνήμη, η αναπαραγωγή μπορεί να παρουσιάσει διακοπές ή να αποτύχει.
+:::
+
+## Αναπαραγωγή ήχου · `docs/gr/manuals/sound.md`
+
+Επιλέξτε ένα αρχείο ήχου του έργου σας σε μορφή _Wave_, _Ogg Vorbis_ ή _Ogg Opus_. Το Defold υποστηρίζει αρχεία PCM Wave των 8 και 16 bit. Ο αποκωδικοποιητής Opus δεν περιλαμβάνεται από προεπιλογή. Για αναπαραγωγή αρχείων Ogg Opus, ενεργοποιήστε την επιλογή **Include Sound Decoder: Opus** στη [δήλωση εφαρμογής](/manuals/app-manifest/#sound). Αν περικόψετε την αρχή ενός αρχείου Ogg Vorbis χωρίς να το κωδικοποιήσετε ξανά, ενδέχεται να ακούγονται ακόμη τα δείγματα που αφαιρέσατε. Για να διατηρήσετε την περικοπή, κωδικοποιήστε ξανά το αρχείο.
+
+Κάθε αναπαραγωγή χρησιμοποιεί ξεχωριστή *φωνή*. Η `sound.play()` επιστρέφει ένα αριθμητικό αναγνωριστικό αιτήματος (`play_id`). Αποθηκεύστε το για να [ελέγχετε τη συγκεκριμένη φωνή](#controlling-individual-voices).
+
+Αν το Defold απορρίψει ένα αίτημα επειδή η συσκευή ήχου δεν είναι διαθέσιμη ή όλες οι φωνές είναι σε χρήση, η `sound.play()` επιστρέφει και πάλι ένα `play_id`, αλλά η συνάρτηση επανάκλησης δεν καλείται. Αν διακόψετε με τη `sound.stop()` μια φωνή με καθυστέρηση πριν αρχίσει η αναπαραγωγή, η συνάρτηση επανάκλησης λαμβάνει την τιμή `hash("sound_stopped")` ως `message_id`.
+
+## Προσαρμογή του ζουμ της κάμερας · `docs/gr/manuals/camera.md`
+
+Όταν το πλάτος ή το ύψος του παραθύρου είναι μηδέν, διατηρήστε την τελευταία έγκυρη τιμή του ζουμ.
+
+```lua
+local DISPLAY_WIDTH = sys.get_config_int("display.width")
+local DISPLAY_HEIGHT = sys.get_config_int("display.height")
+
+function init(self)
+    local initial_zoom = go.get("#camera", "orthographic_zoom")
+    window.set_listener(function(self, event, data)
+        if event == window.WINDOW_EVENT_RESIZED then
+            if data.width == 0 or data.height == 0 then
+                return
+            end
+
+            local display_scale = window.get_display_scale()
+            local window_width = data.width
+            local window_height = data.height
+            local design_width = DISPLAY_WIDTH / initial_zoom
+            local design_height = DISPLAY_HEIGHT / initial_zoom
+
+            -- max zoom: ensure that the initial design dimensions will fill and expand beyond the screen bounds
+            local zoom = math.max(window_width / design_width, window_height / design_height) / display_scale
+
+            -- min zoom: ensure that the initial design dimensions will shrink and be contained within the screen bounds
+            --local zoom = math.min(window_width / design_width, window_height / design_height) / display_scale
+
+            go.set("#camera", "orthographic_zoom", zoom)
+        end
+    end)
+end
+```
+
+## Διανυσματικές γραμματοσειρές · `docs/gr/manuals/font.md` {#vector-fonts}
+
+Για σύνθετες γλυφές, δοκιμάστε να αυξήσετε την τιμή της ρύθμισης [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands), ώστε το shader να ελέγχει λιγότερες καμπύλες ανά pixel. Συγκρίνετε τον χρόνο απόδοσης και τη χρήση της κρυφής μνήμης γλυφών στις συσκευές για τις οποίες προορίζεται το παιχνίδι σας.
+
+## Αποκοπή κόμβων GUI · `docs/gr/manuals/gui-clipping.md`
+
+Οι κόμβοι αποκοπής γράφουν μάσκες σε ένα *buffer stencil*. Οι μάσκες καθορίζουν ποια pixel σχεδιάζει η κάρτα γραφικών.
+
+Για να εφαρμόσετε αποκοπή σε κόμβους GUI που σχεδιάζονται απευθείας στην οθόνη, αφήστε ενεργή τη ρύθμιση [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable). Αν σχεδιάζετε το GUI σε στόχο απόδοσης, προσθέστε buffer stencil στον συγκεκριμένο στόχο.
+
+- Ένας κόμβος με λειτουργία αποκοπής `Stencil` που δεν έχει γονέα αποκοπής γράφει το σχήμα του ή το αντίστροφό του σε μια νέα μάσκα αποκοπής στο buffer stencil.
+
+## Σχεδίαση πολλών στιγμιοτύπων · `docs/gr/manuals/material.md` {#instancing}
+
+Για να χρησιμοποιήσετε τη ρύθμιση [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), επιλέξτε άκαμπτα πλέγματα με δείκτες κορυφών και με τις κορυφές σε τοπικές συντεταγμένες. Μπορείτε να μετακινείτε, να περιστρέφετε και να αλλάζετε την κλίμακα κάθε στιγμιοτύπου. Ως γνωρίσματα ανά στιγμιότυπο χρησιμοποιήστε μόνο πίνακες μετασχηματισμού στον χώρο του κόσμου ή πίνακες μετασχηματισμού των κάθετων διανυσμάτων. Όταν [ορίζετε έναν όγκο θέασης](/manuals/render/#frustum-culling), η GPU μπορεί να απορρίψει τα στιγμιότυπα που βρίσκονται εκτός του όγκου αυτού πριν από μια έμμεση κλήση σχεδίασης.
+
+Το Defold χρησιμοποιεί την CPU για την απόρριψη στην περίπτωση πλεγμάτων με σκελετική κίνηση, στόχων παραμόρφωσης ή πρόσθετων γνωρισμάτων ανά στιγμιότυπο, όπως το `instance_color` του παραδείγματος. Χρησιμοποιεί επίσης την CPU αν αλλάξετε τις τιμές γνωρισμάτων κορυφών κατά την εκτέλεση ή αν δώσετε τους παραπάνω πίνακες ως σταθερές ανά κλήση σχεδίασης. Ακόμη κι αν απενεργοποιήσετε την απόρριψη στην GPU, μπορείτε να σχεδιάζετε πολλά στιγμιότυπα με μία κλήση.
+
+Για την απόρριψη στην GPU απαιτείται υποστήριξη για compute shaders και έμμεσες κλήσεις σχεδίασης σε Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ή OpenGL ES 3.1+. Το compute shader πρέπει να μπορεί να δεσμεύσει ταυτόχρονα πέντε storage buffers. Στο WebGL η απόρριψη γίνεται στην CPU.
+
+### Δειγματολήπτες {#samplers}
+
+Αν μεταγλωττίσατε ένα πρόγραμμα shader με έκδοση του Defold παλαιότερη από την 1.14.3 και τόσο το vertex shader όσο και το fragment shader διαβάζουν υφές, μεταγλωττίστε το ξανά. Στις προηγούμενες εκδόσεις ένας δειγματολήπτης μπορούσε να συνδεθεί με λάθος υφή.
+
+### Ρυθμίσεις δειγματολήπτη {#sampler-settings}
+
+Name
+: Χρησιμοποιήστε το όνομα του δειγματολήπτη που δηλώσατε στο vertex shader ή στο fragment shader, όπως το `MY_SAMPLER` στο παραπάνω παράδειγμα με το sprite.
+
+## Απόδοση · `docs/gr/manuals/render.md`
+
+### Απόρριψη εκτός του όγκου θέασης {#frustum-culling}
+
+Και με τις δύο μεθόδους, το Defold ελέγχει τα όρια κάθε εκπομπού εφέ σωματιδίων. Μπορεί επίσης να απορρίπτει μεμονωμένα [στιγμιότυπα μοντέλων](/manuals/material/#instancing) στην GPU.
+
+### Το σενάριο απόδοσης {#the-render-script}
+
+Στο αντίγραφο του `default.render_script`, αντικαταστήστε μόνο τις `init()` και `update()` με τις παρακάτω συναρτήσεις. Διατηρήστε τις σταθερές, τις βοηθητικές συναρτήσεις και ολόκληρη την ενσωματωμένη `on_message()` για να μπορείτε να αλλάζετε προβολή.
+
+```lua
+function init(self)
+    -- Define the render predicates. Each predicate is drawn by itself and
+    -- that allows us to change the state of OpenGL between the draws.
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
+
+    -- Initialize the state used by update().
+    local state = create_state()
+    self.state = state
+    local camera_world = create_camera(state, "camera_world", true)
+    init_camera(camera_world, get_stretch_projection)
+    local camera_gui = create_camera(state, "camera_gui")
+    init_camera(camera_gui, get_gui_projection)
+    create_camera(state, "camera_component")
+end
+```
+
+Το Defold καλεί την `update()` μία φορά για κάθε καρέ που αποδίδει. Χρησιμοποιήστε τη για να επιλέξετε κάμερες, να ρυθμίσετε την κατάσταση απόδοσης και να σχεδιάσετε τις ομάδες αντικειμένων που ορίζουν τα κριτήρια απόδοσης. Η μηχανή εκτελεί τις καταγεγραμμένες εντολές μέσω του ενεργού υποσυστήματος γραφικών.
+
+Αυτό το παράδειγμα σχεδιάζει μοντέλα 3D με την ετικέτα `model`. Αφήστε ενεργή τη ρύθμιση [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) για τους ελέγχους βάθους και stencil του σεναρίου. Το ενσωματωμένο σενάριο απόδοσης προσαρμόζεται αυτόματα σε αυτή τη ρύθμιση.
+
+```lua
+function update(self)
+    local state = self.state
+    if state.cameras_dirty then
+        update_state(state)
+    end
+
+    local predicates = self.predicates
+    -- clear screen buffers
+    --
+    render.set_depth_mask(true)
+    render.set_stencil_mask(0xff)
+    render.clear(state.clear_buffers)
+
+    local draw_options_world = set_camera_world(state)
+    render.set_viewport(0, 0, state.window_width, state.window_height)
+
+    -- render models
+    --
+    render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
+    render.enable_state(graphics.STATE_CULL_FACE)
+    render.enable_state(graphics.STATE_DEPTH_TEST)
+    render.set_depth_mask(true)
+    render.draw(predicates.model, draw_options_world)
+    render.set_depth_mask(false)
+    render.disable_state(graphics.STATE_DEPTH_TEST)
+    render.disable_state(graphics.STATE_CULL_FACE)
+
+    -- render world (sprites, tilemaps, particles etc)
+    --
+    render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
+    render.enable_state(graphics.STATE_DEPTH_TEST)
+    render.enable_state(graphics.STATE_STENCIL_TEST)
+    render.enable_state(graphics.STATE_BLEND)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
+    render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_DEPTH_TEST)
+
+    -- debug
+    render.draw_debug3d()
+    reset_camera_world(state)
+
+    -- render GUI
+    --
+    local camera_gui = state.cameras.camera_gui
+    render.set_view(camera_gui.view)
+    render.set_projection(camera_gui.proj)
+    render.enable_state(graphics.STATE_STENCIL_TEST)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
+    render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
+end
+```
+
+### Λήψη μηνυμάτων με την `on_message()`
+
+Το παρακάτω απόσπασμα δείχνει πώς η ενσωματωμένη `on_message()` χειρίζεται ορισμένα μηνύματα. Ο κώδικας για την αλλαγή προβολής έχει παραλειφθεί.
+
+```lua
+function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
+    if message_id == MSG_CLEAR_COLOR then
+        -- Someone sent us a new clear color to be used.
+        update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
+    elseif message_id == MSG_SET_VIEW_PROJ then
+        camera.view = message.view
+        self.camera_projection = message.projection or vmath.matrix4()
+        state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
+    end
+end
+```
+
+### Μήνυμα `"window_resized"`
+
+Το Defold στέλνει αυτό το μήνυμα όταν αλλάζουν οι διαστάσεις του παραθύρου ή του καμβά HTML5, μεταξύ άλλων και όταν περιστρέφετε μια κινητή συσκευή. Τόσο το μήνυμα όσο και η `window.get_size()` μπορεί να αναφέρουν μηδενικό πλάτος ή ύψος. Η απόδοση διακόπτεται προσωρινά όσο μία από τις διαστάσεις είναι μηδέν. Διατηρήστε την τελευταία έγκυρη προβολή μέχρι να είναι θετικές και οι δύο διαστάσεις.

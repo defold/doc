@@ -58,6 +58,8 @@ Die Einstellung im Anwendungsmanifest steuert, ob der Profiler-Code in einen Bui
 
 Die Audioeinstellungen bestimmen, welches Audiosystem und welche Decoder in die Engine eingebunden werden.
 
+Defold verwendet standardmäßig den skalaren Vorbis-Decoder. Um SIMD zu aktivieren, bearbeite den Abschnitt `context` der Zielplattform im App-Manifest. Füge `decoder_ogg` zu `libs` und `decoder_ogg_nosimd` zu `excludeLibs` hinzu.
+
 ### Exclude Sound
 
 Schließt sämtliche Funktionen zur Audiowiedergabe aus der Engine aus.

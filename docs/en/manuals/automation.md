@@ -25,6 +25,8 @@ Defold supports automation at several levels. Choosing an interface appropriate 
 
 The most important distinction is between the Defold editor and a running game. They are separate processes with separate HTTP servers.
 
+Use the [headless editor](/manuals/editor-http-api/#headless-editor) to run editor scripts and save resources without a display. Scene previews require a graphical session.
+
 ## Deterministic automation or AI agents
 
 Prefer a deterministic solution when the sequence of operations is already known, like e.g. in a level validator, formatter, build job, or regression test. These should normally have stable inputs, outputs, timeouts, and exit codes. It is good for automated hooks and tests, that can be reliably run on CI. A deterministic solution for procedural resource creation for your projects is also preferred, e.g. a tool to convert gltf objects to models with a given material, populate a level with e.g. trees, etc. These procedures can be easily created for every project with Editor Scripts and UI. Read more about them in [the manual](/manuals/editor-scripts-ui).

@@ -23,34 +23,41 @@ Funkcja informuje wyłącznie o metadanych manifestu budowania. Nie oznacza to, 
 
 Pobierz i zamontuj całe archiwum ZIP za pomocą identyfikatora URI ze schematem `zip:`. Jeśli zawartość powstała z użyciem [manifestu archiwów](/manuals/archive-manifest/), śledź, które pakiety dostarczają poziom i jego zależności. Zamontuj je wszystkie przed wczytaniem poziomu.
 
-## Pobieranie mountów
+<a id="pobieranie-mountów"></a>
+
+## Pobieranie mountów {#get-mounts}
 
 `liveupdate.get_mounts()` zwraca mounty aktywne w bieżącej sesji. Każdy wpis zawiera łańcuch znaków `uri`, liczbowy priorytet `priority` oraz hash `name`. Lista zawiera również podstawowe mounty silnika, których priorytety są ujemne i których nie można usunąć.
 
 Silnik nie przywraca mountów po ponownym uruchomieniu. Jeśli aplikacja potrzebuje wcześniej pobranej zawartości w kolejnej sesji, musi zapisać URI pakietu, nazwę i priorytet we własnych danych zapisu, a podczas uruchamiania ponownie wywołać `liveupdate.add_mount()`.
 
-Gdy zamontowanych jest kilka pakietów, warto zweryfikować metadane zdefiniowane przez aplikację. Ponieważ `mount.name` jest hashem, użyj go jako klucza tabeli lub porównaj z `hash("mount-name")`; nie doklejaj go do ścieżki zasobu. Poniższy przykład przypisuje każdemu hashowi nazwy unikalną ścieżkę do zasobu z metadanymi:
+Użyj wartości skrótu `mount.name` jako klucza tabeli, aby znaleźć plik z wersją każdego pakietu. Zapisz numer wersji w pliku JSON, na przykład `{"version": 2}`.
+
+Wywołaj `remove_old_mounts()` po zamontowaniu pakietu, zanim wczytasz jego zawartość. Przykład sprawdza tylko pakiety wymienione w `version_resources`. Odmontowuje pakiet, jeśli brakuje numeru wersji, jest on nieprawidłowy lub niższy od wymaganego minimum. Jeśli pominiesz własne ustawienie `game.minimum_lu_version`, przykład przyjmie `1` jako minimalną wersję.
 
 ```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
 local function remove_old_mounts()
-	local mounts = liveupdate.get_mounts() -- tabela mountów
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
+		[hash("liveupdate")] = "/pack/version.json",
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
 
-	for _, mount in ipairs(mounts) do
-		local version_resource = version_resources[mount.name]
-		local version_data = version_resource and sys.load_resource(version_resource)
-
-		if version_data then
-			version_data = json.decode(version_data)
-		elseif mount.priority >= 0 then
-			version_data = {version = 0} -- jeśli nie ma pliku wersji, prawdopodobnie jest to stare lub nieprawidłowe archiwum
-		end
-
-		-- Pomiń podstawowe mounty silnika, które mają ujemne priorytety.
-		if version_data and version_data.version < sys.get_config_int("game.minimum_lu_version") then
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
 			liveupdate.remove_mount(mount.name)
 		end
 	end
@@ -81,112 +88,112 @@ W starszym trybie opartym na **Exclude** główny manifest dołączony do aplika
 }
 ```
 
-Poniższy przykład zakłada, że zasoby są dostępne pod adresem URL podanym w ustawieniu `game.http_url`.
+W tym przykładzie skrypt wczytuje jeden poziom za pomocą pełnomocnika kolekcji `#level1`. W [manifeście archiwów](/manuals/archive-manifest/) umieść poziom i plik `/pack/version.json` wyłącznie w pakiecie `liveupdate`. Na przykład zapisz w pliku `{"version": 2}` i ustaw `game.minimum_lu_version` na `2`. Prześlij `liveupdate.zip` na serwer i w polu `game.http_url` podaj adres URL katalogu bez ukośnika na końcu.
+
+Przed wczytaniem poziomu skrypt sprawdza wersję pakietu. Jeśli archiwum ZIP z pamięci podręcznej nie przejdzie weryfikacji, skrypt pobiera archiwum ponownie tylko raz i sprawdza jego wersję. Gdy poziom jest w trakcie wczytywania lub został już wczytany, skrypt ignoruje kolejne żądania wczytania tego samego poziomu. Jeśli inny skrypt zamontował już to archiwum ZIP lub zajął nazwę mounta, skrypt z przykładu nie zmienia ani mounta, ani pliku.
 
 ```lua
+local filename = "liveupdate.zip"
+local path = sys.get_save_file("mygame", filename)
+local uri = "zip:" .. path
+local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 
--- Musisz śledzić, które archiwum zawiera jaką zawartość
--- W tym przykładzie używamy tylko jednego archiwum liveupdate, które zawiera wszystkie brakujące zasoby.
--- Jeśli używasz wielu archiwów, musisz odpowiednio zorganizować pobieranie
-local lu_infos = {
-    liveupdate = {
-        name = "liveupdate",
-        priority = 10,
-    }
-}
-
-local function get_lu_info_for_level(level_name)
-    if level_name == "level1" then
-        return lu_infos['liveupdate']
+local function has_compatible_version(resource_path, minimum_version)
+    local data = sys.load_resource(resource_path)
+    if not data then
+        return false
     end
+    local ok, metadata = pcall(json.decode, data)
+    return ok and type(metadata) == "table"
+        and type(metadata.version) == "number" and metadata.version >= minimum_version
 end
 
-local function mount_zip(self, name, priority, path, callback)
-    liveupdate.add_mount(name, "zip:" .. path, priority, function(_self, _name, _uri, _result) -- <1>
-        callback(_name, _uri, _result)
-    end)
-end
-
-local function has_mount(name)
-    local name_hash = hash(name)
+local function in_use()
     for _, mount in ipairs(liveupdate.get_mounts()) do
-        if mount.name == name_hash then
+        if mount.name == hash("liveupdate") or mount.uri == uri then
             return true
         end
     end
     return false
 end
 
+local function fail(self, reason)
+    self.loading = false
+    print("Could not load level1", reason)
+end
+
+local function mount_zip(self, retry)
+    local function on_mount(self, name, url, result)
+        if result == liveupdate.LIVEUPDATE_OK then
+            if has_compatible_version("/pack/version.json", minimum) then
+                msg.post("#level1", "load")
+                return
+            end
+            if liveupdate.remove_mount(name) ~= liveupdate.LIVEUPDATE_OK then
+                return fail(self, "Could not unmount incompatible package")
+            end
+        end
+
+        if result == liveupdate.LIVEUPDATE_INVAL or in_use() then
+            return fail(self, "Package already in use")
+        end
+        if sys.exists(path) and not os.remove(path) then
+            return fail(self, "Could not remove rejected ZIP")
+        end
+        if retry then
+            retry(self)
+        else
+            fail(self, "Invalid or incompatible download")
+        end
+    end
+
+    local result = liveupdate.add_mount("liveupdate", uri, 10, on_mount)
+    if result ~= liveupdate.LIVEUPDATE_OK then
+        fail(self, result)
+    end
+end
+
+local function download(self)
+    local base_url = sys.get_config_string("game.http_url")
+    if not base_url then
+        return fail(self, "Set game.http_url in game.project")
+    end
+    local url = base_url .. "/" .. filename
+    http.request(url, "GET", function(self, id, response)
+        if response.status == 200 then
+            mount_zip(self)
+        else
+            fail(self, response.status)
+        end
+    end, nil, nil, { path = path, ignore_cache = true })
+end
+
 function init(self)
-    self.http_url = sys.get_config_string("game.http_url", nil) -- <2>
-
-    local level_name = "level1"
-
-    local info = get_lu_info_for_level(level_name) -- <3>
-
-    msg.post("#", "load_level", {level = "level1", info = info }) -- <4>
+    msg.post("#", "load_level")
 end
 
 function on_message(self, message_id, message, sender)
     if message_id == hash("load_level") then
-        local proxy_resources = collectionproxy.get_resources("#" .. message.level) -- <5>
-
-        -- Build publikujący zawartość Live Update pomija wykluczone wpisy w manifeście
-        -- bundla, więc ta tabela jest pusta, dopóki nie zostanie zamontowany manifest
-        -- odpowiedniego pakietu. Po zamontowaniu zawiera hashe zasobów proxy.
-        if message.info and #proxy_resources == 0 and not has_mount(message.info.name) then
-            msg.post("#", "download_archive", message) -- <6>
-        else
-            msg.post("#" .. message.level, "load")
+        if self.loading or self.loaded then
+            return
         end
-
-    elseif message_id == hash("download_archive") then
-        local zip_filename = message.info.name .. ".zip"
-        local download_path = sys.get_save_file("mygame", zip_filename)
-        local url = self.http_url .. "/" .. zip_filename
-
-        -- Sprawdź, czy archiwum już istnieje. Jeśli tak, spróbuj je zamontować!
-        if sys.exists(download_path) then
-            mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                if result == liveupdate.LIVEUPDATE_OK then
-                    msg.post("#", "load_level", message) -- spróbuj ponownie wczytać poziom
-                else
-                    os.remove(download_path)             -- usuń je i spróbuj
-                    msg.post("#", "load_level", message) -- ponownie je pobrać
-                end
-            end)
+        self.loading = true
+        if not liveupdate.is_built_with_excluded_files() then
+            msg.post("#level1", "load")
+        elseif in_use() then
+            fail(self, "Package already in use")
+        elseif sys.exists(path) then
+            mount_zip(self, download)
         else
-            -- Wykonaj żądanie. Możesz użyć poświadczeń.
-            http.request(url, "GET", function(self, id, response) -- <7>
-                if response.status == 200 or response.status == 304 then
-                    mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                        if result == liveupdate.LIVEUPDATE_OK then
-                            msg.post("#", "load_level", message) -- spróbuj ponownie wczytać poziom
-                        else
-                            print("Failed to mount archive", download_path, ":", result)
-                        end
-                    end)
-                else
-                    print("Failed to download archive", download_path, "from", url, ":", response.status)
-                end
-            end, nil, nil, {path=download_path})
+            download(self)
         end
-
-    elseif message_id == hash("proxy_loaded") then -- Poziom jest wczytany, więc możemy go włączyć.
+    elseif message_id == hash("proxy_loaded") then
+        self.loading = false
+        self.loaded = true
         msg.post(sender, "init")
         msg.post(sender, "enable")
     end
 end
 ```
 
-1. `liveupdate.add_mount()` montuje jedno archiwum, używając podanej nazwy, priorytetu i pliku zip. Dane stają się wtedy natychmiast dostępne do wczytania, bez potrzeby restartowania silnika. Mount jest aktywny tylko w bieżącej sesji. Zapisz ścieżkę pobranego pakietu i wymagane ustawienia mounta we własnych trwałych danych, a po każdym restarcie ponownie wywołaj `liveupdate.add_mount()`.
-2. Trzeba przechowywać archiwum online, na przykład w S3, skąd będzie można je pobrać.
-3. Mając nazwę pełnomocnika kolekcji, trzeba ustalić, które archiwum lub archiwa pobrać i jak je zamontować.
-4. Przy starcie próbujemy wczytać poziom.
-5. W tym przepływie publikowania archiwum użyj `collectionproxy.get_resources()`, aby sprawdzić metadane wykluczonej zawartości proxy. Funkcja zwraca `{}`, dopóki manifest odpowiedniego pakietu nie zostanie zamontowany, a po zamontowaniu zwraca niepustą tabelę hashy zasobów. Hashe opisują zależności; sam wynik nie potwierdza dostępności każdego bloba danych.
-6. Jeśli proxy używa zawartości Live Update, a pasujące archiwum nie jest jeszcze zamontowane, pobieramy je i montujemy przed wczytaniem proxy.
-7. Wykonaj żądanie HTTP i pobierz archiwum do `download_path`.
-8. Dane zostały pobrane i czas je zamontować w uruchomionym silniku.
-
-
-Gdy kod wczytywania jest już gotowy, możemy przetestować aplikację. Jednak uruchamianie jej z poziomu edytora nie pobierze żadnych zasobów. Dzieje się tak dlatego, że Live update jest funkcją bundla. Gdy uruchamiasz w środowisku edytora, żadne zasoby nigdy nie są wykluczane. Aby upewnić się, że wszystko działa poprawnie, musimy utworzyć bundle.
+Przetestuj pobieranie archiwum w bundlu utworzonym z flagą `--all-packages`. Gdy uruchamiasz grę z edytora, poziom jest już dostępny, więc skrypt pomija pobieranie archiwum.

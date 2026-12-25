@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-두 방법 중 하나를 사용하면 Particle FX 이미터가 해당 바운드를 기준으로 컬링됩니다.
+두 방법 모두 Particle FX 이미터의 경계를 기준으로 컬링합니다. Defold는 GPU에서 [모델 인스턴스](/manuals/material/#instancing)를 개별적으로 컬링할 수도 있습니다.
 
 절두체 컬링은 엔진에서 컴포넌트 타입별로 구현됩니다. 현재 상태는 다음과 같습니다.
 
@@ -205,7 +205,7 @@ GUI 컴포넌트와 그 노드는 보통 화면 공간 좌표에 그려지며, �
 
 ## 렌더 스크립트 {#the-render-script}
 
-아래는 내장 렌더 스크립트를 약간 수정한 커스텀 렌더 스크립트의 코드입니다.
+`default.render_script` 복사본에서 `init()`과 `update()`만 아래 함수로 바꿉니다. 투영 방식을 전환할 수 있도록 상수와 보조 함수, 내장 `on_message()` 함수 전체를 그대로 둡니다.
 
 init()
 : `init()` 함수는 predicate, 뷰, 클리어 컬러를 설정하는 데 사용됩니다. 이 변수들은 실제 렌더링 중에 사용됩니다.
@@ -214,7 +214,7 @@ init()
 function init(self)
     -- 렌더 predicate를 정의합니다. 각 predicate는 개별적으로 그려지며
     -- 그리기 사이에 OpenGL 상태를 변경할 수 있습니다.
-    self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
 
     -- update()에서 사용할 데이터 테이블을 생성하고 채웁니다.
     local state = create_state()
@@ -223,22 +223,20 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
+    create_camera(state, "camera_component")
 end
 ```
 
 update()
-: `update()` 함수는 프레임마다 한 번 호출됩니다. 여기서 기록한 렌더링 명령을 엔진이 현재 활성화된 그래픽 백엔드로 실행합니다. 카메라 선택, 렌더 상태 설정, 프레디킷 그리기에 사용합니다.
+: Defold는 렌더링하는 프레임마다 `update()` 함수를 한 번 호출합니다. 여기서 기록한 렌더링 명령을 엔진이 현재 활성화된 그래픽 백엔드로 실행합니다. 카메라 선택, 렌더 상태 설정, 프레디킷 그리기에 사용합니다.
 
-  이 예제에는 3D 모델을 그리는 데 필요한 설정이 포함되어 있습니다. `init()` 함수는 `self.predicates.model` predicate를 정의했습니다. 다른 곳에서는 "model" 태그가 있는 메터리얼이 생성되어 있습니다. 이 메터리얼을 사용하는 모델 컴포넌트도 몇 개 있습니다.
+  이 예제는 `model` 태그가 있는 3D 모델을 그립니다. 이 스크립트에서 깊이 테스트와 스텐실 테스트를 수행하려면 [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) 옵션을 켜 두세요. 내장 렌더 스크립트는 이 설정에 맞춰 자동으로 동작합니다.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -248,11 +246,8 @@ function update(self)
     render.set_stencil_mask(0xff)
     render.clear(state.clear_buffers)
 
-    local camera_world = state.cameras.camera_world
+    local draw_options_world = set_camera_world(state)
     render.set_viewport(0, 0, state.window_width, state.window_height)
-    render.set_view(camera_world.view)
-    render.set_projection(camera_world.proj)
-
 
     -- 모델 렌더링
     --
@@ -260,24 +255,25 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, draw_options_world)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
 
-     -- 월드 렌더링(스프라이트, 타일맵, 파티클 등)
-     --
+    -- 월드 렌더링(스프라이트, 타일맵, 파티클 등)
+    --
     render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
     -- 디버그
     render.draw_debug3d()
+    reset_camera_world(state)
 
     -- GUI 렌더링
     --
@@ -285,9 +281,10 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
@@ -296,22 +293,23 @@ end
 on_message()
 : 렌더 스크립트는 `on_message()` 함수를 정의하고 게임이나 앱의 다른 부분에서 메세지를 받을 수 있습니다. 외부 컴포넌트가 렌더 스크립트에 정보를 보내는 일반적인 사례는 _카메라_입니다. 카메라 포커스를 획득한 카메라 컴포넌트는 매 프레임마다 자신의 뷰와 투영을 렌더 스크립트에 자동으로 보냅니다. 이 메세지의 이름은 `"set_view_projection"`입니다.
 
-```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
+  아래 코드는 내장 `on_message()`가 몇 가지 메시지를 처리하는 방식을 보여 주기 위해 발췌한 예제입니다. 투영 방식을 전환하는 코드는 생략했습니다.
 
+```lua
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- 사용할 새 clear color를 누군가 보냈습니다.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- 카메라 포커스를 가진 카메라 컴포넌트가 @render 소켓으로
-        -- set_view_projection 메세지를 보냅니다. 카메라 정보를 사용해
-        -- 렌더링의 뷰(그리고 필요한 경우 투영)를 설정할 수 있습니다.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```
@@ -478,7 +476,7 @@ Defold 렌더 스크립트 API는 렌더링 작업을 다음 그래픽 API로 �
 : 카메라 포커스를 획득한 카메라 컴포넌트가 이 메세지를 보냅니다.
 
 `"window_resized"`
-: 엔진은 창 크기가 변경될 때 이 메세지를 보냅니다. 타겟 창 크기가 변경될 때 렌더링을 변경하려면 이 메세지를 수신하면 됩니다. 데스크탑에서는 실제 게임 창의 크기가 변경되었다는 뜻이고, 모바일 장치에서는 방향(orientation)이 바뀔 때마다 이 메세지가 전송됩니다.
+: 창이나 HTML5 캔버스의 크기가 바뀌면 Defold가 이 메시지를 보냅니다. 모바일 기기를 회전할 때도 마찬가지입니다. 이 메시지와 `window.get_size()`가 알려 주는 너비나 높이는 0일 수 있습니다. 둘 중 하나라도 0이면 렌더링이 일시 중지됩니다. 두 값이 모두 양수가 될 때까지 마지막으로 유효했던 투영 행렬을 유지하세요.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

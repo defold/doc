@@ -58,6 +58,8 @@ L'impostazione del manifest dell'applicazione determina se il codice del profila
 
 Le impostazioni audio determinano quale sistema audio e quali decodificatori vengono integrati nel motore.
 
+Per impostazione predefinita Defold usa il decoder Vorbis scalare. Per abilitare SIMD, modifica la sezione `context` della piattaforma di destinazione nel manifest dell’applicazione. Aggiungi `decoder_ogg` a `libs` e `decoder_ogg_nosimd` a `excludeLibs`.
+
 ### Exclude Sound
 
 Esclude dal motore tutte le funzionalità di riproduzione audio.

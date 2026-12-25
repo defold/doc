@@ -25,6 +25,8 @@ O cabeçalho agregador inclui declarações C++ e não pode ser incluído em um 
 
 Apenas parte do dmSDK possui atualmente uma interface C pura; nem todo subsistema C++ tem um equivalente em C. As funções e os tipos disponíveis estão documentados na [visão geral da API C](/ref/overview_defoldc/) e na [visão geral da API C++](/ref/overview_defoldcpp/). Os cabeçalhos do SDK do Defold são incluídos como um arquivo separado `defoldsdk_headers.zip` para cada [release do Defold no GitHub](https://github.com/defold/defold/releases). Você pode usar esses cabeçalhos para autocompletar código no editor de sua escolha.
 
+No macOS, o Defold usa o AppKit para a janela do jogo. Se a sua extensão usava uma janela GLFW, inclua `<dmsdk/graphics/graphics_native.h>` e chame `dmGraphics::GetNativeOSXNSView()` para obter a visualização de conteúdo (`NSView`) da janela.
+
 ## Instalação do adaptador gráfico na versão 1.14.2 {#graphics-adapter-installation-in-1142}
 
 Normalmente, a engine instala seu adaptador gráfico antes de inicializar as extensões. As orientações de migração abaixo se aplicam a hosts personalizados da engine e ao código nativo responsável pela inicialização gráfica. Extensões comuns devem usar o contexto gráfico já existente na engine.

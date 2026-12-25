@@ -133,7 +133,11 @@ Gere o bundle novamente e teste em um dispositivo com indicador de início. O iO
 
 `window.get_reserved_areas()` informa recortes de câmera e a Dynamic Island no iOS 27.1 e posteriores, incluindo as margens de interação do UIKit. Transições de orientação no iOS também enviam `window.WINDOW_EVENT_RESIZED`, incluindo rotações que mantêm as dimensões da janela e as margens da área segura inalteradas. Atualize qualquer posicionamento de interface baseado nessas áreas em cada callback de redimensionamento. Consulte [Áreas reservadas da tela](/manuals/porting-guidelines/#reserved-screen-areas) para conhecer as coordenadas, limitações e um exemplo de atualização.
 
-### Info.plist personalizado e descoberta de alvos locais
+<a id="infoplist-personalizado-e-descoberta-de-alvos-locais"></a>
+
+### Info.plist personalizado e descoberta de alvos locais {#custom-infoplist-and-local-target-discovery}
+
+Se você usa um `Info.plist` personalizado para iOS, remova os comentários XML ou converta-os em comentários Mustache como `{{! comment }}`. Mantenha as chaves e os valores existentes. Se usar o modelo integrado, basta gerar o bundle novamente.
 
 O `Info.plist` integrado do iOS contém o serviço Bonjour e a descrição de uso da rede local necessários para a descoberta automática de alvos pelo editor em builds que não sejam release. Um `Info.plist` personalizado substitui esse manifesto base integrado. Se você usar um manifesto personalizado em uma build debug e precisar da descoberta de alvos, profiling, hot reload ou streaming de logs pela rede local, inclua estas entradas:
 

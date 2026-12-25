@@ -175,7 +175,7 @@ Cria um back buffer high dpi em displays que oferecem suporte a isso. Normalment
 No HTML5, use [Min Pixel Ratio](#min-pixel-ratio) e [Max Pixel Ratio](#max-pixel-ratio) para limitar a escala de renderização quando esta configuração estiver habilitada.
 
 #### Samples
-Quantas amostras usar para anti-aliasing por superamostragem. Isso define a hint de janela `GLFW_FSAA_SAMPLES`. Um valor de `0` significa que anti-aliasing está desativado.
+Número de amostras usadas na suavização de bordas. O valor padrão `0` desativa a suavização.
 
 Esta configuração controla a janela. [Alvos de renderização com múltiplas amostras](/manuals/render/#multisampled-render-targets) fora da tela têm sua própria contagem de amostras.
 
@@ -215,6 +215,12 @@ Canal azul da cor de limpeza, usado pelo script de renderização e quando a jan
 
 #### Clear Color Alpha
 Canal alfa da cor de limpeza, usado pelo script de renderização e quando a janela é criada.
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+Em dispositivos compatíveis, o Defold usa por padrão o descarte na GPU e chamadas de desenho indiretas para [instâncias de modelos que atendem aos requisitos](/manuals/material/#instancing). Se o recurso não estiver disponível ou se você definir `render.gpu_driven_instancing` como `0`, o Defold usa o descarte na CPU e chamadas de desenho diretas.
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` define o número de faixas de curvas por eixo para [fontes vetoriais](/manuals/font/#vector-fonts). Usar mais faixas pode reduzir o trabalho do shader de fragmentos, mas ocupa mais espaço no cache de glifos. Se o valor estiver fora do intervalo de `1` a `32`, o Defold emite um aviso em tempo de execução e usa o valor padrão `8`.
 
 ---
 
@@ -307,6 +313,9 @@ O número máximo de vértices de depuração. Usado para renderização de form
 
 #### Texture Profiles
 O arquivo de perfis de textura a usar para este projeto, `/builtins/graphics/default.texture_profiles` por padrão.
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+Por padrão, o framebuffer principal inclui buffers de profundidade e de estêncil. Defina `graphics.depth_stencil_enable` como `0` somente se você desenhar na tela sem teste de profundidade nem recorte por estêncil. Se você solicitar essas operações com os buffers desativados, o Defold emite um aviso por contexto gráfico e continua a renderizar as cores. Os alvos de renderização fora da tela usam seus próprios buffers.
 
 #### Verify Graphics Calls
 Verifica o valor de retorno após cada chamada gráfica e relata quaisquer erros no log.
@@ -447,18 +456,16 @@ Número de amostras usadas para cada atualização de áudio. 0 significa autom�
 Se marcado, o sistema de som usará threads para reprodução de som para reduzir o risco de engasgos quando a thread principal estiver sob carga elevada.
 
 #### Stream Enabled
-Se marcado, o sistema de som usará streaming para carregar arquivos-fonte.
+Ative o [streaming de áudio](/manuals/sound-streaming/) para carregar o áudio em blocos a partir do arquivo de recursos.
 
 #### Stream Cache Size
-O tamanho máximo do cache de chunks de som contendo _todos_ os chunks. `2097152` bytes por padrão.
-Esse número deve ser maior que o número de arquivos de som carregados multiplicado pelo tamanho do chunk de stream.
-Caso contrário, você corre o risco de expulsar novos chunks a cada frame.
+O cache de áudio compartilhado tem capacidade padrão de `2097152` bytes. O primeiro bloco de cada som reproduzido por streaming permanece no cache. Reserve espaço extra para os blocos necessários durante a reprodução.
 
 #### Stream Chunk Size
-O tamanho em bytes de cada chunk transmitido por streaming.
+Número de bytes a ler por bloco após o pré-carregamento inicial.
 
 #### Stream Preload Size
-Determina o tamanho em bytes do chunk inicial para arquivos de som lidos do archive.
+Número de bytes a pré-carregar de cada som do arquivo. Os sons que cabem no primeiro bloco são carregados por inteiro.
 
 ---
 
@@ -669,7 +676,7 @@ O nome curto do bundle (15 caracteres) (veja [`CFBundleName`](https://developer.
 A versão do bundle, seja um número ou x.y.z. (veja [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430))
 
 #### Info.plist
-Se especificado, use este arquivo *`Info.plist`* no lugar do manifesto-base iOS integrado, `/builtins/manifests/ios/Info.plist`, ao gerar o bundle do aplicativo. Projetos que usam o modelo integrado recebem atualizações do manifesto automaticamente; arquivos personalizados precisam ser atualizados explicitamente.
+Ao gerar o bundle do aplicativo, o [arquivo `Info.plist` personalizado](/manuals/ios/#custom-infoplist-and-local-target-discovery) substitui `/builtins/manifests/ios/Info.plist`. Atualize os arquivos personalizados manualmente. Remova os comentários XML ou converta-os em comentários Mustache.
 
 #### Privacy Manifest
 O Apple Privacy Manifest da aplicação. O campo usará `/builtins/manifests/ios/PrivacyInfo.xcprivacy` como padrão.
@@ -761,6 +768,9 @@ Se definido, usa o arquivo info.plist especificado ao empacotar.
 
 #### Privacy Manifest
 O Apple Privacy Manifest da aplicação. O campo usará `/builtins/manifests/osx/PrivacyInfo.xcprivacy` como padrão.
+
+#### Custom entitlements {#osx-entitlements}
+Em `osx.entitlements`, selecione uma lista de propriedades XML (`.entitlements`, `.xcent` ou `.plist`) para adicionar ou substituir permissões de assinatura da variante de build escolhida. Deixe o campo vazio para manter os valores padrão.
 
 #### Bundle Identifier
 O bundle identifier permite que o macOS reconheça atualizações do seu app. Seu bundle ID deve ser registrado na Apple e ser único para seu app. Você não pode usar o mesmo identificador para apps iOS e macOS. Deve consistir em dois ou mais segmentos separados por ponto. Cada segmento deve começar com uma letra. Cada segmento deve consistir apenas em letras alfanuméricas, underscore ou hífen (-).

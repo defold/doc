@@ -24,7 +24,7 @@ Defold のサウンド実装はシンプルでありながら強力です。理�
 ![コンポーネントの選択](images/sound/sound_properties.png)
 
 *Sound*
-: プロジェクト内のサウンドファイルを設定します。ファイルは _Wave_、_Ogg Vorbis_、_Ogg Opus_ のいずれかの形式にする必要があります。Defold は8ビットおよび16ビットの PCM Wave ファイルに対応しています。Ogg Opus の再生はオプション機能で、[アプリマニフェスト](/manuals/app-manifest/#sound) の **Include Sound Decoder: Opus** が必要です。Opus デコーダーはデフォルトでは含まれていません。
+: プロジェクト内の 8 ビットまたは 16 ビットの PCM _Wave_、_Ogg Vorbis_、_Ogg Opus_ のいずれかのファイルを選択します。Opus を再生するには、[アプリマニフェスト](/manuals/app-manifest/#sound) でオプションの **Include Sound Decoder: Opus** を有効にします。Ogg Vorbis ファイルの先頭を再エンコードせずに切り取ると、削除したサンプルが再生されることがあります。切り取った位置から再生するには、ファイルを再エンコードしてください。
 
 *Looping*
 : チェックすると、サウンドを _Loopcount_ 回、または明示的に停止するまで再生します。
@@ -53,12 +53,13 @@ Defold のサウンド実装はシンプルでありながら強力です。理�
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-各再生は、別々の*ボイス（voice）*です。`sound.play()` は数値の再生識別子（`play_id`）を返します。その ID を保存して、[個々のボイスを制御](#controlling-individual-voices)します。
+再生ごとに個別の *ボイス（voice）* を使います。`sound.play()` は再生リクエストの数値 ID（`play_id`）を返します。[個々のボイスを制御する](#controlling-individual-voices)には、この ID を保存してください。
+
+オーディオデバイスが利用できないか、すべてのボイスが使用中のために Defold がリクエストを拒否した場合も、`sound.play()` は `play_id` を返します。この場合、完了コールバックは呼び出されません。再生開始を遅らせたボイスを再生前に `sound.stop()` で停止すると、コールバックには `message_id` として `hash("sound_stopped")` が渡されます。
 
 ::: sidenote
 サウンドコンポーネントが所属していたゲームオブジェクトを削除しても、サウンドの再生は続きます。[`sound.stop()`](/ref/sound/#sound.stop:url) を呼び出すと、サウンドを停止できます（以下を参照）。
 :::
-コンポーネントにメッセージを送信するたびに、そのサウンドの別のインスタンスが再生されます。使用可能なサウンドバッファーがいっぱいになると、エンジンはコンソールにエラーを出力します。何らかのゲーティング（gating）とサウンドのグループ化の仕組みを実装することをお勧めします。
 
 ### 個々のボイスの制御 {#controlling-individual-voices}
 

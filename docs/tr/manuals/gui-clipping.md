@@ -30,6 +30,8 @@ Ardından kırpılmasını istediğiniz düğümleri kırpma düğümüne alt d�
 
 Kırpma, düğümlerin bir *şablon arabelleğine* (stencil buffer) yazmasıyla çalışır. Bu arabellek, grafik kartına bir pikselin işlenip işlenmemesi gerektiğini bildiren bilgiler olan kırpma maskelerini içerir.
 
+Doğrudan ekrana çizilen GUI düğümlerini kırpmak için [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) seçeneğini açık bırakın. GUI’yi bir işleme hedefine çiziyorsanız bu hedefe bir şablon arabelleği ekleyin.
+
 - Kırpıcı bir üst düğümü olmayan ancak kırpma modu `Stencil` olarak ayarlanmış bir düğüm, şeklini (veya şeklinin tersini) şablon arabelleğinde saklanan yeni bir kırpma maskesine yazar.
 - Bir kırpma düğümünün kırpıcı bir üst düğümü varsa bunun yerine üst düğümün kırpma maskesini kırpar. Kırpma yapan bir alt düğüm, geçerli kırpma maskesini hiçbir zaman _genişletemez_; yalnızca daha fazla kırpabilir.
 - Kırpıcılara alt düğüm olarak bağlı olan ve kendileri kırpma yapmayan düğümler, üst düğüm hiyerarşisinin oluşturduğu kırpma maskesiyle işlenir.

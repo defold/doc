@@ -25,6 +25,8 @@ Paketler, dosya seçimi, Add/Remove kuralları, sıkıştırma ve ayrı paket ç
 
 Projeler eski bir `liveupdate.settings` dosyasıyla koleksiyon vekillerinin **Exclude** özelliğini hâlâ kullanabilir. Bu yöntem kullanımdan kaldırılmıştır. *game.project* dosyasında **Live Update → Settings** altında ayarlar dosyasını seçin. Bir arşiv bildirimi seçmeden önce bu ayarı temizleyin.
 
+Defold 1.14.3’te **Supported Engine Versions** seçeneği kaldırıldı. Düzenleyici, varsa `liveupdate.supported-versions` kaydını kullanıcı tanımlı bir ayar olarak korur. Bob bu ayarı yok sayar ve artık motor sürümlerinin karma değerlerini bildirimlere yazmaz.
+
 1. İçeriğini ayrı yayımlamak istediğiniz koleksiyon vekillerinde **Exclude** kutusunu işaretleyin. Base paketinin de ihtiyaç duyduğu kaynaklar uygulamada kalır.
 2. <kbd>Project ▸ Live Update Settings...</kbd> menüsünü açıp **Zip** (varsayılan) veya **Folder** seçin. Dışa aktarma yolunu ayarlar dosyasında belirtin.
 3. Paketleme iletişim kutusunda **Publish Live Update content** seçeneğini etkinleştirin. Böylece tek bir harici paket dışa aktarılır. Bob'da aynı paketi `--package liveupdate` ile seçebilirsiniz. Eski yöntemle yayımlanan `liveupdate.game.dmanifest` dağıtım için gerekli kaynak listesini korur. Yalnızca harici pakette bulunan kaynakların kayıtları uygulamanın bildirimine dahil edilmez.
@@ -35,20 +37,14 @@ Paketlerin dağıtımını sınamak için uygulamanın dağıtım paketini oluş
 
 Live Update içeriğini indirmek ve bağlamak için Play Asset Delivery kullanabilirsiniz. Daha fazla bilgiyi [resmî kılavuzda](https://defold.com/extension-pad/) bulabilirsiniz.
 
-## İçerik doğrulama
+<a id="içerik-doğrulama"></a>
+<a id="i̇çerik-doğrulama"></a>
 
-Live Update sisteminin başlıca özelliklerinden biri, artık birçok farklı Defold sürümünden gelebilen çok sayıda içerik arşivini kullanabilmenizdir.
+## İçerik doğrulama {#content-verification}
 
-`liveupdate.add_mount()` işlevinin varsayılan davranışı, bir bağlama eklerken motor sürümünü kontrol etmektir.
-Bu, hem oyunun temel arşivinin hem de Live Update arşivlerinin paketleme seçeneği kullanılarak aynı anda, aynı motor sürümüyle oluşturulması gerektiği anlamına gelir. Bu işlem, istemcinin daha önce indirdiği tüm arşivleri geçersiz kılar ve istemcinin içeriği yeniden indirmesini gerektirir.
+`liveupdate.add_mount()` motor sürümünü denetlemez. Her pakete benzersiz bir kaynak yoluna sahip bir sürüm dosyası ekleyin. Paketi başarıyla bağladıktan sonra içeriğini yüklemeden önce bu dosyayı `sys.load_resource()` ile okuyun.
 
-Bu davranış bir seçenek bayrağıyla kapatılabilir.
-Kapatıldığında, her Live Update arşivinin kullanılmakta olan motorla çalışacağını garanti etmek için içeriği doğrulama sorumluluğu tamamen geliştiriciye aittir.
-
-Uygulamanın paketin bağlı kalıp kalmayacağına karar verebilmesi için her bağlamaya ait üst verileri saklamanızı öneririz. Uygulamanın başlangıç sırasında gereken bağlamaları yeniden eklediği durumlar da dahil olmak üzere, bağlamayı ekledikten sonra bu verileri doğrulayın.
-Bunu yapmanın bir yolu, oyunun dağıtım paketi oluşturulduktan sonra zip arşivine ek bir dosya koymaktır. Örneğin, oyunun ihtiyaç duyduğu bilgileri içeren bir `metadata.json` dosyası ekleyin ve ardından bağlama işleminden sonra `sys.load_resource("/metadata.json")` ile bu dosyayı alın. _Her bağlamanın özel verileri için benzersiz bir kaynak yolu kullanın; aksi takdirde kaynak araması en yüksek önceliğe sahip bağlamadaki dosyayı döndürür._
-
-Bunu yapmazsanız içeriğin motorla hiç uyumlu olmadığı ve motorun kapanmak zorunda kaldığı bir durumla karşılaşabilirsiniz.
+Sürüm uyumsuzsa `liveupdate.remove_mount()` işlevini çağırın ve uyumlu bir paket indirin. Oyun başlatılırken kayıtlı bir paketi bağladığınızda bu denetimi tekrarlayın. [Her paketin sürümünü denetleme örneğine](/manuals/live-update-scripting/#get-mounts) bakın.
 
 ## Bağlamalar
 
@@ -57,7 +53,7 @@ Her arşiv, bir ad ve öncelik değeriyle motorun kaynak sistemine "bağlanır".
 
 İki arşivde de aynı `sprite.texturec` dosyası varsa motor, dosyayı en yüksek önceliğe sahip bağlamadan yükler.
 
-Motor, bir bağlamadaki herhangi bir kaynağa başvuru tutmaz. Bir kaynak belleğe yüklendikten sonra arşivin bağlaması kaldırılabilir. Kaynak, bellekten kaldırılana kadar bellekte kalır.
+Arşivin bağlantısını kaldırdığınızda tamamen yüklenmiş kaynaklar serbest bırakılana kadar bellekte kalır. Örneğin [ses akışı](/manuals/sound-streaming/) sırasında motor arşivden veri okumaya devam eder. Bu işlem bitene kadar arşivi bağlı tutun.
 
 Bağlamalar yalnızca geçerli motor oturumu boyunca etkindir. Uygulama, yeniden başlatıldıktan sonra ihtiyaç duyduğu her paket için `liveupdate.add_mount()` işlevini yeniden çağırmalıdır. Bu seçimlerin oturumlar arasında korunması gerekiyorsa paket konumunu, bağlama adını ve önceliğini uygulamanın yönettiği kalıcı verilerde saklayın.
 

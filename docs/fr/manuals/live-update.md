@@ -25,6 +25,8 @@ Consultez le [manuel des manifestes d’archives](/manuals/archive-manifest/) po
 
 Un projet peut encore utiliser un fichier `liveupdate.settings` et la propriété **Exclude** des proxys de collection. Cette méthode est obsolète. Sélectionnez le fichier de paramètres sous **Live Update → Settings** dans *game.project*. Effacez cette sélection avant de choisir un manifeste d’archives.
 
+Defold 1.14.3 a supprimé l’option **Supported Engine Versions**. Si l’entrée `liveupdate.supported-versions` existe déjà, l’éditeur la conserve comme paramètre défini par l’utilisateur. Bob l’ignore et n’inscrit plus les empreintes des versions du moteur dans les manifestes.
+
 1. Cochez **Exclude** sur les proxys de collection dont vous souhaitez publier le contenu séparément. Les ressources également nécessaires à Base restent dans l’application.
 2. Ouvrez <kbd>Project ▸ Live Update Settings...</kbd> et sélectionnez **Zip** (par défaut) ou **Folder**. Configurez le chemin d’exportation dans le fichier de paramètres.
 3. Activez **Publish Live Update content** dans la boîte de dialogue de création du bundle. Cette opération exporte un paquet externe unique que Bob peut également sélectionner avec `--package liveupdate`. Dans cet ancien système, le fichier publié `liveupdate.game.dmanifest` conserve la liste des ressources nécessaires à la distribution. Le manifeste de l’application omet les entrées propres au paquet externe.
@@ -37,18 +39,9 @@ Vous pouvez utiliser Play Asset Delivery pour télécharger et monter du contenu
 
 ## Vérification du contenu {#content-verification}
 
-L'une des principales fonctionnalités du système Live Update est de pouvoir utiliser de nombreuses archives de contenu, provenant éventuellement de différentes versions de Defold.
+`liveupdate.add_mount()` ne vérifie pas la version du moteur. Ajoutez à chaque paquet un fichier de version doté d’un chemin de ressource unique. Une fois le paquet monté, lisez ce fichier avec `sys.load_resource()` avant de charger le contenu du paquet.
 
-Par défaut, `liveupdate.add_mount()` ajoute une vérification de la version du moteur lors de l'ajout d'un point de montage.
-Cela signifie que l'archive de base du jeu et les archives Live Update doivent être créées en même temps, avec la même version du moteur, à l'aide de l'option de création de bundle. Cela invalidera toutes les archives précédemment téléchargées par le client, qui devra télécharger à nouveau le contenu.
-
-Ce comportement peut être désactivé à l'aide d'un indicateur dans les options.
-Une fois cette vérification désactivée, la responsabilité de vérifier le contenu revient entièrement au développeur, qui doit garantir que chaque archive Live Update fonctionnera avec le moteur en cours d'exécution.
-
-Nous vous recommandons de stocker des métadonnées pour chaque point de montage, afin que l'application puisse décider si le paquet doit rester monté. Validez-le après l'ajout du point de montage, y compris lorsque l'application ajoute de nouveau les points de montage dont elle a besoin au démarrage.
-Une façon de procéder consiste à ajouter un fichier supplémentaire à l'archive zip après la création du bundle du jeu. Par exemple, insérez un fichier `metadata.json` contenant les informations dont le jeu a besoin, puis récupérez-le avec `sys.load_resource("/metadata.json")` après le montage. _Utilisez un chemin de ressource unique pour les données personnalisées de chaque point de montage, sinon la recherche de ressource renverra le fichier du point de montage ayant la priorité la plus élevée._
-
-À défaut, vous risquez de vous retrouver avec du contenu totalement incompatible avec le moteur, ce qui forcera celui-ci à quitter.
+Si la version est incompatible, appelez `liveupdate.remove_mount()` et téléchargez un paquet compatible. Répétez cette vérification lorsque vous montez un paquet enregistré au démarrage du jeu. Découvrez [comment vérifier la version de chaque paquet](/manuals/live-update-scripting/#get-mounts).
 
 ## Points de montage {#mounts}
 
@@ -57,7 +50,7 @@ Chaque archive est « montée » dans le système de ressources du moteur, ave
 
 Si deux archives contiennent le même fichier `sprite.texturec`, le moteur chargera celui du point de montage ayant la priorité la plus élevée.
 
-Le moteur ne conserve aucune référence à une ressource dans un point de montage. Une fois qu'une ressource est chargée en mémoire, l'archive peut être démontée. La ressource restera en mémoire jusqu'à son déchargement.
+Lorsque vous démontez une archive, les ressources entièrement chargées restent en mémoire jusqu’à leur déchargement. Gardez l’archive montée tant que le moteur doit encore y lire des données, par exemple lors de la [lecture d’un son en continu](/manuals/sound-streaming/).
 
 Les points de montage sont actifs uniquement pour la session actuelle du moteur. Après un redémarrage, l'application doit rappeler `liveupdate.add_mount()` pour chaque paquet dont elle a besoin. Stockez l'emplacement du paquet, le nom du point de montage et sa priorité dans des données persistantes gérées par l'application si ces choix doivent être conservés d'une session à l'autre.
 

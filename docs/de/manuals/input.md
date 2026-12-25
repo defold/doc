@@ -52,6 +52,8 @@ Um eine neue Bindung zu erstellen, klicke unten im Abschnitt des entsprechenden 
 *Action*
 : Der Aktionsname, den Eingabeaktionen erhalten, wenn sie erstellt und an deine Skripte weitergeleitet werden. Derselbe Aktionsname kann mehreren Eingaben zugewiesen werden. Beispielsweise kannst du die Taste <kbd>Space</kbd> und die Gamepad-Taste `A` an die Aktion `jump` binden. Beachte, dass es einen bekannten Fehler gibt, durch den Berührungseingaben leider nicht dieselben Aktionsnamen wie andere Eingaben haben können.
 
+Klicke auf die Spaltenüberschrift *Input* oder *Action*, um die Tabelle zu sortieren. Dadurch ändert sich nur die Reihenfolge, in der die Zeilen im Editor angezeigt werden.
+
 ## Auslösertypen {#trigger-types}
 
 Du kannst fünf gerätespezifische Arten von Auslösern erstellen:

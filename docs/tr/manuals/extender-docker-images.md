@@ -8,13 +8,16 @@ Aşağıda, herkese açık kayıt deposunda (registry) bulunan tüm Docker imajl
 
 |SDK               |İmaj etiketi                                                                                             |Platform adı (Extender yapılandırmasında) |İmajı kullanan Defold sürümü |
 |------------------|---------------------------------------------------------------------------------------------------------|-------------------------------------|-------------------------------|
-|Linux son sürüm   |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest`         |`linux-latest`                       |Tüm Defold sürümleri           |
+|Linux             |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest` |`linux-latest`, `linux-arm64-latest` |1.14.2 dahil önceki sürümler   |
+|Linux (Ubuntu 24.04)|`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-ubuntu2404-env:latest` |`linux-ubuntu2404`, `linux-arm64-ubuntu2404` |1.14.3 ve sonrası              |
 |Android NDK25     |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-android-ndk25-env:latest` |`android-ndk25`                      |1.4.3'ten itibaren             |
 |Emscripten 2.0.11 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-2011-env:latest`    |`emsdk-2011`                         |1.7.0'a kadar                  |
 |Emscripten 3.1.55 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-3155-env:latest`    |`emsdk-3155`                         |[1.8.0-1.9.3]                  |
 |Emscripten 3.1.65 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-3165-env:latest`    |`emsdk-3165`                         |1.9.4'ten itibaren             |
 |Winsdk 2019       |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-winsdk-2019-env:latest`   |`winsdk-2019`                        |1.6.1'e kadar                  |
 |Winsdk 2022       |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-winsdk-2022-env:latest`   |`winsdk-2022`                        |1.6.2'den itibaren             |
+
+Extender sunucusunu kendiniz barındırıyorsanız [`docker-compose.yml`](https://github.com/defold/extender/blob/dev/server/docker/docker-compose.yml) dosyasındaki Ubuntu 24.04 hizmetlerini ve [`application-local-dev-app.yml`](https://github.com/defold/extender/blob/dev/server/configs/application-local-dev-app.yml) dosyasındaki ilgili platform kayıtlarını ekleyin. Eski SDK sürümleriyle de derleme yapıyorsanız mevcut Linux hizmetlerini ve kayıtlarını koruyun.
 
 # Eski Docker imajlarını kullanma
 Eski ortamı kullanmak için aşağıdaki adımları izleyin:

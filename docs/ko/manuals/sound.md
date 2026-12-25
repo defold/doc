@@ -24,7 +24,7 @@ Defold의 사운드 구현은 간단하지만 강력합니다. 알아두어야 �
 ![컴포넌트 선택](images/sound/sound_properties.png)
 
 *Sound*
-: 프로젝트의 사운드 파일로 설정해야 합니다. 파일은 _Wave_, _Ogg Vorbis_ 또는 _Ogg Opus_ 포멧이어야 합니다. Defold는 8-bit 및 16-bit PCM Wave 파일을 지원합니다. Ogg Opus 재생은 선택 사항이며 [App Manifest](/manuals/app-manifest/#sound)의 **Include Sound Decoder: Opus**가 필요합니다. Opus decoder는 기본적으로 포함되지 않습니다.
+: 프로젝트에서 8비트 또는 16비트 PCM _Wave_, _Ogg Vorbis_ 또는 _Ogg Opus_ 파일을 선택하세요. Opus를 재생하려면 [App Manifest](/manuals/app-manifest/#sound)에서 선택 사항인 **Include Sound Decoder: Opus**를 활성화하세요. Ogg Vorbis 파일의 앞부분을 잘라내고 다시 인코딩하지 않으면 삭제한 샘플이 재생될 수 있습니다. 잘라낸 부분이 들리지 않도록 파일을 다시 인코딩하세요.
 
 *Looping*
 : 체크하면 사운드가 _Loopcount_ 횟수만큼 재생되거나 명시적으로 중지할 때까지 반복 재생됩니다.
@@ -53,12 +53,13 @@ Defold의 사운드 구현은 간단하지만 강력합니다. 알아두어야 �
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-각 재생은 별도의 *보이스(voice)*입니다. `sound.play()`는 숫자 재생 식별자(`play_id`)를 반환합니다. [개별 보이스를 제어](#controlling-individual-voices)하려면 이 ID를 저장하세요.
+재생할 때마다 별도의 *보이스(voice)*를 사용합니다. `sound.play()`는 재생 요청의 숫자 ID(`play_id`)를 반환합니다. [개별 보이스를 제어](#controlling-individual-voices)하려면 이 ID를 저장하세요.
+
+오디오 장치를 사용할 수 없거나 모든 보이스가 사용 중이어서 Defold가 요청을 거부해도 `sound.play()`는 `play_id`를 반환합니다. 이 경우 완료 콜백은 호출되지 않습니다. 재생 지연을 설정한 보이스를 재생이 시작되기 전에 `sound.stop()`으로 중지하면 콜백에 `message_id` 값으로 `hash("sound_stopped")`가 전달됩니다.
 
 ::: sidenote
 사운드 컴포넌트가 속해 있던 게임 오브젝트가 삭제되어도 사운드는 계속 재생됩니다. 사운드를 중지하려면 [`sound.stop()`](/ref/sound/#sound.stop:url)을 호출할 수 있습니다(아래 참고).
 :::
-컴포넌트로 보내는 각 메세지는 사운드의 또 다른 인스턴스를 재생하게 하며, 사용 가능한 사운드 버퍼가 가득 차면 엔진이 콘솔에 오류를 출력합니다. 일종의 게이팅 및 사운드 그룹화 메커니즘을 구현하는 것이 좋습니다.
 
 ### 개별 보이스 제어하기 {#controlling-individual-voices}
 

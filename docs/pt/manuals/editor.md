@@ -48,7 +48,7 @@ No canto inferior esquerdo da tela inicial, você pode ver uma seleção de Lang
 
 ## Os painéis do editor {#the-editor-views}
 
-O Defold Editor é separado em um conjunto de painéis, ou visualizações, que exibem informações específicas.
+O editor agrupa as visualizações em abas. Os [scripts do editor](/manuals/editor-scripts/#panes) podem adicionar abas ao lado das que já vêm no editor.
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,15 @@ Você também pode <kbd>Drag</kbd> a seta vertical `↕` e mover o mouse para al
 
 ![Properties](images/editor/properties.png)
 
-### 5. Painel Tools
+<a id="5-painel-tools"></a>
 
-Esta visualização tem várias abas.
+### 5. Painel inferior {#5-tools-pane}
 
-A aba *Console*: mostra qualquer saída de erro, aviso e informação da engine, ou impressão proposital que você faz enquanto seu jogo está em execução,
+Consulte *Console* para ver as mensagens do motor e do jogo e *Build Errors* para ver os erros de compilação do projeto. Use *Curve Editor* para editar curvas no [editor de partículas](/manuals/particlefx/).
 
-*Build Errors*: mostra erros do processo de build,
+A aba *Search Results* fica oculta até haver resultados para exibir. Para manter os resultados de uma busca no projeto inteiro (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>), clique em <kbd>Keep Results</kbd>.
 
-*Search Results*: mostra resultados de busca (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) no projeto inteiro, se você clicar em `Keep Results`
-
-*Curve Editor*: usada ao editar curvas no [Particle Editor](/manuals/particlefx/).
-
-O painel Tools também é usado para interagir com o depurador integrado. Leia mais sobre isso no [manual de depuração](/manuals/debugging/).
+Você também pode controlar o [depurador](/manuals/debugging/) pela aba *Console*.
 
 ### 6. Painel Changed Files
 
@@ -152,13 +148,13 @@ As janelas das instâncias da engine em execução selecionadas são redimension
 
 ## Tamanho e visibilidade dos painéis
 
-O tamanho dos painéis pode ser ajustado dentro do editor usando <kbd>Dragging</kbd> nas bordas das seções entre todos os 6 painéis descritos acima.
+Arraste as bordas entre os painéis para redimensioná-los. Escolha <kbd>View ▸ Panes</kbd> para mostrar ou ocultar abas individuais.
 
-A visibilidade dos painéis pode ser alternada no editor usando opções no menu `View` ou usando os atalhos fornecidos:
-- `Toggle Assets Pane` (<kbd>F6</kbd>) para alternar a visibilidade dos painéis Assets e Changed Files
-- `Toggle Changed Files` para alternar a visibilidade apenas do painel Changed Files
-- `Toggle Tools Pane` (<kbd>F7</kbd>) para alternar a visibilidade do painel Tools
-- `Toggle Properties Pane` (<kbd>F8</kbd>) para alternar a visibilidade dos painéis Outline e Properties
+Use estes comandos do menu <kbd>View</kbd> para mostrar ou ocultar um grupo inteiro de abas.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Visibilidade dos painéis](images/editor/editor_panes.png)
 
@@ -267,11 +263,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Servidor do editor
 
-Quando o editor abre um projeto, ele inicia um servidor web em uma porta aleatória. O servidor pode ser usado para interagir com o editor a partir de outras aplicações. A porta é escrita no arquivo `.internal/editor.port`.
+Quando você abre um projeto, o editor inicia um servidor HTTP local e grava o número da porta em uso em `.internal/editor.port`.
+
+Para automatizar tarefas sem interface gráfica, [inicie o editor no modo headless](/manuals/editor-http-api/#headless-editor).
 
 O servidor fornece uma especificação OpenAPI em `http://localhost:$(cat .internal/editor.port)/openapi.json`. Este é um ponto de partida mínimo útil para fluxos de trabalho com agentes.
 
-Além disso, o executável do editor tem a opção de linha de comando `--port` (ou `-p`), que permite especificar a porta durante a inicialização, por exemplo::
+Use `--port` ou `-p` para solicitar uma porta específica ao iniciar o editor. Se ela estiver em uso, o editor escolherá uma porta livre.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

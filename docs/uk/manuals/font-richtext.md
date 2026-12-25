@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+Виберіть на сцені компонент Label або текстовий вузол GUI з анімованим ефектом, як-от `<wave>Hello</wave>`. Виберіть <kbd>View ▸ Play</kbd> або натисніть <kbd>Space</kbd>, щоб запустити чи призупинити анімацію. Команда <kbd>View ▸ Stop</kbd> поверне її до початкового стану.
+
 ## Довідник тегів {#tag-reference}
 
 | Тег | Призначення | Приклад |

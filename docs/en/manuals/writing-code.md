@@ -25,6 +25,8 @@ Defold has a built-in code editor that allows you to open and edit Lua files (.l
 
 ![](images/editor/code-editor.png)
 
+To find the next match in the current file, press <kbd>Ctrl</kbd> + <kbd>G</kbd> on Windows or Linux, or <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> on macOS. On Windows you can also press <kbd>F3</kbd>.
+
 ### Code completion
 
 The built-in code editor will show code completion of functions while writing code:

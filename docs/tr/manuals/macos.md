@@ -11,6 +11,15 @@ macOS platformu için Defold uygulamaları geliştirmek, dikkate alınması gere
 
 macOS'a özgü uygulama yapılandırması, *game.project* ayar dosyasının [macOS bölümünden](/manuals/project-settings/#macos) yapılır.
 
+macOS'ta paket oluşturduğunuzda Bob uygulamayı ad hoc olarak imzalar. Hata ayıklama veya sürüm derlemelerinin varsayılan yetkilerine ekleme yapmak ya da bu yetkileri geçersiz kılmak için *game.project* dosyasında [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) alanından bir XML özellik listesi seçin.
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+Dağıtım için uygulamayı gerekli tüm yetkilerle yeniden imzalayın ve dağıtım kanalınızın noter onayı gereksinimlerini yerine getirin.
+
 ## Uygulama simgesi
 
 Bir macOS oyununda kullanılan uygulama simgesi .`icns` biçiminde olmalıdır. Bir `.iconset` içinde toplanan `.png` dosyalarından kolayca bir `.icns` dosyası oluşturabilirsiniz. [`.icns` dosyası oluşturmaya yönelik resmî yönergeleri](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html) izleyin. Gerekli adımların kısa özeti şöyledir:

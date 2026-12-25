@@ -91,6 +91,8 @@ Puoi trovare [qui](/ref/editor/) il riferimento completo dell'API dell'editor.
 
 ## Comandi {#commands}
 
+Se più script dell’editor aggiungono comandi allo stesso menu, l’editor li ordina in base al percorso di ciascuno script.
+
 Se un modulo di script dell'editor definisce `get_commands()`, questa funzione viene chiamata al ricaricamento delle estensioni. I comandi restituiti possono comparire nei menu della barra dei menu e nei menu contestuali di Assets, Outline, Scene e Code, a seconda delle loro `locations`. Esempio:
 
 ```lua
@@ -683,7 +685,7 @@ Tieni presente che gli hook del ciclo di vita sono attualmente una funzionalità
 
 ## Server di linguaggio {#language-servers}
 
-L'editor supporta un sottoinsieme del [Language Server Protocol](https://microsoft.github.io/language-server-protocol/): diagnostica (analisi statica), completamento, informazioni al passaggio del puntatore, simboli del documento nel pannello Structure, navigazione alla definizione, ricerca dei riferimenti, ridenominazione dei simboli e formattazione di documenti o intervalli. Passa il puntatore su un simbolo per visualizzare le informazioni del server di linguaggio. Con il cursore su un simbolo, usa <kbd>F2</kbd> per rinominarlo, <kbd>F12</kbd> per andare alla sua definizione oppure <kbd>Shift+F12</kbd> per trovare i riferimenti. Queste azioni sono disponibili anche nel menu <kbd>Edit</kbd>. Consulta [Formattare il codice](/manuals/writing-code/#formatting-code) per il comando di formattazione e la preferenza per formattare al salvataggio.
+L'editor supporta un sottoinsieme del [Language Server Protocol](https://microsoft.github.io/language-server-protocol/): diagnostica (analisi statica), completamento, informazioni al passaggio del puntatore, simboli del documento nella scheda *Symbols*, navigazione alla definizione, ricerca dei riferimenti, ridenominazione dei simboli e formattazione di documenti o intervalli. Passa il puntatore su un simbolo per visualizzare le informazioni del server di linguaggio. Con il cursore su un simbolo, usa <kbd>F2</kbd> per rinominarlo, <kbd>F12</kbd> per andare alla sua definizione oppure <kbd>Shift+F12</kbd> per trovare i riferimenti. Queste azioni sono disponibili anche nel menu <kbd>Edit</kbd>. Consulta [Formattare il codice](/manuals/writing-code/#formatting-code) per il comando di formattazione e la preferenza per formattare al salvataggio.
 
 Il server di linguaggio Lua incluso contiene le annotazioni dei tipi Defold per le API di scripting del runtime e dell'editor. Nei file `.editor_script`, il completamento e la diagnostica riconoscono le funzioni `editor.*` e i tipi dei loro argomenti e valori restituiti. Consulta [Completamento del codice](/manuals/writing-code/#code-completion).
 

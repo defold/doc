@@ -52,6 +52,8 @@ Para crear un binding nuevo, haz click en el botón <kbd>+</kbd> en la parte inf
 *Action*
 : El nombre de acción dado a las acciones de input cuando se crean y despachan a tus scripts. El mismo nombre de acción se puede asignar a múltiples inputs. Por ejemplo, puedes vincular la tecla <kbd>Space</kbd> y el botón `A` del gamepad a la acción `jump`. Ten en cuenta que existe un bug conocido por el cual los inputs táctiles, lamentablemente, no pueden tener los mismos nombres de acción que otros inputs.
 
+Haz clic en el encabezado de la columna *Input* o *Action* para ordenar la tabla. Solo cambia el orden en que se muestran las filas en el editor.
+
 ## Tipos de triggers {#trigger-types}
 
 Hay cinco tipos de triggers específicos de dispositivo que puedes crear:

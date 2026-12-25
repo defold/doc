@@ -6,7 +6,7 @@ brief: 本手册描述了如何在 Linux 上构建和运行 Defold 应用程序
 
 # Linux 开发
 
-为 Linux 平台开发 Defold 应用程序是一个直接明了的过程，几乎不需要考虑什么。
+Defold 支持 Ubuntu 24.04 LTS 及更高版本。Linux 版编辑器在 x86-64 上运行。你可以为 x86-64 和 ARM64 打包游戏。
 
 ## 图形后端 {#graphics-backends}
 

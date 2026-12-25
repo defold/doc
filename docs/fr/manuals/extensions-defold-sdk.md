@@ -25,6 +25,8 @@ L'en-tête agrégé contient des déclarations C++ et ne peut pas être inclus d
 
 Actuellement, seule une partie de dmSDK dispose d'une interface en C pur ; tous les sous-systèmes C++ n'ont pas d'équivalent en C. Les fonctions et les types disponibles sont documentés dans la [présentation de l'API C](/ref/overview_defoldc/) et la [présentation de l'API C++](/ref/overview_defoldcpp/). Les en-têtes du SDK Defold sont fournis dans une archive distincte `defoldsdk_headers.zip` pour chaque [version de Defold publiée sur GitHub](https://github.com/defold/defold/releases). Vous pouvez utiliser ces en-têtes pour la complétion de code dans l'éditeur de votre choix.
 
+Sous macOS, Defold utilise AppKit pour la fenêtre du jeu. Si votre extension utilisait une fenêtre GLFW, incluez `<dmsdk/graphics/graphics_native.h>` et appelez `dmGraphics::GetNativeOSXNSView()` pour obtenir la vue de contenu (`NSView`) de la fenêtre.
+
 ## Installation de l’adaptateur graphique dans la version 1.14.2 {#graphics-adapter-installation-in-1142}
 
 Le moteur installe normalement son adaptateur graphique avant d’initialiser les extensions. La migration suivante concerne les hôtes de moteur personnalisés et le code natif chargé de l’initialisation graphique. Les extensions ordinaires doivent utiliser le contexte graphique existant du moteur.

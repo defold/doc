@@ -25,6 +25,8 @@ Defold'un yerleşik kod düzenleyicisi, Lua dosyalarını (.lua), Defold betik d
 
 ![](images/editor/code-editor.png)
 
+Geçerli dosyada sonraki eşleşmeyi bulmak için Windows ve Linux’ta <kbd>Ctrl</kbd> + <kbd>G</kbd>, macOS’ta <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> tuşlarına basın. Windows’ta <kbd>F3</kbd> tuşunu da kullanabilirsiniz.
+
 ### Kod tamamlama {#code-completion}
 
 Yerleşik kod düzenleyicisi, kod yazarken işlevler için kod tamamlama önerileri gösterir:

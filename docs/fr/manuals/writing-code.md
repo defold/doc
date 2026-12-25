@@ -25,6 +25,8 @@ Defold dispose d'un éditeur de code intégré qui vous permet d'ouvrir et de mo
 
 ![](images/editor/code-editor.png)
 
+Pour trouver l’occurrence suivante dans le fichier actif, appuyez sur <kbd>Ctrl</kbd> + <kbd>G</kbd> sous Windows ou Linux, ou sur <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> sous macOS. Sous Windows, vous pouvez aussi utiliser <kbd>F3</kbd>.
+
 ### Complétion de code {#code-completion}
 
 L'éditeur de code intégré propose la complétion des fonctions pendant que vous écrivez du code :

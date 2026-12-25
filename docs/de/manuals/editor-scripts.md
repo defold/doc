@@ -91,6 +91,8 @@ Die vollständige Editor-API-Referenz findest du [hier](/ref/editor/).
 
 ## Befehle {#commands}
 
+Wenn mehrere Editor-Skripte demselben Menü Befehle hinzufügen, ordnet der Editor diese nach den Dateipfaden der Skripte.
+
 Wenn ein Editor-Skriptmodul `get_commands()` definiert, wird diese Funktion beim Neuladen der Erweiterungen aufgerufen. Die zurückgegebenen Befehle können abhängig von ihren `locations` in den Menüs der Menüleiste und in den Kontextmenüs von Assets, Outline, Scene und Code erscheinen. Beispiel:
 
 ```lua
@@ -683,7 +685,7 @@ Beachte, dass Lebenszyklus-Hooks derzeit nur im Editor verfügbar sind. Bob füh
 
 ## Sprachserver {#language-servers}
 
-Der Editor unterstützt einen Teil des [Language Server Protocol](https://microsoft.github.io/language-server-protocol/): Diagnosemeldungen (statische Codeprüfungen), Vervollständigungen, Informationen beim Bewegen des Mauszeigers über Symbole, Dokumentsymbole im Bereich Structure, das Springen zur Definition, das Suchen von Referenzen, das Umbenennen von Symbolen sowie die Formatierung von Dokumenten und Bereichen. Bewege den Mauszeiger über ein Symbol, um Informationen des Sprachservers zu sehen. Wenn sich der Cursor auf einem Symbol befindet, kannst du es mit <kbd>F2</kbd> umbenennen, mit <kbd>F12</kbd> zu seiner Definition springen oder mit <kbd>Shift+F12</kbd> Referenzen suchen. Diese Aktionen sind auch im Menü <kbd>Edit</kbd> verfügbar. Informationen zum Formatierungsbefehl und zur Einstellung für das Formatieren beim Speichern findest du unter [Code formatieren](/manuals/writing-code/#formatting-code).
+Der Editor unterstützt einen Teil des [Language Server Protocol](https://microsoft.github.io/language-server-protocol/): Diagnosemeldungen (statische Codeprüfungen), Vervollständigungen, Informationen beim Bewegen des Mauszeigers über Symbole, Dokumentsymbole im Tab *Symbols*, das Springen zur Definition, das Suchen von Referenzen, das Umbenennen von Symbolen sowie die Formatierung von Dokumenten und Bereichen. Bewege den Mauszeiger über ein Symbol, um Informationen des Sprachservers zu sehen. Wenn sich der Cursor auf einem Symbol befindet, kannst du es mit <kbd>F2</kbd> umbenennen, mit <kbd>F12</kbd> zu seiner Definition springen oder mit <kbd>Shift+F12</kbd> Referenzen suchen. Diese Aktionen sind auch im Menü <kbd>Edit</kbd> verfügbar. Informationen zum Formatierungsbefehl und zur Einstellung für das Formatieren beim Speichern findest du unter [Code formatieren](/manuals/writing-code/#formatting-code).
 
 Der mitgelieferte Lua-Sprachserver enthält Defold-Typannotationen für die Laufzeit-API und die Editor-Skript-API. In `.editor_script`-Dateien erkennen die Vervollständigung und die Diagnosefunktionen die Funktionen `editor.*` sowie deren Argument- und Rückgabetypen. Siehe [Codevervollständigung](/manuals/writing-code/#code-completion).
 

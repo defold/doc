@@ -44,6 +44,8 @@ Para ejecutar el depurador, selecciona <kbd>Debug ▸ Start/Attach</kbd>. Esto i
 
 Para adjuntarlo a un dispositivo, selecciónalo en <kbd>Project ▸ Targets</kbd> y elige <kbd>Debug ▸ Start/Attach</kbd>. La conexión pausa la ejecución en la siguiente línea Lua. El editor configura automáticamente la conexión del depurador para los destinos locales y remotos compatibles. Consulta [Destinos remotos](#remote-targets) para conocer los requisitos de conexión o aprende a [conectar un depurador externo](#native-dap-connections).
 
+Cuando se pausa la ejecución, las pestañas *Call Stack* y *Variables* aparecen a la derecha. Si tienes una escena abierta, puedes seguir accediendo a *Outline* y *Properties*.
+
 ![overview](images/debugging/overview.png)
 
 En cuanto el depurador está adjunto, tienes control de la ejecución del juego mediante los botones de control del depurador en la consola, o mediante el menú <kbd>Debug</kbd>:

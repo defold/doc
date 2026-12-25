@@ -25,6 +25,8 @@ Consulta el [manual de manifiestos de archivo](/manuals/archive-manifest/) para 
 
 Los proyectos todavía pueden usar un archivo de configuración antiguo `liveupdate.settings` y la propiedad **Exclude** de los proxies de colección. Este método está obsoleto. Selecciona el archivo en **Live Update → Settings** en *game.project*. Borra esa selección antes de asignar un manifiesto de archivo.
 
+Defold 1.14.3 eliminó la opción **Supported Engine Versions**. Si ya existe una entrada `liveupdate.supported-versions`, el editor la conserva como ajuste definido por el usuario. Bob la ignora y ya no incluye los hashes de las versiones del motor en los manifiestos.
+
 1. Marca **Exclude** en los proxies de colección cuyo contenido quieras publicar por separado. Los recursos que también necesite Base permanecerán en la aplicación.
 2. Abre <kbd>Project ▸ Live Update Settings...</kbd> y selecciona **Zip** (predeterminado) o **Folder**. Define la ruta de exportación en el archivo de configuración.
 3. Activa **Publish Live Update content** en el diálogo de creación del bundle. Esto exporta un único paquete externo, que Bob también puede seleccionar con `--package liveupdate`. El archivo `liveupdate.game.dmanifest` publicado con el método antiguo conserva la lista de recursos necesaria para su distribución. El manifiesto de la aplicación omite las entradas exclusivas del paquete externo.
@@ -35,20 +37,13 @@ Crea el bundle y ejecuta la aplicación para probar la distribución de los paqu
 
 Es posible usar Play Asset Delivery para descargar y montar contenido de Live Update. Aprende más [en el manual oficial](https://defold.com/extension-pad/).
 
-## Verificación de contenido
+<a id="verificación-de-contenido"></a>
 
-Una de las funcionalidades principales del sistema de live update es que ahora puedes usar muchos archivos de contenido, potencialmente de muchas versiones distintas de Defold.
+## Verificación de contenido {#content-verification}
 
-El comportamiento por defecto de `liveupdate.add_mount()` es agregar una comprobación de versión del motor al adjuntar un montaje.
-Esto significa que tanto el archivo base del juego como los archivos de live update deben crearse al mismo tiempo con la misma versión del motor, usando la opción de bundle. Esto invalidará cualquier archivo descargado previamente por el cliente, obligándolo a volver a descargar el contenido.
+`liveupdate.add_mount()` no comprueba la versión del motor. Incluye en cada paquete un archivo de versión con una ruta de recurso única. Una vez montado el paquete, lee el archivo con `sys.load_resource()` antes de cargar el contenido.
 
-Este comportamiento puede desactivarse con un flag de opciones.
-Cuando está desactivado, la responsabilidad de verificar el contenido recae completamente en el desarrollador, para garantizar que cada archivo de live update funcione con el motor en ejecución.
-
-Recomendamos almacenar metadatos para cada montaje, de modo que la aplicación pueda decidir si el paquete debe permanecer montado. Valídalos después de agregar el montaje, también cuando la aplicación vuelva a agregar sus montajes durante el arranque.
-Una forma de hacerlo es agregar un archivo `metadata.json` al Zip después de crear el bundle y recuperarlo con `sys.load_resource("/metadata.json")` tras montar el paquete. _Usa una ruta de recurso única para los datos de cada montaje o se devolverá el archivo del montaje con mayor prioridad._
-
-Si no lo haces, puedes terminar en una situación en la que el contenido no sea compatible con el motor en absoluto, lo que obligará a cerrarlo.
+Si la versión es incompatible, llama a `liveupdate.remove_mount()` y descarga un paquete compatible. Repite la comprobación al montar un paquete guardado al iniciar el juego. Consulta [cómo comprobar la versión de cada paquete](/manuals/live-update-scripting/#get-mounts).
 
 ## Montajes
 
@@ -57,7 +52,7 @@ Cada archivo se "monta" en el sistema de recursos del motor, con un nombre y una
 
 Si dos archivos tienen el mismo archivo `sprite.texturec`, el motor cargará el archivo desde el montaje con la prioridad más alta.
 
-El motor no conserva una referencia a ningún recurso de un montaje. Una vez que un recurso se carga en memoria, el archivo puede desmontarse. El recurso permanecerá en memoria hasta que se descargue.
+Al desmontar un archivo, los recursos cargados por completo permanecen en la memoria hasta que se liberan. Mantén el archivo montado mientras el motor necesite leer más datos de él, por ejemplo, al [reproducir sonido en streaming](/manuals/sound-streaming/).
 
 Los montajes solo están activos durante la sesión actual del motor. La aplicación debe volver a llamar a `liveupdate.add_mount()` para cada paquete que necesite después de reiniciar. Guarda la ubicación, el nombre y la prioridad del paquete en datos persistentes administrados por la aplicación si deben conservarse entre sesiones.
 

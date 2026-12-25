@@ -237,6 +237,8 @@ issue = {severity = editor.ui.ISSUE_SEVERITY.WARNING, message = "This value is d
 
 对话框按钮也很特殊：它们是使用**`dialog_button`**组件创建的。与常规按钮不同，对话框按钮没有`on_pressed`回调。相反，它们定义了一个`result`属性，该属性将在对话框关闭时由`editor.ui.show_dialog`函数返回。对话框按钮还定义了`cancel`和`default`布尔属性：带有`cancel`属性的按钮在用户按<kbd>Escape</kbd>或使用OS关闭按钮关闭对话框时触发，而`default`按钮在用户按<kbd>Enter</kbd>时触发。对话框按钮可以同时将`cancel`和`default`属性设置为`true`。
 
+在[无头编辑器](/manuals/editor-http-api/#headless-editor)中，调用 `editor.ui.show_dialog()` 或 `editor.ui.show_resource_dialog()` 会引发错误。`editor.ui.show_external_file_dialog()` 和 `editor.ui.show_external_directory_dialog()` 会返回 `nil`。
+
 ### 实用组件
 
 此外，编辑器还定义了一些实用组件：

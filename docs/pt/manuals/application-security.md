@@ -99,10 +99,4 @@ Se você preferir manter os arquivos de build na sua própria infraestrutura, po
 ## Protegendo seu conteúdo baixável
 O sistema Live Update do Defold permite que desenvolvedores excluam conteúdo do pacote principal do jogo para baixá-lo e usá-lo mais tarde. Um caso de uso típico é baixar fases, mapas ou mundos adicionais conforme o jogador avança pelo jogo.
 
-Quando o conteúdo excluído é baixado e preparado para uso em um jogo, ele é verificado pela engine antes do uso. A verificação consiste em várias checagens:
-
-* O formato binário está correto?
-* O conteúdo baixado é compatível com a versão da engine que está em execução?
-* O conteúdo baixado está completo e sem arquivos ausentes?
-
-Você pode ler mais sobre esse processo no [manual do Live Update](https://defold.com/manuals/live-update/#content-verification).
+Montar um pacote com sucesso não garante que ele esteja completo ou seja compatível com o jogo. [Verifique a versão do pacote](/manuals/live-update/#content-verification) e trate a ausência de recursos antes de iniciar a fase.
