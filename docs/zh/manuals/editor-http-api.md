@@ -48,7 +48,7 @@ C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.projec
 
 ## 定位编辑器服务器
 
-项目打开期间，编辑器会启动本地 HTTP 服务器。在图形界面中选择 <kbd>Help ▸ Open Editor Server</kbd>，可在默认浏览器中打开其主页。
+项目打开期间，编辑器会启动本地 HTTP 服务器。选择 <kbd>Help ▸ Open Editor Server</kbd>，可在默认浏览器中打开其主页：
 
 ![本地编辑器服务器主页](images/automation/editor_server.png)
 

@@ -48,7 +48,7 @@ Polecenie `POST /command/compile` pozwala sprawdzić, czy projekt się kompiluje
 
 ## Lokalizowanie serwera edytora {#locating-the-editor-server}
 
-Gdy projekt jest otwarty, edytor uruchamia lokalny serwer HTTP. Aby otworzyć jego stronę główną w domyślnej przeglądarce, w interfejsie graficznym wybierz <kbd>Help ▸ Open Editor Server</kbd>.
+Gdy projekt jest otwarty, edytor uruchamia lokalny serwer HTTP. Aby otworzyć jego stronę główną w domyślnej przeglądarce, wybierz <kbd>Help ▸ Open Editor Server</kbd>:
 
 ![Strona główna lokalnego serwera edytora](images/automation/editor_server.png)
 

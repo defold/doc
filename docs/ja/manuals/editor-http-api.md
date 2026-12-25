@@ -48,7 +48,7 @@ CI 環境などでディスプレイを使わずにエディターを起動す�
 
 ## エディターサーバーの検出 {#locating-the-editor-server}
 
-エディターは、プロジェクトを開いている間、ローカル HTTP サーバーを起動します。GUI モードで <kbd>Help ▸ Open Editor Server</kbd> を選択すると、既定のブラウザーでホームページが開きます。
+エディターは、プロジェクトを開いている間、ローカル HTTP サーバーを起動します。<kbd>Help ▸ Open Editor Server</kbd> を選択すると、既定のブラウザーでホームページが開きます。
 
 ![ローカルエディターサーバーのホームページ](images/automation/editor_server.png)
 

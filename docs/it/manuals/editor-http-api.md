@@ -48,7 +48,7 @@ Verifica la compilazione con `POST /command/compile` o [crea un bundle con Bob](
 
 ## Individuare il server dell'editor {#locating-the-editor-server}
 
-L'editor avvia un server HTTP locale mentre è aperto un progetto. Nell'interfaccia grafica, seleziona <kbd>Help ▸ Open Editor Server</kbd> per aprirne la pagina iniziale nel browser predefinito.
+L'editor avvia un server HTTP locale mentre è aperto un progetto. Seleziona <kbd>Help ▸ Open Editor Server</kbd> per aprirne la pagina iniziale nel browser predefinito:
 
 ![La pagina iniziale del server locale dell'editor](images/automation/editor_server.png)
 

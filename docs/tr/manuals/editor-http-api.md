@@ -48,7 +48,7 @@ Derlemeyi `POST /command/compile` ile denetleyin veya [Bob ile bir dağıtım pa
 
 ## Düzenleyici sunucusunu bulma
 
-Düzenleyici, bir proje açıkken yerel bir HTTP sunucusu başlatır. Ana sayfasını varsayılan tarayıcıda açmak için grafik arayüzünde <kbd>Help ▸ Open Editor Server</kbd> seçeneğini seçin.
+Düzenleyici, bir proje açıkken yerel bir HTTP sunucusu başlatır. Ana sayfasını varsayılan tarayıcıda açmak için <kbd>Help ▸ Open Editor Server</kbd> seçeneğini seçin:
 
 ![Yerel düzenleyici sunucusunun ana sayfası](images/automation/editor_server.png)
 

@@ -48,7 +48,7 @@ Prüfe den Build mit `POST /command/compile` oder [erstelle ein Bundle mit Bob](
 
 ## Den Editorserver ermitteln {#locating-the-editor-server}
 
-Der Editor startet einen lokalen HTTP-Server, solange ein Projekt geöffnet ist. Wähle in der grafischen Oberfläche <kbd>Help ▸ Open Editor Server</kbd>, um dessen Startseite im Standardbrowser zu öffnen.
+Der Editor startet einen lokalen HTTP-Server, solange ein Projekt geöffnet ist. Wähle <kbd>Help ▸ Open Editor Server</kbd>, um dessen Startseite im Standardbrowser zu öffnen:
 
 ![Die Startseite des lokalen Editorservers](images/automation/editor_server.png)
 

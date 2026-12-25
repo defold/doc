@@ -48,7 +48,7 @@ Check that your project compiles with `POST /command/compile`, or [bundle it wit
 
 ## Locating the editor server
 
-The editor starts a local HTTP server while a project is open. In the graphical editor, select <kbd>Help ▸ Open Editor Server</kbd> to open its home page in the default browser.
+The editor starts a local HTTP server while a project is open. Select <kbd>Help ▸ Open Editor Server</kbd> to open its home page in the default browser:
 
 ![The local editor server home page](images/automation/editor_server.png)
 

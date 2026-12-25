@@ -48,7 +48,7 @@ C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.projec
 
 ## Виявлення сервера редактора {#locating-the-editor-server}
 
-Поки проєкт відкрито, редактор запускає локальний HTTP-сервер. У графічному інтерфейсі виберіть <kbd>Help ▸ Open Editor Server</kbd>, щоб відкрити його домашню сторінку в стандартному браузері.
+Поки проєкт відкрито, редактор запускає локальний HTTP-сервер. Виберіть <kbd>Help ▸ Open Editor Server</kbd>, щоб відкрити його домашню сторінку в стандартному браузері:
 
 ![Домашня сторінка локального сервера редактора](images/automation/editor_server.png)
 

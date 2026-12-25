@@ -48,7 +48,7 @@ CI 환경 등에서 디스플레이 없이 에디터를 실행하려면 `--headl
 
 ## 에디터 서버 찾기 {#locating-the-editor-server}
 
-에디터는 프로젝트가 열려 있는 동안 로컬 HTTP 서버를 시작합니다. 그래픽 모드에서 기본 브라우저로 홈 페이지를 열려면 <kbd>Help ▸ Open Editor Server</kbd>를 선택하세요.
+에디터는 프로젝트가 열려 있는 동안 로컬 HTTP 서버를 시작합니다. 기본 브라우저에서 홈 페이지를 열려면 <kbd>Help ▸ Open Editor Server</kbd>를 선택하세요.
 
 ![로컬 에디터 서버 홈 페이지](images/automation/editor_server.png)
 

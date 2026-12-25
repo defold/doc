@@ -48,7 +48,7 @@ Verifique a compilação com `POST /command/compile` ou [crie um pacote com o Bo
 
 ## Localização do servidor do editor {#locating-the-editor-server}
 
-O editor inicia um servidor HTTP local enquanto um projeto está aberto. Na interface gráfica, selecione <kbd>Ajuda ▸ Abrir Servidor do Editor</kbd> para abrir a página inicial no navegador padrão.
+O editor inicia um servidor HTTP local enquanto um projeto está aberto. Selecione <kbd>Ajuda ▸ Abrir Servidor do Editor</kbd> para abrir a página inicial no navegador padrão:
 
 ![A página inicial do servidor local do editor](images/automation/editor_server.png)
 
