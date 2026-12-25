@@ -50,7 +50,7 @@ Each archive is "mounted" to the engine's resource system, with a name and prior
 
 If two archives have the same file `sprite.texturec`, the engine will load the file from the mount with the highest priority.
 
-The engine doesn't keep a reference to any resource in a mount. Once a resource is loaded into memory, the archive may be unmounted. The resource will remain in memory until it is unloaded.
+After you remove a mount, fully loaded resources stay in memory until you unload them. Keep the archive mounted while the engine still needs to read data from it, for example when [streaming a sound](/manuals/sound-streaming/).
 
 Mounts are active for the current engine session only. The application must call `liveupdate.add_mount()` again for every package it needs after a restart. Store the package location, mount name and priority in application-managed persistent data if those choices need to survive between sessions.
 

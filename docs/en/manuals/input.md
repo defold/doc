@@ -52,6 +52,8 @@ To create a new binding, click the <kbd>+</kbd> button at the bottom of the rele
 *Action*
 : The action name given to input actions when they are created and dispatched to your scripts. The same action name can be assigned to multiple inputs. For instance, you can bind the <kbd>Space</kbd> key and the gamepad `A` button to the action `jump`. Note that there is a known bug where touch inputs unfortunately cannot have the same action names as other inputs.
 
+Click the *Input* or *Action* column header to sort the table. This changes only the order of the rows shown in the editor.
+
 ## Trigger types
 
 There are five device specific types of triggers that you can create:

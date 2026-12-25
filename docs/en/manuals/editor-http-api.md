@@ -223,6 +223,8 @@ An HTTP `202` response is not proof that the requested result exists. Wait for t
 
 ### Bundling with Bob {#bundling-with-bob}
 
+The editor saves all unsaved project changes to disk before running Bob.
+
 To create a standalone HTML5 bundle, send this JSON to `POST /bob` with the same bearer token as [`POST /eval`](#executing-editor-lua). Use [Bob](/manuals/bob) option names without the leading `--`.
 
 ```json
