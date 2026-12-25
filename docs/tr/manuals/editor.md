@@ -36,7 +36,7 @@ SAMPLES
 
   ![Yeni proje](images/editor/start_templates.png)
 
-Defold projenizi bilgisayarınıza kaydeder. Düzenleyiciden çıkarken kaydedilmemiş değişiklikler varsa bunları kaydetmek için <kbd>Save and Quit</kbd> seçeneğini belirleyin.
+Yeni bir proje oluşturduğunuzda proje yerel sürücünüzde saklanır ve yaptığınız tüm değişiklikler yerel olarak kaydedilir.
 
 Farklı seçenekler hakkında daha fazla bilgiyi [Proje kurulumu kılavuzunda](https://www.defold.com/manuals/project-setup/) bulabilirsiniz.
 

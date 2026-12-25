@@ -36,7 +36,7 @@ SAMPLES
 
   ![新しいプロジェクト](images/editor/start_templates.png)
 
-Defold はプロジェクトをローカルに保存します。未保存の変更がある状態でエディターを終了するときは、<kbd>Save and Quit</kbd> を選ぶと変更を保存してから終了できます。
+新しいプロジェクトを作成すると、ローカルドライブに保存され、編集内容もすべてローカルに保存されます。
 
 各選択肢について詳しくは、[プロジェクトのセットアップマニュアル](https://www.defold.com/manuals/project-setup/)を参照してください。
 

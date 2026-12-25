@@ -36,7 +36,7 @@ SAMPLES
 
   ![Nouveau projet](images/editor/start_templates.png)
 
-Defold enregistre votre projet sur votre ordinateur. Si vous quittez l’éditeur sans avoir enregistré vos modifications, choisissez <kbd>Save and Quit</kbd> pour les enregistrer avant la fermeture.
+Lorsque vous créez un nouveau projet, il est stocké sur votre disque local et toutes vos modifications sont enregistrées localement.
 
 Pour en savoir plus sur les différentes options, consultez le [manuel de configuration d'un projet](https://www.defold.com/manuals/project-setup/).
 

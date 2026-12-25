@@ -259,13 +259,13 @@ fi
 rm -f "$build_response_file"
 ```
 
-W wersji Defold 1.13.2 i nowszych to żądanie czeka na zakończenie budowania i zwraca ustrukturyzowany wynik. Przykład wypisuje treść odpowiedzi, w tym wszelkie problemy z budowaniem, i kontynuuje tylko przy HTTP `200` oraz `success: true`. Po udanym zbudowaniu gry edytor udostępnia ją pod poniższym adresem URL.
+To żądanie czeka na zakończenie budowania i zwraca ustrukturyzowany wynik. Przykład wypisuje treść odpowiedzi, w tym wszelkie problemy z budowaniem, i kontynuuje tylko przy HTTP `200` oraz `success: true`. Po udanym zbudowaniu gry edytor udostępnia ją pod poniższym adresem URL:
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-W trybie graficznym edytor automatycznie otwiera ten adres, jeśli opcja <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> jest włączona. Jeśli uruchamiasz edytor z opcją `--headless`, skonfiguruj skrypt testowy tak, aby otwierał ten adres we własnej przeglądarce.
+Edytor automatycznie otwiera ten adres, jeśli opcja <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> jest włączona. Jeśli uruchamiasz edytor z opcją `--headless`, skonfiguruj skrypt testowy tak, aby otwierał ten adres we własnej przeglądarce.
 
 Zanim wyślesz dane wejściowe lub sprawdzisz rozgrywkę, poczekaj, aż kanwa i gra będą gotowe. Więcej informacji zawiera sekcja [testy przeglądarkowe dla HTML5](/manuals/automated-testing/#browser-tests-for-html5).
 

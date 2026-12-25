@@ -259,13 +259,13 @@ fi
 rm -f "$build_response_file"
 ```
 
-En Defold 1.13.2 y posteriores, esta solicitud espera a que termine la build y devuelve un resultado estructurado. El ejemplo imprime el cuerpo de la respuesta, incluidas las incidencias de compilación, y continúa solo con HTTP `200` y `success: true`. Tras una build correcta, el editor sirve el juego en la siguiente URL.
+Esta solicitud espera a que termine la build y devuelve un resultado estructurado. El ejemplo imprime el cuerpo de la respuesta, incluidas las incidencias de compilación, y continúa solo con HTTP `200` y `success: true`. Tras una build correcta, el editor sirve el juego en la siguiente URL:
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-En la interfaz gráfica, el editor abre esta URL automáticamente si la opción <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> está activada. Si inicias el editor con `--headless`, configura el script de pruebas para que abra la URL en su propio navegador.
+El editor abre esta URL automáticamente si la opción <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> está activada. Si inicias el editor con `--headless`, configura el script de pruebas para que abra la URL en su propio navegador.
 
 Espera a que el canvas y el juego estén listos antes de enviar input o comprobar el funcionamiento del juego. Consulta [pruebas de navegador para HTML5](/manuals/automated-testing/#browser-tests-for-html5) para obtener más detalles.
 

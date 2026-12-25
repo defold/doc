@@ -36,7 +36,7 @@ SAMPLES
 
   ![새 프로젝트](images/editor/start_templates.png)
 
-Defold는 프로젝트를 컴퓨터에 저장합니다. 에디터를 종료할 때 저장하지 않은 변경 사항이 있으면 <kbd>Save and Quit</kbd>를 선택해 변경 사항을 저장하고 종료하세요.
+새 프로젝트를 만들면 로컬 드라이브에 저장되며, 모든 편집 내용도 로컬에 저장됩니다.
 
 여러 옵션에 대한 자세한 내용은 [Project Setup 매뉴얼](https://www.defold.com/manuals/project-setup/)에서 확인할 수 있습니다.
 

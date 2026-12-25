@@ -33,7 +33,7 @@ SAMPLES
 
   ![New project](images/editor/start_templates.png)
 
-Defold zapisuje projekt na dysku komputera. Jeśli zamykasz edytor z niezapisanymi zmianami, wybierz <kbd>Save and Quit</kbd>, aby zapisać je przed zamknięciem.
+Gdy utworzysz nowy projekt, zostanie on zapisany na lokalnym dysku, a wszystkie kolejne zmiany również będą zapisywane lokalnie.
 
 Więcej o dostępnych opcjach przeczytasz w [instrukcji o konfiguracji projektu](https://www.defold.com/manuals/project-setup/).
 

@@ -36,7 +36,7 @@ SAMPLES
 
   ![Novo projeto](images/editor/start_templates.png)
 
-O Defold salva o projeto no seu computador. Se você sair do editor com alterações não salvas, escolha <kbd>Save and Quit</kbd> para salvá-las antes de fechar o editor.
+Quando você cria um novo projeto, ele é armazenado no seu disco local, e todas as edições feitas são salvas localmente.
 
 Você pode saber mais sobre as diferentes opções no [manual de configuração de projeto](https://www.defold.com/manuals/project-setup/).
 

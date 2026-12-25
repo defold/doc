@@ -259,13 +259,13 @@ fi
 rm -f "$build_response_file"
 ```
 
-在 Defold 1.13.2 及更高版本中，此请求会等待构建完成并返回结构化结果。此示例会输出包含构建问题的响应正文，并且仅在 HTTP 状态为 `200` 且 `success: true` 时继续执行。构建成功后，编辑器会通过以下网址提供游戏。
+此请求会等待构建完成并返回结构化结果。此示例会输出包含构建问题的响应正文，并且仅在 HTTP 状态为 `200` 且 `success: true` 时继续执行。构建成功后，编辑器会通过以下网址提供游戏：
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-在图形界面中，如果启用了 <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd>，编辑器会自动打开此网址。如果使用 `--headless` 启动编辑器，请让测试脚本在自己的浏览器中打开此网址。
+如果启用了 <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd>，编辑器会自动打开此网址。如果使用 `--headless` 启动编辑器，请让测试脚本在自己的浏览器中打开此网址。
 
 发送输入或检查游戏行为之前，请等待画布和游戏就绪。更多详情请参阅 [HTML5 的浏览器测试](/manuals/automated-testing/#browser-tests-for-html5)。
 

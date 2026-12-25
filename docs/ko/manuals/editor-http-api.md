@@ -259,13 +259,13 @@ fi
 rm -f "$build_response_file"
 ```
 
-Defold 1.13.2 이상에서 이 요청은 빌드가 끝날 때까지 기다린 후 구조화된 결과를 반환합니다. 예제는 빌드 이슈를 포함한 응답 본문을 출력하고 HTTP `200`과 `success: true`를 모두 확인한 경우에만 계속 진행합니다. 빌드에 성공하면 에디터는 다음 URL에서 게임을 제공합니다.
+이 요청은 빌드가 끝날 때까지 기다린 후 구조화된 결과를 반환합니다. 예제는 빌드 이슈를 포함한 응답 본문을 출력하고 HTTP `200`과 `success: true`를 모두 확인한 경우에만 계속 진행합니다. 빌드에 성공하면 에디터는 다음 URL에서 게임을 제공합니다:
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-그래픽 모드에서는 <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> 옵션을 켜면 에디터가 이 URL을 자동으로 엽니다. 에디터를 `--headless`로 실행한 경우에는 테스트 스크립트가 자체 브라우저에서 이 URL을 열도록 설정하세요.
+<kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> 옵션을 켜면 에디터가 이 URL을 자동으로 엽니다. 에디터를 `--headless`로 실행한 경우에는 테스트 스크립트가 자체 브라우저에서 이 URL을 열도록 설정하세요.
 
 입력을 보내거나 게임플레이를 확인하기 전에 캔버스와 게임이 준비될 때까지 기다리세요. 자세한 내용은 [HTML5 브라우저 테스트](/manuals/automated-testing/#browser-tests-for-html5)를 참고하세요.
 

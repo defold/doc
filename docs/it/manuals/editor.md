@@ -36,7 +36,7 @@ SAMPLES
 
   ![Nuovo progetto](images/editor/start_templates.png)
 
-Defold salva il progetto sul computer. Se esci dall’editor con modifiche non salvate, scegli <kbd>Save and Quit</kbd> per salvarle prima di chiudere l’editor.
+Quando crei un nuovo progetto, questo viene salvato sul disco locale e anche tutte le modifiche vengono salvate localmente.
 
 Puoi approfondire le diverse opzioni nel [manuale sulla configurazione del progetto](https://www.defold.com/manuals/project-setup/).
 

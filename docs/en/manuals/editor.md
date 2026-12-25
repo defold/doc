@@ -36,7 +36,7 @@ SAMPLES
 
   ![New project](images/editor/start_templates.png)
 
-Defold stores your project on your computer. If you quit with unsaved changes, choose <kbd>Save and Quit</kbd> to save them before closing the editor.
+When you create a new project it is stored on your local drive and any edits you do are saved locally.
 
 You can learn more about the different options in the [Project Setup manual](https://www.defold.com/manuals/project-setup/).
 

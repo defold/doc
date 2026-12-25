@@ -259,13 +259,13 @@ fi
 rm -f "$build_response_file"
 ```
 
-Defold 1.13.2 以降では、このリクエストはビルドの完了を待ち、構造化された結果を返します。この例は、ビルドの問題を含むレスポンス本文を出力し、HTTP `200` かつ `success: true` の場合にのみ処理を続けます。ビルドが成功すると、エディターは次の URL でゲームを配信します。
+このリクエストはビルドの完了を待ち、構造化された結果を返します。この例は、ビルドの問題を含むレスポンス本文を出力し、HTTP `200` かつ `success: true` の場合にのみ処理を続けます。ビルドが成功すると、エディターは次の URL でゲームを配信します：
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-GUI モードでは、<kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> が有効になっていると、エディターがこの URL を自動的に開きます。`--headless` でエディターを起動した場合は、テストスクリプトからテスト用のブラウザーでこの URL を開いてください。
+<kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> が有効になっていると、エディターがこの URL を自動的に開きます。`--headless` でエディターを起動した場合は、テストスクリプトからテスト用のブラウザーでこの URL を開いてください。
 
 入力を送信したりゲームプレイを確認したりする前に、キャンバスとゲームの準備が整うまで待ってください。詳細は、[HTML5 のブラウザーテスト](/manuals/automated-testing/#browser-tests-for-html5) を参照してください。
 

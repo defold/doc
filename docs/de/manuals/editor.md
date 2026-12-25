@@ -36,7 +36,7 @@ SAMPLES
 
   ![Neues Projekt](images/editor/start_templates.png)
 
-Defold speichert dein Projekt auf deinem Computer. Wenn du den Editor mit ungespeicherten Änderungen beendest, wähle <kbd>Save and Quit</kbd>, um sie vor dem Schließen zu speichern.
+Wenn du ein neues Projekt erstellst, wird es auf deinem lokalen Laufwerk gespeichert. Alle Änderungen, die du vornimmst, werden lokal gespeichert.
 
 Mehr über die verschiedenen Möglichkeiten erfährst du im [Handbuch zur Projekteinrichtung](https://www.defold.com/manuals/project-setup/).
 

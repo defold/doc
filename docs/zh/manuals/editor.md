@@ -36,7 +36,7 @@ SAMPLES
 
   ![New project](images/editor/start_templates.png)
 
-Defold 将项目保存在您的计算机上。如果退出编辑器时还有未保存的更改，请选择 <kbd>Save and Quit</kbd>，先保存再退出。
+创建新项目后，它会存储在本地磁盘，您所做的任何编辑都会保存在本地。
 
 您可以在[项目设置手册](https://www.defold.com/manuals/project-setup/)中了解不同选项的更多信息。
 
