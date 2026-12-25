@@ -255,9 +255,11 @@ attribute mediump vec4 instance_color;
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
-使用 [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) 时，请选择采用索引几何体和局部顶点空间的静态模型，且每个实例的属性只能是世界矩阵或法线矩阵。[指定视锥体](/manuals/render/#frustum-culling)后，GPU 可以在间接绘制调用之前剔除实例。蒙皮模型、带有变形目标的模型，以及使用额外实例属性（例如上文的 `instance_color`）的材质都由 CPU 执行剔除。关闭 GPU 剔除后仍可使用实例化。
+使用 [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) 时，请选择具有索引且不发生形变的网格，并使用局部顶点空间。可以移动、旋转和缩放每个实例。实例属性只能是世界矩阵或法线矩阵。[指定视锥体](/manuals/render/#frustum-culling)后，GPU 可以在间接绘制调用之前剔除实例。
 
-要使用 GPU 剔除，设备必须在 Metal、Vulkan、WebGPU、DirectX 12、OpenGL 4.3+ 或 OpenGL ES 3.1+ 下支持计算着色器、存储缓冲区和间接绘制。WebGL 使用 CPU 剔除。
+蒙皮网格、带有变形目标的网格，以及使用额外实例属性（例如上文的 `instance_color`）的材质都由 CPU 执行剔除。如果在运行时覆盖顶点属性，或者将世界矩阵或法线矩阵作为每次绘制调用的常量传入，也会由 CPU 执行剔除。关闭 GPU 剔除后仍可使用实例化。
+
+要使用 GPU 剔除，设备必须在 Metal、Vulkan、WebGPU、DirectX 12、OpenGL 4.3+ 或 OpenGL ES 3.1+ 下支持计算着色器和间接绘制。计算着色器必须能同时绑定 5 个存储缓冲区。WebGL 使用 CPU 剔除。
 
 #### 向后兼容性 {#backwards-compatibility}
 
@@ -377,6 +379,8 @@ gui.set(node, "tint_array", vmath.vector4(1, 0, 0, 1), { index = 1 })
 
 采样器用于从纹理（瓦片源或图集）中采样颜色信息。颜色信息然后可以在着色器程序中用于计算。
 
+如果着色器程序是用 Defold 1.14.3 之前的版本构建的，并且在顶点着色器和片段着色器中都对纹理进行采样，请重新构建该程序。早期版本可能会将采样器绑定到错误的纹理。
+
 精灵、瓦片地图、GUI 和粒子效果组件会自动将其图像纹理绑定到第一个声明的 `sampler2D`。精灵组件还支持多个纹理：材质中声明的每个采样器都会成为 Sprite 组件中的命名图像槽位。第一个纹理提供精灵的动画数据并驱动帧序列。对于每一帧，它的图像 id 用于在每个附加纹理中查找对应图像，由该图像提供自己的 UV。因此，分配的图集或瓦片图源应包含匹配的帧 id 和形状相似的图像；多边形紧密打包后的形状不同可能会导致纹理渗色。详见[多纹理精灵](/manuals/sprite/#multi-textured-sprites)。
 
 对于不提供额外纹理槽位的组件或渲染工作流程，请使用 [`render.enable_texture()`](/ref/render/#render.enable_texture) 从渲染脚本绑定额外纹理采样器。
@@ -419,7 +423,7 @@ void main()
 ## 采样器设置 {#sampler-settings}
 
 Name
-: 采样器的名称。此名称应与片段着色器中声明的 `sampler2D` 匹配。
+: 请使用顶点着色器或片段着色器中声明的采样器名称，例如上方精灵示例中的 `MY_SAMPLER`。
 
 Wrap U/W
 : U 和 V 轴的包裹模式：

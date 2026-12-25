@@ -257,9 +257,11 @@ attribute mediump vec4 instance_color;
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
-[Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) 기능을 사용하려면 인덱스가 있는 지오메트리와 로컬 정점 공간을 사용하는 정적 모델을 선택하고 인스턴스별 속성에는 월드 행렬이나 법선 행렬만 지정하세요. [절두체를 지정하면](/manuals/render/#frustum-culling) GPU가 간접 그리기 호출 전에 인스턴스를 컬링할 수 있습니다. 스키닝이나 모프 타깃을 사용하는 모델과 위 예제의 `instance_color`처럼 인스턴스별 속성이 더 있는 메터리얼은 CPU에서 컬링됩니다. GPU 컬링을 꺼도 인스턴싱은 계속 사용할 수 있습니다.
+[Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) 기능을 사용하려면 로컬 정점 공간에서 인덱스를 사용하는 변형되지 않는 메시를 선택하세요. 각 인스턴스의 위치, 회전 및 크기를 변경할 수 있습니다. 인스턴스별 속성에는 월드 행렬이나 법선 행렬만 지정하세요. [절두체를 지정하면](/manuals/render/#frustum-culling) GPU가 간접 그리기 호출 전에 인스턴스를 컬링할 수 있습니다.
 
-GPU 컬링을 사용하려면 Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ 또는 OpenGL ES 3.1+ 환경에서 컴퓨트 셰이더, 스토리지 버퍼, 간접 그리기를 지원하는 기기가 필요합니다. WebGL에서는 CPU가 컬링을 수행합니다.
+스키닝이나 모프 타깃을 사용하는 메시와 위 예제의 `instance_color`처럼 인스턴스별 속성이 더 있는 메터리얼은 CPU에서 컬링됩니다. 런타임에 정점 속성을 덮어쓰거나 월드 행렬이나 법선 행렬을 그리기 호출별 상수로 전달하는 경우에도 CPU가 컬링을 수행합니다. GPU 컬링을 꺼도 인스턴싱은 계속 사용할 수 있습니다.
+
+GPU 컬링을 사용하려면 Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ 또는 OpenGL ES 3.1+ 환경에서 컴퓨트 쉐이더와 간접 그리기를 지원하는 기기가 필요합니다. 컴퓨트 쉐이더에 스토리지 버퍼 5개를 동시에 바인딩할 수 있어야 합니다. WebGL에서는 CPU가 컬링을 수행합니다.
 
 #### 하위 호환성
 
@@ -379,6 +381,8 @@ gui.set(node, "tint_array", vmath.vector4(1, 0, 0, 1), { index = 1 })
 
 샘플러는 텍스쳐(타일 소스 또는 아틀라스)에서 색상 정보를 샘플링하는 데 사용됩니다. 이 색상 정보는 쉐이더 프로그램의 계산에 사용할 수 있습니다.
 
+Defold 1.14.3 이전 버전에서 빌드한 쉐이더 프로그램이 버텍스 쉐이더와 프래그먼트 쉐이더 모두에서 텍스쳐를 샘플링한다면 프로그램을 다시 빌드하세요. 이전 버전에서는 샘플러가 잘못된 텍스쳐에 바인딩될 수 있었습니다.
+
 스프라이트, 타일맵, GUI, 파티클 효과 컴포넌트는 이미지 텍스쳐를 처음 선언된 `sampler2D`에 자동으로 바인딩합니다. 스프라이트 컴포넌트는 여러 텍스쳐도 지원합니다. 메터리얼에서 선언한 각 샘플러는 Sprite 컴포넌트의 이름 있는 이미지 슬롯이 됩니다. 첫 번째 텍스쳐는 스프라이트의 애니메이션 데이터를 제공하고 프레임 시퀀스를 제어합니다. 각 프레임에서는 이미지 id를 사용해 모든 추가 텍스쳐에서 이에 대응하는 이미지를 찾으며, 각 텍스쳐는 자체 UV를 제공합니다. 따라서 할당하는 아틀라스나 타일 소스에는 일치하는 프레임 id와 비슷한 모양의 이미지가 있어야 합니다. 폴리곤 패킹된 모양이 서로 다르면 텍스쳐 번짐이 생길 수 있습니다. 자세한 내용은 [다중 텍스쳐 스프라이트](/manuals/sprite/#multi-textured-sprites)를 참고하세요.
 
 추가 텍스쳐 슬롯을 제공하지 않는 컴포넌트나 렌더 워크플로우에서는 [`render.enable_texture()`](/ref/render/#render.enable_texture)를 사용해 렌더 스크립트에서 추가 텍스쳐 샘플러를 바인딩하세요.
@@ -421,7 +425,7 @@ void main()
 ## 샘플러 설정
 
 Name
-: 샘플러의 이름입니다. 이 이름은 프래그먼트 쉐이더에 선언된 `sampler2D`와 일치해야 합니다.
+: 버텍스 쉐이더나 프래그먼트 쉐이더에 선언한 샘플러의 이름을 사용하세요. 위 스프라이트 예제에서는 `MY_SAMPLER`입니다.
 
 Wrap U/W
 : U와 V 축의 wrap mode입니다.

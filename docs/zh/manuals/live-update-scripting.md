@@ -31,28 +31,32 @@ end
 
 引擎重启后不会恢复挂载点。如果应用需要在后续会话中使用之前下载的内容，必须在自己的存档数据中保存包的 URI、名称和优先级，并在启动时再次调用 `liveupdate.add_mount()`。
 
-挂载多个包时，验证其由应用定义的元数据很有用。由于 `mount.name` 是哈希值，请将其用作表的键，或与 `hash("mount-name")` 比较；不要将其拼接到资源路径中。以下示例将每个名称哈希映射到唯一的元数据资源路径：
+用 `mount.name` 的哈希值作为表的键，查找每个包的版本文件。在 JSON 文件中用数字表示版本号，例如 `{"version": 2}`。
+
+挂载包后，在加载其内容之前调用 `remove_old_mounts()`。此示例仅检查 `version_resources` 中列出的包。如果版本号缺失、无效或低于最低版本，函数会卸载该包。如果未指定自定义设置 `game.minimum_lu_version`，此示例将使用 `1` 作为最低版本。
 
 ```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
 local function remove_old_mounts()
-	local mounts = liveupdate.get_mounts() -- 包含挂载点的表
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
 
-	for _, mount in ipairs(mounts) do
-		local version_resource = version_resources[mount.name]
-		local version_data = version_resource and sys.load_resource(version_resource)
-
-		if version_data then
-			version_data = json.decode(version_data)
-		elseif mount.priority >= 0 then
-			version_data = {version = 0} -- 如果没有版本文件，则很可能是旧版或无效归档
-		end
-
-		-- 忽略优先级为负数的引擎基础挂载点。
-		if version_data and version_data.version < sys.get_config_int("game.minimum_lu_version") then
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
 			liveupdate.remove_mount(mount.name)
 		end
 	end

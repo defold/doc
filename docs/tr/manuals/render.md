@@ -205,7 +205,7 @@ Oyun dünyanızdaki oyun nesnelerinin (game object) kullandığı sprite bileşe
 
 ## İşleme betiği {#the-render-script}
 
-`default.render_script` dosyasının kopyasında `init()` öncesindeki sabitleri ve yardımcı işlevleri koruyun. `init()`, `update()` ve `on_message()` işlevlerini aşağıdaki işlevlerle değiştirin.
+`default.render_script` dosyasının kopyasında yalnızca `init()` ve `update()` işlevlerini aşağıdaki işlevlerle değiştirin. İzdüşümleri değiştirebilmek için sabitleri, yardımcı işlevleri ve yerleşik `on_message()` işlevinin tamamını olduğu gibi bırakın.
 
 init()
 : `init()` işlevi, yüklemleri, görünümü ve temizleme rengini ayarlamak için kullanılır. Bu değişkenler asıl işleme sırasında kullanılır.
@@ -284,13 +284,16 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Buraya kadar betik basit ve anlaşılır bir işleme betiğidir. Her karede aynı şekilde çizim yapar. Ancak bazen işleme betiğine durum bilgisi eklemek ve bu duruma bağlı olarak farklı işlemler gerçekleştirmek istenebilir. Oyun kodunun diğer bölümlerinden işleme betiğiyle iletişim kurmak da istenebilir.
 
 on_message()
-: Bir işleme betiği, bir `on_message()` işlevi tanımlayarak oyununuzun veya uygulamanızın diğer bölümlerinden iletiler alabilir. Harici bir bileşenin işleme betiğine bilgi gönderdiği yaygın durumlardan biri _kameradır_. Kamera odağını edinmiş bir kamera bileşeni, her karede görünümünü ve izdüşümünü otomatik olarak işleme betiğine gönderir. Bu iletinin adı `"set_view_projection"` olur:
+: Bir işleme betiği, bir `on_message()` işlevi tanımlayarak oyununuzun veya uygulamanızın diğer bölümlerinden iletiler alabilir. Harici bir bileşenin işleme betiğine bilgi gönderdiği yaygın durumlardan biri _kameradır_. Kamera odağını edinmiş bir kamera bileşeni, her karede görünümünü ve izdüşümünü otomatik olarak işleme betiğine gönderir. Bu iletinin adı `"set_view_projection"` olur.
+
+  Aşağıdaki kod parçası, yerleşik `on_message()` işlevinin bazı iletileri nasıl işlediğini gösterir. İzdüşümünü değiştiren kod bu örneğe dahil edilmemiştir.
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

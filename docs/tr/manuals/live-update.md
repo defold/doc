@@ -25,6 +25,8 @@ Paketler, dosya seçimi, Add/Remove kuralları, sıkıştırma ve ayrı paket ç
 
 Projeler eski bir `liveupdate.settings` dosyasıyla koleksiyon vekillerinin **Exclude** özelliğini hâlâ kullanabilir. Bu yöntem kullanımdan kaldırılmıştır. *game.project* dosyasında **Live Update → Settings** altında ayarlar dosyasını seçin. Bir arşiv bildirimi seçmeden önce bu ayarı temizleyin.
 
+Defold 1.14.3’te **Supported Engine Versions** seçeneği kaldırıldı. Düzenleyici, varsa `liveupdate.supported-versions` kaydını kullanıcı tanımlı bir ayar olarak korur. Bob bu ayarı yok sayar ve artık motor sürümlerinin karma değerlerini bildirimlere yazmaz.
+
 1. İçeriğini ayrı yayımlamak istediğiniz koleksiyon vekillerinde **Exclude** kutusunu işaretleyin. Base paketinin de ihtiyaç duyduğu kaynaklar uygulamada kalır.
 2. <kbd>Project ▸ Live Update Settings...</kbd> menüsünü açıp **Zip** (varsayılan) veya **Folder** seçin. Dışa aktarma yolunu ayarlar dosyasında belirtin.
 3. Paketleme iletişim kutusunda **Publish Live Update content** seçeneğini etkinleştirin. Böylece tek bir harici paket dışa aktarılır. Bob'da aynı paketi `--package liveupdate` ile seçebilirsiniz. Eski yöntemle yayımlanan `liveupdate.game.dmanifest` dağıtım için gerekli kaynak listesini korur. Yalnızca harici pakette bulunan kaynakların kayıtları uygulamanın bildirimine dahil edilmez.

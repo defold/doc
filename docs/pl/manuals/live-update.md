@@ -25,6 +25,8 @@ Funkcja Live update rozszerza koncepcję Collection proxy (pełnomocnika kolekcj
 
 Projekty mogą nadal używać starszego pliku `liveupdate.settings` i właściwości **Exclude** pełnomocników kolekcji. Ta metoda jest przestarzała. Wybierz plik ustawień w polu **Live Update → Settings** w *game.project*. Wyczyść to pole przed wybraniem manifestu archiwów.
 
+W Defoldzie 1.14.3 usunięto opcję **Supported Engine Versions**. Jeśli wpis `liveupdate.supported-versions` już istnieje, edytor zachowuje go jako ustawienie zdefiniowane przez użytkownika. Bob ignoruje ten wpis i nie zapisuje już skrótów wersji silnika w manifestach.
+
 1. Zaznacz **Exclude** w pełnomocnikach kolekcji, których zawartość chcesz opublikować osobno. Zasoby potrzebne także w Base pozostaną w aplikacji.
 2. Otwórz <kbd>Project ▸ Live Update Settings...</kbd> i wybierz **Zip** (domyślnie) lub **Folder**. Skonfiguruj ścieżkę eksportu w pliku ustawień.
 3. Włącz **Publish Live Update content** w oknie pakowania. Wyeksportujesz w ten sposób jeden pakiet zewnętrzny, który można też wybrać w narzędziu Bob za pomocą `--package liveupdate`. Publikowany starszy manifest `liveupdate.game.dmanifest` zachowuje listę zasobów potrzebnych do dystrybucji. Manifest aplikacji pomija wpisy należące wyłącznie do pakietu zewnętrznego.

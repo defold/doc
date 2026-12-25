@@ -141,7 +141,7 @@ SDL 数据库映射和平台自动映射使用 [Gamepad Deadzone](/manuals/proje
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

@@ -205,7 +205,7 @@ Les sprites, les tilemaps et les autres composants utilisés par les objets de j
 
 ## Le script de rendu {#the-render-script}
 
-Dans votre copie de `default.render_script`, conservez les constantes et les fonctions auxiliaires qui précèdent `init()`. Remplacez `init()`, `update()` et `on_message()` par les fonctions ci-dessous.
+Dans votre copie de `default.render_script`, remplacez uniquement `init()` et `update()` par les fonctions ci-dessous. Conservez les constantes, les fonctions auxiliaires et la fonction intégrée `on_message()` dans son intégralité pour pouvoir changer de projection.
 
 init()
 : La fonction `init()` sert à configurer les prédicats, la vue et la couleur d'effacement. Ces variables seront utilisées lors du rendu proprement dit.
@@ -284,13 +284,16 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Jusqu'ici, ce script de rendu est simple et direct. Il dessine de la même manière à chaque image. Cependant, il est parfois souhaitable de pouvoir introduire un état dans le script de rendu et d'effectuer différentes opérations en fonction de cet état. Il peut aussi être souhaitable de communiquer avec le script de rendu depuis d'autres parties du code du jeu.
 
 on_message()
-: Un script de rendu peut définir une fonction `on_message()` et recevoir des messages d'autres parties de votre jeu ou de votre application. La _caméra_ est un exemple courant de composant externe qui envoie des informations au script de rendu. Un composant caméra qui a obtenu le focus de la caméra envoie automatiquement sa vue et sa projection au script de rendu à chaque image. Ce message s'appelle `"set_view_projection"` :
+: Un script de rendu peut définir une fonction `on_message()` et recevoir des messages d'autres parties de votre jeu ou de votre application. La _caméra_ est un exemple courant de composant externe qui envoie des informations au script de rendu. Un composant caméra qui a obtenu le focus de la caméra envoie automatiquement sa vue et sa projection au script de rendu à chaque image. Ce message s'appelle `"set_view_projection"`.
+
+  L’extrait suivant illustre le traitement de quelques messages par la fonction intégrée `on_message()`. Le code qui permet de changer de projection a été omis.
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

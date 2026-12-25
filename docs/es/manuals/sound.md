@@ -55,7 +55,7 @@ local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed
 
 Cada reproducción utiliza una *voz* independiente. `sound.play()` devuelve un identificador numérico de la solicitud (`play_id`). Guárdalo para [controlar esa voz](#controlling-individual-voices).
 
-La solicitud recibe un identificador aunque el dispositivo de audio no esté disponible o todas las voces estén ocupadas. Si no se inicia ninguna voz, nunca se ejecuta la función de finalización.
+Si Defold rechaza una solicitud porque el dispositivo de audio no está disponible o todas las voces están ocupadas, `sound.play()` devuelve un `play_id`, pero la función de finalización no se ejecuta. Si usas `sound.stop()` para detener una voz con retardo antes de que empiece a sonar, la función recibe `hash("sound_stopped")` como `message_id`.
 
 ::: sidenote
 Un sonido seguirá reproduciéndose incluso si se elimina el objeto de juego al que pertenecía el componente Sound. Puedes llamar a [`sound.stop()`](/ref/sound/#sound.stop:url) para detener el sonido (ver más abajo).

@@ -25,6 +25,8 @@ Consulta el [manual de manifiestos de archivo](/manuals/archive-manifest/) para 
 
 Los proyectos todavía pueden usar un archivo de configuración antiguo `liveupdate.settings` y la propiedad **Exclude** de los proxies de colección. Este método está obsoleto. Selecciona el archivo en **Live Update → Settings** en *game.project*. Borra esa selección antes de asignar un manifiesto de archivo.
 
+Defold 1.14.3 eliminó la opción **Supported Engine Versions**. Si ya existe una entrada `liveupdate.supported-versions`, el editor la conserva como ajuste definido por el usuario. Bob la ignora y ya no incluye los hashes de las versiones del motor en los manifiestos.
+
 1. Marca **Exclude** en los proxies de colección cuyo contenido quieras publicar por separado. Los recursos que también necesite Base permanecerán en la aplicación.
 2. Abre <kbd>Project ▸ Live Update Settings...</kbd> y selecciona **Zip** (predeterminado) o **Folder**. Define la ruta de exportación en el archivo de configuración.
 3. Activa **Publish Live Update content** en el diálogo de creación del bundle. Esto exporta un único paquete externo, que Bob también puede seleccionar con `--package liveupdate`. El archivo `liveupdate.game.dmanifest` publicado con el método antiguo conserva la lista de recursos necesaria para su distribución. El manifiesto de la aplicación omite las entradas exclusivas del paquete externo.

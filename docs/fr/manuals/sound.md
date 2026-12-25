@@ -55,7 +55,7 @@ local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed
 
 Chaque lecture utilise une *voix* distincte. `sound.play()` renvoie l’identifiant numérique de la demande (`play_id`). Conservez-le pour [contrôler cette voix](#controlling-individual-voices).
 
-La demande reçoit un identifiant même si le périphérique audio est indisponible ou si toutes les voix sont occupées. Si aucune voix ne démarre, la fonction de rappel de fin de lecture n’est jamais appelée.
+Si Defold rejette une demande parce que le périphérique audio est indisponible ou que toutes les voix sont occupées, `sound.play()` renvoie tout de même un `play_id`, mais la fonction de rappel de fin de lecture n’est pas appelée. Si vous arrêtez une voix à démarrage différé avec `sound.stop()` avant le début de la lecture, la fonction de rappel reçoit `hash("sound_stopped")` comme `message_id`.
 
 ::: sidenote
 Un son continue d'être lu même si l'objet de jeu auquel appartenait le composant audio est supprimé. Vous pouvez appeler [`sound.stop()`](/ref/sound/#sound.stop:url) pour arrêter le son (voir ci-dessous).

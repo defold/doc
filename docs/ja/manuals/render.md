@@ -205,7 +205,7 @@ GUI コンポーネントとそのノードは、通常、スクリーン座標�
 
 ## レンダースクリプト {#the-render-script}
 
-コピーした `default.render_script` の `init()` より前にある定数とヘルパー関数はそのまま残します。`init()`、`update()`、`on_message()` を以下の関数に置き換えてください。
+コピーした `default.render_script` では、`init()` と `update()` だけを以下の関数に置き換えてください。投影方法を切り替えられるように、定数、ヘルパー関数、組み込みの `on_message()` 関数はすべてそのまま残してください。
 
 init()
 : `init()` 関数は、述語、ビュー、クリアカラーを設定するために使います。これらの変数は、実際のレンダリングで使われます。
@@ -284,6 +284,7 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
@@ -291,6 +292,8 @@ end
 
 on_message()
 : レンダースクリプトには `on_message()` 関数を定義でき、ゲームやアプリのほかの部分からメッセージを受信できます。外部のコンポーネントがレンダースクリプトに情報を送る一般的な例が、_カメラ_ です。カメラフォーカスを取得したカメラコンポーネントは、毎フレーム、自身のビューと投影をレンダースクリプトに自動的に送信します。このメッセージの名前は `"set_view_projection"` です。
+
+  以下は、組み込みの `on_message()` がいくつかのメッセージを処理する例を示す抜粋です。投影方法を切り替えるコードは省略しています。
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

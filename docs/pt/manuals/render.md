@@ -205,7 +205,7 @@ Sprites, tilemaps e outros componentes usados por objetos de jogo que existem no
 
 ## O script de renderização {#the-render-script}
 
-Na sua cópia de `default.render_script`, mantenha as constantes e as funções auxiliares que vêm antes de `init()`. Substitua `init()`, `update()` e `on_message()` pelas funções a seguir.
+Na sua cópia de `default.render_script`, substitua apenas `init()` e `update()` pelas funções a seguir. Mantenha as constantes, as funções auxiliares e a função integrada `on_message()` completa para poder alternar entre projeções.
 
 init()
 : A função `init()` é usada para configurar os predicados, a visualização e a cor de limpeza. Essas variáveis serão usadas durante a renderização propriamente dita.
@@ -284,13 +284,16 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Até aqui, este é um script de renderização simples e direto. Ele desenha da mesma maneira em cada frame. Porém, às vezes é desejável introduzir estado no script de renderização e realizar operações diferentes dependendo desse estado. Também pode ser desejável comunicar-se com o script de renderização a partir de outras partes do código do jogo.
 
 on_message()
-: Um script de renderização pode definir uma função `on_message()` e receber mensagens de outras partes do seu jogo ou app. Um caso comum em que um componente externo envia informações ao script de renderização é a _câmera_. Um componente de câmera que adquiriu foco de câmera enviará automaticamente sua visualização e projeção ao script de renderização a cada frame. Essa mensagem se chama `"set_view_projection"`:
+: Um script de renderização pode definir uma função `on_message()` e receber mensagens de outras partes do seu jogo ou app. Um caso comum em que um componente externo envia informações ao script de renderização é a _câmera_. Um componente de câmera que adquiriu foco de câmera enviará automaticamente sua visualização e projeção ao script de renderização a cada frame. Essa mensagem se chama `"set_view_projection"`.
+
+  O trecho a seguir mostra como a função integrada `on_message()` processa algumas mensagens. O código que alterna entre projeções foi omitido.
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

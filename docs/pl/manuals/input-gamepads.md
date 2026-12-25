@@ -141,7 +141,7 @@ Można sprawdzić, czy akcja wejścia z gamepada pochodzi z nieznanego gamepada,
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

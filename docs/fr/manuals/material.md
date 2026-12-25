@@ -255,9 +255,11 @@ Pour vérifier que l'instanciation fonctionne dans ce cas, vous pouvez consulter
 
 ![Appels de rendu avec instanciation](images/materials/instancing-draw-calls.png)
 
-Pour utiliser [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), choisissez des modèles statiques à géométrie indexée dont les sommets sont en coordonnées locales. Les seuls attributs par instance doivent être des matrices de transformation vers l’espace monde ou des matrices de normales. Si vous [fournissez un volume de visibilité](/manuals/render/#frustum-culling), le GPU peut écarter des instances avant un appel de dessin indirect. Le CPU se charge de cette opération pour les modèles avec skinning ou cibles de morphing et les matériaux avec des attributs par instance supplémentaires comme `instance_color` dans l’exemple ci-dessus. L’instanciation reste disponible si vous désactivez cette opération sur le GPU.
+Pour utiliser [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), choisissez des maillages rigides à géométrie indexée dont les sommets sont en coordonnées locales. Vous pouvez déplacer, faire pivoter et redimensionner chaque instance. Les seuls attributs par instance doivent être des matrices de transformation vers l’espace monde ou des matrices de normales. Si vous [fournissez un volume de visibilité](/manuals/render/#frustum-culling), le GPU peut écarter des instances avant un appel de dessin indirect.
 
-L’élimination sur le GPU nécessite des shaders de calcul, des tampons de stockage et des appels de dessin indirects avec Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ou OpenGL ES 3.1+. Avec WebGL, c’est le CPU qui s’en charge.
+Le CPU se charge de cette opération pour les maillages avec skinning ou cibles de morphing et les matériaux avec des attributs par instance supplémentaires comme `instance_color` dans l’exemple ci-dessus. Il en va de même si vous redéfinissez des attributs de sommet à l’exécution ou passez des matrices de transformation vers l’espace monde ou des matrices de normales comme constantes par appel de dessin. L’instanciation reste disponible si vous désactivez cette opération sur le GPU.
+
+L’élimination sur le GPU nécessite des shaders de calcul et des appels de dessin indirects avec Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ou OpenGL ES 3.1+. Le shader de calcul doit pouvoir lier cinq tampons de stockage simultanément. Avec WebGL, le CPU se charge de l’élimination.
 
 #### Rétrocompatibilité {#backwards-compatibility}
 
@@ -377,6 +379,8 @@ Pour qu'une constante de matériau de type `CONSTANT_TYPE_USER` ou `CONSTANT_TYP
 
 Les échantillonneurs servent à échantillonner les informations de couleur d'une texture (une source de tuiles ou un atlas). Ces informations de couleur peuvent ensuite être utilisées pour les calculs du programme de shader.
 
+Si vous avez compilé un programme de shader avant Defold 1.14.3 et qu’il utilise des textures à la fois dans le shader de sommets et dans le shader de fragments, recompilez-le. Les versions antérieures pouvaient lier un échantillonneur à la mauvaise texture.
+
 Les composants sprite, tilemap, d'interface graphique et d'effet de particules lient automatiquement leur texture d'image au premier `sampler2D` déclaré. Les composants sprite prennent également en charge plusieurs textures : chaque échantillonneur déclaré dans le matériau devient un emplacement d'image nommé dans le composant sprite. La première texture fournit les données d'animation du sprite et détermine la séquence des images. Pour chaque image de l'animation, son identifiant est utilisé pour trouver l'image correspondante dans chaque texture supplémentaire, qui fournit ses propres coordonnées UV. Les atlas ou sources de tuiles affectés devraient donc contenir des identifiants d'images d'animation correspondants et des images de formes similaires ; des formes différentes lors du compactage polygonal peuvent provoquer des débordements de texture. Consultez [Sprites à plusieurs textures](/manuals/sprite/#multi-textured-sprites) pour plus de détails.
 
 Pour un composant ou un flux de travail de rendu qui n'expose pas d'emplacement de texture supplémentaire, utilisez [`render.enable_texture()`](/ref/render/#render.enable_texture) pour lier des échantillonneurs de texture supplémentaires depuis le script de rendu.
@@ -419,7 +423,7 @@ void main()
 ## Paramètres des échantillonneurs {#sampler-settings}
 
 Name
-: Le nom de l'échantillonneur. Ce nom devrait correspondre au `sampler2D` déclaré dans le shader de fragments.
+: Utilisez le nom de l’échantillonneur déclaré dans le shader de sommets ou de fragments, par exemple `MY_SAMPLER` dans l’exemple de sprite ci-dessus.
 
 Wrap U/W
 : Le mode de répétition pour les axes U et V :

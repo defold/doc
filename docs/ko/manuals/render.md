@@ -205,7 +205,7 @@ GUI 컴포넌트와 그 노드는 보통 화면 공간 좌표에 그려지며, �
 
 ## 렌더 스크립트 {#the-render-script}
 
-`default.render_script` 복사본에서 `init()` 앞에 있는 상수와 보조 함수는 그대로 둡니다. `init()`, `update()`, `on_message()`를 아래 함수로 바꿉니다.
+`default.render_script` 복사본에서 `init()`과 `update()`만 아래 함수로 바꿉니다. 투영 방식을 전환할 수 있도록 상수와 보조 함수, 내장 `on_message()` 함수 전체를 그대로 둡니다.
 
 init()
 : `init()` 함수는 predicate, 뷰, 클리어 컬러를 설정하는 데 사용됩니다. 이 변수들은 실제 렌더링 중에 사용됩니다.
@@ -284,6 +284,7 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
@@ -291,6 +292,8 @@ end
 
 on_message()
 : 렌더 스크립트는 `on_message()` 함수를 정의하고 게임이나 앱의 다른 부분에서 메세지를 받을 수 있습니다. 외부 컴포넌트가 렌더 스크립트에 정보를 보내는 일반적인 사례는 _카메라_입니다. 카메라 포커스를 획득한 카메라 컴포넌트는 매 프레임마다 자신의 뷰와 투영을 렌더 스크립트에 자동으로 보냅니다. 이 메세지의 이름은 `"set_view_projection"`입니다.
+
+  아래 코드는 내장 `on_message()`가 몇 가지 메시지를 처리하는 방식을 보여 주기 위해 발췌한 예제입니다. 투영 방식을 전환하는 코드는 생략했습니다.
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

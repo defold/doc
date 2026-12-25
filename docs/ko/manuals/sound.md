@@ -55,7 +55,7 @@ local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed
 
 재생할 때마다 별도의 *보이스(voice)*를 사용합니다. `sound.play()`는 재생 요청의 숫자 ID(`play_id`)를 반환합니다. [개별 보이스를 제어](#controlling-individual-voices)하려면 이 ID를 저장하세요.
 
-오디오 장치를 사용할 수 없거나 모든 보이스가 사용 중이어도 요청에 ID가 할당됩니다. 재생을 시작한 보이스가 하나도 없으면 완료 콜백은 호출되지 않습니다.
+오디오 장치를 사용할 수 없거나 모든 보이스가 사용 중이어서 Defold가 요청을 거부해도 `sound.play()`는 `play_id`를 반환합니다. 이 경우 완료 콜백은 호출되지 않습니다. 재생 지연을 설정한 보이스를 재생이 시작되기 전에 `sound.stop()`으로 중지하면 콜백에 `message_id` 값으로 `hash("sound_stopped")`가 전달됩니다.
 
 ::: sidenote
 사운드 컴포넌트가 속해 있던 게임 오브젝트가 삭제되어도 사운드는 계속 재생됩니다. 사운드를 중지하려면 [`sound.stop()`](/ref/sound/#sound.stop:url)을 호출할 수 있습니다(아래 참고).

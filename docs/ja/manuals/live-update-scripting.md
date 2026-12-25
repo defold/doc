@@ -29,28 +29,32 @@ end
 
 再起動後に、エンジンがマウントを復元することはありません。アプリケーションが後のセッションでダウンロード済みのコンテンツを必要とする場合は、パッケージの URI、名前、優先度を独自のセーブデータに永続化し、起動時に `liveupdate.add_mount()` を再度呼び出す必要があります。
 
-複数のパッケージをマウントする場合は、それぞれのパッケージにある、アプリケーションで定義したメタデータを検証すると便利です。`mount.name` はハッシュ値なので、テーブルのキーとして使うか、`hash("mount-name")` と比較してください。リソースパスに連結しないでください。次の例では、各名前のハッシュ値を、一意のメタデータリソースパスに対応付けています。
+`mount.name` のハッシュ値をテーブルのキーにして、各パッケージのバージョンファイルを探します。JSON ファイルには `{"version": 2}` のようにバージョン番号を数値で記述します。
+
+パッケージをマウントした後、コンテンツを読み込む前に `remove_old_mounts()` を呼び出します。この例では `version_resources` に登録したパッケージだけを確認します。バージョン番号がない場合、無効な場合、または必要な最低バージョンを下回る場合は、そのパッケージをアンマウントします。カスタム設定 `game.minimum_lu_version` を省略すると、この例では最低バージョンを `1` とします。
 
 ```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
 local function remove_old_mounts()
-	local mounts = liveupdate.get_mounts() -- table with mounts
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
 
-	for _, mount in ipairs(mounts) do
-		local version_resource = version_resources[mount.name]
-		local version_data = version_resource and sys.load_resource(version_resource)
-
-		if version_data then
-			version_data = json.decode(version_data)
-		elseif mount.priority >= 0 then
-			version_data = {version = 0} -- if it has no version file, it's likely an old/invalid archive
-		end
-
-		-- Ignore the engine's base mounts, which have negative priorities.
-		if version_data and version_data.version < sys.get_config_int("game.minimum_lu_version") then
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
 			liveupdate.remove_mount(mount.name)
 		end
 	end

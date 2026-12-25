@@ -31,28 +31,32 @@ end
 
 엔진은 재시작 후 마운트를 복원하지 않습니다. 다음 세션에서 이전에 다운로드한 컨텐츠가 필요하다면 어플리케이션이 자체 저장 데이터에 패키지 URI, 이름, 우선순위를 보관하고 시작 시 `liveupdate.add_mount()`를 다시 호출해야 합니다.
 
-여러 패키지를 마운트할 때는 어플리케이션이 정의한 메타데이터를 검증하는 것이 좋습니다. `mount.name`은 해쉬이므로 테이블 키로 사용하거나 `hash("mount-name")`과 비교하세요. 리소스 경로에 이어 붙이면 안 됩니다. 다음 예제는 각 이름 해쉬를 고유한 메타데이터 리소스 경로에 매핑합니다:
+`mount.name` 해시를 테이블의 키로 사용해 각 패키지의 버전 파일을 찾습니다. JSON 파일에는 `{"version": 2}`처럼 버전 번호를 숫자로 저장합니다.
+
+패키지를 마운트한 후 콘텐츠를 불러오기 전에 `remove_old_mounts()`를 호출하세요. 이 예제는 `version_resources`에 등록된 패키지만 검사합니다. 버전 번호가 없거나 유효하지 않거나 최소 버전보다 낮으면 해당 패키지를 마운트 해제합니다. 사용자 정의 설정 `game.minimum_lu_version`을 생략하면 이 예제에서는 최소 버전으로 `1`을 사용합니다.
 
 ```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
 local function remove_old_mounts()
-	local mounts = liveupdate.get_mounts() -- 마운트가 담긴 테이블
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
 
-	for _, mount in ipairs(mounts) do
-		local version_resource = version_resources[mount.name]
-		local version_data = version_resource and sys.load_resource(version_resource)
-
-		if version_data then
-			version_data = json.decode(version_data)
-		elseif mount.priority >= 0 then
-			version_data = {version = 0} -- 버전 파일이 없다면 오래되었거나 유효하지 않은 아카이브일 가능성이 큽니다
-		end
-
-		-- 우선순위가 음수인 엔진의 기본 마운트는 무시합니다.
-		if version_data and version_data.version < sys.get_config_int("game.minimum_lu_version") then
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
 			liveupdate.remove_mount(mount.name)
 		end
 	end

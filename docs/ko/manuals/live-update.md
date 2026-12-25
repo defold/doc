@@ -25,6 +25,8 @@ Live update 기능은 컬렉션 프록시 개념을 확장하여, 빌드 시 의
 
 기존 프로젝트에서는 `liveupdate.settings` 파일과 컬렉션 프록시의 **Exclude** 프로퍼티를 계속 사용할 수 있습니다. 이 방식은 사용 중단되었습니다. *game.project*의 **Live Update → Settings**에서 설정 파일을 선택합니다. 아카이브 메니페스트로 전환하려면 먼저 이 설정을 해제하세요.
 
+Defold 1.14.3에서 **Supported Engine Versions** 옵션이 삭제되었습니다. 에디터는 기존 `liveupdate.supported-versions` 항목을 사용자 정의 설정으로 유지합니다. Bob은 이 설정을 무시하며 더 이상 엔진 버전의 해시 값을 메니페스트에 기록하지 않습니다.
+
 1. 컨텐츠를 별도로 게시할 컬렉션 프록시에서 **Exclude**를 선택합니다. Base에서도 필요한 리소스는 어플리케이션에 남습니다.
 2. <kbd>Project ▸ Live Update Settings...</kbd>를 열고 **Zip**(기본값) 또는 **Folder**를 선택합니다. 설정 파일에서 내보낼 경로를 지정합니다.
 3. 번들 다이얼로그에서 **Publish Live Update content**를 켭니다. 그러면 외부 패키지 하나를 내보냅니다. Bob에서는 `--package liveupdate`로 이 패키지를 선택할 수 있습니다. 기존 방식으로 게시한 `liveupdate.game.dmanifest`에는 배포에 필요한 리소스 목록이 유지되며 어플리케이션 메니페스트에서는 외부 패키지에만 있는 항목을 제외합니다.

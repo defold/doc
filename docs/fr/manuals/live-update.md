@@ -25,6 +25,8 @@ Consultez le [manuel des manifestes d’archives](/manuals/archive-manifest/) po
 
 Un projet peut encore utiliser un fichier `liveupdate.settings` et la propriété **Exclude** des proxys de collection. Cette méthode est obsolète. Sélectionnez le fichier de paramètres sous **Live Update → Settings** dans *game.project*. Effacez cette sélection avant de choisir un manifeste d’archives.
 
+Defold 1.14.3 a supprimé l’option **Supported Engine Versions**. Si l’entrée `liveupdate.supported-versions` existe déjà, l’éditeur la conserve comme paramètre défini par l’utilisateur. Bob l’ignore et n’inscrit plus les empreintes des versions du moteur dans les manifestes.
+
 1. Cochez **Exclude** sur les proxys de collection dont vous souhaitez publier le contenu séparément. Les ressources également nécessaires à Base restent dans l’application.
 2. Ouvrez <kbd>Project ▸ Live Update Settings...</kbd> et sélectionnez **Zip** (par défaut) ou **Folder**. Configurez le chemin d’exportation dans le fichier de paramètres.
 3. Activez **Publish Live Update content** dans la boîte de dialogue de création du bundle. Cette opération exporte un paquet externe unique que Bob peut également sélectionner avec `--package liveupdate`. Dans cet ancien système, le fichier publié `liveupdate.game.dmanifest` conserve la liste des ressources nécessaires à la distribution. Le manifeste de l’application omet les entrées propres au paquet externe.

@@ -25,6 +25,8 @@ Live Update 機能は、コレクションプロキシ（collection proxy）の�
 
 従来の `liveupdate.settings` ファイルとコレクションプロキシの **Exclude** プロパティを使うこともできます。この方法は非推奨です。*game.project* の **Live Update → Settings** で設定ファイルを選択します。アーカイブマニフェストを選択する場合は、その前にこの設定を解除してください。
 
+Defold 1.14.3 で **Supported Engine Versions** が削除されました。既存の `liveupdate.supported-versions` は、エディターがユーザー定義の設定として保持します。Bob はこの設定を無視し、エンジンのバージョンのハッシュ値をマニフェストに書き込まなくなりました。
+
 1. コンテンツを別途公開するコレクションプロキシの **Exclude** にチェックを入れます。Base にも必要なリソースはアプリケーションに残ります。
 2. <kbd>Project ▸ Live Update Settings...</kbd> を開いて **Zip**（既定値）または **Folder** を選択します。設定ファイルでエクスポート先のパスを指定します。
 3. バンドルダイアログで **Publish Live Update content** を有効にします。外部パッケージが 1 つエクスポートされます。Bob からは `--package liveupdate` で選択できます。この方式で公開する `liveupdate.game.dmanifest` は配信に必要なリソース一覧を保持します。外部パッケージだけに含まれるエントリーは、アプリケーション側のマニフェストからは省かれます。

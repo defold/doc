@@ -25,6 +25,8 @@ Consulte o [manual de manifestos de arquivo](/manuals/archive-manifest/) para sa
 
 Os projetos ainda podem usar um arquivo `liveupdate.settings` legado e a propriedade **Exclude** dos proxies de coleção. Esse fluxo está obsoleto. Selecione o arquivo de configurações em **Live Update → Settings** em *game.project*. Limpe essa configuração antes de selecionar um manifesto de arquivo.
 
+O Defold 1.14.3 removeu a opção **Supported Engine Versions**. Se a entrada `liveupdate.supported-versions` já existir, o editor a mantém como uma configuração definida pelo usuário. O Bob ignora essa entrada e não grava mais os hashes das versões do motor nos manifestos.
+
 1. Marque **Exclude** nos proxies de coleção cujo conteúdo você deseja publicar separadamente. Recursos necessários também em Base permanecem na aplicação.
 2. Abra <kbd>Projeto ▸ Configurações de Atualização Ao Vivo</kbd> e selecione **Zip** (padrão) ou **Folder**. Configure o caminho de exportação no arquivo de configurações.
 3. Habilite **Publicar conteúdo da Atualização Ao Vivo** (Publish Live Update content) na caixa de diálogo de empacotamento. Isso exporta um pacote externo que o Bob também pode selecionar por meio de `--package liveupdate`. O manifesto legado publicado, `liveupdate.game.dmanifest`, preserva a lista de recursos necessária para a distribuição. O manifesto da aplicação omite as entradas exclusivas do pacote externo.

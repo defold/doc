@@ -25,6 +25,8 @@ Live Update 功能扩展了集合代理的概念，提供了一种机制，允�
 
 项目仍可使用旧版 `liveupdate.settings` 文件和集合代理的 **Exclude** 属性，但此流程已弃用。在 *game.project* 的 **Live Update → Settings** 中选择设置文件。要改用归档清单，请先清空该设置。
 
+Defold 1.14.3 移除了 **Supported Engine Versions** 选项。如果文件中已有 `liveupdate.supported-versions`，编辑器会将其保留为用户自定义设置。Bob 会忽略此设置，也不再将引擎版本的哈希值写入清单。
+
 1. 在需要单独发布内容的集合代理上勾选 **Exclude**。Base 也需要的资源会保留在应用中。
 2. 打开 <kbd>Project ▸ Live Update Settings...</kbd>，选择 **Zip**（默认）或 **Folder**。在设置文件中指定导出路径。
 3. 在打包对话框中启用 **Publish Live Update content**。这将导出一个外部资源包，Bob 中也可以通过 `--package liveupdate` 选择它。旧流程发布的 `liveupdate.game.dmanifest` 保留分发所需的资源列表。应用自身的清单则省略外部包独有的条目。

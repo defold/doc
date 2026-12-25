@@ -31,28 +31,32 @@ Baixe e monte um arquivo ZIP completo usando uma URI `zip:`. Para conteúdo cria
 
 Os mounts não são restaurados pela engine após uma reinicialização. Se a aplicação precisar usar conteúdo baixado anteriormente em uma sessão posterior, ela deverá persistir a URI, o nome e a prioridade do pacote em seus próprios dados salvos e chamar `liveupdate.add_mount()` novamente durante a inicialização.
 
-Quando vários pacotes estão montados, é útil validar os metadados definidos pela aplicação. Como `mount.name` é um hash, use-o como chave de tabela ou compare-o com `hash("mount-name")`; não o concatene em um caminho de recurso. O exemplo a seguir mapeia cada hash de nome para um caminho de recurso de metadados exclusivo:
+Use o hash `mount.name` como chave da tabela para localizar o arquivo de versão de cada pacote. Salve o número da versão no arquivo JSON, por exemplo, `{"version": 2}`.
+
+Chame `remove_old_mounts()` após montar um pacote e antes de carregar seu conteúdo. O exemplo verifica apenas os pacotes listados em `version_resources`. Ele desmonta o pacote se a versão estiver ausente, for inválida ou for inferior à mínima exigida. Se você omitir a configuração personalizada `game.minimum_lu_version`, o exemplo usará `1` como versão mínima.
 
 ```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
 local function remove_old_mounts()
-	local mounts = liveupdate.get_mounts() -- tabela com mounts
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
 
-	for _, mount in ipairs(mounts) do
-		local version_resource = version_resources[mount.name]
-		local version_data = version_resource and sys.load_resource(version_resource)
-
-		if version_data then
-			version_data = json.decode(version_data)
-		elseif mount.priority >= 0 then
-			version_data = {version = 0} -- se não houver arquivo de versão, provavelmente é um arquivo antigo ou inválido
-		end
-
-		-- Ignore os mounts-base da engine, que têm prioridades negativas.
-		if version_data and version_data.version < sys.get_config_int("game.minimum_lu_version") then
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
 			liveupdate.remove_mount(mount.name)
 		end
 	end

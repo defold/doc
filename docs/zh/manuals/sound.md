@@ -55,7 +55,7 @@ local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed
 
 每次播放都使用独立的*声部*。`sound.play()` 返回播放请求的数字标识符（`play_id`）。请保存此标识符，以便[单独控制该声部](#controlling-individual-voices)。
 
-即使音频设备不可用或所有声部均被占用，请求仍会获得标识符。如果没有任何声部开始播放，播放完成回调就不会被调用。
+如果音频设备不可用或所有声部都在使用中，导致 Defold 拒绝播放请求，`sound.play()` 仍会返回 `play_id`，但不会调用播放完成回调。如果为声部设置了播放延迟，并在开始播放前调用 `sound.stop()` 停止该声部，回调收到的 `message_id` 将是 `hash("sound_stopped")`。
 
 ::: sidenote
 即使声音组件所属的游戏对象被删除，声音也会继续播放。您可以调用 [`sound.stop()`](/ref/sound/#sound.stop:url) 来停止声音（见下文）。

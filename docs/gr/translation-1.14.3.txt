@@ -29,11 +29,53 @@ brief: Ελληνικά αποσπάσματα για τις αλλαγές τη
 
 Αν φιλοξενείτε το Extender στον δικό σας διακομιστή, προσθέστε τις υπηρεσίες για το Ubuntu 24.04 από το [`docker-compose.yml`](https://github.com/defold/extender/blob/dev/server/docker/docker-compose.yml) και τις αντίστοιχες καταχωρίσεις πλατφόρμας από το [`application-local-dev-app.yml`](https://github.com/defold/extender/blob/dev/server/configs/application-local-dev-app.yml). Αν χρησιμοποιείτε και παλαιότερα SDK, διατηρήστε τις προηγούμενες υπηρεσίες και καταχωρίσεις για Linux.
 
-## Επαλήθευση περιεχομένου · `docs/gr/manuals/live-update.md` {#content-verification}
+## Live Update · `docs/gr/manuals/live-update.md`
+
+### Παλιές ρυθμίσεις Live Update {#legacy-live-update-settings}
+
+Στο Defold 1.14.3 καταργήθηκε η ρύθμιση **Supported Engine Versions**. Ο επεξεργαστής διατηρεί τις υπάρχουσες καταχωρίσεις `liveupdate.supported-versions` ως ρυθμίσεις ορισμένες από τον χρήστη. Το Bob τις αγνοεί και δεν γράφει πλέον στα αρχεία δηλώσεων τις τιμές κατακερματισμού των εκδόσεων της μηχανής.
+
+### Επαλήθευση περιεχομένου {#content-verification}
 
 Η `liveupdate.add_mount()` δεν ελέγχει την έκδοση της μηχανής. Προσθέστε σε κάθε πακέτο ένα αρχείο έκδοσης με μοναδική διαδρομή πόρου. Μόλις ολοκληρωθεί με επιτυχία η προσάρτηση, διαβάστε το αρχείο με τη `sys.load_resource()` πριν φορτώσετε το περιεχόμενο του πακέτου.
 
 Αν η έκδοση δεν είναι συμβατή, καλέστε τη `liveupdate.remove_mount()` και κατεβάστε ένα συμβατό πακέτο. Επαναλάβετε τον έλεγχο όταν προσαρτάτε ένα αποθηκευμένο πακέτο κατά την εκκίνηση. Δείτε [πώς να ελέγχετε την έκδοση κάθε πακέτου](/manuals/live-update-scripting/#get-mounts).
+
+## Προγραμματισμός του Live Update · `docs/gr/manuals/live-update-scripting.md`
+
+### Ανάκτηση προσαρτήσεων {#get-mounts}
+
+Χρησιμοποιήστε την τιμή κατακερματισμού `mount.name` ως κλειδί στον πίνακα για να βρείτε το αρχείο έκδοσης κάθε πακέτου. Αποθηκεύστε τον αριθμό έκδοσης στο αρχείο JSON, για παράδειγμα `{"version": 2}`.
+
+Καλέστε τη `remove_old_mounts()` αφού προσαρτήσετε ένα πακέτο και πριν φορτώσετε το περιεχόμενό του. Το παράδειγμα ελέγχει μόνο τα πακέτα που αναφέρονται στον πίνακα `version_resources`. Αποπροσαρτά ένα πακέτο αν λείπει ο αριθμός έκδοσης, αν δεν είναι έγκυρος ή αν είναι μικρότερος από τον ελάχιστο απαιτούμενο. Αν παραλείψετε την προσαρμοσμένη ρύθμιση `game.minimum_lu_version`, το παράδειγμα χρησιμοποιεί το `1` ως ελάχιστη έκδοση.
+
+```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
+local function remove_old_mounts()
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
+	local version_resources = {
+		[hash("level-pack")] = "/version_level_pack.json",
+		[hash("season-pack")] = "/version_season_pack.json",
+	}
+
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
+			liveupdate.remove_mount(mount.name)
+		end
+	end
+end
+```
 
 ## Ασφάλεια περιεχομένου προς λήψη · `docs/gr/manuals/application-security.md`
 
@@ -65,6 +107,22 @@ function on_input(self, action_id, action)
         pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
         print("Disconnected", action.gamepad)
+    end
+end
+```
+
+### Μη αναγνωρισμένα χειριστήρια {#unidentified-gamepads}
+
+Για να ελέγξετε αν το Defold αναγνωρίζει το χειριστήριο που συνδέθηκε, διαβάστε την τιμή `action.gamepad_unknown`.
+
+```lua
+function on_input(self, action_id, action)
+    if action_id == hash("gamepad_connected") then
+        if action.gamepad_unknown then
+            print("Το χειριστήριο δεν αναγνωρίστηκε και παρέχει μόνο ανεπεξέργαστα δεδομένα εισόδου")
+        else
+            print("Το χειριστήριο αναγνωρίστηκε και παρέχει ενέργειες εισόδου για τα κουμπιά και τους μοχλούς")
+        end
     end
 end
 ```
@@ -368,7 +426,7 @@ entitlements = /config/macos.entitlements
 
 Κάθε αναπαραγωγή χρησιμοποιεί ξεχωριστή *φωνή*. Η `sound.play()` επιστρέφει ένα αριθμητικό αναγνωριστικό αιτήματος (`play_id`). Αποθηκεύστε το για να [ελέγχετε τη συγκεκριμένη φωνή](#controlling-individual-voices).
 
-Ακόμη κι αν η συσκευή ήχου δεν είναι διαθέσιμη ή όλες οι φωνές είναι σε χρήση, το αίτημα λαμβάνει αναγνωριστικό. Αν δεν ξεκινήσει η αναπαραγωγή καμίας φωνής, η συνάρτηση επανάκλησης για την ολοκλήρωση της αναπαραγωγής δεν καλείται ποτέ.
+Αν το Defold απορρίψει ένα αίτημα επειδή η συσκευή ήχου δεν είναι διαθέσιμη ή όλες οι φωνές είναι σε χρήση, η `sound.play()` επιστρέφει και πάλι ένα `play_id`, αλλά η συνάρτηση επανάκλησης δεν καλείται. Αν διακόψετε με τη `sound.stop()` μια φωνή με καθυστέρηση πριν αρχίσει η αναπαραγωγή, η συνάρτηση επανάκλησης λαμβάνει την τιμή `hash("sound_stopped")` ως `message_id`.
 
 ## Προσαρμογή του ζουμ της κάμερας · `docs/gr/manuals/camera.md`
 
@@ -418,9 +476,20 @@ end
 
 ## Σχεδίαση πολλών στιγμιοτύπων · `docs/gr/manuals/material.md` {#instancing}
 
-Για να χρησιμοποιήσετε τη ρύθμιση [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), επιλέξτε στατικά μοντέλα με γεωμετρία που χρησιμοποιεί δείκτες κορυφών και με τις κορυφές σε τοπικές συντεταγμένες. Ως γνωρίσματα ανά στιγμιότυπο χρησιμοποιήστε μόνο πίνακες μετασχηματισμού στον χώρο του κόσμου ή πίνακες μετασχηματισμού των κάθετων διανυσμάτων. Όταν [ορίζετε έναν όγκο θέασης](/manuals/render/#frustum-culling), η GPU μπορεί να απορρίψει τα στιγμιότυπα που βρίσκονται εκτός του όγκου αυτού πριν από μια έμμεση κλήση σχεδίασης. Η απόρριψη γίνεται στην CPU για μοντέλα με σκελετική κίνηση, μοντέλα με στόχους παραμόρφωσης και υλικά με πρόσθετα γνωρίσματα ανά στιγμιότυπο, όπως το `instance_color` του παραδείγματος. Ακόμη κι αν απενεργοποιήσετε την απόρριψη στην GPU, μπορείτε να σχεδιάζετε πολλά στιγμιότυπα με μία κλήση.
+Για να χρησιμοποιήσετε τη ρύθμιση [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), επιλέξτε άκαμπτα πλέγματα με δείκτες κορυφών και με τις κορυφές σε τοπικές συντεταγμένες. Μπορείτε να μετακινείτε, να περιστρέφετε και να αλλάζετε την κλίμακα κάθε στιγμιοτύπου. Ως γνωρίσματα ανά στιγμιότυπο χρησιμοποιήστε μόνο πίνακες μετασχηματισμού στον χώρο του κόσμου ή πίνακες μετασχηματισμού των κάθετων διανυσμάτων. Όταν [ορίζετε έναν όγκο θέασης](/manuals/render/#frustum-culling), η GPU μπορεί να απορρίψει τα στιγμιότυπα που βρίσκονται εκτός του όγκου αυτού πριν από μια έμμεση κλήση σχεδίασης.
 
-Για την απόρριψη στην GPU απαιτείται υποστήριξη για compute shaders, storage buffers και έμμεσες κλήσεις σχεδίασης σε Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ή OpenGL ES 3.1+. Στο WebGL η απόρριψη γίνεται στην CPU.
+Το Defold χρησιμοποιεί την CPU για την απόρριψη στην περίπτωση πλεγμάτων με σκελετική κίνηση, στόχων παραμόρφωσης ή πρόσθετων γνωρισμάτων ανά στιγμιότυπο, όπως το `instance_color` του παραδείγματος. Χρησιμοποιεί επίσης την CPU αν αλλάξετε τις τιμές γνωρισμάτων κορυφών κατά την εκτέλεση ή αν δώσετε τους παραπάνω πίνακες ως σταθερές ανά κλήση σχεδίασης. Ακόμη κι αν απενεργοποιήσετε την απόρριψη στην GPU, μπορείτε να σχεδιάζετε πολλά στιγμιότυπα με μία κλήση.
+
+Για την απόρριψη στην GPU απαιτείται υποστήριξη για compute shaders και έμμεσες κλήσεις σχεδίασης σε Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ ή OpenGL ES 3.1+. Το compute shader πρέπει να μπορεί να δεσμεύσει ταυτόχρονα πέντε storage buffers. Στο WebGL η απόρριψη γίνεται στην CPU.
+
+### Δειγματολήπτες {#samplers}
+
+Αν μεταγλωττίσατε ένα πρόγραμμα shader με έκδοση του Defold παλαιότερη από την 1.14.3 και τόσο το vertex shader όσο και το fragment shader διαβάζουν υφές, μεταγλωττίστε το ξανά. Στις προηγούμενες εκδόσεις ένας δειγματολήπτης μπορούσε να συνδεθεί με λάθος υφή.
+
+### Ρυθμίσεις δειγματολήπτη {#sampler-settings}
+
+Name
+: Χρησιμοποιήστε το όνομα του δειγματολήπτη που δηλώσατε στο vertex shader ή στο fragment shader, όπως το `MY_SAMPLER` στο παραπάνω παράδειγμα με το sprite.
 
 ## Απόδοση · `docs/gr/manuals/render.md`
 
@@ -430,7 +499,7 @@ end
 
 ### Το σενάριο απόδοσης {#the-render-script}
 
-Στο αντίγραφο του `default.render_script`, διατηρήστε τις σταθερές και τις βοηθητικές συναρτήσεις που προηγούνται της `init()`. Αντικαταστήστε τις `init()`, `update()` και `on_message()` με τις παρακάτω συναρτήσεις.
+Στο αντίγραφο του `default.render_script`, αντικαταστήστε μόνο τις `init()` και `update()` με τις παρακάτω συναρτήσεις. Διατηρήστε τις σταθερές, τις βοηθητικές συναρτήσεις και ολόκληρη την ενσωματωμένη `on_message()` για να μπορείτε να αλλάζετε προβολή.
 
 ```lua
 function init(self)
@@ -505,10 +574,13 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 ### Λήψη μηνυμάτων με την `on_message()`
+
+Το παρακάτω απόσπασμα δείχνει πώς η ενσωματωμένη `on_message()` χειρίζεται ορισμένα μηνύματα. Ο κώδικας για την αλλαγή προβολής έχει παραλειφθεί.
 
 ```lua
 function on_message(self, message_id, message)
@@ -524,6 +596,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

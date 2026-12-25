@@ -205,7 +205,7 @@ GUI 组件及其节点通常在屏幕空间坐标中绘制，屏幕左下角具�
 
 ## 渲染脚本 {#the-render-script}
 
-在 `default.render_script` 的副本中，保留 `init()` 之前的常量和辅助函数。用下面的函数替换 `init()`、`update()` 和 `on_message()`。
+在 `default.render_script` 的副本中，只需用下面的函数替换 `init()` 和 `update()`。请保留常量、辅助函数和完整的内置 `on_message()` 函数，以便切换投影方式。
 
 init()
 : 函数 `init()` 用于设置判定、视图和清除颜色。这些变量将在实际渲染期间使用。
@@ -284,13 +284,16 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 到目前为止，这是一个简单直接的渲染脚本。它以相同的方式每一帧都进行绘制。然而，有时希望能够将状态引入渲染脚本并根据状态执行不同的操作。可能还希望从游戏代码的其他部分与渲染脚本进行通信。
 
 on_message()
-: 渲染脚本可以定义一个 `on_message()` 函数并接收来自游戏或应用程序其他部分的消息。外部组件向渲染脚本发送信息的常见情况是_摄像机_。获得摄像机焦点的摄像机组件将自动每帧将其视图和投影发送到渲染脚本。此消息名为 `"set_view_projection"`：
+: 渲染脚本可以定义一个 `on_message()` 函数并接收来自游戏或应用程序其他部分的消息。外部组件向渲染脚本发送信息的常见情况是_摄像机_。获得摄像机焦点的摄像机组件将自动每帧将其视图和投影发送到渲染脚本。此消息名为 `"set_view_projection"`。
+
+  以下片段仅用于说明内置 `on_message()` 如何处理几种消息，其中省略了切换投影方式的代码。
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

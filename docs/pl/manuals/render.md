@@ -204,7 +204,7 @@ Sprite'y, mapy kafelków i inne komponenty używane przez obiekty gry istniejąc
 
 ## Skrypt do renderowania {#the-render-script}
 
-W kopii pliku `default.render_script` zachowaj stałe i funkcje pomocnicze znajdujące się przed `init()`. Zastąp `init()`, `update()` i `on_message()` poniższymi funkcjami.
+W kopii pliku `default.render_script` zastąp tylko `init()` i `update()` poniższymi funkcjami. Zachowaj stałe, funkcje pomocnicze oraz całą wbudowaną funkcję `on_message()`, aby móc przełączać tryby projekcji.
 
 init()
 : Funkcja `init()` służy do ustawienia predykatów, widoku i koloru czyszczenia. Te zmienne będą używane podczas właściwego renderowania.
@@ -283,13 +283,16 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Jak dotąd jest to prosty i przejrzysty skrypt do renderowania. Rysuje w ten sam sposób w każdej pojedynczej klatce. Czasem jednak warto wprowadzić stan do skryptu do renderowania i wykonywać różne operacje w zależności od tego stanu. Przydatna może też być komunikacja ze skryptem do renderowania z innych części kodu gry.
 
 on_message()
-: Skrypt do renderowania może zdefiniować funkcję `on_message()` i odbierać wiadomości z innych części gry lub aplikacji. Częstym przypadkiem, gdy zewnętrzny komponent wysyła informacje do skryptu do renderowania, jest _kamera_. Komponent kamery, który przejął fokus kamery, automatycznie będzie wysyłał swój widok i projekcję do skryptu do renderowania w każdej klatce. Ta wiadomość nazywa się `"set_view_projection"`:
+: Skrypt do renderowania może zdefiniować funkcję `on_message()` i odbierać wiadomości z innych części gry lub aplikacji. Częstym przypadkiem, gdy zewnętrzny komponent wysyła informacje do skryptu do renderowania, jest _kamera_. Komponent kamery, który przejął fokus kamery, automatycznie będzie wysyłał swój widok i projekcję do skryptu do renderowania w każdej klatce. Ta wiadomość nazywa się `"set_view_projection"`.
+
+  Poniższy fragment pokazuje, jak wbudowana funkcja `on_message()` obsługuje kilka wiadomości. Pominięto w nim kod przełączający tryby projekcji.
 
 ```lua
 function on_message(self, message_id, message)
@@ -305,6 +308,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

@@ -255,9 +255,11 @@ Per verificare che l'instancing funzioni in questo caso, puoi consultare il prof
 
 ![Chiamate di disegno con instancing](images/materials/instancing-draw-calls.png)
 
-Per usare [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), scegli modelli statici con geometria indicizzata, spazio dei vertici locale e solo matrici di trasformazione nello spazio mondo o matrici delle normali come attributi per istanza. Se [specifichi un frustum](/manuals/render/#frustum-culling), la GPU può escludere le istanze prima di una chiamata di disegno indiretta. Per i modelli con skinning o morph target e i materiali con attributi per istanza aggiuntivi come `instance_color` nell’esempio precedente, la CPU si occupa del culling. L’instancing resta disponibile anche se disattivi il culling sulla GPU.
+Per usare [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), scegli mesh rigide con geometria indicizzata e vertici nello spazio locale. Puoi spostare, ruotare e scalare ogni istanza. Usa solo matrici di trasformazione nello spazio mondo o matrici delle normali come attributi per istanza. Se [specifichi un frustum](/manuals/render/#frustum-culling), la GPU può escludere le istanze prima di una chiamata di disegno indiretta.
 
-Il culling sulla GPU richiede compute shader, buffer di archiviazione e disegno indiretto con Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ o OpenGL ES 3.1+. Con WebGL il culling viene eseguito dalla CPU.
+La CPU si occupa del culling per le mesh con skinning o morph target e per i materiali con attributi per istanza aggiuntivi come `instance_color` nell’esempio precedente. Lo stesso vale se sovrascrivi gli attributi dei vertici in fase di esecuzione o passi le matrici di trasformazione nello spazio mondo o le matrici delle normali come costanti per ogni chiamata di disegno. L’instancing resta disponibile anche se disattivi il culling sulla GPU.
+
+Il culling sulla GPU richiede compute shader e disegno indiretto con Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ o OpenGL ES 3.1+. Il compute shader deve poter associare cinque buffer di archiviazione contemporaneamente. Con WebGL il culling viene eseguito dalla CPU.
 
 #### Compatibilità con le versioni precedenti {#backwards-compatibility}
 
@@ -377,6 +379,8 @@ Affinché una costante del materiale di tipo `CONSTANT_TYPE_USER` o `CONSTANT_TY
 
 I campionatori servono a campionare le informazioni sul colore da una texture (una sorgente di tile o un atlas). Le informazioni sul colore possono poi essere usate per i calcoli nel programma shader.
 
+Se hai compilato un programma shader prima di Defold 1.14.3 e il programma campiona texture sia nel vertex shader sia nel fragment shader, ricompilalo. Le versioni precedenti potevano associare un campionatore alla texture sbagliata.
+
 I componenti sprite, tilemap, GUI ed effetto particellare associano automaticamente la texture della propria immagine al primo `sampler2D` dichiarato. I componenti sprite supportano anche più texture: ogni campionatore dichiarato nel materiale diventa uno slot immagine con un nome nel componente Sprite. La prima texture fornisce i dati dell'animazione dello sprite e determina la sequenza dei fotogrammi. Per ogni fotogramma, l'ID della sua immagine viene usato per trovare l'immagine corrispondente in ciascuna texture aggiuntiva, che fornisce le proprie coordinate UV. Gli atlas o le sorgenti di tile assegnati devono quindi contenere ID dei fotogrammi corrispondenti e immagini di forma simile; forme poligonali diverse usate per l'impacchettamento possono causare contaminazioni ai bordi delle texture. Consulta [Sprite con più texture](/manuals/sprite/#multi-textured-sprites) per i dettagli.
 
 Per un componente o un flusso di lavoro di rendering che non espone uno slot per una texture aggiuntiva, usa [`render.enable_texture()`](/ref/render/#render.enable_texture) per associare campionatori di texture aggiuntivi dallo script di rendering.
@@ -419,7 +423,7 @@ void main()
 ## Impostazioni dei campionatori {#sampler-settings}
 
 Name
-: Il nome del campionatore. Questo nome deve corrispondere al `sampler2D` dichiarato nel fragment shader.
+: Usa il nome del campionatore dichiarato nel vertex shader o nel fragment shader, come `MY_SAMPLER` nell’esempio dello sprite qui sopra.
 
 Wrap U/W
 : La modalità di ripetizione lungo gli assi U e V:

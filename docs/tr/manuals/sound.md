@@ -55,7 +55,7 @@ local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed
 
 Her oynatma ayrı bir *ses örneği* (voice) kullanır. `sound.play()` isteğin sayısal kimliğini (`play_id`) döndürür. [Bu ses örneğini ayrı olarak kontrol etmek](#controlling-individual-voices) için kimliği kaydedin.
 
-Ses aygıtı kullanılamadığında veya tüm ses örnekleri kullanımdayken de isteğe bir kimlik atanır. Hiçbir ses örneği oynatılmaya başlamazsa tamamlanma geri çağırma işlevi çağrılmaz.
+Ses aygıtı kullanılamadığı veya tüm ses örnekleri kullanımda olduğu için Defold isteği reddederse `sound.play()` yine de bir `play_id` döndürür, ancak tamamlanma geri çağırma işlevi çalışmaz. Gecikmeli bir ses örneğini oynatma başlamadan önce `sound.stop()` ile durdurursanız geri çağırma işlevine `message_id` olarak `hash("sound_stopped")` iletilir.
 
 ::: sidenote
 Ses bileşeninin ait olduğu oyun nesnesi silinse bile ses oynatılmaya devam eder. Sesi durdurmak için [`sound.stop()`](/ref/sound/#sound.stop:url) işlevini çağırabilirsiniz (aşağıya bakın).
