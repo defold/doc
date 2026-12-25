@@ -459,7 +459,7 @@ Se marcado, o sistema de som usará threads para reprodução de som para reduzi
 Ative o [streaming de áudio](/manuals/sound-streaming/) para carregar o áudio em blocos a partir do arquivo de recursos.
 
 #### Stream Cache Size
-O cache de áudio compartilhado tem capacidade padrão de `2097152` bytes. O primeiro bloco de cada som carregado permanece no cache. Reserve espaço extra para os blocos necessários durante a reprodução.
+O cache de áudio compartilhado tem capacidade padrão de `2097152` bytes. O primeiro bloco de cada som reproduzido por streaming permanece no cache. Reserve espaço extra para os blocos necessários durante a reprodução.
 
 #### Stream Chunk Size
 Número de bytes a ler por bloco após o pré-carregamento inicial.

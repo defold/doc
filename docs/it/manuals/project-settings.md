@@ -459,7 +459,7 @@ Se selezionata, il sistema audio usa i thread per riprodurre i suoni e ridurre i
 Attiva lo [streaming audio](/manuals/sound-streaming/) per caricare l'audio a blocchi dall'archivio delle risorse.
 
 #### Stream Cache Size
-La cache audio condivisa ha una capacità predefinita di `2097152` byte. Il primo blocco di ogni suono caricato rimane nella cache. Prevedi spazio aggiuntivo per i blocchi necessari durante la riproduzione.
+La cache audio condivisa ha una capacità predefinita di `2097152` byte. Il primo blocco di ogni suono in streaming rimane nella cache. Prevedi spazio aggiuntivo per i blocchi necessari durante la riproduzione.
 
 #### Stream Chunk Size
 Il numero di byte da leggere per blocco dopo il precaricamento iniziale.

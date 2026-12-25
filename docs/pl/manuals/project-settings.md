@@ -456,7 +456,7 @@ Po zaznaczeniu system dźwięku używa wątków do odtwarzania audio, aby zmniej
 Włącz [strumieniowanie dźwięku](/manuals/sound-streaming/), aby wczytywać dźwięk fragmentami z archiwum zasobów.
 
 #### Stream Cache Size
-Wspólna pamięć podręczna dźwięku ma domyślnie pojemność `2097152` bajtów. Pierwszy fragment każdego wczytanego dźwięku pozostaje w pamięci podręcznej. Zarezerwuj dodatkowe miejsce na fragmenty potrzebne podczas odtwarzania.
+Wspólna pamięć podręczna dźwięku ma domyślnie pojemność `2097152` bajtów. Pierwszy fragment każdego strumieniowanego dźwięku pozostaje w pamięci podręcznej. Zarezerwuj dodatkowe miejsce na fragmenty potrzebne podczas odtwarzania.
 
 #### Stream Chunk Size
 Liczba bajtów odczytywanych na fragment po wstępnym załadowaniu danych.

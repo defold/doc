@@ -214,7 +214,7 @@ init()
 function init(self)
     -- 定义渲染判定。每个判定都是独立绘制的，
     -- 这允许我们在绘制之间更改 OpenGL 的状态。
-    self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
 
     -- 创建和填充将在 update() 中使用的数据表
     local state = create_state()
@@ -223,6 +223,7 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
+    create_camera(state, "camera_component")
 end
 ```
 
@@ -245,11 +246,8 @@ function update(self)
     render.set_stencil_mask(0xff)
     render.clear(state.clear_buffers)
 
-    local camera_world = state.cameras.camera_world
+    local draw_options_world = set_camera_world(state)
     render.set_viewport(0, 0, state.window_width, state.window_height)
-    render.set_view(camera_world.view)
-    render.set_projection(camera_world.proj)
-
 
     -- 渲染模型
     --
@@ -257,24 +255,25 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model, camera_world.options)
+    render.draw(predicates.model, draw_options_world)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
 
-     -- 渲染世界（精灵、瓦片地图、粒子等）
-     --
+    -- 渲染世界（精灵、瓦片地图、粒子等）
+    --
     render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile, camera_world.options)
-    render.draw(predicates.particle, camera_world.options)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
     -- 调试
     render.draw_debug3d()
+    reset_camera_world(state)
 
     -- 渲染 GUI
     --
@@ -283,7 +282,7 @@ function update(self)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.draw(predicates.gui, camera_gui.options)
-    render.draw(predicates.text, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```

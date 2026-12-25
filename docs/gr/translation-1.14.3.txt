@@ -121,9 +121,29 @@ end
 
 Για να μεταβείτε στο επόμενο αποτέλεσμα της αναζήτησης στο τρέχον αρχείο, πατήστε <kbd>Ctrl</kbd> + <kbd>G</kbd> στα Windows ή στο Linux, ή <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> στο macOS. Στα Windows μπορείτε επίσης να πατήσετε <kbd>F3</kbd>.
 
-## Σειρά εντολών · `docs/gr/manuals/editor-scripts.md`
+## Σενάρια επεξεργαστή · `docs/gr/manuals/editor-scripts.md`
+
+### Εντολές
 
 Όταν πολλά σενάρια επεξεργαστή προσθέτουν εντολές στο ίδιο μενού, ο επεξεργαστής ταξινομεί τις εντολές με βάση τη διαδρομή του αντίστοιχου σεναρίου.
+
+### Διακομιστές γλωσσών
+
+Ο επεξεργαστής υποστηρίζει ένα υποσύνολο του [Language Server Protocol](https://microsoft.github.io/language-server-protocol/). Μεταξύ άλλων, παρέχει διαγνωστικά μηνύματα, αυτόματη συμπλήρωση κώδικα και πληροφορίες όταν τοποθετείτε τον δείκτη πάνω σε ένα σύμβολο. Στην καρτέλα *Symbols* εμφανίζονται τα σύμβολα του τρέχοντος αρχείου. Μπορείτε επίσης να μεταβείτε στον ορισμό ενός συμβόλου, να βρείτε τις αναφορές του, να το μετονομάσετε και να μορφοποιήσετε ολόκληρο το αρχείο ή το επιλεγμένο τμήμα του.
+
+## Από το Godot στο Defold · `docs/gr/manuals/godot.md`
+
+| Godot | Defold | Περιγραφή |
+| --- | --- | --- |
+| Output και Debugger | Κάτω τμήμα | Περιλαμβάνει τις καρτέλες *Console*, *Build Errors* και *Search Results*, καθώς και τα χειριστήρια του προγράμματος εντοπισμού σφαλμάτων. |
+
+### Συγγραφή κώδικα
+
+Χρησιμοποιήστε τον ενσωματωμένο επεξεργαστή κώδικα του Defold για σενάρια και άλλα αρχεία κειμένου. Υποστηρίζει αυτόματη συμπλήρωση και μορφοποίηση κώδικα. Η καρτέλα *Symbols* εμφανίζει τις συναρτήσεις και τις μεταβλητές του τρέχοντος αρχείου. Δείτε την ενότητα [Χρήση του ενσωματωμένου επεξεργαστή κώδικα](/manuals/writing-code/#using-the-built-in-code-editor).
+
+### Κίνηση
+
+Για να αλλάξετε πολλές ιδιότητες, να αναπαραγάγετε ήχους ή να ενεργοποιήσετε συμβάντα του παιχνιδιού με συγκεκριμένη σειρά, συντονίστε τα βήματα σε Lua. Το Defold δεν διαθέτει ακόμη ειδικό επεξεργαστή κίνησης με χρονογραμμή. Χρησιμοποιήστε το *Curve Editor* στο κάτω τμήμα του επεξεργαστή για να επεξεργαστείτε τις καμπύλες των ιδιοτήτων ParticleFX κατά τη διάρκεια ζωής ενός σωματιδίου.
 
 ## Πρόσβαση στο παράθυρο του παιχνιδιού · `docs/gr/manuals/extensions-defold-sdk.md`
 
@@ -416,7 +436,7 @@ end
 function init(self)
     -- Define the render predicates. Each predicate is drawn by itself and
     -- that allows us to change the state of OpenGL between the draws.
-    self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
 
     -- Initialize the state used by update().
     local state = create_state()
@@ -425,6 +445,7 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
+    create_camera(state, "camera_component")
 end
 ```
 
@@ -446,11 +467,8 @@ function update(self)
     render.set_stencil_mask(0xff)
     render.clear(state.clear_buffers)
 
-    local camera_world = state.cameras.camera_world
+    local draw_options_world = set_camera_world(state)
     render.set_viewport(0, 0, state.window_width, state.window_height)
-    render.set_view(camera_world.view)
-    render.set_projection(camera_world.proj)
-
 
     -- render models
     --
@@ -458,24 +476,25 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model, camera_world.options)
+    render.draw(predicates.model, draw_options_world)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
 
-     -- render world (sprites, tilemaps, particles etc)
-     --
+    -- render world (sprites, tilemaps, particles etc)
+    --
     render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile, camera_world.options)
-    render.draw(predicates.particle, camera_world.options)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
     -- debug
     render.draw_debug3d()
+    reset_camera_world(state)
 
     -- render GUI
     --
@@ -484,7 +503,7 @@ function update(self)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.draw(predicates.gui, camera_gui.options)
-    render.draw(predicates.text, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
 end
 ```

@@ -227,7 +227,7 @@ Um ein eigenständiges HTML5-Bundle zu erstellen, sende diese JSON-Daten mit `PO
 
 ```json
 {
-  "options": {"platform": "wasm-web", "archive": true},
+  "options": {"platform": "wasm-web"},
   "commands": ["build", "bundle"]
 }
 ```
@@ -257,13 +257,15 @@ fi
 rm -f "$build_response_file"
 ```
 
-In Defold 1.13.2 und neuer wartet diese Anfrage auf den Abschluss des Builds und gibt ein strukturiertes Ergebnis zurück. Das Beispiel gibt den Antwortinhalt einschließlich etwaiger Build-Probleme aus und fährt nur bei HTTP `200` mit `success: true` fort. Nach einem erfolgreichen Build öffnet der Editor das Spiel in einem Browser und stellt es unter folgender Adresse bereit:
+In Defold 1.13.2 und neuer wartet diese Anfrage auf den Abschluss des Builds und gibt ein strukturiertes Ergebnis zurück. Das Beispiel gibt den Antwortinhalt einschließlich etwaiger Build-Probleme aus und fährt nur bei HTTP `200` mit `success: true` fort. Nach einem erfolgreichen Build stellt der Editor das Spiel unter der folgenden URL bereit.
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-Ein abgeschlossener Build bedeutet nicht, dass das Spiel im Browser vollständig geladen wurde. Warte darauf, dass die Zeichenfläche und die Anwendung bereit sind, bevor du Eingaben sendest oder den Spielablauf prüfst. Weitere Einzelheiten findest du unter [Browsertests für HTML5](/manuals/automated-testing/#browser-tests-for-html5).
+In der grafischen Oberfläche öffnet der Editor diese URL automatisch, wenn <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> aktiviert ist. Wenn du den Editor mit `--headless` startest, muss dein Testskript die URL in einem eigenen Browser öffnen.
+
+Warte, bis die Zeichenfläche und das Spiel bereit sind, bevor du Eingaben sendest oder den Spielablauf prüfst. Weitere Einzelheiten findest du unter [Browsertests für HTML5](/manuals/automated-testing/#browser-tests-for-html5).
 
 ## Die API-Dokumentation durchsuchen {#searching-api-documentation}
 

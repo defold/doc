@@ -459,7 +459,7 @@ Her ses güncellemesinde kullanılan örnek sayısı. 0, otomatik anlamına geli
 Ses verilerini kaynak arşivinden parçalar hâlinde yüklemek için [ses akışını](/manuals/sound-streaming/) etkinleştirin.
 
 #### Stream Cache Size
-Paylaşılan ses önbelleğinin varsayılan kapasitesi `2097152` bayttır. Yüklenen her sesin ilk parçası önbellekte kalır. Çalma sırasında gereken parçalar için ek yer ayırın.
+Paylaşılan ses önbelleğinin varsayılan kapasitesi `2097152` bayttır. Akış yoluyla oynatılan her sesin ilk parçası önbellekte kalır. Çalma sırasında gereken parçalar için ek yer ayırın.
 
 #### Stream Chunk Size
 İlk ön yüklemeden sonra her parçada okunacak bayt sayısı.

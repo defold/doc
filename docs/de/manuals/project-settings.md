@@ -459,7 +459,7 @@ Wenn diese Option aktiviert ist, verwendet das Audiosystem Threads für die Audi
 Aktiviere [Audio-Streaming](/manuals/sound-streaming/), um Audiodaten in Blöcken aus dem Ressourcenarchiv zu laden.
 
 #### Stream Cache Size
-Der gemeinsame Audio-Cache fasst standardmäßig `2097152` Byte. Der erste Block jeder geladenen Audiodatei bleibt im Cache. Plane zusätzlichen Platz für die während der Wiedergabe benötigten Blöcke ein.
+Der gemeinsame Audio-Cache fasst standardmäßig `2097152` Byte. Der erste Block jeder gestreamten Audiodatei bleibt im Cache. Plane zusätzlichen Platz für die während der Wiedergabe benötigten Blöcke ein.
 
 #### Stream Chunk Size
 Die Anzahl der Bytes, die nach dem Vorladen pro Block gelesen werden.

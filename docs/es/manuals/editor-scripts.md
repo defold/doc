@@ -685,7 +685,7 @@ Ten en cuenta que los hooks de ciclo de vida actualmente son una funcionalidad s
 
 ## Servidores de lenguaje {#language-servers}
 
-El editor admite un subconjunto del [Language Server Protocol](https://microsoft.github.io/language-server-protocol/): diagnósticos (lints), sugerencias de completado, información al pasar el cursor, símbolos del documento en el panel Structure, ir a la definición, buscar referencias, cambiar el nombre de símbolos y formatear documentos o rangos. Pasa el cursor sobre un símbolo para ver información del servidor de lenguaje. Con el cursor sobre un símbolo, usa <kbd>F2</kbd> para cambiarle el nombre, <kbd>F12</kbd> para ir a su definición o <kbd>Shift+F12</kbd> para buscar referencias. Estas acciones también están disponibles en el menú <kbd>Edit</kbd>.
+El editor admite un subconjunto del [Language Server Protocol](https://microsoft.github.io/language-server-protocol/): diagnósticos (lints), sugerencias de completado, información al pasar el cursor, símbolos del documento en la pestaña *Symbols*, ir a la definición, buscar referencias, cambiar el nombre de símbolos y formatear documentos o rangos. Pasa el cursor sobre un símbolo para ver información del servidor de lenguaje. Con el cursor sobre un símbolo, usa <kbd>F2</kbd> para cambiarle el nombre, <kbd>F12</kbd> para ir a su definición o <kbd>Shift+F12</kbd> para buscar referencias. Estas acciones también están disponibles en el menú <kbd>Edit</kbd>.
 
 Consulta [formatear código](/manuals/writing-code/#formatting-code) para conocer el comando de formateo y la preferencia para formatear al guardar.
 

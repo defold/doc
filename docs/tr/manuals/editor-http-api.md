@@ -227,7 +227,7 @@ Bağımsız bir HTML5 paketi oluşturmak için aşağıdaki JSON verisini `POST 
 
 ```json
 {
-  "options": {"platform": "wasm-web", "archive": true},
+  "options": {"platform": "wasm-web"},
   "commands": ["build", "bundle"]
 }
 ```
@@ -257,13 +257,15 @@ fi
 rm -f "$build_response_file"
 ```
 
-Defold 1.13.2 ve sonraki sürümlerde bu istek, derlemenin bitmesini bekler ve yapılandırılmış bir sonuç döndürür. Örnek, derleme sorunları dahil yanıt gövdesini yazdırır ve yalnızca HTTP `200` ile `success: true` döndüğünde devam eder. Başarılı bir derlemeden sonra düzenleyici oyunu bir tarayıcıda açar ve şu adreste sunar:
+Defold 1.13.2 ve sonraki sürümlerde bu istek, derlemenin bitmesini bekler ve yapılandırılmış bir sonuç döndürür. Örnek, derleme sorunları dahil yanıt gövdesini yazdırır ve yalnızca HTTP `200` ile `success: true` döndüğünde devam eder. Derleme başarılı olduğunda düzenleyici oyunu aşağıdaki adreste sunar.
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-Derlemenin tamamlanması, oyunun tarayıcıya yüklenmesinin bittiği anlamına gelmez. Girdi göndermeden veya oynanışı kontrol etmeden önce tuvalin ve uygulamanın hazır olmasını bekleyin. Daha fazla bilgi için [HTML5 için tarayıcı testleri](/manuals/automated-testing/#browser-tests-for-html5) bölümüne bakın.
+Grafik arayüzünde <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> seçeneği etkinse düzenleyici bu adresi otomatik olarak açar. Düzenleyiciyi `--headless` ile başlatırsanız test betiğinizi bu adresi kendi tarayıcısında açacak şekilde yapılandırın.
+
+Girdi göndermeden veya oynanışı kontrol etmeden önce tuvalin ve oyunun hazır olmasını bekleyin. Daha fazla bilgi için [HTML5 için tarayıcı testleri](/manuals/automated-testing/#browser-tests-for-html5) bölümüne bakın.
 
 ## API belgelerinde arama
 

@@ -459,7 +459,7 @@ Si está marcada, el sistema de sonido usará threads para la reproducción de s
 Activa el [streaming de sonido](/manuals/sound-streaming/) para cargar el audio por bloques desde el archivo de recursos.
 
 #### Stream Cache Size
-La caché de audio compartida tiene una capacidad predeterminada de `2097152` bytes. El primer bloque de cada sonido cargado permanece en la caché. Reserva espacio adicional para los bloques necesarios durante la reproducción.
+La caché de audio compartida tiene una capacidad predeterminada de `2097152` bytes. El primer bloque de cada sonido en streaming permanece en la caché. Reserva espacio adicional para los bloques necesarios durante la reproducción.
 
 #### Stream Chunk Size
 Número de bytes que se leen por bloque después de la precarga inicial.

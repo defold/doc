@@ -63,7 +63,7 @@ Defold 的 Samples 中包含起步项目和示例，类似于 Godot 资源商店
 | 2D/3D 视图和资源编辑器 | 主编辑区 | 根据打开的文件显示集合、GUI、图集、脚本等内容。可拆分为两个面板。 |
 | Scene 面板 | Outline | 显示当前资源的结构，不代表运行时的全局场景树。 |
 | Inspector | Properties | 显示所选对象、组件或资源的属性。 |
-| Output 和 Debugger | Tools | 包含 Console、Build Errors、Search Results 和调试器。 |
+| Output 和 Debugger | 底部面板 | 包含 Console、Build Errors、Search Results 选项卡和调试器控制按钮。 |
 | 版本控制集成 | Changed Files | 在使用 Git 的项目中显示文件变更。 |
 
 Defold 的 3D 编辑器右上角还有一个工具栏，详见[场景编辑手册](/manuals/scene-editing/#toolbar-overview)。
@@ -174,7 +174,7 @@ Godot 在实例化和切换场景时都使用 `PackedScene`。用 `SceneTree` �
 
 ## 代码编写 {#code-writing}
 
-Defold 编辑器自带文本编辑器，可以编辑所有文本文件和脚本。它支持自动补全、代码格式化、Structure 视图（显示数据与函数的结构）等功能。详见[使用内置代码编辑器](/manuals/writing-code/#using-the-built-in-code-editor)。
+Defold 编辑器自带文本编辑器，可以编辑所有文本文件和脚本。它支持自动补全、代码格式化、*Symbols* 选项卡（列出当前文件中的函数和变量）等功能。详见[使用内置代码编辑器](/manuals/writing-code/#using-the-built-in-code-editor)。
 
 你也可以在外部编辑器中打开 Defold 的所有文本文件和脚本。Defold 提供了多项集成功能，方便你在 VS Code 等外部工具中开发。详见[使用外部代码编辑器](/manuals/writing-code/#using-an-external-code-editor)。
 
@@ -698,7 +698,7 @@ local function move_to_target()
 end
 ```
 
-如果动画序列需要修改多个属性、播放声音或触发游戏事件，请用 Lua 安排各个步骤。Defold 目前没有专门用于编排动画时间线的编辑器。Tools 面板里的 Curve Editor 用来编辑粒子特效（ParticleFX）中属性随粒子生命周期变化的曲线。
+如果动画序列需要修改多个属性、播放声音或触发游戏事件，请用 Lua 安排各个步骤。Defold 目前没有专门用于编排动画时间线的编辑器。底部面板里的 *Curve Editor* 用来编辑粒子特效（ParticleFX）中属性随粒子生命周期变化的曲线。
 
 参阅[动画概览](/manuals/animation/)、[属性动画](/manuals/property-animation/)、[翻页动画](/manuals/flipbook-animation/)和[模型动画](/manuals/model-animation/)。概览中还提供了 Spine 和 Rive 扩展的链接。
 

@@ -459,7 +459,7 @@ Si cette option est cochée, le système audio utilise des threads pour la lectu
 Activez le [chargement audio en continu](/manuals/sound-streaming/) pour lire les données audio par blocs à partir de l'archive de ressources.
 
 #### Stream Cache Size {#stream-cache-size}
-Le cache audio partagé peut contenir `2097152` octets par défaut. Le premier bloc de chaque son chargé reste en cache. Prévoyez de l'espace supplémentaire pour les blocs nécessaires à la lecture.
+Le cache audio partagé peut contenir `2097152` octets par défaut. Le premier bloc de chaque son lu en flux continu reste en cache. Prévoyez de l'espace supplémentaire pour les blocs nécessaires à la lecture.
 
 #### Stream Chunk Size {#stream-chunk-size}
 Nombre d'octets à lire par bloc après le préchargement initial.
