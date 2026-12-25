@@ -205,7 +205,7 @@ Sprites, tilemaps and other components used by game objects that exist in your g
 
 ## The render script
 
-In your copy of `default.render_script`, keep the constants and helper functions above `init()`. Replace `init()`, `update()` and `on_message()` with the functions below.
+In your copy of `default.render_script`, replace only `init()` and `update()` with the functions below. Keep the constants, helper functions and the full built-in `on_message()` so you can switch projections.
 
 init()
 : The function `init()` is used to set up the predicates, the view and clear color. These variables will be used during the actual rendering.
@@ -284,13 +284,16 @@ function update(self)
     render.draw(predicates.gui, camera_gui.options)
     render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 So far this is a simple and straightforward render script. It draws in the same manner every single frame. However, it is sometimes desirable to be able to introduce state into the render script and perform different operations depending on the state. It may also be desirable to communicate with the render script from other parts of the game code.
 
 on_message()
-: A render script can define an `on_message()` function and receive messages from other parts of your game or app. A common case where an external component sends information to the render script is the _camera_. A camera component that has acquired camera focus will automatically send its view and projection to the render script each frame. This message is named `"set_view_projection"`:
+: A render script can define an `on_message()` function and receive messages from other parts of your game or app. A common case where an external component sends information to the render script is the _camera_. A camera component that has acquired camera focus will automatically send its view and projection to the render script each frame. This message is named `"set_view_projection"`.
+
+  The following excerpt illustrates how the built-in `on_message()` handles a few messages. It omits the code that switches projections.
 
 ```lua
 function on_message(self, message_id, message)
@@ -306,6 +309,7 @@ function on_message(self, message_id, message)
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
         state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```

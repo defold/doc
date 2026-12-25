@@ -55,7 +55,7 @@ local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed
 
 Each playback uses a separate *voice*. `sound.play()` returns a numeric request ID (`play_id`). Save it to [control that voice](#controlling-individual-voices).
 
-If the audio device is unavailable or all voices are in use, the request still gets an ID. If no voice starts, the completion callback never runs.
+If Defold rejects a request because the audio device is unavailable or all voices are in use, `sound.play()` still returns a `play_id`, but the completion callback never runs. If you stop a delayed voice with `sound.stop()` before playback begins, the callback receives `hash("sound_stopped")` as its `message_id`.
 
 ::: sidenote
 A sound will continue to play even if the game object the sound component belonged to is deleted. You can call [`sound.stop()`](/ref/sound/#sound.stop:url) to stop the sound (see below).
