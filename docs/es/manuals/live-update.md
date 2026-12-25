@@ -52,7 +52,7 @@ Cada archivo se "monta" en el sistema de recursos del motor, con un nombre y una
 
 Si dos archivos tienen el mismo archivo `sprite.texturec`, el motor cargará el archivo desde el montaje con la prioridad más alta.
 
-El motor no conserva una referencia a ningún recurso de un montaje. Una vez que un recurso se carga en memoria, el archivo puede desmontarse. El recurso permanecerá en memoria hasta que se descargue.
+Al desmontar un archivo, los recursos cargados por completo permanecen en la memoria hasta que se liberan. Mantén el archivo montado mientras el motor necesite leer más datos de él, por ejemplo, al [reproducir sonido en streaming](/manuals/sound-streaming/).
 
 Los montajes solo están activos durante la sesión actual del motor. La aplicación debe volver a llamar a `liveupdate.add_mount()` para cada paquete que necesite después de reiniciar. Guarda la ubicación, el nombre y la prioridad del paquete en datos persistentes administrados por la aplicación si deben conservarse entre sesiones.
 

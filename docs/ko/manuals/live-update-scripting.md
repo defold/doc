@@ -50,6 +50,7 @@ end
 local function remove_old_mounts()
 	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
+		[hash("liveupdate")] = "/pack/version.json",
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
@@ -87,112 +88,112 @@ end
 }
 ```
 
-다음 예제 코드는 설정값 `game.http_url`에 지정된 URL을 통해 리소스를 사용할 수 있다고 가정합니다.
+이 예제에서는 컬렉션 프록시 `#level1`을 통해 레벨 하나를 로드합니다. [아카이브 메니페스트](/manuals/archive-manifest/)에서 레벨과 `/pack/version.json`을 `liveupdate` 패키지에만 포함하세요. 예를 들어 파일에 `{"version": 2}`를 저장하고 `game.minimum_lu_version`을 `2`로 설정합니다. `liveupdate.zip`을 서버에 업로드한 다음 `game.http_url`에 해당 디렉터리의 URL을 입력하세요. URL 끝에는 슬래시를 붙이지 마세요.
+
+스크립트는 레벨을 로드하기 전에 버전을 확인합니다. 캐시된 ZIP 파일이 버전 검사를 통과하지 못하면 파일을 한 번만 다시 다운로드하고 새 파일의 버전도 확인합니다. 레벨을 로드하는 중이거나 이미 로드한 경우에는 같은 레벨을 다시 로드하라는 요청을 무시합니다. 다른 스크립트가 이미 해당 ZIP 파일을 마운트했거나 같은 마운트 이름을 사용 중이면 이 스크립트는 마운트와 파일을 그대로 둡니다.
 
 ```lua
+local filename = "liveupdate.zip"
+local path = sys.get_save_file("mygame", filename)
+local uri = "zip:" .. path
+local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 
--- 어떤 아카이브가 어떤 컨텐츠를 포함하는지 추적해야 합니다
--- 이 예제에서는 누락된 모든 리소스를 포함하는 liveupdate 아카이브 하나만 사용합니다.
--- 여러 아카이브를 사용하는 경우 그에 맞게 다운로드를 구성해야 합니다
-local lu_infos = {
-    liveupdate = {
-        name = "liveupdate",
-        priority = 10,
-    }
-}
-
-local function get_lu_info_for_level(level_name)
-    if level_name == "level1" then
-        return lu_infos['liveupdate']
+local function has_compatible_version(resource_path, minimum_version)
+    local data = sys.load_resource(resource_path)
+    if not data then
+        return false
     end
+    local ok, metadata = pcall(json.decode, data)
+    return ok and type(metadata) == "table"
+        and type(metadata.version) == "number" and metadata.version >= minimum_version
 end
 
-local function mount_zip(self, name, priority, path, callback)
-    liveupdate.add_mount(name, "zip:" .. path, priority, function(_self, _name, _uri, _result) -- <1>
-        callback(_name, _uri, _result)
-    end)
-end
-
-local function has_mount(name)
-    local name_hash = hash(name)
+local function in_use()
     for _, mount in ipairs(liveupdate.get_mounts()) do
-        if mount.name == name_hash then
+        if mount.name == hash("liveupdate") or mount.uri == uri then
             return true
         end
     end
     return false
 end
 
+local function fail(self, reason)
+    self.loading = false
+    print("Could not load level1", reason)
+end
+
+local function mount_zip(self, retry)
+    local function on_mount(self, name, url, result)
+        if result == liveupdate.LIVEUPDATE_OK then
+            if has_compatible_version("/pack/version.json", minimum) then
+                msg.post("#level1", "load")
+                return
+            end
+            if liveupdate.remove_mount(name) ~= liveupdate.LIVEUPDATE_OK then
+                return fail(self, "Could not unmount incompatible package")
+            end
+        end
+
+        if result == liveupdate.LIVEUPDATE_INVAL or in_use() then
+            return fail(self, "Package already in use")
+        end
+        if sys.exists(path) and not os.remove(path) then
+            return fail(self, "Could not remove rejected ZIP")
+        end
+        if retry then
+            retry(self)
+        else
+            fail(self, "Invalid or incompatible download")
+        end
+    end
+
+    local result = liveupdate.add_mount("liveupdate", uri, 10, on_mount)
+    if result ~= liveupdate.LIVEUPDATE_OK then
+        fail(self, result)
+    end
+end
+
+local function download(self)
+    local base_url = sys.get_config_string("game.http_url")
+    if not base_url then
+        return fail(self, "Set game.http_url in game.project")
+    end
+    local url = base_url .. "/" .. filename
+    http.request(url, "GET", function(self, id, response)
+        if response.status == 200 then
+            mount_zip(self)
+        else
+            fail(self, response.status)
+        end
+    end, nil, nil, { path = path, ignore_cache = true })
+end
+
 function init(self)
-    self.http_url = sys.get_config_string("game.http_url", nil) -- <2>
-
-    local level_name = "level1"
-
-    local info = get_lu_info_for_level(level_name) -- <3>
-
-    msg.post("#", "load_level", {level = "level1", info = info }) -- <4>
+    msg.post("#", "load_level")
 end
 
 function on_message(self, message_id, message, sender)
     if message_id == hash("load_level") then
-        local proxy_resources = collectionproxy.get_resources("#" .. message.level) -- <5>
-
-        -- Live Update 컨텐츠를 게시하는 빌드는 번들된 manifest에서 제외 항목을
-        -- 생략하므로, 관련 패키지 manifest가 마운트될 때까지 이 테이블은 비어 있습니다.
-        -- 마운트 후에는 프록시의 리소스 해쉬가 들어 있습니다.
-        if message.info and #proxy_resources == 0 and not has_mount(message.info.name) then
-            msg.post("#", "download_archive", message) -- <6>
-        else
-            msg.post("#" .. message.level, "load")
+        if self.loading or self.loaded then
+            return
         end
-
-    elseif message_id == hash("download_archive") then
-        local zip_filename = message.info.name .. ".zip"
-        local download_path = sys.get_save_file("mygame", zip_filename)
-        local url = self.http_url .. "/" .. zip_filename
-
-        -- 아카이브가 이미 존재하는지 확인합니다. 있다면 마운트를 시도합니다!
-        if sys.exists(download_path) then
-            mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                if result == liveupdate.LIVEUPDATE_OK then
-                    msg.post("#", "load_level", message) -- 레벨 로드를 다시 시도합니다
-                else
-                    os.remove(download_path)             -- 파일을 삭제하고 다시
-                    msg.post("#", "load_level", message) -- 다운로드를 시도합니다
-                end
-            end)
+        self.loading = true
+        if not liveupdate.is_built_with_excluded_files() then
+            msg.post("#level1", "load")
+        elseif in_use() then
+            fail(self, "Package already in use")
+        elseif sys.exists(path) then
+            mount_zip(self, download)
         else
-            -- 요청을 보냅니다. 자격 증명을 사용할 수 있습니다
-            http.request(url, "GET", function(self, id, response) -- <7>
-                if response.status == 200 or response.status == 304 then
-                    mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                        if result == liveupdate.LIVEUPDATE_OK then
-                            msg.post("#", "load_level", message) -- 레벨 로드를 다시 시도합니다
-                        else
-                            print("Failed to mount archive", download_path, ":", result)
-                        end
-                    end)
-                else
-                    print("Failed to download archive", download_path, "from", url, ":", response.status)
-                end
-            end, nil, nil, {path=download_path})
+            download(self)
         end
-
-    elseif message_id == hash("proxy_loaded") then -- 레벨이 로드되었으므로 활성화할 수 있습니다
+    elseif message_id == hash("proxy_loaded") then
+        self.loading = false
+        self.loaded = true
         msg.post(sender, "init")
         msg.post(sender, "enable")
     end
 end
 ```
 
-1. `liveupdate.add_mount()`는 지정된 이름, 우선순위, zip 파일을 사용해 단일 아카이브를 마운트합니다. 그러면 데이터를 즉시 로드할 수 있습니다(엔진을 재시작할 필요가 없습니다). 마운트는 현재 세션에서만 활성화됩니다. 다운로드한 패키지 경로와 원하는 마운트 설정을 자체 저장 데이터에 유지하고 재시작할 때마다 `liveupdate.add_mount()`를 다시 호출하세요.
-2. 아카이브는 다운로드할 수 있는 온라인 위치(예: S3)에 저장해야 합니다.
-3. 컬렉션 프록시 이름이 주어지면 어떤 아카이브를 다운로드해야 하는지, 그리고 어떻게 마운트해야 하는지 알아내야 합니다.
-4. 시작 시 레벨 로드를 시도합니다.
-5. 이 아카이브 게시 워크플로우에서는 `collectionproxy.get_resources()`를 사용해 프록시의 제외된 컨텐츠 메타데이터를 검사합니다. 관련 패키지 manifest가 마운트될 때까지 `{}`를 반환하고, 마운트 후에는 리소스 해쉬가 담긴 비어 있지 않은 테이블을 반환합니다. 이 해쉬는 종속성을 설명하며, 반환 결과 자체가 모든 데이터 blob을 사용할 수 있음을 검증하지는 않습니다.
-6. 프록시가 Live Update 컨텐츠를 사용하고 일치하는 아카이브가 아직 마운트되지 않았다면 프록시를 로드하기 전에 해당 아카이브를 다운로드하고 마운트합니다.
-7. HTTP 요청을 보내고 아카이브를 `download_path`에 다운로드합니다.
-8. 데이터가 다운로드되었으므로 실행 중인 엔진에 마운트할 차례입니다.
-
-
-로드 코드가 준비되었으니 어플리케이션을 테스트할 수 있습니다. 하지만 에디터에서 실행하면 아무것도 다운로드하지 않습니다. Live Update는 번들 기능이기 때문입니다. 에디터 환경에서 실행할 때는 어떤 리소스도 제외되지 않습니다. 모든 것이 제대로 동작하는지 확인하려면 번들을 만들어야 합니다.
+`--all-packages` 옵션으로 빌드한 번들에서 다운로드를 테스트하세요. 에디터에서 게임을 실행하면 레벨을 이미 사용할 수 있으므로 스크립트가 다운로드를 건너뜁니다.

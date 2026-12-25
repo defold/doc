@@ -52,7 +52,7 @@ Cada arquivo é "montado" no sistema de recursos da engine, com um nome e priori
 
 Se dois arquivos tiverem o mesmo arquivo `sprite.texturec`, a engine carregará o arquivo do mount com a prioridade mais alta.
 
-A engine não mantém referência a nenhum recurso em um mount. Depois que um recurso é carregado na memória, o arquivo pode ser desmontado. O recurso permanecerá na memória até ser descarregado.
+Ao desmontar um arquivo, os recursos já carregados por completo permanecem na memória até serem descarregados. Mantenha o arquivo montado enquanto a engine precisar ler mais dados dele, por exemplo, durante a [reprodução de áudio por streaming](/manuals/sound-streaming/).
 
 Os mounts ficam ativos apenas na sessão atual da engine. Após uma reinicialização, a aplicação deve chamar `liveupdate.add_mount()` novamente para cada pacote necessário. Se essas escolhas precisarem persistir entre sessões, armazene a localização, o nome e a prioridade do pacote nos dados persistentes gerenciados pela aplicação.
 

@@ -223,6 +223,8 @@ HTTP `202` 响应并不能证明请求的结果已经存在。应等待相关输
 
 ### 使用 Bob 打包 {#bundling-with-bob}
 
+运行 Bob 之前，编辑器会将项目中所有尚未保存的更改写入磁盘。
+
 要创建独立的 HTML5 包，请使用与 [`POST /eval`](#executing-editor-lua) 相同的 Bearer 令牌，通过 `POST /bob` 发送以下 JSON 数据。[Bob](/manuals/bob) 的选项名称应省略前缀 `--`。
 
 ```json

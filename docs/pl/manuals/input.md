@@ -52,6 +52,8 @@ Aby utworzyć nowe wiązanie, kliknij przycisk <kbd>+</kbd> na dole odpowiedniej
 *Action*
 : Nazwa akcji nadawana akcjom wejściowym w chwili ich tworzenia i przekazywania do skryptów. Tę samą nazwę akcji można przypisać do wielu wejść. Na przykład możesz przypisać klawisz <kbd>Space</kbd> i przycisk gamepada `A` do akcji `jump`. Pamiętaj, że istnieje znany błąd, przez który wejścia dotykowe nie mogą mieć tych samych nazw akcji co inne wejścia.
 
+Kliknij nagłówek kolumny *Input* lub *Action*, aby posortować tabelę. Zmieni się tylko kolejność wyświetlania wierszy w edytorze.
+
 ## Rodzaje wyzwalaczy
 
 Istnieje pięć typów wyzwalaczy zależnych od urządzenia, które możesz utworzyć:

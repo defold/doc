@@ -223,6 +223,8 @@ Bir HTTP `202` yanıtı, istenen sonucun mevcut olduğunu kanıtlamaz. İlgili �
 
 ### Bob ile dağıtım paketi oluşturma {#bundling-with-bob}
 
+Düzenleyici, Bob'u çalıştırmadan önce projedeki kaydedilmemiş tüm değişiklikleri diske yazar.
+
 Bağımsız bir HTML5 paketi oluşturmak için aşağıdaki JSON verisini `POST /bob` isteğinde [`POST /eval`](#executing-editor-lua) ile aynı Bearer belirtecini kullanarak gönderin. [Bob](/manuals/bob) seçeneklerinin adlarını başlarındaki `--` olmadan yazın.
 
 ```json

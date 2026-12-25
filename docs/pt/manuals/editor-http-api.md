@@ -223,6 +223,8 @@ Uma resposta HTTP `202` não comprova que o resultado solicitado existe. Aguarde
 
 ### Criar um pacote com o Bob {#bundling-with-bob}
 
+Antes de executar o Bob, o editor grava no disco todas as alterações do projeto que ainda não foram salvas.
+
 Para criar um pacote HTML5 independente, envie este JSON com `POST /bob` usando o mesmo token Bearer de [`POST /eval`](#executing-editor-lua). Use os nomes das opções do [Bob](/manuals/bob) sem o prefixo `--`.
 
 ```json

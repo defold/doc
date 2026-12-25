@@ -50,7 +50,7 @@ Ogni archivio viene "montato" nel sistema delle risorse del motore, con un nome 
 
 Se due archivi contengono lo stesso file `sprite.texturec`, il motore caricherà il file dal punto di montaggio con la priorità più alta.
 
-Il motore non conserva riferimenti alle risorse di un punto di montaggio. Una volta caricata una risorsa in memoria, l'archivio può essere smontato. La risorsa rimane in memoria finché non viene scaricata dalla memoria.
+Quando smonti un archivio, le risorse caricate per intero restano in memoria finché non vengono liberate. Mantieni l'archivio montato finché il motore deve ancora leggervi dei dati, ad esempio durante la [riproduzione di audio in streaming](/manuals/sound-streaming/).
 
 I punti di montaggio sono attivi soltanto per la sessione corrente del motore. Dopo un riavvio, l'applicazione deve chiamare nuovamente `liveupdate.add_mount()` per ogni pacchetto di cui ha bisogno. Memorizza la posizione del pacchetto, il nome del punto di montaggio e la priorità in dati persistenti gestiti dall'applicazione se queste scelte devono essere mantenute tra una sessione e l'altra.
 

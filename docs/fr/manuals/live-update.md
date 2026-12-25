@@ -50,7 +50,7 @@ Chaque archive est « montée » dans le système de ressources du moteur, ave
 
 Si deux archives contiennent le même fichier `sprite.texturec`, le moteur chargera celui du point de montage ayant la priorité la plus élevée.
 
-Le moteur ne conserve aucune référence à une ressource dans un point de montage. Une fois qu'une ressource est chargée en mémoire, l'archive peut être démontée. La ressource restera en mémoire jusqu'à son déchargement.
+Lorsque vous démontez une archive, les ressources entièrement chargées restent en mémoire jusqu’à leur déchargement. Gardez l’archive montée tant que le moteur doit encore y lire des données, par exemple lors de la [lecture d’un son en continu](/manuals/sound-streaming/).
 
 Les points de montage sont actifs uniquement pour la session actuelle du moteur. Après un redémarrage, l'application doit rappeler `liveupdate.add_mount()` pour chaque paquet dont elle a besoin. Stockez l'emplacement du paquet, le nom du point de montage et sa priorité dans des données persistantes gérées par l'application si ces choix doivent être conservés d'une session à l'autre.
 

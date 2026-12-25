@@ -223,6 +223,8 @@ HTTP `202` 응답은 요청한 결과가 존재한다는 증거가 아닙니다.
 
 ### Bob으로 번들 만들기 {#bundling-with-bob}
 
+에디터는 Bob을 실행하기 전에 프로젝트에서 저장하지 않은 모든 변경 사항을 디스크에 저장합니다.
+
 독립 실행형 HTML5 번들을 만들려면 [`POST /eval`](#executing-editor-lua)과 동일한 Bearer 토큰을 사용하여 다음 JSON을 `POST /bob` 요청으로 보내세요. [Bob](/manuals/bob) 옵션 이름에서 앞의 `--`는 생략하세요.
 
 ```json

@@ -223,6 +223,8 @@ HTTP `202` レスポンスは、要求した結果が存在する証拠にはな
 
 ### Bob でのバンドル作成 {#bundling-with-bob}
 
+エディターは Bob を実行する前に、プロジェクト内の未保存の変更をすべてディスクに保存します。
+
 スタンドアロンの HTML5 バンドルを作成するには、[`POST /eval`](#executing-editor-lua) と同じ Bearer トークンを使って、次の JSON を `POST /bob` で送信します。[Bob](/manuals/bob) のオプション名は先頭の `--` を省いて指定してください。
 
 ```json

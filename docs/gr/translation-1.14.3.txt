@@ -41,6 +41,10 @@ brief: Ελληνικά αποσπάσματα για τις αλλαγές τη
 
 Αν η έκδοση δεν είναι συμβατή, καλέστε τη `liveupdate.remove_mount()` και κατεβάστε ένα συμβατό πακέτο. Επαναλάβετε τον έλεγχο όταν προσαρτάτε ένα αποθηκευμένο πακέτο κατά την εκκίνηση. Δείτε [πώς να ελέγχετε την έκδοση κάθε πακέτου](/manuals/live-update-scripting/#get-mounts).
 
+### Προσαρτήσεις {#mounts}
+
+Μετά την αποπροσάρτηση μιας αρχειοθήκης, οι πόροι που έχουν φορτωθεί πλήρως παραμένουν στη μνήμη μέχρι να αποδεσμευτούν. Διατηρήστε την αρχειοθήκη προσαρτημένη όσο η μηχανή χρειάζεται να διαβάζει επιπλέον δεδομένα από αυτήν, για παράδειγμα κατά την [αναπαραγωγή ήχου με ροή](/manuals/sound-streaming/).
+
 ## Προγραμματισμός του Live Update · `docs/gr/manuals/live-update-scripting.md`
 
 ### Ανάκτηση προσαρτήσεων {#get-mounts}
@@ -64,6 +68,7 @@ end
 local function remove_old_mounts()
 	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
+		[hash("liveupdate")] = "/pack/version.json",
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
@@ -76,6 +81,118 @@ local function remove_old_mounts()
 	end
 end
 ```
+
+### Φόρτωση επιπέδου μέσω collection proxy {#scripting-with-excluded-collection-proxies}
+
+Σε αυτό το παράδειγμα, το παιχνίδι φορτώνει ένα μόνο επίπεδο μέσω του collection proxy `#level1`. Στη [δήλωση αρχειοθήκης](/manuals/archive-manifest/), συμπεριλάβετε το επίπεδο και το αρχείο `/pack/version.json` μόνο στο πακέτο `liveupdate`. Για παράδειγμα, γράψτε `{"version": 2}` στο αρχείο και ορίστε τη ρύθμιση `game.minimum_lu_version` σε `2`. Ανεβάστε το `liveupdate.zip` στον διακομιστή και ορίστε τη ρύθμιση `game.http_url` στη διεύθυνση URL του καταλόγου χωρίς κάθετο στο τέλος.
+
+Το σενάριο ελέγχει την έκδοση πριν φορτώσει το επίπεδο. Αν απορρίψει το τοπικό αντίγραφο του αρχείου ZIP, κατεβάζει ένα νέο αντίγραφο μία φορά και ελέγχει και αυτό. Αγνοεί τυχόν επαναλαμβανόμενα αιτήματα όσο φορτώνεται το επίπεδο ή αφού ολοκληρωθεί η φόρτωσή του. Αν κάποιο άλλο σενάριο έχει ήδη προσαρτήσει το αρχείο ZIP ή χρησιμοποιεί το ίδιο όνομα προσάρτησης, το σενάριο αφήνει την προσάρτηση και το αρχείο ανέπαφα.
+
+```lua
+local filename = "liveupdate.zip"
+local path = sys.get_save_file("mygame", filename)
+local uri = "zip:" .. path
+local minimum = sys.get_config_int("game.minimum_lu_version", 1)
+
+local function has_compatible_version(resource_path, minimum_version)
+    local data = sys.load_resource(resource_path)
+    if not data then
+        return false
+    end
+    local ok, metadata = pcall(json.decode, data)
+    return ok and type(metadata) == "table"
+        and type(metadata.version) == "number" and metadata.version >= minimum_version
+end
+
+local function in_use()
+    for _, mount in ipairs(liveupdate.get_mounts()) do
+        if mount.name == hash("liveupdate") or mount.uri == uri then
+            return true
+        end
+    end
+    return false
+end
+
+local function fail(self, reason)
+    self.loading = false
+    print("Could not load level1", reason)
+end
+
+local function mount_zip(self, retry)
+    local function on_mount(self, name, url, result)
+        if result == liveupdate.LIVEUPDATE_OK then
+            if has_compatible_version("/pack/version.json", minimum) then
+                msg.post("#level1", "load")
+                return
+            end
+            if liveupdate.remove_mount(name) ~= liveupdate.LIVEUPDATE_OK then
+                return fail(self, "Could not unmount incompatible package")
+            end
+        end
+
+        if result == liveupdate.LIVEUPDATE_INVAL or in_use() then
+            return fail(self, "Package already in use")
+        end
+        if sys.exists(path) and not os.remove(path) then
+            return fail(self, "Could not remove rejected ZIP")
+        end
+        if retry then
+            retry(self)
+        else
+            fail(self, "Invalid or incompatible download")
+        end
+    end
+
+    local result = liveupdate.add_mount("liveupdate", uri, 10, on_mount)
+    if result ~= liveupdate.LIVEUPDATE_OK then
+        fail(self, result)
+    end
+end
+
+local function download(self)
+    local base_url = sys.get_config_string("game.http_url")
+    if not base_url then
+        return fail(self, "Set game.http_url in game.project")
+    end
+    local url = base_url .. "/" .. filename
+    http.request(url, "GET", function(self, id, response)
+        if response.status == 200 then
+            mount_zip(self)
+        else
+            fail(self, response.status)
+        end
+    end, nil, nil, { path = path, ignore_cache = true })
+end
+
+function init(self)
+    msg.post("#", "load_level")
+end
+
+function on_message(self, message_id, message, sender)
+    if message_id == hash("load_level") then
+        if self.loading or self.loaded then
+            return
+        end
+        self.loading = true
+        if not liveupdate.is_built_with_excluded_files() then
+            msg.post("#level1", "load")
+        elseif in_use() then
+            fail(self, "Package already in use")
+        elseif sys.exists(path) then
+            mount_zip(self, download)
+        else
+            download(self)
+        end
+    elseif message_id == hash("proxy_loaded") then
+        self.loading = false
+        self.loaded = true
+        msg.post(sender, "init")
+        msg.post(sender, "enable")
+    end
+end
+```
+
+Δοκιμάστε τη λήψη σε πακέτο εφαρμογής που δημιουργήσατε με την επιλογή `--all-packages`. Όταν εκτελείτε το παιχνίδι από τον επεξεργαστή, το επίπεδο είναι ήδη διαθέσιμο και το σενάριο παραλείπει τη λήψη.
 
 ## Ασφάλεια περιεχομένου προς λήψη · `docs/gr/manuals/application-security.md`
 
@@ -95,6 +212,10 @@ pprint(bean_ids)
 ```
 
 1. Το Defold προσθέτει ένα πρόθεμα όπως `/__collection0/` για να διακρίνει τα στιγμιότυπα. Χρησιμοποιήστε το αναγνωριστικό από τον πίνακα που επιστρέφει η συνάρτηση, για παράδειγμα `bean_ids[hash("/bean")]`. Αποφύγετε τη σύνθεση της διαδρομής από το πρόθεμα.
+
+## Αντιστοιχίσεις εισόδου · `docs/gr/manuals/input.md`
+
+Κάντε κλικ στην κεφαλίδα της στήλης *Input* ή *Action* για να ταξινομήσετε τον πίνακα. Αλλάζει μόνο η σειρά εμφάνισης των γραμμών στον επεξεργαστή.
 
 ## Σύνδεση και αποσύνδεση χειριστηρίων · `docs/gr/manuals/input-gamepads.md`
 
@@ -212,9 +333,111 @@ end
 ### Βασική δήλωση
 
 ```xml
-    <?xml version='1.0' encoding='UTF-8'?>
-    <!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
-    <plist version='1.0'>
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>foobar.net</key>
+            <dict>
+                <key>testproperty</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>8</integer>
+
+    <key>REAL</key>
+    <real>8.0</real>
+
+    <key merge='keep'>BASE64</key>
+    <data>SEVMTE8gV09STEQ=</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+
+    <key merge='keep'>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>a</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+### Δήλωση της επέκτασης
+
+```xml
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
+<plist version='1.0'>
+<dict>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>facebook.com</key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
+                <false/>
+            </dict>
+        </dict>
+    </dict>
+    <key>INT</key>
+    <integer>42</integer>
+
+    <key merge='replace'>REAL</key>
+    <real>16.0</real>
+
+    <key>BASE64</key>
+    <data>Rk9PQkFS</data>
+
+    <key>Array1</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+
+    <key>Array2</key>
+    <array>
+        <dict>
+            <key>Foobar</key>
+            <array>
+                <string>b</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+```
+
+### Αποτέλεσμα
+
+```xml
+<?xml version='1.0'?>
+<!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
+<plist version='1.0'>
     <dict>
         <key>NSAppTransportSecurity</key>
         <dict>
@@ -225,51 +448,6 @@ end
                     <key>testproperty</key>
                     <true/>
                 </dict>
-            </dict>
-        </dict>
-        <key>INT</key>
-        <integer>8</integer>
-
-        <key>REAL</key>
-        <real>8.0</real>
-
-        <key merge='keep'>BASE64</key>
-        <data>SEVMTE8gV09STEQ=</data>
-
-        <key>Array1</key>
-        <array>
-            <dict>
-                <key>Foobar</key>
-                <array>
-                    <string>a</string>
-                </array>
-            </dict>
-        </array>
-
-        <key merge='keep'>Array2</key>
-        <array>
-            <dict>
-                <key>Foobar</key>
-                <array>
-                    <string>a</string>
-                </array>
-            </dict>
-        </array>
-    </dict>
-    </plist>
-```
-
-### Δήλωση της επέκτασης
-
-```xml
-    <?xml version='1.0' encoding='UTF-8'?>
-    <!DOCTYPE plist PUBLIC '-//Apple//DTD PLIST 1.0//EN' 'http://www.apple.com/DTDs/PropertyList-1.0.dtd'>
-    <plist version='1.0'>
-    <dict>
-        <key>NSAppTransportSecurity</key>
-        <dict>
-            <key>NSExceptionDomains</key>
-            <dict>
                 <key>facebook.com</key>
                 <dict>
                     <key>NSIncludesSubdomains</key>
@@ -279,20 +457,25 @@ end
                 </dict>
             </dict>
         </dict>
-        <key>INT</key>
-        <integer>42</integer>
 
-        <key merge='replace'>REAL</key>
+        <key>INT</key>
+        <integer>8</integer>
+
+        <key>REAL</key>
         <real>16.0</real>
 
         <key>BASE64</key>
-        <data>Rk9PQkFS</data>
+        <data>SEVMTE8gV09STEQ=</data>
+
+        <key>INT</key>
+        <integer>42</integer>
 
         <key>Array1</key>
         <array>
             <dict>
                 <key>Foobar</key>
                 <array>
+                    <string>a</string>
                     <string>b</string>
                 </array>
             </dict>
@@ -303,80 +486,18 @@ end
             <dict>
                 <key>Foobar</key>
                 <array>
+                    <string>a</string>
+                </array>
+            </dict>
+            <dict>
+                <key>Foobar</key>
+                <array>
                     <string>b</string>
                 </array>
             </dict>
         </array>
     </dict>
-    </plist>
-```
-
-### Αποτέλεσμα
-
-```xml
-    <?xml version='1.0'?>
-    <!DOCTYPE plist SYSTEM 'file://localhost/System/Library/DTDs/PropertyList.dtd'>
-    <plist version='1.0'>
-        <dict>
-            <key>NSAppTransportSecurity</key>
-            <dict>
-                <key>NSExceptionDomains</key>
-                <dict>
-                    <key>foobar.net</key>
-                    <dict>
-                        <key>testproperty</key>
-                        <true/>
-                    </dict>
-                    <key>facebook.com</key>
-                    <dict>
-                        <key>NSIncludesSubdomains</key>
-                        <true/>
-                        <key>NSThirdPartyExceptionRequiresForwardSecrecy</key>
-                        <false/>
-                    </dict>
-                </dict>
-            </dict>
-
-            <key>INT</key>
-            <integer>8</integer>
-
-            <key>REAL</key>
-            <real>16.0</real>
-
-            <key>BASE64</key>
-            <data>SEVMTE8gV09STEQ=</data>
-
-            <key>INT</key>
-            <integer>42</integer>
-
-            <key>Array1</key>
-            <array>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>a</string>
-                        <string>b</string>
-                    </array>
-                </dict>
-            </array>
-
-            <key>Array2</key>
-            <array>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>a</string>
-                    </array>
-                </dict>
-                <dict>
-                    <key>Foobar</key>
-                    <array>
-                        <string>b</string>
-                    </array>
-                </dict>
-            </array>
-        </dict>
-    </plist>
+</plist>
 ```
 
 Το αποτέλεσμα περιλαμβάνει και τους δύο τομείς εξαιρέσεων και τις δύο καταχωρίσεις `INT`. Η επέκταση χρησιμοποιεί το `replace` για να αντικαταστήσει την τιμή του `REAL`. Η βασική δήλωση χρησιμοποιεί το `keep` για να διατηρήσει την τιμή του `BASE64` και να προσθέσει ένα ξεχωριστό λεξικό στο τέλος του `Array2`. Στο `Array1`, τα λεξικά συγχωνεύονται από προεπιλογή.
@@ -438,13 +559,13 @@ local DISPLAY_HEIGHT = sys.get_config_int("display.height")
 
 function init(self)
     local initial_zoom = go.get("#camera", "orthographic_zoom")
-    local display_scale = window.get_display_scale()
     window.set_listener(function(self, event, data)
         if event == window.WINDOW_EVENT_RESIZED then
             if data.width == 0 or data.height == 0 then
                 return
             end
 
+            local display_scale = window.get_display_scale()
             local window_width = data.width
             local window_height = data.height
             local design_width = DISPLAY_WIDTH / initial_zoom

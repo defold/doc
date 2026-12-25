@@ -223,6 +223,8 @@ Odpowiedź HTTP `202` nie dowodzi, że żądany wynik istnieje. Należy poczeka�
 
 ### Tworzenie pakietu za pomocą narzędzia Bob {#bundling-with-bob}
 
+Przed uruchomieniem narzędzia Bob edytor zapisuje na dysku wszystkie niezapisane zmiany w projekcie.
+
 Aby utworzyć samodzielny pakiet HTML5, należy wysłać poniższy kod JSON w żądaniu `POST /bob` z tym samym tokenem Bearer co w [`POST /eval`](#executing-editor-lua). Nazwy opcji narzędzia [Bob](/manuals/bob) podaje się bez przedrostka `--`.
 
 ```json

@@ -53,7 +53,7 @@ Her arşiv, bir ad ve öncelik değeriyle motorun kaynak sistemine "bağlanır".
 
 İki arşivde de aynı `sprite.texturec` dosyası varsa motor, dosyayı en yüksek önceliğe sahip bağlamadan yükler.
 
-Motor, bir bağlamadaki herhangi bir kaynağa başvuru tutmaz. Bir kaynak belleğe yüklendikten sonra arşivin bağlaması kaldırılabilir. Kaynak, bellekten kaldırılana kadar bellekte kalır.
+Arşivin bağlantısını kaldırdığınızda tamamen yüklenmiş kaynaklar serbest bırakılana kadar bellekte kalır. Örneğin [ses akışı](/manuals/sound-streaming/) sırasında motor arşivden veri okumaya devam eder. Bu işlem bitene kadar arşivi bağlı tutun.
 
 Bağlamalar yalnızca geçerli motor oturumu boyunca etkindir. Uygulama, yeniden başlatıldıktan sonra ihtiyaç duyduğu her paket için `liveupdate.add_mount()` işlevini yeniden çağırmalıdır. Bu seçimlerin oturumlar arasında korunması gerekiyorsa paket konumunu, bağlama adını ve önceliğini uygulamanın yönettiği kalıcı verilerde saklayın.
 

@@ -48,6 +48,7 @@ end
 local function remove_old_mounts()
 	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
+		[hash("liveupdate")] = "/pack/version.json",
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
@@ -85,112 +86,112 @@ end
 }
 ```
 
- 次のコード例では、設定 `game.http_url` で指定された URL からリソースを利用できることを前提としています。
+この例では、コレクションプロキシ `#level1` を使ってレベルを1つロードします。[アーカイブマニフェスト](/manuals/archive-manifest/)で、レベルと `/pack/version.json` を `liveupdate` パッケージにだけ含めてください。たとえば、ファイルに `{"version": 2}` と記述し、`game.minimum_lu_version` を `2` に設定します。`liveupdate.zip` をサーバーにアップロードし、`game.http_url` にそのディレクトリの URL を設定します。URL の末尾にスラッシュは付けないでください。
+
+スクリプトはレベルをロードする前にバージョンを確認します。キャッシュした ZIP ファイルがチェックに通らなかった場合は、ファイルを一度だけダウンロードし直し、再度確認します。ロード中またはロード済みのレベルに対する重複したロード要求は無視します。別のスクリプトがすでにその ZIP ファイルをマウントしているか、同じマウント名を使っている場合は、マウントもファイルも変更しません。
 
 ```lua
+local filename = "liveupdate.zip"
+local path = sys.get_save_file("mygame", filename)
+local uri = "zip:" .. path
+local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 
--- You'll need to track which archive contains which content
--- In this example, we only use a single liveupdate archive, containing all missing resource.
--- If you are using multiple archive, you need to structure the downloads accordingly
-local lu_infos = {
-    liveupdate = {
-        name = "liveupdate",
-        priority = 10,
-    }
-}
-
-local function get_lu_info_for_level(level_name)
-    if level_name == "level1" then
-        return lu_infos['liveupdate']
+local function has_compatible_version(resource_path, minimum_version)
+    local data = sys.load_resource(resource_path)
+    if not data then
+        return false
     end
+    local ok, metadata = pcall(json.decode, data)
+    return ok and type(metadata) == "table"
+        and type(metadata.version) == "number" and metadata.version >= minimum_version
 end
 
-local function mount_zip(self, name, priority, path, callback)
-    liveupdate.add_mount(name, "zip:" .. path, priority, function(_self, _name, _uri, _result) -- <1>
-        callback(_name, _uri, _result)
-    end)
-end
-
-local function has_mount(name)
-    local name_hash = hash(name)
+local function in_use()
     for _, mount in ipairs(liveupdate.get_mounts()) do
-        if mount.name == name_hash then
+        if mount.name == hash("liveupdate") or mount.uri == uri then
             return true
         end
     end
     return false
 end
 
+local function fail(self, reason)
+    self.loading = false
+    print("Could not load level1", reason)
+end
+
+local function mount_zip(self, retry)
+    local function on_mount(self, name, url, result)
+        if result == liveupdate.LIVEUPDATE_OK then
+            if has_compatible_version("/pack/version.json", minimum) then
+                msg.post("#level1", "load")
+                return
+            end
+            if liveupdate.remove_mount(name) ~= liveupdate.LIVEUPDATE_OK then
+                return fail(self, "Could not unmount incompatible package")
+            end
+        end
+
+        if result == liveupdate.LIVEUPDATE_INVAL or in_use() then
+            return fail(self, "Package already in use")
+        end
+        if sys.exists(path) and not os.remove(path) then
+            return fail(self, "Could not remove rejected ZIP")
+        end
+        if retry then
+            retry(self)
+        else
+            fail(self, "Invalid or incompatible download")
+        end
+    end
+
+    local result = liveupdate.add_mount("liveupdate", uri, 10, on_mount)
+    if result ~= liveupdate.LIVEUPDATE_OK then
+        fail(self, result)
+    end
+end
+
+local function download(self)
+    local base_url = sys.get_config_string("game.http_url")
+    if not base_url then
+        return fail(self, "Set game.http_url in game.project")
+    end
+    local url = base_url .. "/" .. filename
+    http.request(url, "GET", function(self, id, response)
+        if response.status == 200 then
+            mount_zip(self)
+        else
+            fail(self, response.status)
+        end
+    end, nil, nil, { path = path, ignore_cache = true })
+end
+
 function init(self)
-    self.http_url = sys.get_config_string("game.http_url", nil) -- <2>
-
-    local level_name = "level1"
-
-    local info = get_lu_info_for_level(level_name) -- <3>
-
-    msg.post("#", "load_level", {level = "level1", info = info }) -- <4>
+    msg.post("#", "load_level")
 end
 
 function on_message(self, message_id, message, sender)
     if message_id == hash("load_level") then
-        local proxy_resources = collectionproxy.get_resources("#" .. message.level) -- <5>
-
-        -- A build that publishes Live Update content omits excluded entries from the
-        -- bundled manifest, so this table is empty until the relevant package manifest
-        -- is mounted. After mounting, it contains the resource hashes for the proxy.
-        if message.info and #proxy_resources == 0 and not has_mount(message.info.name) then
-            msg.post("#", "download_archive", message) -- <6>
-        else
-            msg.post("#" .. message.level, "load")
+        if self.loading or self.loaded then
+            return
         end
-
-    elseif message_id == hash("download_archive") then
-        local zip_filename = message.info.name .. ".zip"
-        local download_path = sys.get_save_file("mygame", zip_filename)
-        local url = self.http_url .. "/" .. zip_filename
-
-        -- Check if the archive already exists. If it does, try to mount it!
-        if sys.exists(download_path) then
-            mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                if result == liveupdate.LIVEUPDATE_OK then
-                    msg.post("#", "load_level", message) -- try to load the level again
-                else
-                    os.remove(download_path)             -- remove and try to
-                    msg.post("#", "load_level", message) -- download again
-                end
-            end)
+        self.loading = true
+        if not liveupdate.is_built_with_excluded_files() then
+            msg.post("#level1", "load")
+        elseif in_use() then
+            fail(self, "Package already in use")
+        elseif sys.exists(path) then
+            mount_zip(self, download)
         else
-            -- Make the request. You can use credentials
-            http.request(url, "GET", function(self, id, response) -- <7>
-                if response.status == 200 or response.status == 304 then
-                    mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                        if result == liveupdate.LIVEUPDATE_OK then
-                            msg.post("#", "load_level", message) -- try to load the level again
-                        else
-                            print("Failed to mount archive", download_path, ":", result)
-                        end
-                    end)
-                else
-                    print("Failed to download archive", download_path, "from", url, ":", response.status)
-                end
-            end, nil, nil, {path=download_path})
+            download(self)
         end
-
-    elseif message_id == hash("proxy_loaded") then -- the level is loaded, and we can enable it
+    elseif message_id == hash("proxy_loaded") then
+        self.loading = false
+        self.loaded = true
         msg.post(sender, "init")
         msg.post(sender, "enable")
     end
 end
 ```
 
-1. `liveupdate.add_mount()` は、指定した名前、優先度、zip ファイルを使って1つのアーカイブをマウントします。これにより、データはすぐに読み込み可能になります（エンジンを再起動する必要はありません）。マウントは現在のセッションでのみ有効です。ダウンロードしたパッケージのパスと必要なマウント設定を独自のセーブデータに永続化し、再起動するたびに `liveupdate.add_mount()` を再度呼び出してください。
-2. ダウンロードできるように、アーカイブをオンライン（たとえば S3）に保存する必要があります。
-3. コレクションプロキシの名前から、ダウンロードするアーカイブと、そのマウント方法を判断する必要があります。
-4. 起動時に、レベルの読み込みを試みます。
-5. このアーカイブを公開するワークフローでは、`collectionproxy.get_resources()` を使って、プロキシの除外されたコンテンツのメタデータを調べます。該当するパッケージマニフェストがマウントされるまでは `{}` を返し、マウント後はリソースのハッシュ値を含む、空ではないテーブルを返します。これらのハッシュ値は依存関係を表しており、この結果自体がすべてのデータブロブの利用可否を検証するものではありません。
-6. プロキシが Live Update コンテンツを使っていて、対応するアーカイブがまだマウントされていない場合は、プロキシを読み込む前にアーカイブをダウンロードしてマウントします。
-7. HTTP リクエストを送信し、アーカイブを `download_path` にダウンロードします。
-8. データのダウンロードが完了したら、実行中のエンジンにマウントします。
-
-
-読み込みコードを用意できたので、アプリケーションをテストできます。ただし、エディターから実行しても何もダウンロードされません。これは、Live Update がバンドルの機能だからです。エディター環境で実行する場合は、リソースが除外されることはありません。すべてが正常に動作することを確認するには、バンドルを作成する必要があります。
+ダウンロードのテストには、`--all-packages` を指定して作成したバンドルを使ってください。エディターからゲームを実行すると、レベルはすでに利用できるため、スクリプトはダウンロードをスキップします。

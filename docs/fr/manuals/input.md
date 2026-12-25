@@ -52,6 +52,8 @@ Pour créer une nouvelle liaison, cliquez sur le bouton <kbd>+</kbd> en bas de l
 *Action*
 : Le nom d'action attribué aux actions d'entrée lorsqu'elles sont créées et transmises à vos scripts. Le même nom d'action peut être attribué à plusieurs entrées. Par exemple, vous pouvez lier la touche <kbd>Space</kbd> et le bouton `A` de la manette à l'action `jump`. Notez qu'un bug connu empêche malheureusement les entrées tactiles d'utiliser les mêmes noms d'action que les autres entrées.
 
+Cliquez sur l'en-tête de la colonne *Input* ou *Action* pour trier le tableau. Seul l'ordre d'affichage des lignes dans l'éditeur change.
+
 ## Types de déclencheurs {#trigger-types}
 
 Vous pouvez créer cinq types de déclencheurs propres aux périphériques :

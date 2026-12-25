@@ -223,6 +223,8 @@ Eine HTTP-Antwort mit `202` ist kein Nachweis dafür, dass das angeforderte Erge
 
 ### Bundles mit Bob erstellen {#bundling-with-bob}
 
+Bevor der Editor Bob startet, schreibt er alle ungespeicherten Projektänderungen auf die Festplatte.
+
 Um ein eigenständiges HTML5-Bundle zu erstellen, sende diese JSON-Daten mit `POST /bob` und demselben Bearer-Token wie für [`POST /eval`](#executing-editor-lua). Gib die Optionsnamen von [Bob](/manuals/bob) ohne führendes `--` an.
 
 ```json

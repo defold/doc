@@ -223,6 +223,8 @@ Una respuesta HTTP `202` no demuestra que el resultado solicitado exista. Espera
 
 ### Crear un bundle con Bob {#bundling-with-bob}
 
+Antes de ejecutar Bob, el editor escribe en disco todos los cambios del proyecto que aún no se han guardado.
+
 Para crear un bundle HTML5 independiente, envía este JSON mediante `POST /bob` con el mismo token de tipo bearer que para [`POST /eval`](#executing-editor-lua). Usa los nombres de las opciones de [Bob](/manuals/bob) sin el prefijo `--`.
 
 ```json

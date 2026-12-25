@@ -50,7 +50,7 @@ Jedes Archiv wird mit einem Namen und einer Priorität in das Ressourcensystem d
 
 Wenn zwei Archive dieselbe Datei `sprite.texturec` enthalten, lädt die Engine die Datei aus der Einbindung mit der höchsten Priorität.
 
-Die Engine hält keine Referenz auf eine Ressource in einer Einbindung. Sobald eine Ressource in den Arbeitsspeicher geladen wurde, kann die Einbindung des Archivs aufgehoben werden. Die Ressource bleibt im Arbeitsspeicher, bis sie entladen wird.
+Wenn du ein Archiv aushängst, bleiben vollständig geladene Ressourcen im Arbeitsspeicher, bis sie entladen werden. Lass das Archiv eingebunden, solange die Engine weitere Daten daraus lesen muss, etwa beim [Streamen von Audiodateien](/manuals/sound-streaming/).
 
 Einbindungen sind nur für die aktuelle Engine-Sitzung aktiv. Nach einem Neustart muss die Anwendung für jedes benötigte Paket erneut `liveupdate.add_mount()` aufrufen. Speichere den Speicherort des Pakets, den Namen der Einbindung und ihre Priorität in persistenten Daten, die von der Anwendung verwaltet werden, wenn diese Angaben zwischen Sitzungen erhalten bleiben müssen.
 

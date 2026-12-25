@@ -52,7 +52,7 @@ Każde archiwum jest „montowane” w systemie zasobów silnika z nazwą i prio
 
 Jeśli dwa archiwa mają ten sam plik `sprite.texturec`, silnik wczyta plik z mounta o najwyższym priorytecie.
 
-Silnik nie przechowuje referencji do żadnego zasobu znajdującego się w mouncie. Gdy zasób zostanie wczytany do pamięci, archiwum może zostać odmontowane. Zasób pozostanie w pamięci do momentu, gdy zostanie zwolniony.
+Po odmontowaniu archiwum zasoby wczytane w całości pozostają w pamięci do momentu ich zwolnienia. Pozostaw archiwum zamontowane, dopóki silnik musi z niego odczytywać kolejne dane, na przykład podczas [strumieniowego odtwarzania dźwięku](/manuals/sound-streaming/).
 
 Mounty są aktywne tylko w bieżącej sesji silnika. Po restarcie aplikacja musi ponownie wywołać `liveupdate.add_mount()` dla każdego potrzebnego pakietu. Jeśli wybór ma przetrwać między sesjami, zapisz lokalizację, nazwę i priorytet pakietu we własnych trwałych danych aplikacji.
 
