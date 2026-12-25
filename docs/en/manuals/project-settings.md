@@ -459,7 +459,7 @@ If checked, the sound system will use threads for sound playback to reduce risk 
 Enable [sound streaming](/manuals/sound-streaming/) to load audio from the resource archive in chunks.
 
 #### Stream Cache Size
-The shared sound cache holds up to `2097152` bytes by default. The first chunk of each loaded sound stays in the cache. Allow extra space for the chunks needed during playback.
+The shared sound cache holds up to `2097152` bytes by default. The first chunk of each streamed sound stays in the cache. Allow extra space for the chunks needed during playback.
 
 #### Stream Chunk Size
 The number of bytes to read per chunk after the initial preload.
