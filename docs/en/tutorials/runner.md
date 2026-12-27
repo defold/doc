@@ -657,7 +657,7 @@ That's all that's needed to add jump and fall animations to the hero. If you run
 
     ![Hero collision](images/runner/3/hero_collision.png)
 
-10. Open *hero.script* and change the `on_message()` function so we get a reaction if the hero character collides with a "danger" egde:
+10. Open *hero.script* and change the `on_message()` function so we get a reaction if the hero character collides with a "danger" edge:
 
     ```lua
     -- hero.script
