@@ -13,6 +13,10 @@ Defold supports many kinds of visual components frequently used in 2D games. You
 Use PNG or JPEG images for atlases and tile sources. KTX2 source textures can also be imported for use as model textures; see below.
 :::
 
+::: sidenote
+Animated GIFs can't be used directly. Save the frames as separate PNG images and put them in an atlas, or convert the GIF to a sprite sheet with equally sized frames and use that as a tile source. The free [GIF to Spritesheet](https://spritesheet.dev/gif-to-spritesheet) converter runs in the browser; turn off *Merge identical frames* so that every frame gets its own tile.
+:::
+
 ## KTX2 textures
 
 Import a standalone *.ktx2* file by dragging it into the *Assets* pane, then assign it to a Model component's material texture field. [glTF and GLB models](/manuals/importing-models/#ktx2-textures) can also reference external KTX2 files or contain embedded KTX2 images. Atlas, tile-source and cubemap-face inputs continue to use their existing image formats.
