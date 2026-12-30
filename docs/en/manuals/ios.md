@@ -13,7 +13,7 @@ iOS requires that _any_ app that you build and want to run on your phone or tabl
 
 ## Apple's code signing process
 
-The security associated with iOS apps consists of several components. You can get access to the required tools by singing up to the [Apple's iOS Developer Program](https://developer.apple.com/programs/). When you have enrolled, go to the [Apple's Developer Member Center](https://developer.apple.com/membercenter/index.action).
+The security associated with iOS apps consists of several components. You can get access to the required tools by signing up to the [Apple Developer Program](https://developer.apple.com/programs/). When you have enrolled, go to the [Apple's Developer Member Center](https://developer.apple.com/membercenter/index.action).
 
 ![Apple Member Center](images/ios/apple_member_center.png)
 
@@ -42,7 +42,7 @@ Device identifier (UDID)
 
   ![xcode devices](images/ios/xcode_devices.png)
 
-  If you don't have Xcode installed you can find the identifier in iTunes. Click on the devices symbol and select your device.
+  If you don't have Xcode installed you can find the identifier in Finder on macOS 10.15 or later. Select your device in the sidebar and click the text below its name until *UDID* shows. On Windows and older versions of macOS, use iTunes. Click on the devices symbol and select your device.
 
   ![itunes devices](images/ios/itunes_devices.png)
 
@@ -158,7 +158,7 @@ You can install and launch the built bundle using editor's `Install on connected
 
 ![Install and launch iOS bundle](images/ios/install_and_launch.png)
 
-You need [ios-deploy](https://github.com/ios-control/ios-deploy) command lint tool installed for this feature to work. The simplest way to install it is using Homebrew:
+You need the [ios-deploy](https://github.com/ios-control/ios-deploy) command line tool installed for this feature to work. The simplest way to install it is using Homebrew:
 ```
 $ brew install ios-deploy
 ```
