@@ -332,4 +332,4 @@ Une caméra possède plusieurs propriétés que vous pouvez manipuler avec `go.g
 Des solutions de caméra créées par la communauté proposent des fonctionnalités courantes telles que les secousses de l'écran, le suivi d'objets de jeu, la conversion des coordonnées écran en coordonnées du monde et bien d'autres encore. Vous pouvez les télécharger depuis le portail de ressources Defold :
 
 - [Caméra orthographique](https://defold.com/assets/orthographic/) (2D uniquement) de Björn Ritzl.
-- Defold Rendy (2D et 3D) de Klayton Kowalski.
+- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D et 3D) de Klayton Kowalski.

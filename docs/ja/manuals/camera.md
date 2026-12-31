@@ -332,4 +332,4 @@ local screen_position = camera.world_to_screen(world_position, "#camera")
 コミュニティーが作成したカメラソリューションには、画面の揺れ、ゲームオブジェクトの追従、スクリーン座標からワールド座標への変換など、多くの一般的な機能が実装されています。これらは Defold のアセットポータルからダウンロードできます。
 
 - [正投影カメラ（Orthographic camera）](https://defold.com/assets/orthographic/)（2D のみ）。作者: Björn Ritzl。
-- Defold Rendy（2D および 3D）。作者: Klayton Kowalski。
+- [Defold Rendy](https://defold.com/assets/defold-rendy/)（2D および 3D）。作者: Klayton Kowalski。
