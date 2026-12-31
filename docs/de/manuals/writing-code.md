@@ -25,6 +25,8 @@ Defold verfügt über einen integrierten Code-Editor, mit dem du Lua-Dateien (.l
 
 ![](images/editor/code-editor.png)
 
+Mit <kbd>Ctrl</kbd> + <kbd>G</kbd> unter Windows und Linux oder <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> unter macOS springst du zum nächsten Treffer in der aktuellen Datei. Unter Windows kannst du auch <kbd>F3</kbd> drücken.
+
 ### Codevervollständigung {#code-completion}
 
 Der integrierte Code-Editor zeigt beim Schreiben von Code Vorschläge zur Vervollständigung von Funktionen an:

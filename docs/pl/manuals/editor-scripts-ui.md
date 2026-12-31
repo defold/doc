@@ -237,6 +237,8 @@ Aby wyświetlić okno dialogowe, musisz użyć funkcji `editor.ui.show_dialog`. 
 
 Przyciski dialogowe też są szczególne: tworzy się je za pomocą komponentu **`dialog_button`**. W odróżnieniu od zwykłych przycisków przyciski dialogowe nie mają callbacku `on_pressed`. Zamiast tego definiują pole `result` z wartością, którą funkcja `editor.ui.show_dialog` zwróci po zamknięciu dialogu. Przyciski dialogowe definiują też logiczne pola `cancel` i `default`: przycisk z polem `cancel` jest uruchamiany, gdy użytkownik naciśnie <kbd>Escape</kbd> albo zamknie dialog przyciskiem zamykania systemu operacyjnego, a przycisk `default` jest uruchamiany, gdy użytkownik naciśnie <kbd>Enter</kbd>. Przycisk dialogowy może mieć jednocześnie ustawione `cancel` i `default` na `true`.
 
+W [edytorze bez interfejsu graficznego](/manuals/editor-http-api/#headless-editor) funkcje `editor.ui.show_dialog()` i `editor.ui.show_resource_dialog()` zgłaszają błąd. Funkcje `editor.ui.show_external_file_dialog()` i `editor.ui.show_external_directory_dialog()` zwracają `nil`.
+
 ### Komponenty pomocnicze
 
 Dodatkowo edytor definiuje kilka komponentów pomocniczych:

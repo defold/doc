@@ -166,6 +166,8 @@ Les polices vectorielles rendent les faces des glyphes à partir de courbes pour
 
 Les faces des glyphes Vector utilisent des textures de courbes, mais les contours et ombres activés génèrent toujours des données matricielles SDF et consomment de la mémoire de texture dans le cache de glyphes. *Outline/Shadow Bitmap Size* définit cette résolution matricielle indépendamment de *Font Size* du Label ou du nœud de texte GUI. Définissez *Outline Alpha* et *Shadow Alpha* sur `0` si ces effets ne sont pas nécessaires afin d'éviter de générer leurs données matricielles.
 
+Pour les glyphes complexes, essayez d’augmenter la valeur de [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) afin de réduire le nombre de courbes que le shader vérifie pour chaque pixel. Comparez le temps de rendu et l’espace occupé par le cache des glyphes sur vos appareils cibles.
+
 ### Émojis en couleur {#color-emoji}
 
 Les polices Vector peuvent rendre les émojis en couleur COLRv1, y compris les couleurs de palette et les dégradés linéaires et radiaux. Les modes Bitmap et SDF ne rendent pas les couleurs COLRv1. Utilisez la configuration Dynamic Vector ci-dessus, puis ajoutez une police d'émojis COLRv1 comme police de repli à la collection de polices. Le texte ordinaire continue d'utiliser la police d'origine.

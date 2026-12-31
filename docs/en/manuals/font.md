@@ -166,6 +166,8 @@ Vector fonts render glyph faces from curves so they remain sharp as the displaye
 
 Vector glyph faces use curve textures, but enabled outlines and shadows still generate SDF bitmap data and consume glyph-cache texture memory. *Outline/Shadow Bitmap Size* sets that bitmap resolution independently of the Label or GUI text node's *Font Size*. Set *Outline Alpha* and *Shadow Alpha* to `0` when those effects are not needed to avoid generating their bitmap data.
 
+For complex glyphs, try increasing [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) to reduce the number of curves the shader checks per pixel. Compare rendering time and glyph cache usage on your target devices.
+
 ### Color emoji
 
 Vector fonts can render COLRv1 color emoji, including palette colors and linear and radial gradients. Bitmap and SDF modes do not render COLRv1 colors. Use the Dynamic Vector setup above, then add a COLRv1 emoji font as a fallback to the font collection. Ordinary text continues using the original font.

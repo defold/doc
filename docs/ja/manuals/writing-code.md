@@ -25,6 +25,8 @@ Defold にはコードエディターが組み込まれています。Lua ファ
 
 ![](images/editor/code-editor.png)
 
+現在のファイルで次の一致箇所に移動するには、Windows と Linux では <kbd>Ctrl</kbd> + <kbd>G</kbd>、macOS では <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> を押します。Windows では <kbd>F3</kbd> も使えます。
+
 ### コード補完 {#code-completion}
 
 組み込みのコードエディターは、コードの記述中に関数の補完候補を表示します。

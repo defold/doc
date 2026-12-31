@@ -52,6 +52,8 @@ Yeni bir eşleme oluşturmak için ilgili tetikleyici türü bölümünün altı
 *Action*
 : Girdi eylemleri oluşturulup betiklerinize dağıtılırken onlara verilen eylem adı. Aynı eylem adı birden fazla girdiye atanabilir. Örneğin, <kbd>Space</kbd> tuşunu ve oyun kumandasının `A` düğmesini `jump` eylemine bağlayabilirsiniz. Ne yazık ki dokunma girdilerinin diğer girdilerle aynı eylem adlarını kullanmasını engelleyen bilinen bir hata olduğunu unutmayın.
 
+Tabloyu sıralamak için *Input* veya *Action* sütun başlığına tıklayın. Yalnızca satırların düzenleyicideki görüntülenme sırası değişir.
+
 ## Tetikleyici türleri {#trigger-types}
 
 Cihaza özgü beş tür tetikleyici oluşturabilirsiniz:

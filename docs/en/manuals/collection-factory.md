@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. A prefix `/collection[N]/`, where `[N]` is a counter, is added to the id to uniquely identify each instance:
+1. Defold adds a prefix such as `/__collection0/` to distinguish instances. Use the ID from the returned table, for example `bean_ids[hash("/bean")]`, instead of constructing a path from the prefix.
 
 ## Properties
 

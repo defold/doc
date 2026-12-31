@@ -99,10 +99,4 @@ Wenn du deine Build-Dateien lieber auf deiner eigenen Infrastruktur behalten mö
 ## Deine herunterladbaren Inhalte absichern {#securing-your-downloadable-content}
 Mit dem Live-Update-System von Defold können Entwickler Inhalte aus dem Haupt-Bundle des Spiels ausschließen, um sie später herunterzuladen und zu verwenden. Ein typischer Anwendungsfall ist das Herunterladen zusätzlicher Level, Karten oder Welten, während der Spieler im Spiel voranschreitet.
 
-Wenn ausgeschlossene Inhalte heruntergeladen und für die Verwendung in einem Spiel vorbereitet werden, überprüft die Engine sie vor der Verwendung. Diese Überprüfung besteht aus mehreren Prüfungen:
-
-* Ist das Binärformat korrekt?
-* Werden die heruntergeladenen Inhalte von der aktuell laufenden Engine-Version unterstützt?
-* Sind die heruntergeladenen Inhalte vollständig, ohne dass Dateien fehlen?
-
-Weitere Informationen zu diesem Vorgang findest du im [Handbuch zu Live Update](https://defold.com/manuals/live-update/#content-verification).
+Auch nach erfolgreichem Einbinden kann ein Paket unvollständig oder mit deinem Spiel inkompatibel sein. [Prüfe die Paketversion](/manuals/live-update/#content-verification) und kümmere dich vor dem Start des Levels um fehlende Ressourcen.

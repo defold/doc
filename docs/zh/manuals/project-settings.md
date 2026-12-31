@@ -175,7 +175,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 在 HTML5 上，启用此设置时，可使用 [Min Pixel Ratio](#min-pixel-ratio) 和 [Max Pixel Ratio](#max-pixel-ratio) 限制渲染比例。
 
 #### Samples
-用于超级采样抗锯齿的样本数量。它设置 `GLFW_FSAA_SAMPLES` 窗口提示。值为 `0` 表示关闭抗锯齿。
+抗锯齿使用的采样数。默认值 `0` 表示禁用抗锯齿。
 
 此设置控制窗口的抗锯齿。离屏的[多重采样渲染目标](/manuals/render/#multisampled-render-targets)有自己的采样数。
 
@@ -215,6 +215,12 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 
 #### Clear Color Alpha
 清除颜色 Alpha 通道，由渲染脚本和创建窗口时使用。
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+在支持此功能的设备上，Defold 默认对[符合条件的模型实例](/manuals/material/#instancing)使用 GPU 剔除和间接绘制。如果设备不支持此功能，或将 `render.gpu_driven_instancing` 设为 `0`，Defold 会使用 CPU 剔除和直接绘制。
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` 设置[矢量字体](/manuals/font/#vector-fonts)在每个轴上的曲线分带数。增加分带数可以减轻片段着色器的负担，但会占用更多字形缓存空间。如果值超出 `1` 至 `32` 的范围，Defold 会在运行时发出警告并使用默认值 `8`。
 
 ---
 
@@ -307,6 +313,9 @@ Bullet 3D 每次更新可执行的最大模拟子步数。此设置限制慢帧�
 
 #### Texture Profiles
 用于此项目的纹理配置文件，默认为 `/builtins/graphics/default.texture_profiles`。
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+主帧缓冲区默认包含深度缓冲区和模板缓冲区。仅当在屏幕上绘制时无需深度测试和模板裁剪，才将 `graphics.depth_stencil_enable` 设为 `0`。禁用后，如果请求这些操作，Defold 会针对每个图形上下文发出一次警告，并继续渲染颜色。离屏渲染目标使用各自的缓冲区。
 
 #### Verify Graphics Calls
 验证每次图形调用后的返回值并在日志中报告任何错误。
@@ -447,18 +456,16 @@ HTTP 服务的工作线程数。
 如果勾选，声音系统将使用线程进行声音播放，以减少主线程负载过重时的卡顿风险。
 
 #### Stream Enabled
-如果勾选，声音系统将使用流式传输来加载源文件。
+启用[音频流式加载](/manuals/sound-streaming/)，按块从资源归档中读取音频数据。
 
 #### Stream Cache Size
-包含_所有_块的声音块缓存的最大大小。默认为 `2097152` 字节。
-此数字应该大于加载的声音文件数乘以流块大小。
-否则，您就有风险每帧都要逐出新块。
+共享音频缓存的默认容量为 `2097152` 字节。缓存会保留每段流式音频的第一个数据块。请为播放时所需的其他数据块预留额外空间。
 
 #### Stream Chunk Size
-流音频的块大小（以字节为单位）。
+初始预加载后，每个数据块读取的字节数。
 
 #### Stream Preload Size
-流音频的预加载大小（以字节为单位）。
+从归档中为每个声音预加载的字节数。能放入第一个数据块的声音会被完整加载。
 
 ---
 
@@ -669,7 +676,7 @@ Storyboard 文件 (.storyboard)。了解如何在 [iOS 手册](/manuals/ios/#cre
 捆绑版本，可以是数字或 x.y.z（参见 [`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430)）。
 
 #### Info.plist
-指定后，打包应用时将使用此 *`Info.plist`* 文件，替代内置 iOS 基础清单 `/builtins/manifests/ios/Info.plist`。使用内置模板的项目会自动获得清单更新；自定义文件则需要显式更新。
+打包应用时，[自定义 `Info.plist`](/manuals/ios/#custom-infoplist-and-local-target-discovery) 会取代 `/builtins/manifests/ios/Info.plist`。请手动更新自定义文件，并移除 XML 注释或将其转换为 Mustache 注释。
 
 #### Privacy Manifest
 应用的 Apple 隐私清单。该字段将默认为 `/builtins/manifests/ios/PrivacyInfo.xcprivacy`。
@@ -761,6 +768,9 @@ Firebase Cloud Messaging 应用 ID。
 
 #### Privacy Manifest
 应用的 Apple 隐私清单。该字段将默认为 `/builtins/manifests/osx/PrivacyInfo.xcprivacy`。
+
+#### Custom entitlements {#osx-entitlements}
+将 `osx.entitlements` 设为 XML 属性列表文件（`.entitlements`、`.xcent` 或 `.plist`），即可为所选构建变体添加或覆盖签名权限。留空时使用默认值。
 
 #### Bundle Identifier
 捆绑标识符让 macOS 识别您应用的更新。您的捆绑 ID 必须在 Apple 注册，并且对您的应用是唯一的。您不能对 iOS 和 macOS 应用使用相同的标识符。必须由两个或多个用点分隔的段组成。每个段必须以字母开头。每个段只能包含字母数字字母、下划线或连字符 (-) 字符。

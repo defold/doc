@@ -25,6 +25,8 @@ Defold obsługuje automatyzację na kilku poziomach. Wybór interfejsu odpowiedn
 
 Najważniejszym rozróżnieniem jest podział na edytor Defold i uruchomioną grę. Są to osobne procesy z osobnymi serwerami HTTP.
 
+[Edytor bez interfejsu graficznego](/manuals/editor-http-api/#headless-editor) umożliwia uruchamianie skryptów edytora i zapisywanie zasobów bez monitora. Podgląd scen wymaga sesji graficznej.
+
 ## Automatyzacja deterministyczna czy agenci AI {#deterministic-automation-or-ai-agents}
 
 Rozwiązanie deterministyczne jest preferowane, gdy sekwencja operacji jest już znana, na przykład w przypadku walidatora poziomów, programu formatującego, zadania budowania lub testu regresji. Takie rozwiązania powinny zwykle mieć stabilne dane wejściowe, dane wyjściowe, limity czasu i kody wyjścia. Dobrze sprawdzają się w automatycznych hakach i testach, które można niezawodnie uruchamiać w CI. Preferowane jest również deterministyczne rozwiązanie do proceduralnego tworzenia zasobów w projektach, np. narzędzie przekształcające obiekty gltf w modele z określonym materiałem albo wypełniające poziom drzewami. Takie procedury można łatwo tworzyć dla każdego projektu za pomocą skryptów edytora i interfejsu użytkownika. Więcej informacji znajduje się w [instrukcji](/manuals/editor-scripts-ui).

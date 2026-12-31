@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-Bu yöntemlerden biri kullanıldığında parçacık efekti yayıcıları kendi sınırlarına göre elenir.
+Defold her iki yöntemde de parçacık efekti yayıcılarının sınırlarını denetler. Ayrıca [model örneklerini](/manuals/material/#instancing) GPU üzerinde tek tek eleyebilir.
 
 Görüş hacmi dışında kalanları eleme, motorda her bileşen türü için ayrı uygulanır. Geçerli durum:
 
@@ -205,7 +205,7 @@ Oyun dünyanızdaki oyun nesnelerinin (game object) kullandığı sprite bileşe
 
 ## İşleme betiği {#the-render-script}
 
-Aşağıda, yerleşik betiğin biraz değiştirilmiş bir sürümü olan özel bir işleme betiğinin kodu yer alır.
+`default.render_script` dosyasının kopyasında yalnızca `init()` ve `update()` işlevlerini aşağıdaki işlevlerle değiştirin. İzdüşümleri değiştirebilmek için sabitleri, yardımcı işlevleri ve yerleşik `on_message()` işlevinin tamamını olduğu gibi bırakın.
 
 init()
 : `init()` işlevi, yüklemleri, görünümü ve temizleme rengini ayarlamak için kullanılır. Bu değişkenler asıl işleme sırasında kullanılır.
@@ -214,31 +214,29 @@ init()
 function init(self)
     -- Define the render predicates. Each predicate is drawn by itself and
     -- that allows us to change the state of OpenGL between the draws.
-    self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
 
-    -- Create and fill data tables will be used in update()
+    -- Initialize the state used by update().
     local state = create_state()
     self.state = state
     local camera_world = create_camera(state, "camera_world", true)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
+    create_camera(state, "camera_component")
 end
 ```
 
 update()
-: `update()` işlevi her karede bir kez çağrılır. Motorun etkin grafik arka ucuyla yürüteceği işleme komutlarını kaydeder. Kameraları seçmek, işleme durumunu yapılandırmak ve işleme yüklemlerinin seçtiği öğeleri çizmek için bu işlevi kullanın.
+: Defold, çizilen her kare için `update()` işlevini bir kez çağırır. Motorun etkin grafik arka ucuyla yürüteceği işleme komutlarını kaydeder. Kameraları seçmek, işleme durumunu yapılandırmak ve işleme yüklemlerinin seçtiği öğeleri çizmek için bu işlevi kullanın.
 
-  Bu örnek, 3B modelleri çizmek için gereken hazırlığı içerir. `init()` işlevi bir `self.predicates.model` yüklemi tanımlamıştır. Başka bir yerde "model" etiketine sahip bir materyal oluşturulmuştur. Bu materyali kullanan bazı model bileşenleri de vardır:
+  Bu örnek `model` etiketli 3B modelleri çizer. Betikteki derinlik ve şablon testlerinin çalışması için [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) seçeneğini açık bırakın. Yerleşik işleme betiği bu ayara otomatik olarak uyum sağlar.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -248,11 +246,8 @@ function update(self)
     render.set_stencil_mask(0xff)
     render.clear(state.clear_buffers)
 
-    local camera_world = state.cameras.camera_world
+    local draw_options_world = set_camera_world(state)
     render.set_viewport(0, 0, state.window_width, state.window_height)
-    render.set_view(camera_world.view)
-    render.set_projection(camera_world.proj)
-
 
     -- render models
     --
@@ -260,24 +255,25 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, draw_options_world)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
 
-     -- render world (sprites, tilemaps, particles etc)
-     --
+    -- render world (sprites, tilemaps, particles etc)
+    --
     render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
     -- debug
     render.draw_debug3d()
+    reset_camera_world(state)
 
     -- render GUI
     --
@@ -285,33 +281,35 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Buraya kadar betik basit ve anlaşılır bir işleme betiğidir. Her karede aynı şekilde çizim yapar. Ancak bazen işleme betiğine durum bilgisi eklemek ve bu duruma bağlı olarak farklı işlemler gerçekleştirmek istenebilir. Oyun kodunun diğer bölümlerinden işleme betiğiyle iletişim kurmak da istenebilir.
 
 on_message()
-: Bir işleme betiği, bir `on_message()` işlevi tanımlayarak oyununuzun veya uygulamanızın diğer bölümlerinden iletiler alabilir. Harici bir bileşenin işleme betiğine bilgi gönderdiği yaygın durumlardan biri _kameradır_. Kamera odağını edinmiş bir kamera bileşeni, her karede görünümünü ve izdüşümünü otomatik olarak işleme betiğine gönderir. Bu iletinin adı `"set_view_projection"` olur:
+: Bir işleme betiği, bir `on_message()` işlevi tanımlayarak oyununuzun veya uygulamanızın diğer bölümlerinden iletiler alabilir. Harici bir bileşenin işleme betiğine bilgi gönderdiği yaygın durumlardan biri _kameradır_. Kamera odağını edinmiş bir kamera bileşeni, her karede görünümünü ve izdüşümünü otomatik olarak işleme betiğine gönderir. Bu iletinin adı `"set_view_projection"` olur.
+
+  Aşağıdaki kod parçası, yerleşik `on_message()` işlevinin bazı iletileri nasıl işlediğini gösterir. İzdüşümünü değiştiren kod bu örneğe dahil edilmemiştir.
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Someone sent us a new clear color to be used.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- The camera component that has camera focus will sent set_view_projection
-        -- messages to the @render socket. We can use the camera information to
-        -- set view (and possibly projection) of the rendering.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```
@@ -476,7 +474,7 @@ Defold işleme betiği API'si, işleme işlemlerini aşağıdaki grafik API'leri
 : Bu ileti, kamera odağını edinmiş kamera bileşenleri tarafından gönderilir.
 
 `"window_resized"`
-: Motor, pencere boyutu değiştiğinde bu iletiyi gönderir. Hedef pencere boyutu değiştiğinde işlemeyi değiştirmek için bu iletiyi dinleyebilirsiniz. Masaüstünde bu, gerçek oyun penceresinin yeniden boyutlandırıldığı anlamına gelir; mobil cihazlarda ise bu ileti her yönelim değişikliğinde gönderilir.
+: Defold, pencerenin veya HTML5 tuvalinin boyutu değiştiğinde, örneğin mobil cihazı döndürdüğünüzde bu iletiyi gönderir. Hem ileti hem de `window.get_size()` genişliği veya yüksekliği sıfır olarak bildirebilir. Boyutlardan biri sıfır olduğu sürece çizim duraklatılır. Her iki boyut da pozitif olana kadar son geçerli izdüşümü koruyun.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

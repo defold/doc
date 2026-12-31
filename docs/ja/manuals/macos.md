@@ -11,6 +11,15 @@ macOS プラットフォーム向けの Defold アプリケーションの開発
 
 macOS 固有のアプリケーション設定は、*game.project* 設定ファイルの [macOS セクション](/manuals/project-settings/#macos)で行います。
 
+macOS 上でバンドルを作成すると、Bob はアプリにアドホック署名を行います。デバッグビルドまたはリリースビルドのデフォルトのエンタイトルメントを追加・上書きするには、*game.project* の [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) で XML 形式のプロパティリストを選択します。
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+配布時には、必要なエンタイトルメントをすべて指定してアプリに再署名し、配布方法に応じて公証の手続きを行ってください。
+
 ## アプリケーションアイコン {#application-icon}
 
 macOS ゲームで使うアプリケーションアイコンは .`icns` 形式である必要があります。複数の `.png` ファイルを `.iconset` としてまとめると、簡単に `.icns` ファイルを作成できます。[`.icns` ファイルを作成するための公式手順](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html)に従ってください。手順の概要は次のとおりです。

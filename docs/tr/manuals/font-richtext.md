@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+Sahnede `<wave>Hello</wave>` gibi bir animasyon efekti olan bir Label bileşeni veya GUI metin düğümü seçin. Animasyonu oynatmak veya duraklatmak için <kbd>View ▸ Play</kbd> seçeneğini seçin veya <kbd>Space</kbd> tuşuna basın. Animasyonu sıfırlamak için <kbd>View ▸ Stop</kbd> seçeneğini seçin.
+
 ## Etiket başvurusu
 
 | Etiket | Amaç | Örnek |

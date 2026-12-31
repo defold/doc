@@ -52,6 +52,8 @@ Para criar um novo mapeamento, clique no botão <kbd>+</kbd> na parte inferior d
 *Action*
 : O nome de ação dado às ações de entrada quando elas são criadas e despachadas para seus scripts. O mesmo nome de ação pode ser atribuído a várias entradas. Por exemplo, você pode mapear a tecla <kbd>Space</kbd> e o botão `A` do gamepad para a ação `jump`. Observe que há um bug conhecido em que entradas de toque infelizmente não podem ter os mesmos nomes de ação que outras entradas.
 
+Clique no cabeçalho da coluna *Input* ou *Action* para ordenar a tabela. Isso altera apenas a ordem em que as linhas aparecem no editor.
+
 ## Tipos de trigger
 
 Há cinco tipos de trigger específicos de dispositivo que você pode criar:

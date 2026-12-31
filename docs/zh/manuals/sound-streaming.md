@@ -17,17 +17,14 @@ brief: 本手册介绍了如何将声音流式传输到 Defold 游戏引擎中
 
 ### 简单方法
 
-使用声音流传输的最简单方法是在 *game.project* 中启用 [`sound.stream_enabled` 设置](https://defold.com/manuals/project-settings/#stream-enabled)。启用此选项后，引擎将开始流式传输声音。
-
-注意：如果您同时加载了许多声音文件，可能需要增加 `sound.stream_cache_size` 值（见下文）。
+要从资源归档中流式播放 WAV、Ogg Vorbis 或 Ogg Opus 文件，请在 *game.project* 中启用 [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled)。对于 Opus，还需在 [App Manifest](/manuals/app-manifest/#sound) 中启用 **Include Sound Decoder: Opus**。
 
 ### 运行时资源
 
 您也可以创建一个新的声音数据资源，并将其设置为声音组件。
 
 您可以通过以下方式执行此操作：
-* 加载声音文件数据的初始部分
-    * 注意：这是原始声音文件，包括 ogg/wav 头部
+* 加载声音文件的起始部分，包括文件头。
 * 通过调用 [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data) 创建一个新的声音数据资源
 * 使用 [`go.set()`](/ref/go#go.set) 将新的声音数据资源设置为声音组件
 
@@ -126,12 +123,12 @@ end
 
 ## 声音块缓存
 
-运行时声音消耗的内存量由 *game.project* 中的 [`sound.stream_cache_size` 设置](https://defold.com/manuals/project-settings/#stream-cache-size) 控制。在此限制下，加载的声音数据永远不会超过此限制。
+在 *game.project* 中，[`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) 设置所有流式播放的声音共享的缓存大小。
 
-每个声音文件的初始块不能被驱逐，只要资源被加载，它们就会占用缓存。初始块的大小由 *game.project* 中的 [`sound.stream_preload_size` 设置](https://defold.com/manuals/project-settings/#stream-preload-size) 控制。
+[`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) 决定 Defold 最初从归档中的每个声音文件读取多少字节。不超过此大小的文件会一次性全部加载。对于较大的文件，只要资源尚未卸载，第一个数据块就会一直保留在缓存中。
 
-您还可以通过更改 *game.project* 中的 [`sound.stream_chunk_size` 设置](https://defold.com/manuals/project-settings/#stream-chunk-size) 来控制每个声音块的大小。如果您同时加载了许多声音文件，这可能有助于进一步降低声音缓存大小。小于声音块大小的声音文件不会被流式传输，如果新块不适合放入缓存中，最旧的块将被驱逐。
+[`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) 设置后续每次读取的大小。Defold 可以从缓存中移除这些数据块，为新的数据块腾出空间。
 
 ::: important
-声音块缓存的总大小应大于加载的声音文件数量乘以流块大小。否则，您可能会冒着每帧驱逐新块的风险，声音将无法正常播放。
+请为所有保留的首个数据块和播放时所需的额外数据块留出足够的空间。缓存空间不足时，播放可能会卡顿或失败。
 :::

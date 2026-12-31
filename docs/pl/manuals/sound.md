@@ -24,7 +24,7 @@ Utworzony komponent ma zestaw właściwości, które należy ustawić:
 ![Właściwości komponentu](images/sound/sound_properties.png)
 
 *Sound*
-: Powinien wskazywać plik dźwiękowy w projekcie. Plik powinien być w formacie _Wave_, _Ogg Vorbis_ albo _Ogg Opus_. Defold obsługuje pliki Wave PCM z próbkami 8- i 16-bitowymi. Odtwarzanie Ogg Opus jest opcjonalne i wymaga włączenia **Include Sound Decoder: Opus** w [manifeście aplikacji](/manuals/app-manifest/#sound); dekoder Opus nie jest domyślnie dołączony.
+: Wybierz z projektu plik _Wave_ PCM z próbkami 8- lub 16-bitowymi, _Ogg Vorbis_ albo _Ogg Opus_. Aby odtwarzać pliki Opus, włącz opcjonalny dekoder **Include Sound Decoder: Opus** w [manifeście aplikacji](/manuals/app-manifest/#sound). Jeśli przytniesz początek pliku Ogg Vorbis bez ponownego kodowania, usunięte próbki mogą nadal być słyszalne. Zakoduj plik ponownie, aby zachować efekt przycięcia.
 
 *Looping*
 : Jeśli opcja jest zaznaczona, dźwięk będzie odtwarzany _Loopcount_ razy albo do momentu jego jawnego zatrzymania.
@@ -52,13 +52,13 @@ Gdy komponent dźwięku jest poprawnie skonfigurowany, możesz odtworzyć dźwi�
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-Każde odtwarzanie jest osobnym *głosem*. `sound.play()` zwraca jego liczbowy identyfikator odtwarzania (`play_id`); zapisz go, aby [sterować tym konkretnym głosem](#controlling-individual-voices).
+Każde odtworzenie zajmuje osobny *głos*. `sound.play()` zwraca liczbowy identyfikator żądania (`play_id`). Zapisz go, aby [sterować tym głosem](#controlling-individual-voices).
+
+Jeśli Defold odrzuci żądanie z powodu niedostępności urządzenia audio lub zajęcia wszystkich głosów, `sound.play()` nadal zwróci `play_id`, ale funkcja zwrotna sygnalizująca zakończenie odtwarzania nie zostanie wywołana. Jeśli użyjesz `sound.stop()`, aby zatrzymać głos z opóźnionym startem przed rozpoczęciem odtwarzania, funkcja zwrotna otrzyma `hash("sound_stopped")` jako `message_id`.
 
 ::: sidenote
 Dźwięk będzie nadal odtwarzany, nawet jeśli obiekt gry, do którego należał komponent dźwięku, zostanie usunięty. Możesz wywołać [`sound.stop()`](/ref/sound/#sound.stop:url), aby zatrzymać dźwięk (patrz niżej).
 :::
-
-Każda wiadomość wysłana do komponentu spowoduje odtworzenie kolejnej instancji dźwięku, aż dostępny bufor dźwięku się zapełni, a silnik zacznie wypisywać błędy w konsoli. Zaleca się zaimplementowanie jakiejś formy bramkowania i mechanizmu grupowania dźwięków.
 
 ### Sterowanie pojedynczymi głosami {#controlling-individual-voices}
 

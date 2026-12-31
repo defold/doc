@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+Wybierz na scenie komponent Label lub węzeł tekstowy GUI z animowanym efektem, takim jak `<wave>Hello</wave>`. Wybierz <kbd>View ▸ Play</kbd> lub naciśnij <kbd>Space</kbd>, aby odtworzyć lub wstrzymać animację. Wybierz <kbd>View ▸ Stop</kbd>, aby przywrócić stan początkowy.
+
 ## Przegląd znaczników {#tag-reference}
 
 | Znacznik | Przeznaczenie | Przykład |

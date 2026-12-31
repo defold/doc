@@ -17,17 +17,14 @@ Hay un proyecto de ejemplo que muestra esta configuración: [https://github.com/
 
 ### Forma sencilla
 
-La forma más simple de usar streaming de sonido es habilitar la configuración [`sound.stream_enabled`](https://defold.com/manuals/project-settings/#stream-enabled) en *game.project*. Cuando esta opción está habilitada, el motor empezará a hacer streaming de los sonidos.
-
-Nota: Si tienes muchos archivos de sonido cargados al mismo tiempo, es posible que necesites aumentar el valor de `sound.stream_cache_size` (consulta más abajo).
+Para reproducir en streaming archivos WAV, Ogg Vorbis u Ogg Opus desde el archivo de recursos, activa [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled) en *game.project*. Para Opus, activa también **Include Sound Decoder: Opus** en el [manifiesto de la aplicación](/manuals/app-manifest/#sound).
 
 ### Recursos de runtime
 
 También puedes crear un nuevo recurso de datos de sonido y asignarlo a un componente de sonido.
 
 Para hacerlo:
-* Carga la parte inicial de los datos del archivo de sonido
-    * Nota: Este es el archivo de sonido sin procesar, incluido el encabezado ogg/wav
+* Carga el inicio del archivo de sonido, incluido el encabezado.
 * Crea un nuevo recurso de datos de sonido llamando a [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data).
 * Asigna el nuevo recurso de datos de sonido al componente de sonido usando [`go.set()`](/ref/go#go.set)
 
@@ -126,12 +123,12 @@ end
 
 ## Caché de fragmentos de sonido
 
-La cantidad de memoria consumida por los sonidos en runtime se controla con la configuración [`sound.stream_cache_size`](https://defold.com/manuals/project-settings/#stream-cache-size) en *game.project*. Dado este límite, los datos de sonido cargados nunca lo superarán.
+En *game.project*, [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) define el tamaño de la caché compartida por todos los sonidos en streaming.
 
-El fragmento inicial de cada archivo de sonido no puede desalojarse y ocupará la caché mientras los recursos estén cargados. El tamaño del fragmento inicial se controla con la configuración [`sound.stream_preload_size`](https://defold.com/manuals/project-settings/#stream-preload-size) en *game.project*.
+[`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) determina cuántos bytes lee Defold inicialmente de cada sonido del archivo de recursos. Los archivos que caben se cargan por completo. En los archivos más grandes, el primer fragmento permanece en la caché mientras el recurso esté cargado.
 
-También puedes controlar el tamaño de cada fragmento de sonido cambiando la configuración [`sound.stream_chunk_size`](https://defold.com/manuals/project-settings/#stream-chunk-size) en *game.project*. Esto puede ayudarte a reducir aún más el tamaño de la caché de sonido si tienes muchos archivos de sonido cargados al mismo tiempo. Los archivos de sonido más pequeños que el tamaño del fragmento de sonido no se cargan en streaming y, si un nuevo fragmento no cabe en la caché, se desaloja el fragmento más antiguo.
+[`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) define el tamaño de las lecturas posteriores. Defold puede eliminar estos fragmentos de la caché para hacer sitio a otros nuevos.
 
 ::: important
-El tamaño total de la caché de fragmentos de sonido debe ser mayor que el número de archivos de sonido cargados multiplicado por el tamaño del fragmento de streaming. De lo contrario, corres el riesgo de desalojar fragmentos nuevos en cada frame y los sonidos no se reproducirán correctamente.
+Reserva espacio suficiente para todos los fragmentos iniciales que se conservan y los fragmentos adicionales necesarios durante la reproducción. Si la caché se llena, la reproducción puede sufrir cortes o fallar.
 :::

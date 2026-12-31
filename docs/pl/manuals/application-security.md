@@ -99,10 +99,4 @@ Jeśli wolisz przechowywać pliki używane do budowania we własnej infrastruktu
 ## Zabezpieczanie zawartości do pobrania
 System Defold Live Update pozwala twórcom wykluczyć zawartość z głównego pakietu gry, aby można ją było pobrać i użyć później. Typowym zastosowaniem jest pobieranie dodatkowych poziomów, map lub światów w miarę postępów gracza.
 
-Gdy wykluczona zawartość zostanie pobrana i przygotowana do użycia w grze, silnik zweryfikuje ją przed użyciem. Weryfikacja składa się z kilku kontroli:
-
-* Czy format binarny jest poprawny?
-* Czy pobrana zawartość jest obsługiwana przez aktualnie uruchomioną wersję silnika?
-* Czy pobrana zawartość jest kompletna i nie brakuje w niej żadnych plików?
-
-Więcej informacji o tym procesie znajdziesz w [instrukcji Live Update](https://defold.com/manuals/live-update/#content-verification).
+Pomyślne zamontowanie pakietu nie gwarantuje, że jest on kompletny i zgodny z grą. [Sprawdź wersję pakietu](/manuals/live-update/#content-verification) i obsłuż ewentualne braki zasobów przed rozpoczęciem poziomu.

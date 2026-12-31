@@ -99,10 +99,4 @@ Si prefieres mantener los archivos de compilación en tu propia infraestructura,
 ## Proteger tu contenido descargable
 El sistema Live Update de Defold permite a los desarrolladores excluir contenido del bundle principal del juego para descargarlo y usarlo en un momento posterior. Un caso de uso típico es descargar niveles, mapas o mundos adicionales a medida que el jugador avanza en el juego.
 
-Cuando el contenido excluido se descarga y se prepara para usarlo en un juego, el motor lo verificará antes de usarlo. La verificación consta de varias comprobaciones:
-
-* ¿El formato binario es correcto?
-* ¿El contenido descargado es compatible con la versión del motor que está en ejecución actualmente?
-* ¿El contenido descargado está completo y no le falta ningún archivo?
-
-Puedes leer más sobre este proceso en el [manual de Live Update](https://defold.com/manuals/live-update/#content-verification).
+Que el paquete se monte correctamente no garantiza que esté completo ni que sea compatible con tu juego. [Comprueba la versión del paquete](/manuals/live-update/#content-verification) y gestiona los recursos que falten antes de iniciar el nivel.

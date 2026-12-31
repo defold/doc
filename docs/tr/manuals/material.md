@@ -255,6 +255,12 @@ Bu durumda örneklerle çizimin çalıştığını doğrulamak için web profil 
 
 ![Örneklerle çizimde çizim çağrıları](images/materials/instancing-draw-calls.png)
 
+[Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) için indeksli geometri ve yerel köşe uzayı kullanan, deforme olmayan ağlar seçin. Her örneği taşıyabilir, döndürebilir ve ölçeklendirebilirsiniz. Örnek başına öznitelik olarak yalnızca dünya veya normal matrislerini kullanın. [Görüş hacmini belirttiğinizde](/manuals/render/#frustum-culling) GPU, dolaylı çizim çağrısından önce örnekleri eleyebilir.
+
+İskelet kaplaması veya biçim değiştirme hedefleri kullanan ağlarda ve yukarıdaki `instance_color` gibi ek örnek öznitelikleri olan materyallerde elemeyi CPU yapar. Çalışma zamanında köşe özniteliklerini geçersiz kıldığınızda veya dünya ya da normal matrislerini çizim çağrısı başına sabit olarak ilettiğinizde de elemeyi CPU yapar. GPU üzerinde elemeyi kapatsanız bile örneklerle çizim kullanabilirsiniz.
+
+GPU üzerinde eleme için Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ veya OpenGL ES 3.1+ ile hesaplama gölgelendiricileri ve dolaylı çizim desteği gerekir. Hesaplama gölgelendiricisi aynı anda beş depolama arabelleğini bağlayabilmelidir. WebGL’de elemeyi CPU yapar.
+
 #### Geriye dönük uyumluluk {#backwards-compatibility}
 
 Masaüstünde OpenGL 3.1 ve mobilde OpenGL ES 3.0, örneklerle çizimi temel bir özellik olarak sağlar. Daha eski OpenGL ES ve WebGL bağlamları bunu `ANGLE_instanced_arrays` gibi bir uzantıyla destekleyebilir; diğer eski bağdaştırıcılar ise desteklemez. Örneklerle çizim kullanılamadığında işleme varsayılan olarak yine çalışır, ancak performansı daha düşük olabilir.
@@ -373,6 +379,8 @@ gui.set(node, "tint_array", vmath.vector4(1, 0, 0, 1), { index = 1 })
 
 Örnekleyiciler, bir dokudan (karo kaynağı veya atlas) renk bilgisi örneklemek için kullanılır. Renk bilgisi daha sonra gölgelendirici programındaki hesaplamalarda kullanılabilir.
 
+Defold 1.14.3 öncesinde derlediğiniz bir gölgelendirici programı hem köşe hem de parça gölgelendiricisinde dokulardan örnek alıyorsa programı yeniden derleyin. Önceki sürümler örnekleyiciyi yanlış dokuya bağlayabiliyordu.
+
 Sprite, karo haritası, GUI ve parçacık efekti bileşenleri, görüntü dokularını ilk tanımlanan `sampler2D` değerine otomatik olarak bağlar. Sprite bileşenleri birden çok dokuyu da destekler: materyalde tanımlanan her örnekleyici, sprite bileşeninde adlandırılmış bir görüntü yuvasına dönüşür. İlk doku, sprite bileşeninin animasyon verilerini sağlar ve kare dizisini yönetir. Her karede, görüntü kimliği her ek dokuda karşılık gelen görüntüyü bulmak için kullanılır; ek dokular kendi UV koordinatlarını sağlar. Bu nedenle atanan atlasların veya karo kaynaklarının eşleşen kare kimlikleri ve benzer şekilli görüntüler içermesi önerilir; çokgen biçiminde paketlenen şekillerin farklı olması doku taşmasına yol açabilir. Ayrıntılar için [Çok dokulu sprite bileşenleri](/manuals/sprite/#multi-textured-sprites) bölümüne bakın.
 
 Ek bir doku yuvası sunmayan bir bileşen veya işleme iş akışı için, işleme betiğinden ek doku örnekleyicileri bağlamak üzere [`render.enable_texture()`](/ref/render/#render.enable_texture) kullanın.
@@ -415,7 +423,7 @@ void main()
 ## Örnekleyici ayarları {#sampler-settings}
 
 Name
-: Örnekleyicinin adı. Bu adın, parça gölgelendiricisinde tanımlanan `sampler2D` adıyla eşleşmesi önerilir.
+: Köşe veya parça gölgelendiricisinde tanımlanan örnekleyicinin adını kullanın. Yukarıdaki sprite örneğinde bu ad `MY_SAMPLER` olarak tanımlanmıştır.
 
 Wrap U/W
 : U ve V eksenleri için sarma modu:

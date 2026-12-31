@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+Selecciona en la escena un componente Label o un nodo de texto GUI con un efecto animado como `<wave>Hello</wave>`. Elige <kbd>View ▸ Play</kbd> o pulsa <kbd>Space</kbd> para reproducir o pausar la animación. Elige <kbd>View ▸ Stop</kbd> para restablecerla.
+
 ## Referencia de etiquetas {#tag-reference}
 
 | Etiqueta | Propósito | Ejemplo |

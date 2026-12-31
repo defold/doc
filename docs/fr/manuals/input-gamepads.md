@@ -75,16 +75,15 @@ end
 ## Connexion et déconnexion {#connect-and-disconnect}
 Les liaisons d'entrée des manettes proposent également deux liaisons distinctes nommées `Connected` et `Disconnected` pour détecter la connexion d'une manette (y compris celles connectées dès le démarrage) ou sa déconnexion.
 
+Lors de la connexion d’une manette, `.script` et `.gui_script` reçoivent son nom (`action.gamepad_name`), son GUID compatible avec SDL (`action.gamepad_guid`) et les champs extraits de ce GUID (`action.gamepad_guid_info`). Le GUID peut ne contenir que des zéros. Utilisez `action.gamepad` pour distinguer les manettes connectées.
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was connected
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was disconnected
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```
@@ -142,7 +141,7 @@ Vous pouvez vérifier si une action d'entrée de manette provient ou non d'une m
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

@@ -236,6 +236,8 @@ issue = {severity = editor.ui.ISSUE_SEVERITY.WARNING, message = "This value is d
 
 Кнопки диалога тоже особенные: они создаются с помощью компонента **`dialog_button`**. В отличие от обычных кнопок, у кнопок диалога нет callback `on_pressed`. Вместо этого они определяют prop `result` со значением, которое будет возвращено функцией `editor.ui.show_dialog`, когда диалог закроется. Кнопки диалога также определяют булевы props `cancel` и `default`: кнопка с prop `cancel` срабатывает, когда пользователь нажимает <kbd>Escape</kbd> или закрывает диалог системной кнопкой закрытия, а кнопка `default` срабатывает, когда пользователь нажимает <kbd>Enter</kbd>. Кнопка диалога может одновременно иметь и `cancel`, и `default`, установленные в `true`.
 
+В [редакторе без графического интерфейса](/manuals/editor-http-api/#headless-editor) вызовы `editor.ui.show_dialog()` и `editor.ui.show_resource_dialog()` приводят к ошибке. Функции `editor.ui.show_external_file_dialog()` и `editor.ui.show_external_directory_dialog()` возвращают `nil`.
+
 ### Вспомогательные компоненты
 
 Кроме того, редактор определяет несколько вспомогательных компонентов:

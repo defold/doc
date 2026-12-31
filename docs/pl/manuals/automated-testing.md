@@ -150,7 +150,7 @@ Model multimodalny może oceniać podczas kontroli wizualnej warunki semantyczne
 
 ## Testy bez interfejsu graficznego i CI {#headless-tests-and-ci}
 
-W CI niezależnym od edytora należy używać narzędzia CLI Bob the builder.
+Jeśli zadanie CI korzysta ze skryptów edytora, uruchom [edytor](/manuals/editor-http-api/#headless-editor) z opcją `--headless`. Do budowania gry niezależnie od edytora użyj narzędzia Bob z wiersza poleceń.
 
 Można go użyć do rozwiązywania zależności, budowania gry, archiwum lub samodzielnego pakietu oraz generowania raportu JSON:
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-Pakiet testowy bez interfejsu graficznego można zbudować z osobnymi ustawieniami:
+Aby uruchamiać testy gry bez wyświetlania grafiki, przekaż narzędziu Bob opcję `--variant headless` podczas tworzenia pakietu testowego.
 
 ```sh
 java -jar bob.jar \

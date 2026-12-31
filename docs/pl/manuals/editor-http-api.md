@@ -17,7 +17,7 @@ Narzędzie zewnętrzne potrzebuje pliku wykonywalnego edytora i bezwzględnej ś
 
 Zainstalowane wersje Defold można znaleźć za pomocą `installations.json`, jak opisano w [instrukcji edytora](/manuals/editor/#editor-installation-metadata). Pole `launcherPath` zawiera plik wykonywalny, który należy uruchomić. Aby bezpośrednio otworzyć projekt, należy przekazać ścieżkę do `game.project` jako pierwszy argument pozycyjny.
 
-Opcjonalny argument `--port` lub `-p` wybiera port serwera edytora. Jego pominięcie pozwala Defold wybrać dostępny port i jest zwykle preferowane, gdy otwartych może być kilka projektów.
+Aby wskazać port serwera, należy użyć opcji `--port` lub `-p`. Jeśli opcja zostanie pominięta lub port jest zajęty, Defold wybierze wolny port.
 
 ```sh
 # Linux
@@ -34,9 +34,17 @@ Opcjonalny argument `--port` lub `-p` wybiera port serwera edytora. Jego pomini�
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-Edytor jest graficzną aplikacją komputerową. Należy go uruchamiać w interaktywnej sesji użytkownika z dostępem do ekranu. Gdy sesja graficzna jest niedostępna, np. w CI bez interfejsu graficznego, lub do tworzenia samodzielnych pakietów należy użyć [Bob](/manuals/bob). Otwarty edytor obsługuje też automatyzację samej kompilacji przez `/command/compile`.
-
 Po uruchomieniu edytora należy poczekać na otwarcie projektu i pojawienie się pliku `.internal/editor.port`. Następnie należy odpytywać `/openapi.json`, dopóki nie zwróci prawidłowego dokumentu. Nie należy zakładać, że utworzenie procesu oznacza gotowość projektu.
+
+### Edytor bez interfejsu graficznego {#headless-editor}
+
+Aby uruchomić edytor bez wyświetlacza, na przykład w środowisku CI, należy podać `--headless` i ścieżkę do `game.project`. W systemie Windows należy użyć `Defold-console.exe`.
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+Polecenie `POST /command/compile` pozwala sprawdzić, czy projekt się kompiluje. Można też [utworzyć pakiet za pomocą narzędzia Bob](#bundling-with-bob). Skrypty edytora mogą modyfikować i zapisywać zasoby. Interaktywne okna dialogowe i podglądy scen są niedostępne.
 
 ## Lokalizowanie serwera edytora {#locating-the-editor-server}
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 Plik portu należy do bieżącej sesji edytora. Po ponownym uruchomieniu edytora należy odczytać go ponownie.
+
+Żądanie `GET /info` pozwala sprawdzić tytuł projektu (`project_title`) i identyfikator procesu edytora (`pid`). Odpowiedź zawiera też pola `version`, `channel`, `editor_sha1` i `engine_sha1`.
+
+`GET /targets` zwraca listę silników uruchomionych lub wykrytych przez edytor. Wykryte silniki mogą być bezczynne lub uruchamiać inny projekt.
 
 ::: important
 Serwer edytora jest zaufanym lokalnym interfejsem sterowania. Nie należy udostępniać go przez adres publiczny, przekierowanie portu ani niezaufany tunel.
@@ -209,6 +221,19 @@ Inne polecenia mogą nadal zwracać `202`, na przykład `debugger-break`. Sprawd
 
 Odpowiedź HTTP `202` nie dowodzi, że żądany wynik istnieje. Należy poczekać na odpowiednie dane wyjściowe, zasób, znacznik konsoli lub udostępniany adres URL oraz wymusić limit czasu.
 
+### Tworzenie pakietu za pomocą narzędzia Bob {#bundling-with-bob}
+
+Przed uruchomieniem narzędzia Bob edytor zapisuje na dysku wszystkie niezapisane zmiany w projekcie.
+
+Aby utworzyć samodzielny pakiet HTML5, należy wysłać poniższy kod JSON w żądaniu `POST /bob` z tym samym tokenem Bearer co w [`POST /eval`](#executing-editor-lua). Nazwy opcji narzędzia [Bob](/manuals/bob) podaje się bez przedrostka `--`.
+
+```json
+{
+  "options": {"platform": "wasm-web"},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### Budowanie HTML5 {#building-html5}
 
 Jeśli bieżący dokument OpenAPI wymienia `/command/build-html5`, wywołaj polecenie przez tę ścieżkę. W skrypcie powłoki zapisz status HTTP osobno od treści odpowiedzi i zakończ pracę po nieudanym żądaniu lub budowaniu:
@@ -234,13 +259,15 @@ fi
 rm -f "$build_response_file"
 ```
 
-W wersji Defold 1.13.2 i nowszych to żądanie czeka na zakończenie budowania i zwraca ustrukturyzowany wynik. Przykład wypisuje treść odpowiedzi, w tym wszelkie problemy z budowaniem, i kontynuuje tylko przy HTTP `200` oraz `success: true`. Po pomyślnym budowaniu edytor otwiera grę w przeglądarce i udostępnia ją pod adresem:
+To żądanie czeka na zakończenie budowania i zwraca ustrukturyzowany wynik. Przykład wypisuje treść odpowiedzi, w tym wszelkie problemy z budowaniem, i kontynuuje tylko przy HTTP `200` oraz `success: true`. Po udanym zbudowaniu gry edytor udostępnia ją pod poniższym adresem URL:
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-Zakończone budowanie nie oznacza, że gra zakończyła ładowanie w przeglądarce. Przed wysyłaniem wejścia lub sprawdzaniem rozgrywki poczekaj na kanwę i gotowość aplikacji. Więcej informacji zawiera sekcja [testy przeglądarkowe dla HTML5](/manuals/automated-testing/#browser-tests-for-html5).
+Edytor automatycznie otwiera ten adres, jeśli opcja <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> jest włączona. Jeśli uruchamiasz edytor z opcją `--headless`, skonfiguruj skrypt testowy tak, aby otwierał ten adres we własnej przeglądarce.
+
+Zanim wyślesz dane wejściowe lub sprawdzisz rozgrywkę, poczekaj, aż kanwa i gra będą gotowe. Więcej informacji zawiera sekcja [testy przeglądarkowe dla HTML5](/manuals/automated-testing/#browser-tests-for-html5).
 
 ## Przeszukiwanie dokumentacji API {#searching-api-documentation}
 
@@ -337,6 +364,7 @@ curl -sS \
 | `400` | Wymiary są nieprawidłowe |
 | `404` | Nie znaleziono zasobu |
 | `422` | Zasób nie jest wczytany lub nie obsługuje podglądów sceny |
+| `501` | Edytor działa [bez interfejsu graficznego](#headless-editor). W tym trybie dokument `/openapi.json` pomija `/preview/{path}`. |
 
 Podglądy mogą być bardzo przydatne do analizy wizualnej projektu: sprawdzania układów poziomów i GUI, konfiguracji shaderów i oświetlenia, regresji wizualnych lub tworzenia miniatur dokumentacji.
 
@@ -496,7 +524,7 @@ Błąd zgłoszony przez `on_build_started()` zatrzymuje budowanie w edytorze. Ha
 Cały serwer edytora należy traktować jako zaufany interfejs lokalny:
 
 * Nie należy publicznie udostępniać dostępu do portu.
-* Należy chronić `.internal/editor.token`; autoryzuje on `/eval` w bieżącej sesji.
+* Należy chronić plik `.internal/editor.token`. Token pozwala korzystać z `/eval` i `/bob` w bieżącej sesji.
 * Nie należy udostępniać na zewnątrz nieograniczonego dostępu do `/eval`.
 * Token należy przechowywać w lokalnej warstwie integracji, a nie w promptach, raportach lub logach.
 * Należy pamiętać, że trasy zdefiniowane przez projekt nie dziedziczą uwierzytelniania `/eval`.

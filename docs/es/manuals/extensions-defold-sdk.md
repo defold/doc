@@ -25,6 +25,8 @@ El encabezado agregado incluye declaraciones de C++ y no se puede incluir desde 
 
 Actualmente solo una parte de dmSDK tiene una interfaz C pura; no todos los subsistemas de C++ tienen un equivalente en C. Las funciones y los tipos disponibles se documentan en la [descripción general de la API C](/ref/overview_defoldc/) y la [descripción general de la API C++](/ref/overview_defoldcpp/). Los archivos de encabezado del Defold SDK se incluyen como un archivo separado `defoldsdk_headers.zip` para cada [release de Defold en GitHub](https://github.com/defold/defold/releases). Puedes usar estos archivos para el autocompletado de código en el editor de tu elección.
 
+En macOS, Defold usa AppKit para la ventana del juego. Si tu extensión usaba una ventana de GLFW, incluye `<dmsdk/graphics/graphics_native.h>` y llama a `dmGraphics::GetNativeOSXNSView()` para obtener la vista de contenido (`NSView`) de la ventana.
+
 ## Instalación del adaptador gráfico en 1.14.2 {#graphics-adapter-installation-in-1142}
 
 Normalmente, el motor instala su adaptador gráfico antes de inicializar las extensiones. Los siguientes cambios afectan a las aplicaciones que integran un motor personalizado y al código nativo que se encarga de inicializar los gráficos. Las extensiones comunes deben usar el contexto gráfico que ya proporciona el motor.

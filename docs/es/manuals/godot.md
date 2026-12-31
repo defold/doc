@@ -63,7 +63,7 @@ Reconocerás los paneles principales, aunque sus nombres y posiciones difieren. 
 | Vista 2D/3D y editores de recursos | Main editor | Cambia según el archivo que abras, ya sea una colección, una GUI, un atlas, un script u otro recurso. Puedes dividirlo en dos paneles. |
 | Panel Scene | Outline | Muestra la estructura del recurso actual. El árbol de escena global en tiempo de ejecución no aparece en este panel. |
 | Inspector | Properties | Muestra las propiedades del objeto, componente o recurso seleccionado. |
-| Output y Debugger | Tools | Incluye Console, Build Errors, Search Results y el depurador. |
+| Output y Debugger | Panel inferior | Incluye Console, Build Errors, Search Results y los controles del depurador. |
 | Integración del control de versiones | Changed Files | Muestra los cambios si el proyecto usa Git. |
 
 En la esquina superior derecha del editor 3D de Defold también encontrarás una barra de herramientas. Puedes consultar sus funciones en el [manual de edición de escenas](/manuals/scene-editing/#toolbar-overview).
@@ -174,7 +174,7 @@ La tabla resume las equivalencias entre ambos motores.
 
 ## Escritura de código {#code-writing}
 
-Defold incluye un editor para todos los archivos de texto y scripts del proyecto. Ofrece autocompletado, formato de código y una vista Structure que muestra los datos y las funciones del archivo, entre otras herramientas. Consulta la sección sobre [cómo usar el editor de código integrado](/manuals/writing-code/#using-the-built-in-code-editor).
+Defold incluye un editor para todos los archivos de texto y scripts del proyecto. Ofrece autocompletado, formato de código y una pestaña *Symbols* que muestra las funciones y variables del archivo actual, entre otras herramientas. Consulta la sección sobre [cómo usar el editor de código integrado](/manuals/writing-code/#using-the-built-in-code-editor).
 
 También puedes abrir los scripts y los demás archivos de texto de Defold en un editor externo. Defold ofrece varias funciones que facilitan su integración con herramientas como VS Code. Para más detalles, consulta [cómo usar un editor de código externo](/manuals/writing-code/#using-an-external-code-editor).
 
@@ -698,7 +698,7 @@ local function move_to_target()
 end
 ```
 
-Para crear una secuencia que cambie varias propiedades, reproduzca sonidos o active eventos del juego, coordina los pasos en Lua. Defold todavía no tiene un editor de líneas de tiempo específico para animación. El Curve Editor del panel Tools sirve para editar las curvas que definen cómo cambian las propiedades de ParticleFX a lo largo de la vida de una partícula.
+Para crear una secuencia que cambie varias propiedades, reproduzca sonidos o active eventos del juego, coordina los pasos en Lua. Defold todavía no tiene un editor de líneas de tiempo específico para animación. El *Curve Editor* del panel inferior sirve para editar las curvas que definen cómo cambian las propiedades de ParticleFX a lo largo de la vida de una partícula.
 
 Consulta [Animación](/manuals/animation/), [Animación de propiedades](/manuals/property-animation/), [Animación por fotogramas](/manuals/flipbook-animation/) y [Animación de modelos](/manuals/model-animation/). El manual general también enlaza con las extensiones de Spine y Rive.
 

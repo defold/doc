@@ -44,6 +44,8 @@ Hata ayıklayıcıyı çalıştırmak için <kbd>Debug ▸ Start/Attach</kbd> se
 
 Bir cihaza bağlanmak için <kbd>Project ▸ Targets</kbd> altında cihazı seçin, ardından <kbd>Debug ▸ Start/Attach</kbd> seçeneğini seçin. Bağlantı, yürütmeyi bir sonraki Lua satırında duraklatır. Düzenleyici, desteklenen yerel ve uzak hedefler için hata ayıklayıcı bağlantısını otomatik olarak kurar. Bağlantı gereksinimleri için [Uzak hedefler](#remote-targets) bölümüne bakın veya [harici bir hata ayıklayıcıyı bağlama](#native-dap-connections) hakkında bilgi edinin.
 
+Yürütme duraklatıldığında sağda *Call Stack* ve *Variables* sekmeleri görünür. Bir sahne açıkken *Outline* ve *Properties* sekmelerine geçebilirsiniz.
+
 ![genel bakış](images/debugging/overview.png)
 
 Hata ayıklayıcı bağlanır bağlanmaz konsoldaki hata ayıklayıcı kontrol düğmeleri veya <kbd>Debug</kbd> menüsü aracılığıyla oyunun yürütülmesini kontrol edebilirsiniz:

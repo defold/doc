@@ -75,16 +75,15 @@ end
 ## 연결과 연결 해제 {#connect-and-disconnect}
 게임패드 입력 바인딩은 게임패드가 연결되었는지(시작 시점부터 연결된 경우 포함) 또는 연결 해제되었는지를 감지하기 위해 `Connected`와 `Disconnected`라는 별도의 바인딩 두 개도 제공합니다.
 
+게임패드를 연결하면 `.script`와 `.gui_script` 모두 게임패드 이름(`action.gamepad_name`), SDL 호환 GUID(`action.gamepad_guid`), GUID에서 추출한 필드(`action.gamepad_guid_info`)를 받습니다. GUID가 모두 0일 수도 있습니다. 연결된 게임패드를 구분하려면 `action.gamepad`를 사용하세요.
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- 게임패드 0이 연결되었습니다
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- 게임패드 0이 연결 해제되었습니다
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```
@@ -142,7 +141,7 @@ SDL 데이터베이스 매핑과 자동 플랫폼 매핑은 [Gamepad Deadzone](/
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

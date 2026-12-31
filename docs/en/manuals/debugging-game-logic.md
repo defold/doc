@@ -44,6 +44,8 @@ To run the debugger, select <kbd>Debug ▸ Start/Attach</kbd>. This starts the g
 
 To attach to a device, select it under <kbd>Project ▸ Targets</kbd>, then choose <kbd>Debug ▸ Start/Attach</kbd>. Attachment pauses at the next Lua line. The editor sets up the debugger connection automatically for supported local and remote targets. See [Remote targets](#remote-targets) for connection requirements, or learn how to [connect an external debugger](#native-dap-connections).
 
+When execution pauses, the *Call Stack* and *Variables* tabs appear on the right. With a scene open, you can still switch to *Outline* and *Properties*.
+
 ![overview](images/debugging/overview.png)
 
 As soon as the debugger is attached, you have control of the execution of the game through the debugger control buttons in the console, or through the <kbd>Debug</kbd> menu:

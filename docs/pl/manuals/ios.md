@@ -133,7 +133,11 @@ Ponownie utwórz paczkę i przetestuj ją na urządzeniu z Home Indicator. To iO
 
 `window.get_reserved_areas()` zgłasza wycięcia na kamerę i Dynamic Island w iOS 27.1 i nowszych, uwzględniając marginesy interakcji UIKit. Zmiany orientacji w iOS wysyłają również `window.WINDOW_EVENT_RESIZED`, w tym obroty, które nie zmieniają wymiarów okna ani wcięć bezpiecznego obszaru. Odświeżaj rozmieszczenie interfejsu oparte na tych obszarach przy każdym wywołaniu zwrotnym zmiany rozmiaru. Sekcja [Zarezerwowane obszary ekranu](/manuals/porting-guidelines/#reserved-screen-areas) opisuje współrzędne, ograniczenia i przykład odświeżania.
 
-### Własny Info.plist i wykrywanie celów w sieci lokalnej
+<a id="własny-infoplist-i-wykrywanie-celów-w-sieci-lokalnej"></a>
+
+### Własny Info.plist i wykrywanie celów w sieci lokalnej {#custom-infoplist-and-local-target-discovery}
+
+Jeśli używasz własnego pliku `Info.plist` dla iOS, usuń komentarze XML lub zastąp je komentarzami Mustache, np. `{{! comment }}`. Zachowaj istniejące klucze i wartości. Jeśli używasz wbudowanego szablonu, wystarczy ponownie utworzyć pakiet.
 
 Wbudowany plik iOS `Info.plist` zawiera usługę Bonjour oraz opis użycia sieci lokalnej, które są wymagane do automatycznego wykrywania celów edytora w buildach innych niż release. Własny plik `Info.plist` zastępuje ten wbudowany manifest bazowy. Jeśli używasz własnego manifestu w buildzie debug i potrzebujesz wykrywania celów, profilowania, szybkiego przeładowania lub przesyłania logów przez sieć lokalną, dodaj następujące wpisy:
 

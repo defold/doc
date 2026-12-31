@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-Los emisores de Particle FX se descartan según sus límites cuando se usa cualquiera de estos métodos.
+Con ambos métodos, Defold comprueba los límites de los emisores de Particle FX. También puede descartar [instancias de modelos](/manuals/material/#instancing) individuales en la GPU.
 
 El frustum culling se implementa en el motor por tipo de componente. Estado actual:
 
@@ -205,7 +205,7 @@ Los sprites, tilemaps y otros componentes usados por objetos de juego que existe
 
 ## El script de render {#the-render-script}
 
-A continuación se muestra el código de un script de render personalizado que es una versión ligeramente modificada del integrado.
+En tu copia de `default.render_script`, sustituye solo `init()` y `update()` por las funciones siguientes. Conserva las constantes, las funciones auxiliares y la función integrada `on_message()` completa para poder cambiar de proyección.
 
 init()
 : La función `init()` se usa para configurar los predicados, la vista y el color de limpieza. Estas variables se usarán durante el renderizado real.
@@ -214,7 +214,7 @@ init()
 function init(self)
     -- Definir los predicados de render. Cada predicado se dibuja por separado y
     -- eso nos permite cambiar el estado de OpenGL entre dibujos.
-    self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
 
     -- Crear y llenar tablas de datos que se usarán en update()
     local state = create_state()
@@ -223,22 +223,20 @@ function init(self)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
+    create_camera(state, "camera_component")
 end
 ```
 
 update()
-: La función `update()` se llama una vez por fotograma. Registra los comandos de renderizado que el motor ejecuta con el backend gráfico activo. Úsala para seleccionar cámaras, configurar el estado de renderizado y dibujar con predicados.
+: Defold llama a la función `update()` una vez por fotograma renderizado. Registra los comandos de renderizado que el motor ejecuta con el backend gráfico activo. Úsala para seleccionar cámaras, configurar el estado de renderizado y dibujar con predicados.
 
-  Este ejemplo contiene la configuración necesaria para dibujar modelos 3D. La función `init()` definió un predicado `self.predicates.model`. En otro lugar se creó un material con el tag "model". También hay algunos componentes de modelo que usan el material:
+  Este ejemplo dibuja modelos 3D con el tag `model`. Mantén activada la opción [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) para las pruebas de profundidad y stencil de este script. El script de renderizado integrado se adapta automáticamente a esta opción.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -248,11 +246,8 @@ function update(self)
     render.set_stencil_mask(0xff)
     render.clear(state.clear_buffers)
 
-    local camera_world = state.cameras.camera_world
+    local draw_options_world = set_camera_world(state)
     render.set_viewport(0, 0, state.window_width, state.window_height)
-    render.set_view(camera_world.view)
-    render.set_projection(camera_world.proj)
-
 
     -- renderizar modelos
     --
@@ -260,24 +255,25 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, draw_options_world)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
 
-     -- renderizar mundo (sprites, tilemaps, partículas, etc.)
-     --
+    -- renderizar mundo (sprites, tilemaps, partículas, etc.)
+    --
     render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
     -- debug
     render.draw_debug3d()
+    reset_camera_world(state)
 
     -- renderizar GUI
     --
@@ -285,33 +281,35 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Hasta aquí, este es un script de render simple y directo. Dibuja de la misma manera en cada frame. Sin embargo, a veces es deseable poder introducir estado en el script de render y realizar operaciones diferentes según ese estado. También puede ser deseable comunicarse con el script de render desde otras partes del código del juego.
 
 on_message()
-: Un script de render puede definir una función `on_message()` y recibir mensajes desde otras partes de tu juego o app. Un caso común donde un componente externo envía información al script de render es la _cámara_. Un componente Camera que ha adquirido el foco de cámara enviará automáticamente su vista y proyección al script de render en cada frame. Este mensaje se llama `"set_view_projection"`:
+: Un script de render puede definir una función `on_message()` y recibir mensajes desde otras partes de tu juego o app. Un caso común donde un componente externo envía información al script de render es la _cámara_. Un componente Camera que ha adquirido el foco de cámara enviará automáticamente su vista y proyección al script de render en cada frame. Este mensaje se llama `"set_view_projection"`.
+
+  El siguiente fragmento ilustra cómo la función integrada `on_message()` procesa algunos mensajes. Se ha omitido el código para cambiar de proyección.
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Se ha recibido un nuevo color para limpiar la pantalla.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- El componente de cámara que tenga el foco enviará mensajes set_view_projection
-        -- al socket @render. Podemos usar la información de la cámara para
-        -- establecer la vista (y posiblemente la proyección) del renderizado.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```
@@ -476,7 +474,7 @@ La API de script de render de Defold traduce las operaciones de render a las sig
 : Este mensaje se envía desde componentes Camera que han adquirido el foco de cámara.
 
 `"window_resized"`
-: El motor enviará este mensaje cuando cambie el tamaño de la ventana. Puedes escuchar este mensaje para modificar el renderizado cuando cambie el tamaño de la ventana objetivo. En escritorio esto significa que la ventana real del juego cambió de tamaño, y en dispositivos móviles este mensaje se envía cada vez que ocurre un cambio de orientación.
+: Defold envía este mensaje cuando cambia el tamaño de la ventana o del lienzo HTML5, por ejemplo, al girar un dispositivo móvil. Tanto el mensaje como `window.get_size()` pueden indicar una anchura o altura de cero. El renderizado se pausa mientras alguna de las dimensiones sea cero. Conserva la última proyección válida hasta que ambas dimensiones sean positivas.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

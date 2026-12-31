@@ -11,6 +11,15 @@ brief: В этом руководстве описывается, как соб�
 
 Специфичная для macOS конфигурация приложения настраивается в [разделе macOS](/manuals/project-settings/#macos) файла настроек *game.project*.
 
+При создании бандла на macOS Bob подписывает приложение в режиме ad hoc. Чтобы добавить разрешения или переопределить стандартные разрешения отладочной или релизной сборки, выберите XML-файл списка свойств в поле [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) в *game.project*.
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+Перед распространением подпишите приложение заново со всеми необходимыми разрешениями и выполните требования к нотариальному заверению для выбранного канала распространения.
+
 ## Иконка приложения
 
 Иконка приложения для игры на macOS должна быть в формате `.icns`. Вы можете легко создать файл `.icns` из набора файлов `.png`, собранных в `.iconset`. Следуйте [официальной инструкции по созданию файла `.icns`](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html). Кратко процесс выглядит так:

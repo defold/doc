@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. Her örneği benzersiz biçimde tanımlamak için tanımlayıcıya `/collection[N]/` öneki eklenir; burada `[N]` bir sayaçtır:
+1. Defold, örnekleri ayırt etmek için `/__collection0/` gibi bir önek ekler. Önekten bir yol oluşturmak yerine döndürülen tablodaki kimliği kullanın, örneğin `bean_ids[hash("/bean")]`.
 
 ## Özellikler
 

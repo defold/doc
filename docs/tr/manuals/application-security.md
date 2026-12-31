@@ -99,10 +99,4 @@ Derleme dosyalarını kendi altyapınızda tutmayı tercih ederseniz [kendi derl
 ## İndirilebilir içeriğinizi güvenli hâle getirme
 Defold Live Update sistemi, geliştiricilerin içeriği daha sonra indirmek ve kullanmak üzere ana oyun dağıtım paketinin dışında bırakmasına olanak tanır. Tipik bir kullanım, oyuncu oyunda ilerledikçe ek bölümlerin, haritaların veya dünyaların indirilmesidir.
 
-Paket dışında bırakılan içerik indirilip oyunda kullanıma hazırlandığında, kullanılmadan önce motor tarafından doğrulanır. Doğrulama, çeşitli kontrollerden oluşur:
-
-* İkili biçim doğru mu?
-* İndirilen içerik, o anda çalışan motor sürümü tarafından destekleniyor mu?
-* İndirilen içerik tam mı ve tüm dosyalar mevcut mu?
-
-Bu süreç hakkında daha fazla bilgiyi [Live Update kılavuzunda](https://defold.com/manuals/live-update/#content-verification) bulabilirsiniz.
+Paketin başarıyla bağlanması, eksiksiz olduğunu veya oyununuzla uyumlu olduğunu garanti etmez. Bölümü başlatmadan önce [paket sürümünü denetleyin](/manuals/live-update/#content-verification) ve eksik kaynakları ele alın.

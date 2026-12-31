@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. До ідентифікатора додається префікс `/collection[N]/`, де `[N]` — лічильник, щоб однозначно ідентифікувати кожен екземпляр (instance):
+1. Щоб розрізняти екземпляри, Defold додає префікс, наприклад `/__collection0/`. Замість того щоб будувати шлях із префікса, візьміть ідентифікатор із повернутої таблиці, наприклад `bean_ids[hash("/bean")]`.
 
 ## Властивості {#properties}
 

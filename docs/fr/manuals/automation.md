@@ -25,6 +25,8 @@ Defold prend en charge l'automatisation à plusieurs niveaux. Le choix d'une int
 
 La distinction la plus importante est celle entre l'éditeur Defold et un jeu en cours d'exécution. Il s'agit de processus distincts, avec des serveurs HTTP distincts.
 
+Utilisez l’[éditeur sans interface graphique](/manuals/editor-http-api/#headless-editor) pour exécuter des scripts de l’éditeur et enregistrer des ressources sans écran. L’aperçu des scènes nécessite une session graphique.
+
 ## Automatisation déterministe ou agents IA {#deterministic-automation-or-ai-agents}
 
 Préférez une solution déterministe lorsque la séquence des opérations est déjà connue, par exemple pour un validateur de niveau, un outil de formatage, une tâche de build ou un test de régression. Ces solutions devraient normalement avoir des entrées, des sorties, des délais d'expiration et des codes de sortie stables. Elles conviennent aux hooks et aux tests automatisés qui peuvent être exécutés de manière fiable dans un environnement CI. Une solution déterministe est également préférable pour la création procédurale de ressources pour vos projets, par exemple un outil qui convertit des objets glTF en modèles avec un matériau donné, qui peuple un niveau d'arbres, etc. Ces procédures peuvent être facilement créées pour chaque projet avec les scripts de l'éditeur et les interfaces utilisateur. Pour en savoir plus, consultez [le manuel](/manuals/editor-scripts-ui).

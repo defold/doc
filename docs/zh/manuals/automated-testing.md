@@ -150,7 +150,7 @@ Playwright、Puppeteer、Selenium、WebdriverIO 或 Cypress 等外部浏览器�
 
 ## 无头测试和 CI
 
-使用 Bob 构建器 CLI 工具执行独立于编辑器的 CI。
+如果 CI 任务需要运行编辑器脚本，请使用 `--headless` 参数启动[编辑器](/manuals/editor-http-api/#headless-editor)。如果构建过程不依赖编辑器，请使用 Bob 命令行工具。
 
 您可以使用它解析依赖项、构建游戏、存档或独立包，并生成 JSON 报告：
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-使用专用设置构建无头测试包：
+要在不渲染画面的情况下运行游戏测试，请在创建测试包时向 Bob 传入 `--variant headless` 参数。
 
 ```sh
 java -jar bob.jar \

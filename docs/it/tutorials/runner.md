@@ -200,7 +200,7 @@ Defold aggiunge a Lua una serie di API e un sistema di _scambio di messaggi_ che
 :::
 
 ::: sidenote
-Puoi mostrare o nascondere le sezioni Assets Pane, Console e Outline dell'editor usando rispettivamente i tasti <kbd>F6</kbd>, <kbd>F7</kbd> e <kbd>F8</kbd>.
+Usa <kbd>F6</kbd>, <kbd>F7</kbd> e <kbd>F8</kbd> per mostrare o nascondere rispettivamente il pannello sinistro, quello inferiore e quello destro.
 :::
 
 Ora che abbiamo un file di script, dobbiamo aggiungere un riferimento a esso in un componente di un oggetto di gioco. In questo modo lo script verrà eseguito come parte del ciclo di vita dell'oggetto di gioco. Creiamo quindi un nuovo oggetto di gioco in *ground.collection* e aggiungiamogli un componente *Script* che faccia riferimento al file di script Lua appena creato:

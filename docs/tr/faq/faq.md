@@ -100,7 +100,7 @@ A: Aşağıdaki platformlar desteklenir:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows            | 10                 | `x86-64`           |
-  | Ubuntu (1)         | 22.04 LTS          | `x86-64`           |
+  | Ubuntu (1)         | 24.04 LTS          | `x86-64`           |
 
   (1 Düzenleyici, 64 bit Ubuntu için derlenir ve test edilir. Diğer dağıtımlarda da çalışması beklenir, ancak bunu garanti etmiyoruz.)
 
@@ -110,12 +110,12 @@ A: Aşağıdaki platformlar desteklenir:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows (3)        | Vista              | `x86-64`           |
-  | Linux (2)          | Herhangi biri      | `x86-64`, `arm-64` |
+  | Linux (2)          | Ubuntu 24.04 LTS   | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (API düzeyi 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
-  (2 Grafik sürücüleri güncel olduğu sürece motorun çalışma zamanı ortamının çoğu 64 bit Linux dağıtımında çalışması beklenir; grafik API'leri hakkında daha fazla bilgi için aşağıya bakın)
+  (2 Motor diğer 64 bit Linux dağıtımlarında da çalışabilir. Grafik sürücülerinizin [Linux grafik arka uçlarından](/manuals/linux/#graphics-backends) birini desteklediğini kontrol edin.)
 
   (3 Defold 1.14.2’den itibaren varsayılan Windows motoru DX12 kullanır ve uyumlu bir grafik aygıtı ve sürücüsüyle birlikte Windows 10 veya üstünü gerektirir. Daha eski Windows sürümlerini hedeflemek için uygulama bildiriminin **Graphics (Windows)** ayarında yalnızca **OpenGL** seçeneğini belirleyin ve paketi yeniden oluşturun. Tablodaki en düşük sürüm olan Vista, OpenGL arka ucu için geçerlidir. Varsayılan motor yalnızca DX12 kullanır. Bkz. [Windows grafik arka uçları](/manuals/windows/#graphics-backends).)
 

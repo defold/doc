@@ -255,6 +255,12 @@ To verify that the instancing works in this case, you can look at the web profil
 
 ![Instancing draw calls](images/materials/instancing-draw-calls.png)
 
+For [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), use rigid, indexed meshes in local vertex space. You can move, rotate and scale each instance. Use only world or normal matrices as instance attributes. When you [supply a frustum](/manuals/render/#frustum-culling), the GPU can cull instances before an indirect draw.
+
+Defold uses CPU culling for skinned meshes, morph targets and extra instance attributes such as `instance_color` above. It also uses CPU culling if you override vertex attributes at runtime or supply world or normal matrices as per-draw constants. Disabling GPU culling still allows instancing.
+
+GPU culling requires compute shaders and indirect drawing on Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ or OpenGL ES 3.1+. The compute shader must be able to bind five storage buffers at once. WebGL uses CPU culling.
+
 #### Backwards compatibility
 
 OpenGL 3.1 on desktop and OpenGL ES 3.0 on mobile provide instancing as a core feature. Older OpenGL ES and WebGL contexts may still support it through an extension such as `ANGLE_instanced_arrays`; other older adapters do not. When instancing is unavailable, rendering still works by default, but may be less performant.
@@ -373,6 +379,8 @@ In order for a material constant of type `CONSTANT_TYPE_USER` or `CONSTANT_TYPE_
 
 Samplers are used to sample the color information from a texture (a tile source or atlas). The color information can then be used for calculations in the shader program.
 
+If you built a shader program before Defold 1.14.3 and it samples textures in both the vertex and fragment shaders, rebuild it. Earlier builds could bind a sampler to the wrong texture.
+
 Sprite, tilemap, GUI and particle effect components automatically bind their image texture to the first declared `sampler2D`. Sprite components also support multiple textures: every sampler declared in the material becomes a named image slot in the Sprite component. The first texture supplies the sprite's animation data and drives the frame sequence. For each frame, its image id is used to find the corresponding image in every additional texture, which supplies its own UVs. The assigned atlases or tile sources should therefore contain matching frame ids and similarly shaped images; differing polygon-packed shapes can cause texture bleeding. See [Multi textured sprites](/manuals/sprite/#multi-textured-sprites) for details.
 
 For a component or render workflow that does not expose an additional texture slot, use [`render.enable_texture()`](/ref/render/#render.enable_texture) to bind extra texture samplers from the render script.
@@ -415,7 +423,7 @@ void main()
 ## Sampler settings
 
 Name
-: The name of the sampler. This name should match the `sampler2D` declared in the fragment shader.
+: Use the name of the sampler declared in the vertex or fragment shader, such as `MY_SAMPLER` in the sprite example above.
 
 Wrap U/W
 : The wrap mode for the U and V axes:

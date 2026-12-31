@@ -58,6 +58,8 @@ The app-manifest setting controls whether the profiler code is linked into a bui
 
 The sound controls determine which sound system and decoders are linked into the engine.
 
+Defold uses the scalar Vorbis decoder by default. To enable SIMD, edit the target platform's `context` in the app manifest. Add `decoder_ogg` to `libs` and `decoder_ogg_nosimd` to `excludeLibs`.
+
 ### Exclude Sound
 
 Exclude all sound playing capabilities from the engine.

@@ -150,7 +150,7 @@ canvas에 전달된 입력은 프로젝트의 일반 입력 바인딩과 `on_inp
 
 ## Headless 테스트와 CI {#headless-tests-and-ci}
 
-에디터와 독립적인 CI에는 Bob builder CLI 도구를 사용하세요.
+CI 작업에서 에디터 스크립트를 사용한다면 `--headless` 옵션으로 [에디터](/manuals/editor-http-api/#headless-editor)를 실행하세요. 에디터에 의존하지 않는 빌드에는 Bob CLI를 사용하세요.
 
 Bob을 사용하여 종속성을 확인하고 게임, 아카이브 또는 standalone 번들을 빌드하고 JSON 보고서를 생성할 수 있습니다.
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-전용 설정으로 headless 테스트 번들을 빌드합니다.
+그래픽 출력 없이 게임 테스트를 실행하려면 테스트 번들을 만들 때 Bob에 `--variant headless` 옵션을 전달하세요.
 
 ```sh
 java -jar bob.jar \

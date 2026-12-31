@@ -58,6 +58,8 @@ Le paramètre du manifeste d'application contrôle si le code du profileur est l
 
 Les paramètres du son déterminent le système audio et les décodeurs liés au moteur.
 
+Defold utilise par défaut le décodeur Vorbis scalaire. Pour activer SIMD, modifiez la section `context` de la plateforme cible dans le manifeste de l’application. Ajoutez `decoder_ogg` à `libs` et `decoder_ogg_nosimd` à `excludeLibs`.
+
 ### Exclure le son {#exclude-sound}
 
 Exclut toutes les capacités de lecture audio du moteur.

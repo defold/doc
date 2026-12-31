@@ -150,7 +150,7 @@ A multimodal model can evaluate semantic conditions in visual inspection that ar
 
 ## Headless tests and CI
 
-Use Bob the builder CLI tool for editor-independent CI.
+If your CI job uses editor scripts, start the [editor](/manuals/editor-http-api/#headless-editor) with `--headless`. For builds that run independently of the editor, use the Bob CLI.
 
 You can use it to resolve dependencies, build a game, an archive, or a standalone bundle, and generate a JSON report:
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-Build a headless test bundle with dedicated settings:
+To run game tests without graphics, pass `--variant headless` to Bob when creating the test bundle.
 
 ```sh
 java -jar bob.jar \

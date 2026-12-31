@@ -100,7 +100,7 @@ A: Obsługiwane są następujące platformy:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows            | 10                 | `x86-64`           |
-  | Ubuntu (1)         | 22.04 LTS          | `x86-64`           |
+  | Ubuntu (1)         | 24.04 LTS          | `x86-64`           |
 
   (1 Edytor jest budowany i testowany dla 64-bitowego Ubuntu. Powinien też działać na innych dystrybucjach, ale nie dajemy żadnych gwarancji.)
 
@@ -110,12 +110,12 @@ A: Obsługiwane są następujące platformy:
   | ------------------ | ------------------ | ------------------ |
   | macOS              | 12.0 Monterey      | `x86-64`, `arm-64` |
   | Windows (3)        | Vista              | `x86-64`           |
-  | Linux (2)          | Dowolna            | `x86-64`, `arm-64` |
+  | Linux (2)          | Ubuntu 24.04 LTS   | `x86-64`, `arm-64` |
   | iOS                | 15.0               | `arm-64`           |
   | Android            | 5.0 (poziom API 21) | `arm-32`, `arm-64`, `x86-64` |
   | HTML5              |                    | `wasm-web`, `wasm_pthread-web` |
 
-  (2 Środowisko uruchomieniowe silnika powinno działać na większości 64-bitowych dystrybucji Linuksa, o ile sterowniki graficzne są aktualne. Więcej informacji znajdziesz poniżej, w sekcji o API graficznych.)
+  (2 Silnik może też działać w innych 64-bitowych dystrybucjach Linuksa. Sprawdź, czy sterowniki graficzne obsługują jeden z [backendów graficznych dla Linuksa](/manuals/linux/#graphics-backends).)
 
   (3 Od wersji Defold 1.14.2 domyślny silnik dla systemu Windows korzysta z DX12 i wymaga systemu Windows 10 lub nowszego oraz zgodnego urządzenia graficznego i sterownika. Aby obsługiwać starsze wersje systemu Windows, w ustawieniu **Graphics (Windows)** manifestu aplikacji wybierz wyłącznie **OpenGL** i ponownie utwórz pakiet. Podana w tabeli minimalna wersja Vista dotyczy backendu OpenGL. Domyślny silnik korzysta wyłącznie z DX12. Zobacz [backendy graficzne w systemie Windows](/manuals/windows/#graphics-backends).)
 

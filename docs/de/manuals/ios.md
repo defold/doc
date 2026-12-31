@@ -135,6 +135,8 @@ Erstelle das Bundle neu und teste es auf einem Gerät mit Home-Indikator. iOS en
 
 ### Benutzerdefinierte Info.plist und Erkennung lokaler Ziele {#custom-infoplist-and-local-target-discovery}
 
+Entferne in einer eigenen `Info.plist` für iOS die XML-Kommentare oder ersetze sie durch Mustache-Kommentare wie `{{! comment }}`. Behalte die vorhandenen Schlüssel und Werte bei. Bei der integrierten Vorlage genügt es, das Bundle neu zu erstellen.
+
 Die integrierte iOS-Datei `Info.plist` enthält den Bonjour-Dienst und die Beschreibung der Nutzung des lokalen Netzwerks, die für die automatische Zielerkennung im Editor bei Builds erforderlich sind, die keine Release-Builds sind. Eine benutzerdefinierte `Info.plist` ersetzt dieses integrierte Basismanifest. Wenn du für einen Debug-Build ein benutzerdefiniertes Manifest verwendest und Zielerkennung, Profiling, Hot Reload oder die Übertragung von Protokollen über das lokale Netzwerk benötigst, füge diese Einträge hinzu:
 
 ```xml

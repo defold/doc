@@ -200,7 +200,7 @@ Defold dodaje do Lua zestaw API, a także system _przekazywania wiadomości_, kt
 :::
 
 ::: sidenote
-Możesz przełączać widoczność sekcji Assets Pane, Console i Outline w edytorze za pomocą klawiszy <kbd>F6</kbd>, <kbd>F7</kbd> i <kbd>F8</kbd> odpowiednio.
+Klawisze <kbd>F6</kbd>, <kbd>F7</kbd> i <kbd>F8</kbd> pokazują lub ukrywają odpowiednio lewy, dolny i prawy panel.
 :::
 
 Teraz, gdy mamy plik skryptu, powinniśmy dodać do niego referencję w komponencie obiektu gry. Dzięki temu skrypt będzie wykonywany jako część cyklu życia obiektu gry. Zrobimy to, tworząc nowy obiekt gry w *ground.collection* i dodając do niego komponent *Script*, który odwołuje się do właśnie utworzonego pliku skryptu Lua:

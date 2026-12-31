@@ -135,6 +135,8 @@ home_indicator_mode = auto_hide
 
 ### 自定义 Info.plist 和本地目标发现 {#custom-infoplist-and-local-target-discovery}
 
+如果你为 iOS 使用自定义 `Info.plist`，请删除 XML 注释，或将其改为 `{{! comment }}` 这样的 Mustache 注释。保留现有的键和值。如果使用内置模板，只需重新打包。
+
 内置 iOS `Info.plist` 包含非 Release 构建自动发现编辑器目标所需的 Bonjour 服务和本地网络使用说明。自定义 `Info.plist` 会替换该内置基础清单。如果 Debug 构建使用自定义清单，并且需要通过本地网络进行目标发现、性能分析、热重载或日志流传输，请包含以下条目：
 
 ```xml

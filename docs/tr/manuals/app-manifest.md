@@ -58,6 +58,8 @@ Uygulama bildirimi ayarı, profil çıkarıcı kodunun derlemeye bağlanıp bağ
 
 Ses ayarları, hangi ses sisteminin ve kod çözücülerin motora bağlanacağını belirler.
 
+Defold varsayılan olarak skaler Vorbis kod çözücüsünü kullanır. SIMD’yi etkinleştirmek için App Manifest dosyasında hedef platformun `context` bölümünü düzenleyin. `libs` listesine `decoder_ogg`, `excludeLibs` listesine ise `decoder_ogg_nosimd` ekleyin.
+
 ### Exclude Sound
 
 Tüm ses oynatma özelliklerini motordan çıkarın.

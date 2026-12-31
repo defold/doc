@@ -255,6 +255,12 @@ Aby sprawdzić, czy instancing działa w tym przypadku, możesz zajrzeć do web 
 
 ![Wywołania rysowania instancing](images/materials/instancing-draw-calls.png)
 
+Aby użyć [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing), wybierz sztywne siatki z indeksowaną geometrią i wierzchołkami w przestrzeni lokalnej. Każdą instancję możesz przesuwać, obracać i skalować. Jako atrybuty instancji stosuj wyłącznie macierze świata lub macierze normalnych. Gdy [określisz bryłę widokową](/manuals/render/#frustum-culling), GPU może odrzucić instancje przed pośrednim wywołaniem rysowania.
+
+W przypadku siatek ze skinningiem lub celami morfingu oraz materiałów z dodatkowymi atrybutami instancji, takimi jak `instance_color` w powyższym przykładzie, odrzucaniem zajmuje się CPU. Dzieje się tak również wtedy, gdy nadpisujesz atrybuty wierzchołków w czasie działania programu lub przekazujesz macierze świata lub normalnych jako stałe dla danego wywołania rysowania. Instancjonowanie działa również po wyłączeniu odrzucania na GPU.
+
+Odrzucanie na GPU wymaga obsługi shaderów obliczeniowych i rysowania pośredniego w Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ lub OpenGL ES 3.1+. Shader obliczeniowy musi umożliwiać jednoczesne powiązanie pięciu buforów danych. W WebGL odrzucaniem zajmuje się CPU.
+
 #### Zgodność wsteczna
 
 OpenGL 3.1 na komputerach i OpenGL ES 3.0 na urządzeniach mobilnych udostępniają instancing jako funkcję podstawową. Starsze konteksty OpenGL ES i WebGL mogą nadal obsługiwać go przez rozszerzenie, takie jak `ANGLE_instanced_arrays`; inne starsze adaptery go nie obsługują. Gdy instancing jest niedostępny, renderowanie domyślnie nadal działa, ale może być mniej wydajne.
@@ -373,6 +379,8 @@ Aby stała materiału typu `CONSTANT_TYPE_USER` albo `CONSTANT_TYPE_USER_MATRIX4
 
 Samplery służą do pobierania informacji o kolorze z tekstury (źródła kafelków lub atlasu). Informacje o kolorze można następnie wykorzystać do obliczeń w programie shadera.
 
+Jeśli program shadera został skompilowany w wersji silnika Defold starszej niż 1.14.3 i próbkuje tekstury zarówno w shaderze wierzchołków, jak i w shaderze fragmentów, skompiluj go ponownie. Wcześniejsze wersje mogły powiązać sampler z niewłaściwą teksturą.
+
 Komponenty sprite, tilemap, GUI i efektów cząsteczkowych automatycznie wiążą swoją teksturę obrazu z pierwszym zadeklarowanym `sampler2D`. Komponenty sprite obsługują również wiele tekstur: każdy sampler zadeklarowany w materiale staje się nazwanym slotem obrazu w komponencie Sprite. Pierwsza tekstura dostarcza danych animacji sprite'a i steruje kolejnością klatek. W każdej klatce jej identyfikator obrazu służy do znalezienia odpowiadającego obrazu w każdej dodatkowej teksturze, która dostarcza własne współrzędne UV. Przypisane atlasy lub źródła kafelków powinny więc zawierać zgodne identyfikatory klatek i obrazy o podobnym kształcie; różniące się kształty spakowanych wielokątów mogą powodować przenikanie tekstur. Szczegóły opisano w sekcji [Sprite'y z wieloma teksturami](/manuals/sprite/#multi-textured-sprites).
 
 W przypadku komponentu lub przepływu renderowania, który nie udostępnia dodatkowego slotu tekstury, użyj [`render.enable_texture()`](/ref/render/#render.enable_texture), aby powiązać dodatkowe samplery tekstur ze skryptu renderowania.
@@ -415,7 +423,7 @@ void main()
 ## Ustawienia samplerów
 
 Name
-: Nazwa samplera. Ta nazwa powinna pasować do `sampler2D` zadeklarowanego w shaderze fragmentów.
+: Użyj nazwy samplera zadeklarowanego w shaderze wierzchołków lub fragmentów, takiej jak `MY_SAMPLER` w powyższym przykładzie ze sprite’em.
 
 Wrap U/W
 : Tryb zawijania dla osi U i V:

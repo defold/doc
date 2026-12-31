@@ -25,6 +25,8 @@ Defold에는 Lua 파일(.lua), Defold 스크립트 파일(.script, .gui_script �
 
 ![](images/editor/code-editor.png)
 
+현재 파일에서 다음 일치 항목을 찾으려면 Windows나 Linux에서는 <kbd>Ctrl</kbd> + <kbd>G</kbd>를, macOS에서는 <kbd>⌘ Cmd</kbd> + <kbd>G</kbd>를 누르세요. Windows에서는 <kbd>F3</kbd>도 사용할 수 있습니다.
+
 
 ### 코드 자동 완성 {#code-completion}
 

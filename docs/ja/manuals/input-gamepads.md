@@ -75,16 +75,15 @@ end
 ## 接続と切断 {#connect-and-disconnect}
 ゲームパッドの入力バインディングには、`Connected` と `Disconnected` という2つの個別のバインディングもあり、ゲームパッドの接続（最初から接続されているものも含む）と切断を検出できます。
 
+ゲームパッドを接続すると、`.script` と `.gui_script` の両方にゲームパッドの名前 (`action.gamepad_name`)、SDL 互換の GUID (`action.gamepad_guid`)、GUID から取り出した各フィールド (`action.gamepad_guid_info`) が渡されます。GUID がすべてゼロの場合もあります。接続中のゲームパッドを区別するには `action.gamepad` を使います。
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was connected
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was disconnected
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```
@@ -142,7 +141,7 @@ Windows、Linux、macOS 用のバイナリが含まれています。コマン�
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

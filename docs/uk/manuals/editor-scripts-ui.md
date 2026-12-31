@@ -237,6 +237,8 @@ issue = {severity = editor.ui.ISSUE_SEVERITY.WARNING, message = "This value is d
 
 Кнопки діалогового вікна також особливі: їх створюють за допомогою компонента **`dialog_button`**. На відміну від звичайних кнопок, кнопки діалогового вікна не мають зворотного виклику `on_pressed`. Натомість вони визначають властивість `result` зі значенням, яке функція `editor.ui.show_dialog` поверне після закриття діалогового вікна. Кнопки діалогового вікна також визначають булеві властивості `cancel` і `default`: кнопка з властивістю `cancel` спрацьовує, коли користувач натискає <kbd>Escape</kbd> або закриває діалогове вікно кнопкою закриття операційної системи, а кнопка `default` — коли користувач натискає <kbd>Enter</kbd>. Для кнопки діалогового вікна можна одночасно встановити обидві властивості `cancel` і `default` у `true`.
 
+У [редакторі без графічного інтерфейсу](/manuals/editor-http-api/#headless-editor) виклики `editor.ui.show_dialog()` та `editor.ui.show_resource_dialog()` спричиняють помилку. Функції `editor.ui.show_external_file_dialog()` та `editor.ui.show_external_directory_dialog()` повертають `nil`.
+
 ### Допоміжні компоненти {#utility-components}
 
 Крім того, редактор визначає кілька допоміжних компонентів: 

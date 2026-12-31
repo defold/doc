@@ -25,6 +25,8 @@ The aggregate header includes C++ declarations and cannot be included from a C s
 
 Only part of dmSDK currently has a pure-C interface; not every C++ subsystem has a C equivalent. The available functions and types are documented in the [C API overview](/ref/overview_defoldc/) and [C++ API overview](/ref/overview_defoldcpp/). The Defold SDK headers are included as a separate `defoldsdk_headers.zip` archive for each Defold [release on GitHub](https://github.com/defold/defold/releases). You can use these headers for code completion in your editor of choice.
 
+On macOS, Defold uses AppKit for the game window. If your extension used a GLFW window, include `<dmsdk/graphics/graphics_native.h>` and call `dmGraphics::GetNativeOSXNSView()` to get the window’s content view (`NSView`).
+
 ## Graphics adapter installation in 1.14.2
 
 The engine normally installs its graphics adapter before initializing extensions. The following migration applies to custom engine hosts and native code that owns graphics initialization; ordinary extensions should use the engine's existing graphics context.

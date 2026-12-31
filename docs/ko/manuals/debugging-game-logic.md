@@ -44,6 +44,8 @@ Lua 디버거는 네이티브 디버그 및 헤드리스 빌드에서 사용할 
 
 기기에 연결하려면 <kbd>Project ▸ Targets</kbd>에서 기기를 선택한 다음 <kbd>Debug ▸ Start/Attach</kbd>를 선택합니다. 연결되면 다음 Lua 줄에서 일시 정지합니다. 에디터는 지원되는 로컬 및 원격 타겟에 대한 디버거 연결을 자동으로 설정합니다. 연결 요구 사항은 [원격 타겟](#remote-targets)을 참고하거나 [외부 디버거 연결 방법](#native-dap-connections)을 확인하세요.
 
+실행이 일시 중지되면 오른쪽에 *Call Stack*과 *Variables* 탭이 나타납니다. 씬이 열려 있으면 *Outline*과 *Properties* 탭으로 전환할 수 있습니다.
+
 ![개요](images/debugging/overview.png)
 
 디버거가 연결되면 콘솔의 디버거 제어 버튼이나 <kbd>Debug</kbd> 메뉴를 통해 게임 실행을 제어할 수 있습니다:

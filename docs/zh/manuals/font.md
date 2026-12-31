@@ -166,6 +166,8 @@ space ! " # $ % & ' ( ) * + , - . / 0 1 2 3 4 5 6 7 8 9 : ; < = > ? @ A B C D E 
 
 Vector 字形表面使用曲线纹理，但已启用的轮廓和阴影仍会生成 SDF 位图数据并占用字形缓存纹理内存。*Outline/Shadow Bitmap Size* 设置此位图分辨率，与标签或 GUI 文本节点的 *Font Size* 无关。不需要这些效果时，将 *Outline Alpha* 和 *Shadow Alpha* 设为 `0`，可避免生成相应的位图数据。
 
+对于复杂的字形，可以尝试增大 [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) 的值，以减少着色器为每个像素检查的曲线数量。请在目标设备上比较渲染时间和字形缓存占用量。
+
 ### 彩色表情符号 {#color-emoji}
 
 Vector 字体可以渲染 COLRv1 彩色表情符号，包括调色板颜色、线性渐变和径向渐变。Bitmap 和 SDF 模式不渲染 COLRv1 颜色。先按上述方法设置 Dynamic Vector 字体，再将 COLRv1 表情符号字体作为后备字体添加到字体集合。普通文本继续使用原来的字体。

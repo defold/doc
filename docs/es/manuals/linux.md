@@ -5,7 +5,7 @@ brief: Este manual describe cómo crear y ejecutar aplicaciones Defold en Linux
 
 # Desarrollo para Linux
 
-Desarrollar aplicaciones Defold para la plataforma Linux es un proceso sencillo con muy pocas consideraciones a tener en cuenta.
+Defold es compatible con Ubuntu 24.04 LTS y versiones posteriores. El editor para Linux se ejecuta en x86-64. Puedes empaquetar juegos tanto para x86-64 como para ARM64.
 
 ## Backends gráficos {#graphics-backends}
 

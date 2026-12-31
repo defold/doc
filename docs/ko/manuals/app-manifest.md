@@ -57,6 +57,8 @@ app manifest 설정은 프로파일러 코드를 빌드에 링크할지 제어�
 
 사운드 설정은 엔진에 링크할 사운드 시스템과 decoder를 제어합니다.
 
+Defold는 기본적으로 스칼라 방식의 Vorbis 디코더를 사용합니다. SIMD를 활성화하려면 App Manifest에서 대상 플랫폼의 `context`를 편집하세요. `libs`에 `decoder_ogg`를, `excludeLibs`에 `decoder_ogg_nosimd`를 추가하세요.
+
 ### Exclude Sound
 
 엔진에서 모든 사운드 재생 기능을 제외합니다.

@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. All'ID viene aggiunto un prefisso `/collection[N]/`, dove `[N]` è un contatore, per identificare in modo univoco ogni istanza:
+1. Defold aggiunge un prefisso come `/__collection0/` per distinguere le istanze. Usa l’ID della tabella restituita, ad esempio `bean_ids[hash("/bean")]`, invece di costruire un percorso a partire dal prefisso.
 
 ## Proprietà {#properties}
 

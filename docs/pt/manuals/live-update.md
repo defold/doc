@@ -25,6 +25,8 @@ Consulte o [manual de manifestos de arquivo](/manuals/archive-manifest/) para sa
 
 Os projetos ainda podem usar um arquivo `liveupdate.settings` legado e a propriedade **Exclude** dos proxies de coleção. Esse fluxo está obsoleto. Selecione o arquivo de configurações em **Live Update → Settings** em *game.project*. Limpe essa configuração antes de selecionar um manifesto de arquivo.
 
+O Defold 1.14.3 removeu a opção **Supported Engine Versions**. Se a entrada `liveupdate.supported-versions` já existir, o editor a mantém como uma configuração definida pelo usuário. O Bob ignora essa entrada e não grava mais os hashes das versões do motor nos manifestos.
+
 1. Marque **Exclude** nos proxies de coleção cujo conteúdo você deseja publicar separadamente. Recursos necessários também em Base permanecem na aplicação.
 2. Abra <kbd>Projeto ▸ Configurações de Atualização Ao Vivo</kbd> e selecione **Zip** (padrão) ou **Folder**. Configure o caminho de exportação no arquivo de configurações.
 3. Habilite **Publicar conteúdo da Atualização Ao Vivo** (Publish Live Update content) na caixa de diálogo de empacotamento. Isso exporta um pacote externo que o Bob também pode selecionar por meio de `--package liveupdate`. O manifesto legado publicado, `liveupdate.game.dmanifest`, preserva a lista de recursos necessária para a distribuição. O manifesto da aplicação omite as entradas exclusivas do pacote externo.
@@ -35,20 +37,13 @@ Empacote e inicie a aplicação para testar a distribuição dos pacotes. <kbd>P
 
 É possível usar Play Asset Delivery para baixar e montar conteúdo Live Update. Saiba mais [no manual oficial](https://defold.com/extension-pad/).
 
-## Verificação de conteúdo
+<a id="verificação-de-conteúdo"></a>
 
-Uma das principais funcionalidades do sistema live update é que agora você pode usar muitos arquivos de conteúdo, potencialmente de muitas versões diferentes do Defold.
+## Verificação de conteúdo {#content-verification}
 
-O comportamento padrão de `liveupdate.add_mount()` é adicionar uma verificação de versão da engine ao anexar um mount.
-Isso significa que tanto o arquivo base do jogo quanto o(s) arquivo(s) live update precisam ser criados ao mesmo tempo com a mesma versão da engine, usando a opção de empacotamento. Isso invalidará quaisquer arquivos baixados anteriormente pelo cliente, forçando-o a baixar o conteúdo novamente.
+`liveupdate.add_mount()` não verifica a versão da engine. Inclua em cada pacote um arquivo de versão com um caminho de recurso exclusivo. Após montar o pacote com sucesso, leia o arquivo com `sys.load_resource()` antes de carregar o conteúdo.
 
-Esse comportamento pode ser desativado com uma flag de opções.
-Quando desativado, a responsabilidade pela verificação de conteúdo fica inteiramente com o desenvolvedor, para garantir que cada arquivo live update funcionará com a engine em execução.
-
-Recomendamos armazenar metadados para cada mount, para que a aplicação possa decidir se o pacote deve permanecer montado. Valide-os depois de adicionar o mount, inclusive quando a aplicação readicionar os mounts necessários na inicialização.
-Uma forma é adicionar um arquivo `metadata.json` ao Zip e recuperá-lo com `sys.load_resource("/metadata.json")` após a montagem. _Use um caminho de recurso exclusivo para os dados de cada mount; caso contrário, será retornado o arquivo do mount com maior prioridade._
-
-Se você não fizer isso, pode acabar em uma situação em que o conteúdo não é compatível com a engine de forma alguma, forçando-a a encerrar.
+Se a versão for incompatível, chame `liveupdate.remove_mount()` e baixe um pacote compatível. Repita a verificação ao montar um pacote salvo durante a inicialização do jogo. Veja [como verificar a versão de cada pacote](/manuals/live-update-scripting/#get-mounts).
 
 ## Mounts
 
@@ -57,7 +52,7 @@ Cada arquivo é "montado" no sistema de recursos da engine, com um nome e priori
 
 Se dois arquivos tiverem o mesmo arquivo `sprite.texturec`, a engine carregará o arquivo do mount com a prioridade mais alta.
 
-A engine não mantém referência a nenhum recurso em um mount. Depois que um recurso é carregado na memória, o arquivo pode ser desmontado. O recurso permanecerá na memória até ser descarregado.
+Ao desmontar um arquivo, os recursos já carregados por completo permanecem na memória até serem descarregados. Mantenha o arquivo montado enquanto a engine precisar ler mais dados dele, por exemplo, durante a [reprodução de áudio por streaming](/manuals/sound-streaming/).
 
 Os mounts ficam ativos apenas na sessão atual da engine. Após uma reinicialização, a aplicação deve chamar `liveupdate.add_mount()` novamente para cada pacote necessário. Se essas escolhas precisarem persistir entre sessões, armazene a localização, o nome e a prioridade do pacote nos dados persistentes gerenciados pela aplicação.
 

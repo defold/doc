@@ -25,6 +25,8 @@ Der Sammelheader enthält C++-Deklarationen und kann nicht in eine C-Quelldatei 
 
 Nur ein Teil von dmSDK verfügt derzeit über eine reine C-Schnittstelle; nicht jedes C++-Subsystem hat eine Entsprechung in C. Die verfügbaren Funktionen und Typen sind in der [Übersicht der C-API](/ref/overview_defoldc/) und der [Übersicht der C++-API](/ref/overview_defoldcpp/) dokumentiert. Die Headerdateien des Defold SDK sind als separates Archiv `defoldsdk_headers.zip` in jeder [Defold-Veröffentlichung auf GitHub](https://github.com/defold/defold/releases) enthalten. Du kannst diese Headerdateien für die Codevervollständigung im Editor deiner Wahl verwenden.
 
+Unter macOS verwendet Defold AppKit für das Spielfenster. Falls deine Erweiterung bisher ein GLFW-Fenster verwendet hat, binde `<dmsdk/graphics/graphics_native.h>` ein und rufe `dmGraphics::GetNativeOSXNSView()` auf, um die Inhaltsansicht (`NSView`) des Fensters abzurufen.
+
 ## Grafikadapter in 1.14.2 installieren {#graphics-adapter-installation-in-1142}
 
 Die Engine installiert ihren Grafikadapter normalerweise vor der Initialisierung der Erweiterungen. Die folgenden Migrationsschritte gelten für eigene Engine-Hosts und nativen Code, der die Grafik selbst initialisiert. Gewöhnliche Erweiterungen sollten den bereits vorhandenen Grafikkontext der Engine verwenden.

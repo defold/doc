@@ -44,6 +44,8 @@ Lua 调试器可用于原生调试构建和无头构建。请使用与编辑器�
 
 要附加到设备，请先在 <kbd>Project ▸ Targets</kbd> 下选择设备，再选择 <kbd>Debug ▸ Start/Attach</kbd>。附加后会在下一行 Lua 代码处暂停。编辑器会为支持的本地和远程目标自动建立调试器连接。连接要求请参阅[远程目标](#remote-targets)，或了解如何[连接外部调试器](#native-dap-connections)。
 
+当程序暂停执行时，右侧会出现 *Call Stack* 和 *Variables* 标签页。打开场景时，您仍然可以切换到 *Outline* 和 *Properties*。
+
 ![overview](images/debugging/overview.png)
 
 一旦调试器附加，您就可以通过控制台中的调试器控制按钮或通过 <kbd>Debug</kbd> 菜单控制游戏的执行：

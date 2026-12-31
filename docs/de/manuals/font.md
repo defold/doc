@@ -166,6 +166,8 @@ Vektorschriftarten rendern Glyphenflächen aus Kurven, sodass sie bei Änderunge
 
 Vektorglyphenflächen verwenden Kurventexturen; aktivierte Konturen und Schatten erzeugen jedoch weiterhin SDF-Bitmap-Daten und belegen Texturspeicher im Glyphen-Cache. *Outline/Shadow Bitmap Size* legt diese Bitmap-Auflösung unabhängig von *Font Size* der Beschriftung oder des GUI-Textknotens fest. Setze *Outline Alpha* und *Shadow Alpha* auf `0`, wenn du diese Effekte nicht benötigst, um die Erzeugung ihrer Bitmap-Daten zu vermeiden.
 
+Probiere bei komplexen Glyphen einen höheren Wert für [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) aus, damit der Shader pro Pixel weniger Kurven prüfen muss. Vergleiche die Renderzeit und den Speicherbedarf des Glyphen-Caches auf deinen Zielgeräten.
+
 ### Farbige Emojis {#color-emoji}
 
 Vektorschriftarten können farbige COLRv1-Emojis rendern, einschließlich Palettenfarben sowie linearer und radialer Farbverläufe. Die Modi Bitmap und SDF rendern keine COLRv1-Farben. Verwende die obige Einrichtung mit Dynamic und Vector und ergänze die Schriftartensammlung um eine COLRv1-Emoji-Schriftart als Ausweichschrift. Gewöhnlicher Text verwendet weiterhin die ursprüngliche Schriftart.

@@ -133,7 +133,11 @@ home_indicator_mode = auto_hide
 
 `window.get_reserved_areas()`는 iOS 27.1 이상에서 UIKit의 상호작용 여백을 포함한 카메라 컷아웃과 Dynamic Island를 보고합니다. iOS 방향 전환은 창 크기와 안전 영역 여백이 바뀌지 않는 회전에서도 `window.WINDOW_EVENT_RESIZED`를 보냅니다. 크기 변경 콜백마다 이 영역에 기반한 UI 배치를 갱신하세요. 좌표, 제한, 갱신 예제는 [예약된 화면 영역](/manuals/porting-guidelines/#reserved-screen-areas)을 참고하세요.
 
-### 커스텀 Info.plist 및 로컬 타겟 검색
+<a id="커스텀-infoplist-및-로컬-타겟-검색"></a>
+
+### 커스텀 Info.plist 및 로컬 타겟 검색 {#custom-infoplist-and-local-target-discovery}
+
+iOS용 커스텀 `Info.plist` 파일에서는 XML 주석을 삭제하거나 `{{! comment }}` 같은 Mustache 주석으로 바꾸세요. 기존 키와 값은 그대로 유지하세요. 내장 템플릿을 사용한다면 번들을 다시 만들기만 하면 됩니다.
 
 내장 iOS `Info.plist`에는 릴리스가 아닌 빌드에서 에디터 타겟을 자동으로 검색하는 데 필요한 Bonjour 서비스와 로컬 네트워크 사용 설명이 포함되어 있습니다. 커스텀 `Info.plist`는 이 내장 기본 메니페스트를 대체합니다. 디버그 빌드에 커스텀 메니페스트를 사용하면서 로컬 네트워크를 통한 타겟 검색, 프로파일링, 핫 리로드 또는 로그 스트리밍이 필요하다면 다음 항목을 포함하세요.
 

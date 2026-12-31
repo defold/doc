@@ -25,6 +25,8 @@ Defold, çeşitli düzeylerde otomasyonu destekler. Göreve uygun bir arayüz se
 
 En önemli ayrım, Defold düzenleyicisi ile çalışan bir oyun arasındadır. Bunlar, ayrı HTTP sunucularına sahip ayrı süreçlerdir.
 
+[Grafik arayüzü olmadan çalışan düzenleyici](/manuals/editor-http-api/#headless-editor) ile düzenleyici betiklerini çalıştırabilir ve kaynakları kaydedebilirsiniz. Sahne önizlemesi için grafik arayüzlü bir oturum gerekir.
+
 ## Belirlenimci otomasyon veya yapay zekâ ajanları
 
 İşlem sırası zaten biliniyorsa, örneğin bir bölüm geçerleme aracında, biçimlendiricide, derleme görevinde veya gerileme testinde, belirlenimci bir çözümü tercih edin. Bunların normalde girdilerinin, çıktılarının, zaman aşımı sürelerinin ve çıkış kodlarının tutarlı olması önerilir. Bu yaklaşım, CI üzerinde güvenilir biçimde çalıştırılabilen otomatik kancalar ve testler için uygundur. Projelerinizde kaynakları prosedürel olarak oluşturmak için de belirlenimci bir çözüm tercih edilir; örneğin gltf nesnelerini belirli bir materyale sahip modellere dönüştüren veya bir bölüme ağaçlar gibi nesneler yerleştiren bir araç. Bu işlemler, düzenleyici betikleri ve UI ile her proje için kolayca oluşturulabilir. Bunlar hakkında daha fazla bilgi için [kılavuzu](/manuals/editor-scripts-ui) okuyun.

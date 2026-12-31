@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+Στη σκηνή, επιλέξτε ένα στοιχείο Label ή έναν κόμβο κειμένου GUI με κινούμενο εφέ όπως το `<wave>Hello</wave>`. Επιλέξτε <kbd>View ▸ Play</kbd> ή πατήστε <kbd>Space</kbd> για αναπαραγωγή ή παύση της κίνησης. Επιλέξτε <kbd>View ▸ Stop</kbd> για να επαναφέρετε την κίνηση στην αρχή.
+
 ## Αναφορά ετικετών {#tag-reference}
 
 | Ετικέτα | Σκοπός | Παράδειγμα |

@@ -150,7 +150,7 @@ Playwright、Puppeteer、Selenium、WebdriverIO、Cypress などの外部ブラ�
 
 ## ヘッドレステストと CI {#headless-tests-and-ci}
 
-エディターに依存しない CI には、ビルド用 CLI ツールの Bob を使います。
+CI ジョブでエディタースクリプトを使う場合は、`--headless` を指定して[エディター](/manuals/editor-http-api/#headless-editor)を起動します。エディターに依存しないビルドにはコマンドラインツールの Bob を使います。
 
 Bob を使うと、依存関係の解決、ゲーム、アーカイブ、スタンドアロンバンドルのビルド、および JSON レポートの生成ができます。
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-専用の設定を使って、ヘッドレスのテスト用バンドルをビルドします。
+描画せずにゲームのテストを実行するには、テスト用バンドルの作成時に Bob に `--variant headless` を指定します。
 
 ```sh
 java -jar bob.jar \

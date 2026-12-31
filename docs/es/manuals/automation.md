@@ -25,6 +25,8 @@ Defold permite automatizar tareas en varios niveles. Elegir una interfaz adecuad
 
 La distinción más importante es la que existe entre el editor Defold y un juego en ejecución. Son procesos independientes con servidores HTTP distintos.
 
+Con el [editor en modo headless](/manuals/editor-http-api/#headless-editor) puedes ejecutar scripts del editor y guardar recursos sin una pantalla. La vista previa de escenas requiere una sesión gráfica.
+
 ## Automatización determinista o agentes de IA
 
 Prefiere una solución determinista cuando la secuencia de operaciones ya se conozca, por ejemplo, en un validador de niveles, un formateador, una tarea de build o una prueba de regresión. Normalmente, estas soluciones deben tener entradas, salidas, tiempos de espera y códigos de salida estables. Esto resulta apropiado para hooks y pruebas automatizados que puedan ejecutarse de forma fiable en CI. También es preferible una solución determinista para la creación procedimental de recursos de tus proyectos; por ejemplo, una herramienta que convierta objetos glTF en modelos con un material determinado, rellene un nivel con árboles, etc. Estos procedimientos pueden crearse fácilmente para cada proyecto con scripts del editor y de interfaz. Consulta más información en [el manual](/manuals/editor-scripts-ui).

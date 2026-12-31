@@ -17,17 +17,14 @@ Bu kurulumu gösteren bir örnek proje bulunmaktadır: [https://github.com/defol
 
 ### Kolay yol
 
-Akış yoluyla ses oynatmanın en basit yolu, *game.project* dosyasındaki [`sound.stream_enabled` ayarını](https://defold.com/manuals/project-settings/#stream-enabled) etkinleştirmektir. Bu seçenek etkinleştirildiğinde motor, sesleri akış yoluyla yüklemeye başlar.
-
-Not: Aynı anda çok sayıda ses dosyası yüklüyse `sound.stream_cache_size` değerini artırmanız gerekebilir (aşağıya bakın).
+Kaynak arşivindeki WAV, Ogg Vorbis veya Ogg Opus dosyalarını akış yoluyla oynatmak için *game.project* dosyasında [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled) ayarını etkinleştirin. Opus için [App Manifest](/manuals/app-manifest/#sound) içinde **Include Sound Decoder: Opus** seçeneğini de etkinleştirin.
 
 ### Çalışma zamanı kaynakları
 
 Yeni bir ses verisi kaynağı (resource) oluşturup bunu bir ses bileşenine (component) de atayabilirsiniz.
 
 Bunun için:
-* Ses dosyası verisinin ilk bölümünü yükleyin
-    * Not: Bu, ogg/wav üstbilgisini de içeren ham ses dosyasıdır
+* Ses dosyasının başını üstbilgiyle birlikte yükleyin.
 * [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data) işlevini çağırarak yeni bir ses verisi kaynağı oluşturun.
 * [`go.set()`](/ref/go#go.set) işlevini kullanarak yeni ses verisi kaynağını ses bileşenine atayın
 
@@ -126,12 +123,12 @@ end
 
 ## Ses parçası önbelleği
 
-Seslerin çalışma sırasında tükettiği bellek miktarı, *game.project* dosyasındaki [`sound.stream_cache_size` ayarıyla](https://defold.com/manuals/project-settings/#stream-cache-size) denetlenir. Yüklenen ses verisi hiçbir zaman bu sınırı aşmaz.
+*game.project* dosyasındaki [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) ayarı, akış yoluyla oynatılan tüm seslerin paylaştığı önbelleğin boyutunu belirler.
 
-Her ses dosyasının ilk parçası önbellekten çıkarılamaz ve kaynaklar yüklü olduğu sürece önbellekte yer kaplar. İlk parçanın boyutu, *game.project* dosyasındaki [`sound.stream_preload_size` ayarıyla](https://defold.com/manuals/project-settings/#stream-preload-size) denetlenir.
+[`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) ayarı, Defold’un arşivdeki her ses dosyasından başlangıçta kaç bayt okuyacağını belirler. Bu boyutu aşmayan dosyalar tamamen yüklenir. Daha büyük dosyalarda ilk parça, kaynak yüklü kaldığı sürece önbellekte tutulur.
 
-*game.project* dosyasındaki [`sound.stream_chunk_size` ayarını](https://defold.com/manuals/project-settings/#stream-chunk-size) değiştirerek her ses parçasının boyutunu da denetleyebilirsiniz. Aynı anda çok sayıda ses dosyası yüklüyse bu, ses önbelleğinin boyutunu daha da küçültmenize yardımcı olabilir. Ses parçası boyutundan küçük ses dosyaları akış yoluyla yüklenmez ve yeni bir parça önbelleğe sığmazsa en eski parça önbellekten çıkarılır
+[`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) ayarı, sonraki okuma işlemlerinin boyutunu belirler. Defold yeni parçalara yer açmak için bu parçaları önbellekten çıkarabilir.
 
 ::: important
-Ses parçası önbelleğinin toplam boyutunun, yüklü ses dosyası sayısı ile akış parçası boyutunun çarpımından büyük olması önerilir. Aksi takdirde her karede yeni parçaların önbellekten çıkarılması riski oluşur ve sesler düzgün oynatılmaz
+Önbellekte tutulan tüm ilk parçalar ve oynatma sırasında gereken ek parçalar için yeterli alan ayırın. Önbellek dolarsa ses kesik kesik gelebilir veya oynatma başarısız olabilir.
 :::

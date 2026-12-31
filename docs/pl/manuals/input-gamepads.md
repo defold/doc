@@ -75,16 +75,15 @@ end
 ## Podłączanie i odłączanie
 Wiązania wejścia z gamepada udostępniają też dwa osobne wiązania o nazwach `Connected` i `Disconnected`, aby wykrywać moment podłączenia gamepada, także wtedy, gdy był podłączony od początku, lub jego odłączenia.
 
+Po podłączeniu kontrolera zarówno `.script`, jak i `.gui_script` otrzymują jego nazwę (`action.gamepad_name`), zgodny z SDL identyfikator GUID (`action.gamepad_guid`) oraz pola odczytane z identyfikatora (`action.gamepad_guid_info`). GUID może składać się z samych zer. Do rozróżniania podłączonych kontrolerów używaj `action.gamepad`.
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 został podłączony
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 został odłączony
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```
@@ -142,7 +141,7 @@ Można sprawdzić, czy akcja wejścia z gamepada pochodzi z nieznanego gamepada,
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

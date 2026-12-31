@@ -17,7 +17,7 @@ Uno strumento esterno necessita dell'eseguibile dell'editor e del percorso assol
 
 Le versioni di Defold installate possono essere individuate tramite `installations.json`, come descritto nel [manuale dell'editor](/manuals/editor/#editor-installation-metadata). Il relativo campo `launcherPath` contiene l'eseguibile da avviare. Passa il percorso di `game.project` come primo argomento posizionale per aprire direttamente il progetto.
 
-L'argomento facoltativo `--port` o `-p` seleziona la porta del server dell'editor. Se viene omesso, Defold sceglie una porta disponibile; questa soluzione è solitamente preferibile quando possono essere aperti più progetti.
+Usa `--port` o `-p` per richiedere una porta del server. Se ometti l'opzione o la porta è occupata, Defold sceglie una porta libera.
 
 ```sh
 # Linux
@@ -34,9 +34,17 @@ L'argomento facoltativo `--port` o `-p` seleziona la porta del server dell'edito
 C:\path\to\Defold\Defold.exe --port 8181 C:\absolute\path\to\project\game.project
 ```
 
-L'editor è un'applicazione desktop grafica. Avvialo in una sessione utente interattiva con accesso allo schermo. Utilizza [Bob](/manuals/bob) quando non è disponibile una sessione grafica, ad esempio nella CI headless, oppure per creare bundle autonomi. Un editor aperto supporta anche l'automazione della sola compilazione tramite `/command/compile`.
-
 Dopo avere avviato l'editor, attendi che il progetto sia aperto e che esista `.internal/editor.port`. Quindi interroga ripetutamente `/openapi.json` finché non restituisce un documento valido. Non presupporre che la creazione del processo significhi che il progetto sia pronto.
+
+### Editor senza interfaccia grafica {#headless-editor}
+
+Per avviare l'editor senza schermo, ad esempio in un ambiente di CI, passa `--headless` e il percorso di `game.project`. Su Windows usa `Defold-console.exe`.
+
+```sh
+/path/to/Defold/Defold --headless /absolute/path/to/project/game.project
+```
+
+Verifica la compilazione con `POST /command/compile` o [crea un bundle con Bob](#bundling-with-bob). Gli script dell'editor possono modificare e salvare le risorse. Le finestre di dialogo interattive e le anteprime delle scene non sono disponibili.
 
 ## Individuare il server dell'editor {#locating-the-editor-server}
 
@@ -58,6 +66,10 @@ BASE_URL="http://127.0.0.1:$PORT"
 ```
 
 Il file della porta appartiene alla sessione corrente dell'editor. Leggilo nuovamente dopo avere riavviato l'editor.
+
+Usa `GET /info` per verificare il titolo del progetto (`project_title`) e l'ID del processo dell'editor (`pid`). La risposta include anche `version`, `channel`, `editor_sha1` e `engine_sha1`.
+
+`GET /targets` elenca i motori avviati o rilevati dall'editor. I motori rilevati possono essere inattivi o eseguire un altro progetto.
 
 ::: important
 Il server dell'editor è un'interfaccia di controllo locale attendibile. Non esporlo tramite un indirizzo pubblico, un inoltro di porta o un tunnel non attendibile.
@@ -209,6 +221,19 @@ Altri comandi possono ancora restituire `202`, per esempio `debugger-break`. Esa
 
 Una risposta HTTP `202` non dimostra che il risultato richiesto esista. Attendi l'output, la risorsa, l'indicatore nella console o l'URL servito pertinente e imponi un timeout.
 
+### Creare un bundle con Bob {#bundling-with-bob}
+
+Prima di eseguire Bob, l'editor scrive su disco tutte le modifiche al progetto non ancora salvate.
+
+Per creare un bundle HTML5 autonomo, invia questo JSON con `POST /bob` usando lo stesso token Bearer di [`POST /eval`](#executing-editor-lua). Usa i nomi delle opzioni di [Bob](/manuals/bob) senza il prefisso `--`.
+
+```json
+{
+  "options": {"platform": "wasm-web"},
+  "commands": ["build", "bundle"]
+}
+```
+
 ### Creare una build HTML5 {#building-html5}
 
 Se il documento OpenAPI corrente elenca `/command/build-html5`, richiamalo tramite quel percorso. In uno script di shell, acquisisci lo stato HTTP separatamente dal corpo della risposta e interrompi l'esecuzione se la richiesta o la build non riesce:
@@ -234,13 +259,15 @@ fi
 rm -f "$build_response_file"
 ```
 
-Da Defold 1.13.2, questa richiesta attende il completamento della build e restituisce un risultato strutturato. L'esempio stampa il corpo della risposta, inclusi eventuali problemi della build, e prosegue soltanto con HTTP `200` e `success: true`. Dopo una build riuscita, l'editor apre il gioco in un browser e lo serve all'indirizzo:
+Questa richiesta attende il completamento della build e restituisce un risultato strutturato. L'esempio stampa il corpo della risposta, inclusi eventuali problemi della build, e prosegue soltanto con HTTP `200` e `success: true`. Dopo una build riuscita, l'editor rende disponibile il gioco al seguente URL:
 
 ```text
 http://127.0.0.1:<editor-port>/html5/
 ```
 
-Una build completata non significa che il gioco abbia finito di caricarsi nel browser. Attendi che il canvas e l'applicazione siano pronti prima di inviare input o verificare il gameplay. Per ulteriori dettagli, consulta [Test nel browser per HTML5](/manuals/automated-testing/#browser-tests-for-html5).
+L'editor apre automaticamente questo URL se l'opzione <kbd>Preferences ▸ General ▸ Open Browser After "Build HTML5"</kbd> è attiva. Se avvii l'editor con `--headless`, configura lo script di test in modo che apra l'URL nel proprio browser.
+
+Attendi che il canvas e il gioco siano pronti prima di inviare input o verificare il gameplay. Per ulteriori dettagli, consulta [Test nel browser per HTML5](/manuals/automated-testing/#browser-tests-for-html5).
 
 ## Cercare nella documentazione API {#searching-api-documentation}
 
@@ -337,6 +364,7 @@ Il percorso dopo `/preview/` non include una barra iniziale. Le dimensioni facol
 | `400` | Le dimensioni non sono valide |
 | `404` | La risorsa non è stata trovata |
 | `422` | La risorsa non è caricata o non supporta le anteprime delle scene |
+| `501` | L'editor è in esecuzione [senza interfaccia grafica](#headless-editor). In questa modalità, `/openapi.json` omette `/preview/{path}`. |
 
 Le anteprime possono essere molto utili per l'analisi visiva del progetto: controllo dei layout dei livelli e delle GUI, configurazione di shader e illuminazione, regressioni visive o creazione di miniature per la documentazione.
 
@@ -496,7 +524,7 @@ Un errore generato da `on_build_started()` interrompe la build dell'editor. Gli 
 Considera l'intero server dell'editor come un'interfaccia locale attendibile:
 
 * Non esporre pubblicamente l'accesso alla porta.
-* Proteggi `.internal/editor.token`; autorizza `/eval` per la sessione corrente.
+* Proteggi `.internal/editor.token`. Il token autorizza l'accesso a `/eval` e `/bob` per la sessione corrente.
 * Non concedere a soggetti esterni accesso senza restrizioni a `/eval`.
 * Mantieni il token nel livello di integrazione locale anziché nei prompt, nei report o nei log.
 * Ricorda che le route definite dal progetto non ereditano l'autenticazione di `/eval`.

@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. `[N]`이 카운터인 접두사 `/collection[N]/`가 id에 추가되어 각 인스턴스를 고유하게 식별합니다.
+1. Defold는 각 인스턴스를 구분하기 위해 `/__collection0/`과 같은 접두사를 붙입니다. 접두사로 경로를 만들지 말고 `bean_ids[hash("/bean")]`처럼 반환된 테이블에서 ID를 가져오세요.
 
 ## 프로퍼티
 

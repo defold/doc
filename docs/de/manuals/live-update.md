@@ -25,6 +25,8 @@ Das [Handbuch für Archivmanifeste](/manuals/archive-manifest/) erklärt Pakete,
 
 Projekte können weiterhin die bisherige `liveupdate.settings`-Datei und die Eigenschaft **Exclude** von Sammlungs-Proxys verwenden. Dieses Verfahren ist veraltet. Wähle die Einstellungsdatei unter **Live Update → Settings** in *game.project* aus. Entferne diese Auswahl, bevor du ein Archivmanifest zuweist.
 
+Mit Defold 1.14.3 entfällt **Supported Engine Versions**. Der Editor behält einen vorhandenen Eintrag `liveupdate.supported-versions` als benutzerdefinierte Einstellung bei. Bob ignoriert ihn und schreibt keine Hashwerte der Engine-Versionen mehr in die Manifeste.
+
 1. Aktiviere **Exclude** für die Sammlungs-Proxys, deren Inhalte du separat veröffentlichen möchtest. Ressourcen, die auch Base benötigt, verbleiben in der Anwendung.
 2. Öffne <kbd>Project ▸ Live Update Settings...</kbd> und wähle **Zip** (Standard) oder **Folder** aus. Lege in der Einstellungsdatei den Exportpfad fest.
 3. Aktiviere im Bundle-Dialog **Publish Live Update content**. Damit exportierst du ein externes Paket, das du in Bob auch mit `--package liveupdate` auswählen kannst. Das mit diesem Verfahren veröffentlichte `liveupdate.game.dmanifest` behält die für die Auslieferung benötigte Ressourcenliste. Das Manifest der Anwendung lässt Einträge weg, die ausschließlich zum externen Paket gehören.
@@ -37,18 +39,9 @@ Du kannst Play Asset Delivery verwenden, um Live-Update-Inhalte herunterzuladen 
 
 ## Inhaltsprüfung {#content-verification}
 
-Eine der wichtigsten Funktionen des Live-Update-Systems ist, dass du nun viele Inhaltsarchive verwenden kannst, möglicherweise aus vielen verschiedenen Defold-Versionen.
+`liveupdate.add_mount()` prüft die Engine-Version nicht. Lege für jedes Paket eine Versionsdatei mit einem eindeutigen Ressourcenpfad an. Lies die Datei nach dem erfolgreichen Einbinden mit `sys.load_resource()`, bevor du den Paketinhalt lädst.
 
-Standardmäßig führt `liveupdate.add_mount()` beim Hinzufügen einer Einbindung (mount) eine Prüfung der Engine-Version durch.
-Das bedeutet, dass sowohl das Basisarchiv des Spiels als auch die Live-Update-Archive zur selben Zeit mit derselben Engine-Version über die Bundle-Option erstellt werden müssen. Dadurch werden alle zuvor vom Client heruntergeladenen Archive ungültig, sodass die Inhalte erneut heruntergeladen werden müssen.
-
-Dieses Verhalten lässt sich über ein Options-Flag deaktivieren.
-Wenn es deaktiviert ist, liegt die Verantwortung für die Inhaltsprüfung vollständig bei dir als Entwickler. Du musst sicherstellen, dass jedes Live-Update-Archiv mit der laufenden Engine funktioniert.
-
-Wir empfehlen, Metadaten für jede Einbindung zu speichern, damit die Anwendung entscheiden kann, ob das Paket eingebunden bleiben soll. Führe die Prüfung nach dem Hinzufügen der Einbindung durch, auch wenn die Anwendung beim Start ihre benötigten Einbindungen erneut hinzufügt.
-Eine Möglichkeit dazu ist, nach der Bundle-Erstellung des Spiels eine zusätzliche Datei in das Zip-Archiv einzufügen. Füge beispielsweise eine `metadata.json` mit allen Informationen ein, die das Spiel benötigt, und rufe sie nach dem Einbinden mit `sys.load_resource("/metadata.json")` ab. _Verwende für die benutzerdefinierten Daten jeder Einbindung einen eindeutigen Ressourcenpfad, sonst gibt die Ressourcensuche die Datei aus der Einbindung mit der höchsten Priorität zurück._
-
-Wenn du das nicht tust, kann es passieren, dass die Inhalte überhaupt nicht mit der Engine kompatibel sind und diese sich deshalb beenden muss.
+Ist die Version inkompatibel, rufe `liveupdate.remove_mount()` auf und lade ein kompatibles Paket herunter. Wiederhole die Prüfung, wenn du beim Start ein gespeichertes Paket einbindest. Das Beispiel zeigt, [wie du die Version jedes Pakets prüfst](/manuals/live-update-scripting/#get-mounts).
 
 ## Einbindungen {#mounts}
 
@@ -57,7 +50,7 @@ Jedes Archiv wird mit einem Namen und einer Priorität in das Ressourcensystem d
 
 Wenn zwei Archive dieselbe Datei `sprite.texturec` enthalten, lädt die Engine die Datei aus der Einbindung mit der höchsten Priorität.
 
-Die Engine hält keine Referenz auf eine Ressource in einer Einbindung. Sobald eine Ressource in den Arbeitsspeicher geladen wurde, kann die Einbindung des Archivs aufgehoben werden. Die Ressource bleibt im Arbeitsspeicher, bis sie entladen wird.
+Wenn du ein Archiv aushängst, bleiben vollständig geladene Ressourcen im Arbeitsspeicher, bis sie entladen werden. Lass das Archiv eingebunden, solange die Engine weitere Daten daraus lesen muss, etwa beim [Streamen von Audiodateien](/manuals/sound-streaming/).
 
 Einbindungen sind nur für die aktuelle Engine-Sitzung aktiv. Nach einem Neustart muss die Anwendung für jedes benötigte Paket erneut `liveupdate.add_mount()` aufrufen. Speichere den Speicherort des Pakets, den Namen der Einbindung und ihre Priorität in persistenten Daten, die von der Anwendung verwaltet werden, wenn diese Angaben zwischen Sitzungen erhalten bleiben müssen.
 

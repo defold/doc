@@ -17,17 +17,14 @@ brief: 이 매뉴얼은 Defold 게임엔진에서 사운드를 스트리밍하�
 
 ### 쉬운 방법
 
-사운드 스트리밍을 사용하는 가장 간단한 방법은 *game.project*에서 [`sound.stream_enabled` 설정](https://defold.com/manuals/project-settings/#stream-enabled)을 활성화하는 것입니다. 이 옵션이 활성화되면 엔진은 사운드 스트리밍을 시작합니다.
-
-참고: 동시에 로드된 사운드 파일이 많다면 `sound.stream_cache_size` 값을 늘려야 할 수 있습니다(아래 참고).
+리소스 아카이브에 있는 WAV, Ogg Vorbis 또는 Ogg Opus 파일을 스트리밍하려면 *game.project*에서 [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled)를 활성화하세요. Opus를 사용하려면 [App Manifest](/manuals/app-manifest/#sound)에서 **Include Sound Decoder: Opus**도 활성화하세요.
 
 ### 런타임 리소스
 
 새 사운드 데이터 리소스를 생성한 다음 사운드 컴포넌트에 설정할 수도 있습니다.
 
 방법은 다음과 같습니다:
-* 사운드 파일 데이터의 초기 부분을 로드합니다
-    * 참고: 이는 ogg/wav 헤더를 포함한 원시 사운드 파일입니다
+* 헤더를 포함한 사운드 파일의 앞부분을 로드하세요.
 * [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data)를 호출해 새 사운드 데이터 리소스를 생성합니다.
 * [`go.set()`](/ref/go#go.set)을 사용해 새 사운드 데이터 리소스를 사운드 컴포넌트에 설정합니다
 
@@ -126,12 +123,12 @@ end
 
 ## 사운드 청크 캐쉬
 
-런타임에서 사운드가 소비하는 메모리 양은 *game.project*의 [`sound.stream_cache_size` 설정](https://defold.com/manuals/project-settings/#stream-cache-size)으로 제어됩니다. 이 제한이 주어지면 로드된 사운드 데이터는 이 제한을 절대 초과하지 않습니다.
+*game.project*의 [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size)는 스트리밍하는 모든 사운드가 공유하는 캐시의 크기를 설정합니다.
 
-각 사운드 파일의 초기 청크는 제거될 수 없으며, 리소스가 로드되어 있는 동안 캐쉬를 차지합니다. 초기 청크의 크기는 *game.project*의 [`sound.stream_preload_size` 설정](https://defold.com/manuals/project-settings/#stream-preload-size)으로 제어됩니다.
+[`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size)는 Defold가 아카이브의 각 사운드 파일에서 처음 읽어 들이는 바이트 수를 설정합니다. 이 크기 이하의 파일은 전체를 로드합니다. 더 큰 파일의 경우 리소스가 로드된 동안 첫 번째 청크가 캐시에 남습니다.
 
-*game.project*의 [`sound.stream_chunk_size` 설정](https://defold.com/manuals/project-settings/#stream-chunk-size)을 변경해 각 사운드 청크의 크기도 제어할 수 있습니다. 동시에 로드된 사운드 파일이 많다면 사운드 캐쉬 크기를 더 줄이는 데 도움이 될 수 있습니다. 사운드 청크 크기보다 작은 사운드 파일은 스트리밍되지 않으며, 새 청크가 캐쉬에 들어가지 못하면 가장 오래된 청크가 제거됩니다
+[`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size)는 두 번째부터 한 번에 읽어 들이는 데이터의 크기를 설정합니다. Defold는 새 청크를 저장할 공간을 확보하기 위해 이 청크들을 캐시에서 제거할 수 있습니다.
 
 ::: important
-사운드 청크 캐쉬의 전체 크기는 로드된 사운드 파일 수에 stream chunk size를 곱한 값보다 커야 합니다. 그렇지 않으면 매 프레임 새 청크가 제거될 위험이 있고 사운드가 제대로 재생되지 않습니다
+캐시에 유지되는 모든 첫 번째 청크와 재생 중 필요한 추가 청크를 저장할 공간을 충분히 확보하세요. 캐시가 가득 차면 소리가 끊기거나 재생에 실패할 수 있습니다.
 :::

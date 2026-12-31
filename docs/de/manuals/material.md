@@ -255,6 +255,12 @@ Um zu überprüfen, ob Instancing in diesem Fall funktioniert, kannst du den Web
 
 ![Zeichenaufrufe beim Instancing](images/materials/instancing-draw-calls.png)
 
+Verwende für [Render ▸ GPU-Driven Instancing](/manuals/project-settings/#gpu-driven-instancing) starre, indizierte Meshes im lokalen Vertex-Raum. Du kannst jede Instanz verschieben, drehen und skalieren. Verwende als Instanzattribute ausschließlich Welt- oder Normalenmatrizen. Wenn du [ein Sichtvolumen angibst](/manuals/render/#frustum-culling), kann die GPU vor einem indirekten Zeichenaufruf Instanzen aussondern.
+
+Bei Meshes mit Skinning oder Morph-Targets sowie bei zusätzlichen Instanzattributen wie `instance_color` im obigen Beispiel übernimmt die CPU das Culling. Das gilt auch, wenn du Vertex-Attribute zur Laufzeit überschreibst oder Welt- oder Normalenmatrizen als Konstanten pro Zeichenaufruf übergibst. Instancing funktioniert auch bei deaktiviertem GPU-Culling.
+
+GPU-Culling erfordert Compute-Shader und indirekte Zeichenaufrufe mit Metal, Vulkan, WebGPU, DirectX 12, OpenGL 4.3+ oder OpenGL ES 3.1+. Der Compute-Shader muss fünf Speicherpuffer gleichzeitig binden können. Unter WebGL übernimmt die CPU das Culling.
+
 #### Abwärtskompatibilität {#backwards-compatibility}
 
 OpenGL 3.1 auf Desktop-Geräten und OpenGL ES 3.0 auf Mobilgeräten bieten Instancing als Kernfunktion. Ältere OpenGL-ES- und WebGL-Kontexte können es weiterhin über eine Erweiterung wie `ANGLE_instanced_arrays` unterstützen; andere ältere Adapter unterstützen es nicht. Wenn Instancing nicht verfügbar ist, funktioniert das Rendering standardmäßig weiterhin, kann jedoch weniger leistungsfähig sein.
@@ -373,6 +379,8 @@ Damit eine Materialkonstante vom Typ `CONSTANT_TYPE_USER` oder `CONSTANT_TYPE_US
 
 Sampler dienen dazu, Farbinformationen aus einer Textur (einer Kachelquelle oder einem Atlas) abzutasten. Die Farbinformationen können anschließend für Berechnungen im Shader-Programm verwendet werden.
 
+Wenn du ein Shader-Programm vor Defold 1.14.3 kompiliert hast und es sowohl im Vertex- als auch im Fragment-Shader Texturen abtastet, kompiliere es erneut. In älteren Builds konnte ein Sampler an die falsche Textur gebunden sein.
+
 Sprite-, Kachelkarten-, GUI- und Partikeleffektkomponenten binden ihre Bildtextur automatisch an den zuerst deklarierten `sampler2D`. Sprite-Komponenten unterstützen außerdem mehrere Texturen: Jeder im Material deklarierte Sampler wird zu einem benannten Bildplatz in der Sprite-Komponente. Die erste Textur liefert die Animationsdaten des Sprites und steuert die Einzelbildfolge. Für jedes Einzelbild wird anhand seiner Bild-ID das entsprechende Bild in jeder zusätzlichen Textur gesucht, die jeweils ihre eigenen UV-Koordinaten liefert. Die zugewiesenen Atlanten oder Kachelquellen sollten daher übereinstimmende Einzelbild-IDs und ähnlich geformte Bilder enthalten; unterschiedliche polygonal gepackte Formen können zum Übergreifen benachbarter Texturpixel (texture bleeding) führen. Weitere Informationen findest du unter [Sprites mit mehreren Texturen](/manuals/sprite/#multi-textured-sprites).
 
 Bei einer Komponente oder einem Rendering-Arbeitsablauf, der keinen zusätzlichen Texturplatz bereitstellt, kannst du mit [`render.enable_texture()`](/ref/render/#render.enable_texture) zusätzliche Textur-Sampler aus dem Render-Skript binden.
@@ -415,7 +423,7 @@ void main()
 ## Sampler-Einstellungen {#sampler-settings}
 
 Name
-: Der Name des Samplers. Dieser Name sollte mit dem im Fragment-Shader deklarierten `sampler2D` übereinstimmen.
+: Verwende den Namen des im Vertex- oder Fragment-Shader deklarierten Samplers, etwa `MY_SAMPLER` im obigen Sprite-Beispiel.
 
 Wrap U/W
 : Der Texturadressierungsmodus für die U- und V-Achse:

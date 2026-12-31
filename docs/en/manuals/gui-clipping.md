@@ -28,9 +28,11 @@ Then add the node(s) you want to be clipped as children to the clipping node.
 
 ## Stencil mask
 
-Clipping works by having nodes writing to a *stencil buffer*. This buffer contains clipping masks: information that that tells the graphics card whether a pixel should be rendered or not.
+Clipping nodes write masks to a *stencil buffer*. These masks determine which pixels the graphics card draws.
 
-- A node with no clipper parent but with clipping mode set to `Stencil` will write its shape (or its inverse shape) to an new clipping mask stored in the stencil buffer.
+To clip GUI nodes drawn directly to the screen, leave [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) enabled. If you draw the GUI to a render target, give that target a stencil buffer.
+
+- A node with no clipper parent but with clipping mode set to `Stencil` will write its shape (or its inverse shape) to a new clipping mask stored in the stencil buffer.
 - If a clipping node has a clipper parent it will instead clip the parent's clipping mask. A clipping child node can never _extend_ the current clipping mask, only clip it further.
 - Non clipper nodes that are children to clippers will be rendered with the clipping mask created by the parent hierarchy.
 

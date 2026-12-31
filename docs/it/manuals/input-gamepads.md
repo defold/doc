@@ -75,16 +75,15 @@ end
 ## Connessione e disconnessione {#connect-and-disconnect}
 I binding di input dei gamepad comprendono anche due binding distinti chiamati `Connected` e `Disconnected`, che rilevano quando un gamepad viene connesso (compresi quelli connessi fin dall'avvio) o disconnesso.
 
+Alla connessione di un gamepad, sia `.script` sia `.gui_script` ricevono il nome (`action.gamepad_name`), il GUID compatibile con SDL (`action.gamepad_guid`) e i campi estratti dal GUID (`action.gamepad_guid_info`). Il GUID può essere composto da soli zeri. Usa `action.gamepad` per distinguere i gamepad connessi.
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was connected
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was disconnected
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```
@@ -142,7 +141,7 @@ Puoi verificare se un'azione di input di un gamepad proviene da un gamepad scono
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

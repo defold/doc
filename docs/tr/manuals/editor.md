@@ -48,7 +48,7 @@ Başlangıç ekranının sol alt köşesinde dil seçimini görebilirsiniz. Mevc
 
 ## Düzenleyici bölmeleri {#the-editor-views}
 
-Defold düzenleyicisi, belirli bilgileri gösteren bölmelerden veya görünümlerden oluşur.
+Düzenleyici görünümleri sekmeler halinde gruplar. [Düzenleyici betikleriyle](/manuals/editor-scripts/#panes) yerleşik sekmelerin yanına yeni sekmeler ekleyebilirsiniz.
 
 ![Düzenleyici 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Sayısal bir özelliğin değerini, `↕` yukarı-aşağı okunu <kbd>sürükley
 
 ![Properties bölmesi](images/editor/properties.png)
 
-### 5. Tools bölmesi {#5-tools-pane}
+### 5. Alt bölme {#5-tools-pane}
 
-Bu görünümde birkaç sekme bulunur.
+Motor çıktısını ve oyununuzun iletilerini *Console* sekmesinde, proje derleme hatalarını ise *Build Errors* sekmesinde görebilirsiniz. *Curve Editor* sekmesinde [parçacık düzenleyicisindeki](/manuals/particlefx/) eğrileri düzenleyebilirsiniz.
 
-*Console* sekmesi: oyununuz çalışırken motorun ürettiği hata, uyarı ve bilgi çıktılarını veya sizin özellikle yazdırdığınız çıktıları gösterir,
+*Search Results* sekmesi, gösterilecek bir sonuç olana kadar gizli kalır. Proje genelindeki aramanın (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) sonuçlarını saklamak için <kbd>Keep Results</kbd> düğmesine tıklayın.
 
-*Build Errors*: proje derleme sürecindeki hataları gösterir,
-
-*Search Results*: `Keep Results` düğmesine tıklarsanız projenin tamamında yaptığınız aramanın (<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>) sonuçlarını gösterir
-
-*Curve Editor*: [Parçacık düzenleyicisinde](/manuals/particlefx/) eğrileri düzenlerken kullanılır.
-
-Tools bölmesi, tümleşik hata ayıklayıcıyla etkileşim kurmak için de kullanılır. Daha fazla bilgiyi [Hata ayıklama kılavuzunda](/manuals/debugging/) bulabilirsiniz.
+[Hata ayıklayıcıyı](/manuals/debugging/) *Console* sekmesinden de kontrol edebilirsiniz.
 
 ### 6. Changed Files bölmesi {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Seçili çalışan motor örneklerinin pencereleri, projenin [Display Width ve H
 
 ## Bölme boyutu ve görünürlüğü {#panes-size-and-visibility}
 
-Düzenleyicide bölmelerin boyutunu, yukarıda açıklanan 6 bölme arasındaki sınırları <kbd>sürükleyerek</kbd> ayarlayabilirsiniz.
+Bölmeleri yeniden boyutlandırmak için aralarındaki sınırları sürükleyin. Sekmeleri tek tek göstermek veya gizlemek için <kbd>View ▸ Panes</kbd> menüsünü kullanın.
 
-Düzenleyicide bölmelerin görünürlüğünü `View` menüsündeki seçenekleri veya belirtilen kısayolları kullanarak değiştirebilirsiniz:
-- `Toggle Assets Pane` (<kbd>F6</kbd>), Assets ve Changed Files bölmelerinin görünürlüğünü değiştirir
-- `Toggle Changed Files`, yalnızca Changed Files bölmesinin görünürlüğünü değiştirir
-- `Toggle Tools Pane` (<kbd>F7</kbd>), Tools bölmesinin görünürlüğünü değiştirir
-- `Toggle Properties Pane` (<kbd>F8</kbd>), Outline ve Properties bölmelerinin görünürlüğünü değiştirir
+Bir sekme grubunun tamamını göstermek veya gizlemek için <kbd>View</kbd> menüsündeki şu komutları kullanın.
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Bölme görünürlüğü](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## Düzenleyici sunucusu {#editor-server}
 
-Düzenleyici bir proje açtığında rastgele bir bağlantı noktasında web sunucusu başlatır. Bu sunucu, diğer uygulamalardan düzenleyiciyle etkileşim kurmak için kullanılabilir. Bağlantı noktası `.internal/editor.port` dosyasına yazılır.
+Bir proje açtığınızda düzenleyici yerel bir HTTP sunucusu başlatır ve kullandığı bağlantı noktası numarasını `.internal/editor.port` dosyasına yazar.
+
+Görevleri grafik arayüz olmadan otomatikleştirmek için [düzenleyiciyi headless modunda başlatın](/manuals/editor-http-api/#headless-editor).
 
 Sunucu, `http://localhost:$(cat .internal/editor.port)/openapi.json` adresinde bir OpenAPI belirtimi sunar. Bu, ajanların yürüttüğü iş akışları için yararlı ve temel bir başlangıç noktasıdır.
 
-Ayrıca düzenleyicinin yürütülebilir dosyası, başlatma sırasında bağlantı noktası belirtmenizi sağlayan `--port` (veya `-p`) komut satırı seçeneğine sahiptir. Örneğin::
+Başlangıçta belirli bir bağlantı noktası istemek için `--port` veya `-p` kullanın. Bu bağlantı noktası kullanımdaysa düzenleyici boş bir bağlantı noktası seçer.
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

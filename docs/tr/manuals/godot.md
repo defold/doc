@@ -63,7 +63,7 @@ Ana bölmelerin adları ve konumları farklı olsa da işlevleri tanıdık gelec
 | 2B/3B görünüm ve kaynak düzenleyicileri | Ana düzenleyici | Açtığınız kaynağa (koleksiyon, GUI, atlas, betik vb.) göre değişir. İki bölmeye ayrılabilir. |
 | Scene bölmesi | Outline | Geçerli kaynağın yapısını gösterir. Çalışma sırasında kullanılan genel bir sahne ağacı değildir. |
 | Inspector | Properties | Seçili nesne, bileşen veya kaynağın özelliklerini gösterir. |
-| Output ve Debugger | Tools | Console, Build Errors ve Search Results bölmelerini ve hata ayıklayıcıyı içerir. |
+| Output ve Debugger | Alt bölme | Console, Build Errors ve Search Results sekmelerini ve hata ayıklayıcının denetimlerini içerir. |
 | Sürüm kontrolü tümleştirmesi | Changed Files | Projede Git kullanılıyorsa dosyalardaki değişiklikleri gösterir. |
 
 Defold'un 3B düzenleyicisinde sağ üst köşede bir araç çubuğu da bulunur. Ayrıntılar için [Sahne düzenleme kılavuzuna](/manuals/scene-editing/#toolbar-overview) bakın.
@@ -174,7 +174,7 @@ Godot, hem örnek oluşturmak hem de sahne değiştirmek için `PackedScene` kul
 
 ## Kod yazma {#code-writing}
 
-Defold düzenleyicisi tüm metin dosyaları ve betikler için yerleşik bir metin düzenleyicisi sunar. Kod yazarken otomatik tamamlama ve biçimlendirmeden yararlanabilir, Structure görünümünde verileri ve işlevleri görebilirsiniz. Ayrıntılar için [Yerleşik kod düzenleyicisini kullanma bölümüne](/manuals/writing-code/#using-the-built-in-code-editor) bakın.
+Defold düzenleyicisi tüm metin dosyaları ve betikler için yerleşik bir metin düzenleyicisi sunar. Kod yazarken otomatik tamamlama ve biçimlendirmeden yararlanabilir, *Symbols* sekmesinde açık dosyadaki işlevleri ve değişkenleri görebilirsiniz. Ayrıntılar için [Yerleşik kod düzenleyicisini kullanma bölümüne](/manuals/writing-code/#using-the-built-in-code-editor) bakın.
 
 Defold'un tüm metin tabanlı dosyalarını ve betiklerini harici bir düzenleyicide de açabilirsiniz. Defold, VS Code gibi harici araçlarla tümleştirmeyi ve bu araçlardan Defold ile çalışmayı kolaylaştıran özellikler sunar. Ayrıntıları [Harici kod düzenleyicisi kullanma bölümünde](/manuals/writing-code/#using-an-external-code-editor) bulabilirsiniz.
 
@@ -698,7 +698,7 @@ local function move_to_target()
 end
 ```
 
-Birden çok özelliği değiştiren, ses çalan veya oynanış olaylarını tetikleyen bir dizi oluşturmak için adımları Lua'da yönetin. Defold'da henüz animasyon için özel bir zaman çizelgesi düzenleyicisi yoktur. Tools bölmesindeki Curve Editor, ParticleFX parçacıklarının yaşam süresi boyunca özelliklerinin nasıl değiştiğini belirleyen eğrileri düzenlemek için kullanılır.
+Birden çok özelliği değiştiren, ses çalan veya oynanış olaylarını tetikleyen bir dizi oluşturmak için adımları Lua'da yönetin. Defold'da henüz animasyon için özel bir zaman çizelgesi düzenleyicisi yoktur. Alt bölmedeki *Curve Editor*, ParticleFX parçacıklarının yaşam süresi boyunca özelliklerinin nasıl değiştiğini belirleyen eğrileri düzenlemek için kullanılır.
 
 [Animasyon](/manuals/animation/), [Özellik animasyonu](/manuals/property-animation/), [Kare dizisi animasyonu](/manuals/flipbook-animation/) ve [Model animasyonu](/manuals/model-animation/) kılavuzlarına bakın. Genel bakış kılavuzunda Spine ve Rive eklentilerinin bağlantılarını da bulabilirsiniz.
 

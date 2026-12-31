@@ -25,6 +25,8 @@ Defold 有一个内置代码编辑器，允许您打开和编辑 Lua 文件（.l
 
 ![](images/editor/code-editor.png)
 
+要在当前文件中查找下一个匹配项，请在 Windows 或 Linux 上按 <kbd>Ctrl</kbd> + <kbd>G</kbd>，在 macOS 上按 <kbd>⌘ Cmd</kbd> + <kbd>G</kbd>。在 Windows 上也可以按 <kbd>F3</kbd>。
+
 
 ### 代码补全 {#code-completion}
 

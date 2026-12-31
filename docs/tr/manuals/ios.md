@@ -135,6 +135,8 @@ Yeniden paketleyin ve ana ekran göstergesi olan bir cihazda test edin. Gösterg
 
 ### Özel Info.plist ve yerel hedef keşfi {#custom-infoplist-and-local-target-discovery}
 
+iOS için özel bir `Info.plist` dosyası kullanıyorsanız XML yorumlarını kaldırın veya `{{! comment }}` gibi Mustache yorumlarına dönüştürün. Mevcut anahtarları ve değerleri koruyun. Yerleşik şablonu kullanıyorsanız paketi yeniden oluşturmanız yeterlidir.
+
 Yerleşik iOS `Info.plist` dosyası, yayıma yönelik olmayan derlemelerde düzenleyicinin hedefleri otomatik keşfetmesi için gereken Bonjour hizmetini ve yerel ağ kullanım açıklamasını içerir. Özel bir `Info.plist`, bu yerleşik temel bildirimin yerini alır. Bir hata ayıklama derlemesinde özel bildirim kullanıyorsanız ve yerel ağ üzerinden hedef keşfine, profil çıkarmaya, çalışma sırasında yeniden yüklemeye veya günlük akışına ihtiyacınız varsa şu girdileri ekleyin:
 
 ```xml

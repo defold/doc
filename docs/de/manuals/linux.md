@@ -5,7 +5,7 @@ brief: Dieses Handbuch beschreibt, wie du Builds von Defold-Anwendungen für Lin
 
 # Entwicklung für Linux {#linux-development}
 
-Die Entwicklung von Defold-Anwendungen für die Linux-Plattform ist unkompliziert, und du musst dabei nur wenige Dinge beachten.
+Defold unterstützt Ubuntu ab Version 24.04 LTS. Der Linux-Editor läuft auf x86-64. Du kannst Spiele für x86-64 und ARM64 bündeln.
 
 ## Grafik-Backends {#graphics-backends}
 

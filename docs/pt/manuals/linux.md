@@ -5,7 +5,7 @@ brief: Este manual descreve como compilar e executar aplicações Defold no Linu
 
 # Desenvolvimento para Linux
 
-Desenvolver aplicações Defold para a plataforma Linux é um processo direto, com pouquíssimas considerações.
+O Defold oferece suporte ao Ubuntu a partir da versão 24.04 LTS. O editor para Linux roda em x86-64. Você pode gerar pacotes de jogos tanto para x86-64 quanto para ARM64.
 
 ## Backends gráficos {#graphics-backends}
 

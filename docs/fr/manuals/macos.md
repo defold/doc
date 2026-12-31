@@ -11,6 +11,15 @@ Développer des applications Defold pour la plateforme macOS est un processus si
 
 La configuration de l'application propre à macOS s'effectue dans la [section macOS](/manuals/project-settings/#macos) du fichier de paramètres *game.project*.
 
+Lorsque vous créez un bundle sous macOS, Bob applique une signature ad hoc à l’application. Pour ajouter des autorisations ou modifier celles par défaut des builds de débogage ou de distribution, sélectionnez une liste de propriétés XML sous [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) dans *game.project*.
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+Pour distribuer l’application, signez-la à nouveau avec toutes les autorisations requises et respectez les exigences de notarisation de votre canal de distribution.
+
 ## Icône de l'application {#application-icon}
 
 L'icône de l'application utilisée pour un jeu macOS doit être au format .`icns`. Vous pouvez facilement créer un fichier `.icns` à partir d'un ensemble de fichiers `.png` regroupés dans un `.iconset`. Suivez les [instructions officielles pour créer un fichier `.icns`](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html). Voici un bref résumé des étapes à suivre :

@@ -19,6 +19,8 @@ font.set_style(fontpath, "menu_link", "<color=#69D2E7>")
 go.set("#label", "text", "Open <link style=menu_link src=inventory>inventory</link>")
 ```
 
+씬에서 `<wave>Hello</wave>` 같은 애니메이션 효과가 적용된 Label 컴포넌트나 GUI 텍스트 노드를 선택하세요. <kbd>View ▸ Play</kbd>를 선택하거나 <kbd>Space</kbd> 키를 누르면 애니메이션을 재생하거나 일시 정지할 수 있습니다. <kbd>View ▸ Stop</kbd>을 선택하면 처음 상태로 돌아갑니다.
+
 ## 태그 레퍼런스 {#tag-reference}
 
 | 태그 | 용도 | 예제 |

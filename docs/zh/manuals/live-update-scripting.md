@@ -23,34 +23,41 @@ end
 
 使用 `zip:` URI 下载并挂载完整的 ZIP 归档。如果内容是使用[归档清单](/manuals/archive-manifest/)构建的，请记录关卡及其依赖项分别由哪些包提供，挂载所有相关的包后再加载关卡。
 
-## 获取挂载点
+<a id="获取挂载点"></a>
+
+## 获取挂载点 {#get-mounts}
 
 `liveupdate.get_mounts()` 返回当前会话中的活动挂载点。每个条目包含字符串 `uri`、数值 `priority` 和哈希值 `name`。列表还包含引擎的基础挂载点，其优先级小于零，且无法移除。
 
 引擎重启后不会恢复挂载点。如果应用需要在后续会话中使用之前下载的内容，必须在自己的存档数据中保存包的 URI、名称和优先级，并在启动时再次调用 `liveupdate.add_mount()`。
 
-挂载多个包时，验证其由应用定义的元数据很有用。由于 `mount.name` 是哈希值，请将其用作表的键，或与 `hash("mount-name")` 比较；不要将其拼接到资源路径中。以下示例将每个名称哈希映射到唯一的元数据资源路径：
+用 `mount.name` 的哈希值作为表的键，查找每个包的版本文件。在 JSON 文件中用数字表示版本号，例如 `{"version": 2}`。
+
+挂载包后，在加载其内容之前调用 `remove_old_mounts()`。此示例仅检查 `version_resources` 中列出的包。如果版本号缺失、无效或低于最低版本，函数会卸载该包。如果未指定自定义设置 `game.minimum_lu_version`，此示例将使用 `1` 作为最低版本。
 
 ```lua
+local function has_compatible_version(path, minimum)
+	local data = sys.load_resource(path)
+	if not data then
+		return false
+	end
+
+	local ok, metadata = pcall(json.decode, data)
+	return ok and type(metadata) == "table"
+		and type(metadata.version) == "number" and metadata.version >= minimum
+end
+
 local function remove_old_mounts()
-	local mounts = liveupdate.get_mounts() -- 包含挂载点的表
+	local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 	local version_resources = {
+		[hash("liveupdate")] = "/pack/version.json",
 		[hash("level-pack")] = "/version_level_pack.json",
 		[hash("season-pack")] = "/version_season_pack.json",
 	}
 
-	for _, mount in ipairs(mounts) do
-		local version_resource = version_resources[mount.name]
-		local version_data = version_resource and sys.load_resource(version_resource)
-
-		if version_data then
-			version_data = json.decode(version_data)
-		elseif mount.priority >= 0 then
-			version_data = {version = 0} -- 如果没有版本文件，则很可能是旧版或无效归档
-		end
-
-		-- 忽略优先级为负数的引擎基础挂载点。
-		if version_data and version_data.version < sys.get_config_int("game.minimum_lu_version") then
+	for _, mount in ipairs(liveupdate.get_mounts()) do
+		local path = version_resources[mount.name]
+		if mount.priority >= 0 and path and not has_compatible_version(path, minimum) then
 			liveupdate.remove_mount(mount.name)
 		end
 	end
@@ -81,112 +88,112 @@ end
 }
 ```
 
-以下示例代码假设资源可以通过设置 `game.http_url` 中指定的 URL 获得。
+此示例通过集合代理 `#level1` 加载一个关卡。在[归档清单](/manuals/archive-manifest/)中，将关卡和 `/pack/version.json` 仅放入 `liveupdate` 包中。例如，在文件中写入 `{"version": 2}`，并将 `game.minimum_lu_version` 设为 `2`。将 `liveupdate.zip` 上传到服务器，然后将 `game.http_url` 设为该文件所在目录的 URL，末尾不加斜杠。
+
+脚本会在加载关卡前检查版本。如果缓存的 ZIP 文件未通过版本检查，脚本会重新下载一次，并检查新文件的版本。关卡正在加载或已加载时，脚本会忽略对同一关卡的重复加载请求。如果其他脚本已挂载该 ZIP 文件或占用了该挂载点名称，此脚本会保留原有挂载点和文件，不做任何改动。
 
 ```lua
+local filename = "liveupdate.zip"
+local path = sys.get_save_file("mygame", filename)
+local uri = "zip:" .. path
+local minimum = sys.get_config_int("game.minimum_lu_version", 1)
 
--- 您需要跟踪哪个归档文件包含哪些内容
--- 在本例中，我们只使用一个 liveupdate 归档文件，包含所有缺失的资源。
--- 如果您使用多个归档文件，您需要相应地构建下载
-local lu_infos = {
-    liveupdate = {
-        name = "liveupdate",
-        priority = 10,
-    }
-}
-
-local function get_lu_info_for_level(level_name)
-    if level_name == "level1" then
-        return lu_infos['liveupdate']
+local function has_compatible_version(resource_path, minimum_version)
+    local data = sys.load_resource(resource_path)
+    if not data then
+        return false
     end
+    local ok, metadata = pcall(json.decode, data)
+    return ok and type(metadata) == "table"
+        and type(metadata.version) == "number" and metadata.version >= minimum_version
 end
 
-local function mount_zip(self, name, priority, path, callback)
-    liveupdate.add_mount(name, "zip:" .. path, priority, function(_self, _name, _uri, _result) -- <1>
-        callback(_name, _uri, _result)
-    end)
-end
-
-local function has_mount(name)
-    local name_hash = hash(name)
+local function in_use()
     for _, mount in ipairs(liveupdate.get_mounts()) do
-        if mount.name == name_hash then
+        if mount.name == hash("liveupdate") or mount.uri == uri then
             return true
         end
     end
     return false
 end
 
+local function fail(self, reason)
+    self.loading = false
+    print("Could not load level1", reason)
+end
+
+local function mount_zip(self, retry)
+    local function on_mount(self, name, url, result)
+        if result == liveupdate.LIVEUPDATE_OK then
+            if has_compatible_version("/pack/version.json", minimum) then
+                msg.post("#level1", "load")
+                return
+            end
+            if liveupdate.remove_mount(name) ~= liveupdate.LIVEUPDATE_OK then
+                return fail(self, "Could not unmount incompatible package")
+            end
+        end
+
+        if result == liveupdate.LIVEUPDATE_INVAL or in_use() then
+            return fail(self, "Package already in use")
+        end
+        if sys.exists(path) and not os.remove(path) then
+            return fail(self, "Could not remove rejected ZIP")
+        end
+        if retry then
+            retry(self)
+        else
+            fail(self, "Invalid or incompatible download")
+        end
+    end
+
+    local result = liveupdate.add_mount("liveupdate", uri, 10, on_mount)
+    if result ~= liveupdate.LIVEUPDATE_OK then
+        fail(self, result)
+    end
+end
+
+local function download(self)
+    local base_url = sys.get_config_string("game.http_url")
+    if not base_url then
+        return fail(self, "Set game.http_url in game.project")
+    end
+    local url = base_url .. "/" .. filename
+    http.request(url, "GET", function(self, id, response)
+        if response.status == 200 then
+            mount_zip(self)
+        else
+            fail(self, response.status)
+        end
+    end, nil, nil, { path = path, ignore_cache = true })
+end
+
 function init(self)
-    self.http_url = sys.get_config_string("game.http_url", nil) -- <2>
-
-    local level_name = "level1"
-
-    local info = get_lu_info_for_level(level_name) -- <3>
-
-    msg.post("#", "load_level", {level = "level1", info = info }) -- <4>
+    msg.post("#", "load_level")
 end
 
 function on_message(self, message_id, message, sender)
     if message_id == hash("load_level") then
-        local proxy_resources = collectionproxy.get_resources("#" .. message.level) -- <5>
-
-        -- 发布 Live Update 内容的构建会从打包的清单中省略被排除条目，
-        -- 因此相关内容包清单挂载之前，此表为空。挂载后，
-        -- 它会包含该代理的资源哈希。
-        if message.info and #proxy_resources == 0 and not has_mount(message.info.name) then
-            msg.post("#", "download_archive", message) -- <6>
-        else
-            msg.post("#" .. message.level, "load")
+        if self.loading or self.loaded then
+            return
         end
-
-    elseif message_id == hash("download_archive") then
-        local zip_filename = message.info.name .. ".zip"
-        local download_path = sys.get_save_file("mygame", zip_filename)
-        local url = self.http_url .. "/" .. zip_filename
-
-        -- 检查归档是否已存在。如果存在，请尝试挂载它！
-        if sys.exists(download_path) then
-            mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                if result == liveupdate.LIVEUPDATE_OK then
-                    msg.post("#", "load_level", message) -- 再次尝试加载关卡
-                else
-                    os.remove(download_path)             -- 删除后尝试
-                    msg.post("#", "load_level", message) -- 重新下载
-                end
-            end)
+        self.loading = true
+        if not liveupdate.is_built_with_excluded_files() then
+            msg.post("#level1", "load")
+        elseif in_use() then
+            fail(self, "Package already in use")
+        elseif sys.exists(path) then
+            mount_zip(self, download)
         else
-            -- 发出请求。您可以使用凭据
-            http.request(url, "GET", function(self, id, response) -- <7>
-                if response.status == 200 or response.status == 304 then
-                    mount_zip(self, message.info.name, message.info.priority, download_path, function(name, uri, result) -- <8>
-                        if result == liveupdate.LIVEUPDATE_OK then
-                            msg.post("#", "load_level", message) -- 再次尝试加载关卡
-                        else
-                            print("Failed to mount archive", download_path, ":", result)
-                        end
-                    end)
-                else
-                    print("Failed to download archive", download_path, "from", url, ":", response.status)
-                end
-            end, nil, nil, {path=download_path})
+            download(self)
         end
-
-    elseif message_id == hash("proxy_loaded") then -- 关卡已加载，我们可以启用它
+    elseif message_id == hash("proxy_loaded") then
+        self.loading = false
+        self.loaded = true
         msg.post(sender, "init")
         msg.post(sender, "enable")
     end
 end
 ```
 
-1. `liveupdate.add_mount()` 使用指定的名称、优先级和 zip 文件挂载单个归档文件。数据立即可用于加载（无需重启引擎）。挂载点仅在当前会话中有效。请在应用自己的持久数据中保存已下载内容包的路径和所需挂载设置，并在每次重启后再次调用 `liveupdate.add_mount()`。
-2. 您需要将归档文件在线存储（例如在 S3 上），以便您可以从中下载。
-3. 给定集合代理名称，您需要确定要下载哪些归档文件，以及如何挂载它们
-4. 在启动时，我们尝试加载关卡。
-5. 在这个归档发布工作流程中，使用 `collectionproxy.get_resources()` 检查该代理的被排除内容元数据。相关内容包清单挂载前它返回 `{}`，挂载后则返回一个包含资源哈希的非空表。这些哈希用于描述依赖关系；该结果本身不会验证每个数据块是否可用。
-6. 如果该代理使用 Live Update 内容且相关归档尚未挂载，则先下载并挂载该归档，再加载代理。
-7. 发出 http 请求并将归档文件下载到 `download_path`
-8. 数据已下载，是时候将其挂载到正在运行的引擎上了。
-
-
-有了加载代码，我们就可以测试应用程序了。但是，从编辑器运行它不会下载任何内容。这是因为 Live update 是一个捆绑功能。在编辑器环境中运行时，资源永远不会被排除。为了确保一切正常，我们需要创建一个捆绑包。
+请在使用 `--all-packages` 构建的应用包中测试下载功能。从编辑器运行游戏时，关卡已可用，因此脚本会跳过下载。

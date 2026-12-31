@@ -23,12 +23,12 @@ brief: 本手册介绍了有关编译系统用来编译原生扩展的一些细�
 * iOS: iPhoneOS26.2.sdk
 * macOS: MacOSX26.2.sdk
 * Windows: WindowsKits 10.0, Microsoft Visual Studio 2022
-* Linux: Ubuntu 22.04, clang 17, locales, libssl-dev, openssl, libtool, autoconf, automake, build-essential, uuid-dev, libxi-dev, libopenal-dev, libgl1-mesa-dev, libglw1-mesa-dev, freeglut3-dev
+* Linux: 从 Defold 1.14.3 起，Extender 使用 Ubuntu 24.04 构建 Linux 原生扩展。各版本对应的构建环境见 [Extender Docker 镜像列表](/manuals/extender-docker-images/)。
 * Html5: Emscripten 4.0.6
 
 ### C++ 版本 + ABI 兼容
 
-* Linux: `clang 17`
+* Linux: `clang 20`
 * Android:`clang` using `NDK r25b`
 * Html5: `Emscripten 4.0.6`
 * Win32: `Microsoft Visual Studio 2022` (`clang 17` on build server)

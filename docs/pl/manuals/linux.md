@@ -5,7 +5,7 @@ brief: Ta instrukcja opisuje, jak budować i uruchamiać aplikacje Defold w syst
 
 # Tworzenie dla platformy Linux
 
-Tworzenie aplikacji Defold na platformie Linux jest prostym procesem i wymaga bardzo niewielu dodatkowych uwag.
+Defold obsługuje Ubuntu od wersji 24.04 LTS. Edytor dla Linuksa działa na architekturze x86-64. Gry można pakować zarówno dla x86-64, jak i dla ARM64.
 
 ## Backendy graficzne {#graphics-backends}
 

@@ -150,7 +150,7 @@ Görüntü karşılaştırmasını örneğin gerileme testleri için kullanabili
 
 ## Grafik arayüzü olmadan çalışan testler ve CI
 
-Düzenleyiciden bağımsız CI için Bob derleme komut satırı aracını kullanın.
+CI göreviniz düzenleyici betiklerini kullanıyorsa [düzenleyiciyi](/manuals/editor-http-api/#headless-editor) `--headless` seçeneğiyle başlatın. Düzenleyiciden bağımsız derlemeler için Bob komut satırı aracını kullanın.
 
 Bu araçla bağımlılıkları çözümleyebilir, bir oyun, arşiv veya bağımsız dağıtım paketi oluşturabilir ve bir JSON raporu üretebilirsiniz:
 
@@ -163,7 +163,7 @@ java -jar bob.jar \
   resolve build
 ```
 
-Özel ayarlarla, grafik arayüzü olmadan çalışan bir test dağıtım paketi oluşturun:
+Oyun testlerini grafik çıktısı olmadan çalıştırmak için test paketini oluştururken Bob’a `--variant headless` seçeneğini geçirin.
 
 ```sh
 java -jar bob.jar \

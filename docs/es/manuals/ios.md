@@ -135,6 +135,8 @@ Vuelve a crear el bundle y pruébalo en un dispositivo con indicador de inicio. 
 
 ### Info.plist personalizado y descubrimiento de targets locales {#custom-infoplist-and-local-target-discovery}
 
+Si usas un `Info.plist` personalizado para iOS, elimina los comentarios XML o conviértelos en comentarios de Mustache como `{{! comment }}`. Conserva las claves y los valores existentes. Si usas la plantilla integrada, basta con volver a crear el bundle.
+
 El `Info.plist` integrado de iOS contiene el servicio Bonjour y la descripción de uso de la red local necesarios para el descubrimiento automático de targets del editor en builds que no son release. Un `Info.plist` personalizado sustituye ese manifiesto base integrado. Si se usa un manifiesto personalizado para una build debug y necesitas descubrimiento de targets, profiling, hot reload o streaming de logs por la red local, incluye estas entradas:
 
 ```xml

@@ -63,7 +63,7 @@ The main panes will look familiar, although their names and positions differ. We
 | 2D/3D view and resource editors | Main editor | Changes with the file you open: a collection, GUI, atlas, script, and so on. Can be split into two panes. |
 | Scene dock | Outline | Shows the structure of the current resource. It is not a global runtime scene tree. |
 | Inspector | Properties | Shows properties for the selected object, component, or resource. |
-| Output and Debugger | Tools | Includes Console, Build Errors, Search Results, and the debugger. |
+| Output and Debugger | Bottom pane | Includes Console, Build Errors, Search Results, and the debugger controls. |
 | Version control integration | Changed Files | Shows changes when the project uses Git. |
 
 In the 3D Editor in Defold, you can also see a toolbar in the top right corner - read more about it [in the Scene Editing manual](/manuals/scene-editing/#toolbar-overview).
@@ -174,7 +174,7 @@ Let's summarize it all:
 
 ## Code writing
 
-Defold Editor comes with a built-in text editor for all text files and scripts. Defold supports auto-completion, formatting, Structure (layout with data and functions) and more. Check out the details in [Using the built-in Code Editor manual](/manuals/writing-code/#using-the-built-in-code-editor).
+Use Defold’s built-in code editor for scripts and other text files. It supports auto-completion and code formatting. The *Symbols* tab lists functions and variables in the current file. See [Using the built-in code editor](/manuals/writing-code/#using-the-built-in-code-editor).
 
 You can also open all Defold text-based files and scripts in an external editor. Defold supports a handful of features for easier integration and usage of Defold from external tools, like VS Code. Read more details in [Using an external code editor manual](/manuals/writing-code/#using-an-external-code-editor)
 
@@ -698,7 +698,7 @@ local function move_to_target()
 end
 ```
 
-For sequences that change several properties, play sounds, or trigger gameplay events, coordinate the steps in Lua. Defold does not yet have a specialized animation timeline editor. The Curve Editor in Defold's Tools pane is used to edit ParticleFX property curves over a particle's lifetime.
+For sequences that change several properties, play sounds, or trigger gameplay events, coordinate the steps in Lua. Defold does not yet have a specialized animation timeline editor. Use the *Curve Editor* in the bottom pane to edit ParticleFX property curves over a particle’s lifetime.
 
 See [Animation](/manuals/animation/), [Property animation](/manuals/property-animation/), [Flipbook animation](/manuals/flipbook-animation/), and [Model animation](/manuals/model-animation/). The overview also links to the Spine and Rive extensions.
 

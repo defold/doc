@@ -63,7 +63,7 @@ Defold の Samples には、Godot の Asset Store にあるスターターキッ
 | 2D/3D ビューとリソースエディター | Main editor | コレクション（collection）、GUI、アトラス、スクリプトなど、開いたファイルに応じて表示が変わります。2つのペインに分割できます。 |
 | Scene ドック | Outline | 現在のリソースの構造を表示します。実行中のゲーム全体のシーンツリーとは異なります。 |
 | Inspector | Properties | 選択したオブジェクト、コンポーネント、リソースのプロパティを表示します。 |
-| Output と Debugger | Tools | Console、Build Errors、Search Results、デバッガーなどを備えています。 |
+| Output と Debugger | 下部ペイン | Console、Build Errors、Search Results の各タブや、デバッガーの操作ボタンがあります。 |
 | バージョン管理との統合 | Changed Files | プロジェクトで Git を使用している場合に、変更を表示します。 |
 
 Defold の 3D エディターには右上にツールバーもあります。詳しくは[シーン編集マニュアルのツールバーの概要](/manuals/scene-editing/#toolbar-overview)を参照してください。
@@ -174,7 +174,7 @@ Godot では、インスタンスの生成にもシーンの切り替えにも `
 
 ## コードの記述 {#code-writing}
 
-Defold エディターには、すべてのテキストファイルやスクリプトを編集できるテキストエディターが組み込まれています。自動補完、整形、データや関数の構成を一覧表示する Structure などが使えます。詳しくは[組み込みのコードエディターの使用](/manuals/writing-code/#using-the-built-in-code-editor)を参照してください。
+Defold エディターには、すべてのテキストファイルやスクリプトを編集できるテキストエディターが組み込まれています。自動補完、整形、現在のファイルの関数や変数を一覧表示する *Symbols* タブなどが使えます。詳しくは[組み込みのコードエディターの使用](/manuals/writing-code/#using-the-built-in-code-editor)を参照してください。
 
 Defold のテキスト形式のファイルやスクリプトは、すべて外部エディターでも開けます。VS Code などの外部ツールと連携し、そこから Defold を使いやすくする機能もあります。詳しくは[外部コードエディターの使用](/manuals/writing-code/#using-an-external-code-editor)を参照してください。
 
@@ -698,7 +698,7 @@ local function move_to_target()
 end
 ```
 
-複数のプロパティを変更したり、サウンドを再生したり、ゲームプレイのイベントを発生させたりする一連の処理は、Lua で順序を制御します。現在、Defold にはアニメーション専用のタイムラインエディターはありません。Tools ペインの Curve Editor は、ParticleFX のパーティクルが生成されてから消えるまでのプロパティの変化を曲線で編集するためのものです。
+複数のプロパティを変更したり、サウンドを再生したり、ゲームプレイのイベントを発生させたりする一連の処理は、Lua で順序を制御します。現在、Defold にはアニメーション専用のタイムラインエディターはありません。下部ペインの *Curve Editor* は、ParticleFX のパーティクルが生成されてから消えるまでのプロパティの変化を曲線で編集するためのものです。
 
 [アニメーション](/manuals/animation/)、[プロパティアニメーション](/manuals/property-animation/)、[フリップブックアニメーション](/manuals/flipbook-animation/)、[モデルアニメーション](/manuals/model-animation/)を参照してください。概要ページには Spine と Rive の拡張へのリンクもあります。
 

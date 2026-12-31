@@ -63,7 +63,7 @@ Defold의 Samples에는 Godot Asset Store에서 볼 수 있는 스타터 키트�
 | 2D/3D 뷰와 리소스 에디터 | Main editor | 컬렉션, GUI, 아틀라스, 스크립트 등 어떤 파일을 여느냐에 따라 바뀝니다. 두 창으로 나눌 수 있습니다. |
 | Scene 독 | Outline | 현재 리소스의 구조를 보여 줍니다. 런타임 전체의 씬 트리를 표시하는 창과는 다릅니다. |
 | Inspector | Properties | 선택한 오브젝트, 컴포넌트 또는 리소스의 프로퍼티를 보여 줍니다. |
-| Output 및 Debugger | Tools | Console, Build Errors, Search Results, 디버거 등이 있습니다. |
+| Output 및 Debugger | 하단 창 | Console, Build Errors, Search Results 탭과 디버거 제어 버튼이 있습니다. |
 | 버전 관리 통합 | Changed Files | Git을 사용하는 프로젝트에서 변경 사항을 보여 줍니다. |
 
 Defold 3D 에디터의 오른쪽 위에는 툴바가 있습니다. 각 도구의 용도는 [씬 편집 매뉴얼](/manuals/scene-editing/#toolbar-overview)을 참고하세요.
@@ -174,7 +174,7 @@ Godot에서는 인스턴스 생성과 씬 전환에 모두 `PackedScene`을 사�
 
 ## 코드 작성 {#code-writing}
 
-Defold 에디터에는 모든 텍스트 파일과 스크립트를 편집할 수 있는 코드 에디터가 내장되어 있습니다. 자동 완성, 코드 포멧팅, 데이터와 함수의 구성을 보여 주는 Structure 뷰 등을 지원합니다. 자세한 내용은 [내장 코드 에디터 사용하기](/manuals/writing-code/#using-the-built-in-code-editor)를 참고하세요.
+Defold 에디터에는 모든 텍스트 파일과 스크립트를 편집할 수 있는 코드 에디터가 내장되어 있습니다. 자동 완성, 코드 포매팅, 현재 파일의 함수와 변수를 보여 주는 *Symbols* 탭 등을 지원합니다. 자세한 내용은 [내장 코드 에디터 사용하기](/manuals/writing-code/#using-the-built-in-code-editor)를 참고하세요.
 
 Defold의 텍스트 파일과 스크립트는 외부 에디터에서도 열 수 있습니다. Defold는 VS Code 같은 외부 도구와의 연동을 돕는 기능을 제공합니다. 자세한 내용은 [외부 코드 에디터 사용하기](/manuals/writing-code/#using-an-external-code-editor)를 참고하세요.
 
@@ -698,7 +698,7 @@ local function move_to_target()
 end
 ```
 
-여러 프로퍼티를 바꾸거나 소리를 재생하고 게임플레이 이벤트를 일으키는 시퀀스는 Lua로 각 단계를 조율합니다. Defold에는 아직 애니메이션 타임라인 전용 에디터가 없습니다. Tools 창의 Curve Editor는 개별 파티클의 수명에 따른 ParticleFX 프로퍼티 곡선을 편집하는 도구입니다.
+여러 프로퍼티를 바꾸거나 소리를 재생하고 게임플레이 이벤트를 일으키는 시퀀스는 Lua로 각 단계를 조율합니다. Defold에는 아직 애니메이션 타임라인 전용 에디터가 없습니다. 하단 창의 *Curve Editor*는 개별 파티클의 수명에 따른 ParticleFX 프로퍼티 곡선을 편집하는 도구입니다.
 
 [애니메이션](/manuals/animation/), [프로퍼티 애니메이션](/manuals/property-animation/), [플립북 애니메이션](/manuals/flipbook-animation/), [모델 애니메이션](/manuals/model-animation/) 매뉴얼을 참고하세요. 애니메이션 개요에는 Spine과 Rive 익스텐션 링크도 있습니다.
 

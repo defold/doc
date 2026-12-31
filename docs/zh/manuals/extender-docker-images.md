@@ -8,13 +8,16 @@ brief: 文档描述了可用的Docker镜像和使用它们的Defold版本
 
 |SDK               |镜像标签                                                                                                 |平台名称（在Extender配置中） |使用该镜像的Defold版本 |
 |------------------|---------------------------------------------------------------------------------------------------------|-----------------------------|-----------------------|
-|Linux latest      |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest`         |`linux-latest`               |所有Defold版本          |
+|Linux             |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-env:latest` |`linux-latest`, `linux-arm64-latest` |1.14.2 及更早版本                   |
+|Linux (Ubuntu 24.04)|`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-linux-ubuntu2404-env:latest` |`linux-ubuntu2404`, `linux-arm64-ubuntu2404` |自 1.14.3 起                     |
 |Android NDK25     |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-android-ndk25-env:latest` |`android-ndk25`              |从1.4.3开始             |
 |Emscripten 2.0.11 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-2011-env:latest`    |`emsdk-2011`                 |直到1.7.0              |
 |Emscripten 3.1.55 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-3155-env:latest`    |`emsdk-3155`                 |[1.8.0-1.9.3]          |
 |Emscripten 3.1.65 |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-emsdk-3165-env:latest`    |`emsdk-3165`                 |从1.9.4开始             |
 |Winsdk 2019       |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-winsdk-2019-env:latest`   |`winsdk-2019`                |直到1.6.1              |
 |Winsdk 2022       |`europe-west1-docker.pkg.dev/extender-426409/extender-public-registry/extender-winsdk-2022-env:latest`   |`winsdk-2022`                |从1.6.2开始             |
+
+如果自行托管 Extender，请添加 [`docker-compose.yml`](https://github.com/defold/extender/blob/dev/server/docker/docker-compose.yml) 中的 Ubuntu 24.04 服务和 [`application-local-dev-app.yml`](https://github.com/defold/extender/blob/dev/server/configs/application-local-dev-app.yml) 中对应的平台配置项。如果还要使用旧版 SDK 构建，请保留原有的 Linux 服务和配置项。
 
 # 如何使用旧的Docker镜像
 要使用旧环境，您应该按照以下步骤操作：

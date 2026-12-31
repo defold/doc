@@ -48,7 +48,7 @@ SAMPLES
 
 ## 编辑器面板 {#the-editor-views}
 
-Defold Editor 被划分为一组面板或视图，用于显示特定信息。
+编辑器通过标签页对不同视图进行分组。您可以使用[编辑器脚本](/manuals/editor-scripts/#panes)在内置标签页旁添加自定义标签页。
 
 ![Editor 2](images/editor/editor_overview.png)
 
@@ -98,19 +98,13 @@ Scene Editor 提供的一些核心功能：
 
 ![Properties](images/editor/properties.png)
 
-### 5. Tools 面板 {#5-tools-pane}
+### 5. 底部面板 {#5-tools-pane}
 
-此视图有多个标签页。
+在 *Console* 中可以查看引擎输出和游戏消息，在 *Build Errors* 中可以查看项目构建错误。使用 *Curve Editor* 可以编辑[粒子编辑器](/manuals/particlefx/)中的曲线。
 
-*Console* tab : 显示游戏运行时的错误、警告、信息等引擎输出，或您主动打印的内容，
+*Search Results* 标签页在有结果可显示时才会出现。要保留在整个项目中搜索（<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>）的结果，请点击 <kbd>Keep Results</kbd>。
 
-*Build Errors* : 显示构建过程中的错误，
-
-*Search Results* : 如果点击 `Keep Results`，这里会显示对整个项目搜索（<kbd>Ctrl</kbd>/<kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd>）的结果
-
-*Curve Editor* : 用于在[粒子编辑器](/manuals/particlefx/)中编辑曲线。
-
-Tools 面板也用于与集成调试器交互。更多内容请阅读[调试手册](/manuals/debugging/)。
+您还可以通过 *Console* 控制[调试器](/manuals/debugging/)。
 
 ### 6. Changed Files 面板 {#6-changed-files-pane}
 
@@ -152,13 +146,13 @@ Tools 面板也用于与集成调试器交互。更多内容请阅读[调试手�
 
 ## 面板大小和可见性 {#panes-size-and-visibility}
 
-可以在编辑器中 <kbd>Dragging</kbd> 上述 6 个面板之间的分隔边界，调整面板大小。
+拖动面板之间的分隔线可调整面板大小。选择 <kbd>View ▸ Panes</kbd> 可显示或隐藏单个标签页。
 
-可以通过 `View` 菜单中的选项或给定快捷键切换面板可见性：
-- `Toggle Assets Pane`（<kbd>F6</kbd>）切换 Assets 和 Changed Files 面板的可见性
-- `Toggle Changed Files` 单独切换 Changed Files 面板的可见性
-- `Toggle Tools Pane`（<kbd>F7</kbd>）切换 Tools 面板的可见性
-- `Toggle Properties Pane`（<kbd>F8</kbd>）切换 Outline 和 Properties 面板的可见性
+要显示或隐藏整组标签页，请使用 <kbd>View</kbd> 菜单中的以下命令。
+
+- <kbd>View ▸ Toggle Left Pane</kbd> (<kbd>F6</kbd>)
+- <kbd>View ▸ Toggle Bottom Pane</kbd> (<kbd>F7</kbd>)
+- <kbd>View ▸ Toggle Right Pane</kbd> (<kbd>F8</kbd>)
 
 ![Panes Visibility](images/editor/editor_panes.png)
 
@@ -267,11 +261,14 @@ $ > ./path/to/Defold.app/Contents/MacOS/Defold
 
 ## 编辑器服务器 {#editor-server}
 
-编辑器打开项目时，会在随机端口上启动一个 Web 服务器。该服务器可用于从其他应用程序与编辑器交互。端口会写入 `.internal/editor.port` 文件。
+打开项目时，编辑器会启动本地 HTTP 服务器，并将实际使用的端口号写入 `.internal/editor.port`。
+
+要在没有图形界面的环境中执行自动化任务，请[以无头模式启动编辑器](/manuals/editor-http-api/#headless-editor)。
 
 服务器会在 `http://localhost:$(cat .internal/editor.port)/openapi.json` 提供 OpenAPI 规范。这是代理式工作流的一个有用的最小起点。
 
-此外，编辑器可执行文件带有命令行选项 `--port`（或 `-p`），允许在启动期间指定端口，例如::
+启动时可使用 `--port` 或 `-p` 指定端口。如果该端口已被占用，编辑器会选择一个空闲端口。
+
 ```shell
 # Windows
 .\path\to\Defold\Defold.exe --port 8181

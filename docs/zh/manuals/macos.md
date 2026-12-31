@@ -11,6 +11,15 @@ brief: 本手册介绍了如何在 macOS 上构建和运行 Defold 应用程序
 
 macOS 特定的应用程序配置是在 *game.project* 设置文件的 [macOS 部分](/manuals/project-settings/#macos) 中完成的。
 
+在 macOS 上打包时，Bob 会为应用进行临时签名（ad hoc）。要添加权限或覆盖调试版或发布版的默认权限，请在 *game.project* 的 [OSX ▸ Custom entitlements](/manuals/project-settings/#osx-entitlements) 中选择一个 XML 属性列表文件。
+
+```ini
+[osx]
+entitlements = /config/macos.entitlements
+```
+
+发布应用时，请使用全部所需权限重新签名，并按分发渠道的要求完成公证。
+
 ## 应用图标
 
 macOS 游戏使用的应用图标必须是 `.icns` 格式。您可以轻松地创建 `.icns` 文件，从一组 `.png` 文件收集为 `.iconset`。请遵循[创建 `.icns` 文件的官方说明](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/Optimizing/Optimizing.html)。涉及的步骤简要总结如下：

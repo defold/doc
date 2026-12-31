@@ -175,7 +175,7 @@ local fullscreen = sys.get_config_boolean("display.fullscreen", false)
 HTML5 では、この設定が有効な場合、[Min Pixel Ratio](#min-pixel-ratio) と [Max Pixel Ratio](#max-pixel-ratio) でレンダリングスケールを制限できます。
 
 #### Samples
-スーパーサンプリングアンチエイリアシングで使用するサンプル数です。ウィンドウヒント `GLFW_FSAA_SAMPLES` を設定します。値が `0` の場合、アンチエイリアシングは無効になります。
+アンチエイリアシングに使用するサンプル数です。既定値の `0` ではアンチエイリアシングが無効になります。
 
 この設定はウィンドウを制御します。オフスクリーンの[マルチサンプリングを使うレンダーターゲット](/manuals/render/#multisampled-render-targets)には、独自のサンプル数があります。
 
@@ -215,6 +215,12 @@ HTML5 では、この設定が有効な場合、[Min Pixel Ratio](#min-pixel-rat
 
 #### Clear Color Alpha
 クリアカラーのアルファチャンネルです。レンダースクリプトとウィンドウ作成時に使用されます。
+
+#### GPU-Driven Instancing {#gpu-driven-instancing}
+対応デバイスでは、既定で[条件を満たすモデルのインスタンス](/manuals/material/#instancing)に対して GPU カリングと間接描画を使用します。非対応の場合や `render.gpu_driven_instancing` を `0` に設定した場合は、CPU カリングと直接描画を使用します。
+
+#### Vector Font Bands {#vector-font-bands}
+`render.vector_font_bands` は、[ベクターフォント](/manuals/font/#vector-fonts)の曲線を処理するために各軸を何本の帯に分割するかを指定します。帯の数を増やすとフラグメントシェーダーの負荷を軽減できる場合がありますが、グリフキャッシュの使用量が増えます。`1` ～ `32` の範囲外の値を指定すると、実行時に警告が出力され、既定値の `8` が使われます。
 
 ---
 
@@ -307,6 +313,9 @@ Bullet 3D のシミュレーションで、1回の更新あたりに実行する
 
 #### Texture Profiles
 このプロジェクトで使用するテクスチャプロファイルファイルです。既定値は `/builtins/graphics/default.texture_profiles` です。
+
+#### Enable Depth and Stencil Buffers {#depth-stencil-enable}
+メインフレームバッファには、既定で深度バッファとステンシルバッファが含まれます。画面への描画に深度テストもステンシルクリッピングも使わない場合に限り、`graphics.depth_stencil_enable` を `0` に設定してください。無効にした状態でこれらの操作を要求すると、グラフィックスコンテキストごとに一度だけ警告が出力され、カラー描画は続行されます。オフスクリーンのレンダーターゲットは独自のバッファを使用します。
 
 #### Verify Graphics Calls
 各グラフィックス呼び出しの後で戻り値を検証し、エラーがあればログに報告します。
@@ -447,18 +456,16 @@ SSL ハンドシェイク中に証明書チェーンを検証するための、S
 チェックすると、サウンドシステムはスレッドを使用してサウンドを再生し、メインスレッドの負荷が高いときの音切れのリスクを低減します。
 
 #### Stream Enabled
-チェックすると、サウンドシステムはストリーミングを使用してソースファイルを読み込みます。
+[サウンドストリーミング](/manuals/sound-streaming/)を有効にすると、リソースアーカイブから音声データをチャンク単位で読み込みます。
 
 #### Stream Cache Size
-_すべての_ チャンクを含むサウンドチャンクキャッシュの最大サイズです。既定値は `2097152` バイトです。
-この値は、読み込まれているサウンドファイル数にストリームチャンクサイズを掛けた値より大きくすることをお勧めします。
-そうしないと、各フレームで新しいチャンクがキャッシュから追い出される可能性があります。
+共有サウンドキャッシュの既定の容量は `2097152` バイトです。各ストリーミングサウンドの最初のチャンクはキャッシュに残ります。再生中に必要なチャンクのために追加の容量を確保してください。
 
 #### Stream Chunk Size
-ストリーミングされる各チャンクのサイズです。単位はバイトです。
+初回のプリロード後にチャンクごとに読み込むバイト数です。
 
 #### Stream Preload Size
-アーカイブから読み込むサウンドファイルの、最初のチャンクのサイズをバイト単位で指定します。
+アーカイブ内の各サウンドからプリロードするバイト数です。最初のチャンクに収まるサウンドはすべてのデータが読み込まれます。
 
 ---
 
@@ -669,7 +676,7 @@ iOS が、インジケーターの実際の表示状態を制御します。自�
 バンドルのバージョンです。数値または x.y.z 形式で指定します（[`CFBundleVersion`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-130430) を参照）。
 
 #### Info.plist
-指定した場合は、アプリのバンドル時に、組み込みの iOS ベースマニフェスト `/builtins/manifests/ios/Info.plist` の代わりに、この *`Info.plist`* ファイルを使います。組み込みテンプレートを使うプロジェクトは、自動的にマニフェストの更新を受け取ります。独自のファイルは、明示的に更新する必要があります。
+アプリのバンドル時に、`/builtins/manifests/ios/Info.plist` の代わりに[独自の `Info.plist`](/manuals/ios/#custom-infoplist-and-local-target-discovery) を使用します。独自のファイルは手動で更新してください。XML コメントは削除するか、Mustache コメントに変換してください。
 
 #### Privacy Manifest
 アプリケーションの Apple プライバシーマニフェストです。このフィールドの既定値は `/builtins/manifests/ios/PrivacyInfo.xcprivacy` です。
@@ -761,6 +768,9 @@ macOS のアプリケーションアイコンとして使用するバンドル�
 
 #### Privacy Manifest
 アプリケーションの Apple プライバシーマニフェストです。このフィールドの既定値は `/builtins/manifests/osx/PrivacyInfo.xcprivacy` です。
+
+#### Custom entitlements {#osx-entitlements}
+`osx.entitlements` に XML プロパティリスト（`.entitlements`、`.xcent`、`.plist`）を指定すると、選択したビルドバリアントの署名時にエンタイトルメントを追加または上書きできます。空欄にすると既定値が使われます。
 
 #### Bundle Identifier
 バンドル識別子により、macOS はアプリの更新を認識できます。バンドル ID は Apple に登録し、アプリ固有のものにする必要があります。iOS アプリと macOS アプリで同じ識別子を使用することはできません。識別子は、ドットで区切った2つ以上のセグメントで構成する必要があります。各セグメントは英字で始める必要があります。各セグメントには、英数字、アンダースコア、ハイフン（-）のみを使用できます。

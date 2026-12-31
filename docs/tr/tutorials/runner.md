@@ -200,7 +200,7 @@ Defold, Lua'nın üzerine bir dizi API ve oyun nesneleri arasındaki iletişimi 
 :::
 
 ::: sidenote
-Düzenleyicinin Assets Pane, Console ve Outline bölümlerini sırasıyla <kbd>F6</kbd>, <kbd>F7</kbd> ve <kbd>F8</kbd> tuşlarıyla açıp kapatabilirsiniz
+Sol, alt ve sağ bölmeleri göstermek veya gizlemek için sırasıyla <kbd>F6</kbd>, <kbd>F7</kbd> ve <kbd>F8</kbd> tuşlarını kullanın.
 :::
 
 Artık bir betik dosyamız olduğuna göre bir oyun nesnesindeki bileşene bu dosyanın başvurusunu eklememiz gerekir. Böylece betik, oyun nesnesinin yaşam döngüsünün bir parçası olarak yürütülür. Bunun için *ground.collection* içinde yeni bir oyun nesnesi oluşturup bu nesneye, az önce oluşturduğumuz Lua betik dosyasına başvuran bir *Script* bileşeni ekleyeceğiz:

@@ -166,6 +166,8 @@ space ! " # $ % & ' ( ) * + , - . / 0 1 2 3 4 5 6 7 8 9 : ; < = > ? @ A B C D E 
 
 벡터 글리프의 면은 곡선 텍스쳐를 사용하지만 활성화된 외곽선과 그림자는 여전히 SDF 비트맵 데이터를 생성하고 글리프 캐쉬 텍스쳐 메모리를 사용합니다. *Outline/Shadow Bitmap Size*는 Label이나 GUI 텍스트 노드의 *Font Size*와 독립적으로 비트맵 해상도를 설정합니다. 효과가 필요하지 않으면 *Outline Alpha*와 *Shadow Alpha*를 `0`으로 설정하여 비트맵 데이터 생성을 피하세요.
 
+복잡한 글리프를 그릴 때는 [Render ▸ Vector Font Bands](/manuals/project-settings/#vector-font-bands) 값을 높여 셰이더가 픽셀마다 검사하는 곡선 수를 줄여 보세요. 대상 기기에서 렌더링 시간과 글리프 캐시 사용량을 비교하세요.
+
 ### 컬러 이모지 {#color-emoji}
 
 벡터 폰트는 팔레트 색상과 선형/방사형 그라디언트를 포함한 COLRv1 컬러 이모지를 렌더링할 수 있습니다. Bitmap과 SDF 모드는 COLRv1 색상을 렌더링하지 않습니다. 위의 Dynamic Vector 설정을 사용한 다음 폰트 컬렉션의 대체 폰트로 COLRv1 이모지 폰트를 추가하세요. 일반 텍스트는 원래 폰트를 계속 사용합니다.

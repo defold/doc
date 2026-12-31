@@ -25,6 +25,8 @@ O Defold tem um editor de código integrado que permite abrir e editar arquivos 
 
 ![](images/editor/code-editor.png)
 
+Para encontrar a próxima ocorrência no arquivo atual, pressione <kbd>Ctrl</kbd> + <kbd>G</kbd> no Windows ou Linux ou <kbd>⌘ Cmd</kbd> + <kbd>G</kbd> no macOS. No Windows, você também pode pressionar <kbd>F3</kbd>.
+
 
 ### Autocompletar código {#code-completion}
 

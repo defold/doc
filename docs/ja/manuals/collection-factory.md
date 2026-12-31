@@ -60,11 +60,11 @@ go.set_scale_xy(0.5, bean_ids[hash("/bean")])
 pprint(bean_ids)
 -- DEBUG:SCRIPT:
 -- {
---   hash: [/shield] = hash: [/collection0/shield], -- <1>
---   hash: [/bean] = hash: [/collection0/bean],
+--   hash: [/shield] = hash: [/__collection0/shield], -- <1>
+--   hash: [/bean] = hash: [/__collection0/bean],
 -- }
 ```
-1. 各インスタンスを一意に識別するために、識別子に `/collection[N]/` という接頭辞が追加されます。ここで `[N]` はカウンターです。
+1. Defold はインスタンスを区別するために `/__collection0/` のような接頭辞を付けます。接頭辞からパスを組み立てず、`bean_ids[hash("/bean")]` のように返されたテーブルから ID を取得してください。
 
 ## プロパティ {#properties}
 

@@ -24,7 +24,7 @@ Defold 的声音实现简单但强大。您只需要了解两个概念：
 ![Select component](images/sound/sound_properties.png)
 
 *Sound*
-: 应该设置为项目中的声音文件。文件应采用 _Wave_、_Ogg Vorbis_ 或 _Ogg Opus_ 格式。Defold 支持 8 位和 16 位 PCM Wave 文件。Ogg Opus 播放是可选功能，需要在 [App Manifest](/manuals/app-manifest/#sound) 中启用 **Include Sound Decoder: Opus**；默认不包含 Opus 解码器。
+: 请选择项目中的 8 位或 16 位 PCM _Wave_、_Ogg Vorbis_ 或 _Ogg Opus_ 文件。要播放 Opus 文件，请在 [App Manifest](/manuals/app-manifest/#sound) 中启用可选的 **Include Sound Decoder: Opus**。如果裁掉 Ogg Vorbis 文件的开头后没有重新编码，播放时仍可能听到被裁掉的采样。请重新编码文件以保留裁剪效果。
 
 *Looping*
 : 如果选中，声音将播放 _Loopcount_ 次或直到明确停止。
@@ -53,12 +53,13 @@ Defold 的声音实现简单但强大。您只需要了解两个概念：
 local play_id = sound.play("go#sound", {delay = 1, gain = 0.5, pan = -1.0, speed = 1.25})
 ```
 
-每次播放都是一个独立的*声部*。`sound.play()` 返回数值播放标识符（`play_id`）；请保存此 ID，以[控制该独立声部](#controlling-individual-voices)。
+每次播放都使用独立的*声部*。`sound.play()` 返回播放请求的数字标识符（`play_id`）。请保存此标识符，以便[单独控制该声部](#controlling-individual-voices)。
+
+如果音频设备不可用或所有声部都在使用中，导致 Defold 拒绝播放请求，`sound.play()` 仍会返回 `play_id`，但不会调用播放完成回调。如果为声部设置了播放延迟，并在开始播放前调用 `sound.stop()` 停止该声部，回调收到的 `message_id` 将是 `hash("sound_stopped")`。
 
 ::: sidenote
 即使声音组件所属的游戏对象被删除，声音也会继续播放。您可以调用 [`sound.stop()`](/ref/sound/#sound.stop:url) 来停止声音（见下文）。
 :::
-发送到组件的每条消息都会导致它播放另一个声音实例，直到可用的声音缓冲区已满，引擎将在控制台中打印错误。建议您实现某种门控和声音分组机制。
 
 ### 控制独立声部 {#controlling-individual-voices}
 

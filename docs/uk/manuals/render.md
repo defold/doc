@@ -170,7 +170,7 @@ render.draw(predicates.particle)
 render.set_camera()
 ```
 
-За використання будь-якого з цих способів емітери ефектів частинок відсікаються з урахуванням їхніх меж.
+В обох випадках Defold перевіряє межі емітерів ефектів частинок. Рушій також може відсікати окремі [екземпляри моделей](/manuals/material/#instancing) на GPU.
 
 Відсікання за об’ємом видимості реалізовано в рушії окремо для кожного типу компонента. Поточний стан:
 
@@ -205,7 +205,7 @@ render.set_camera()
 
 ## Скрипт рендерингу {#the-render-script}
 
-Нижче наведено код власного скрипту рендерингу, який є дещо зміненою версією вбудованого.
+У своїй копії `default.render_script` замініть лише `init()` та `update()` функціями з наведених нижче прикладів. Щоб мати змогу перемикати проєкції, залиште без змін константи, допоміжні функції та всю вбудовану функцію `on_message()`.
 
 init()
 : Функція `init()` використовується для налаштування предикатів, виду й кольору очищення. Ці змінні використовуватимуться безпосередньо під час рендерингу.
@@ -214,31 +214,29 @@ init()
 function init(self)
     -- Define the render predicates. Each predicate is drawn by itself and
     -- that allows us to change the state of OpenGL between the draws.
-    self.predicates = create_predicates("tile", "gui", "text", "particle", "model")
+    self.predicates = create_predicates("tile", "gui", "particle", "model", "debug_text")
 
-    -- Create and fill data tables will be used in update()
+    -- Initialize the state used by update().
     local state = create_state()
     self.state = state
     local camera_world = create_camera(state, "camera_world", true)
     init_camera(camera_world, get_stretch_projection)
     local camera_gui = create_camera(state, "camera_gui")
     init_camera(camera_gui, get_gui_projection)
-    update_state(state)
+    create_camera(state, "camera_component")
 end
 ```
 
 update()
-: Функція `update()` викликається один раз на кадр. Вона записує команди рендерингу, які рушій виконує за допомогою активного графічного бекенду. Використовуйте її для вибору камер, налаштування стану рендерингу та малювання об’єктів, вибраних предикатами.
+: Defold викликає функцію `update()` один раз на кожен кадр, який відмальовує. Вона записує команди рендерингу, які рушій виконує за допомогою активного графічного бекенду. Використовуйте її для вибору камер, налаштування стану рендерингу та малювання об’єктів, вибраних предикатами.
 
-  Цей приклад містить налаштування, необхідні для малювання 3D-моделей. Функція `init()` визначила предикат `self.predicates.model`. В іншому місці було створено матеріал із тегом "model". Також є кілька компонентів моделей, які використовують цей матеріал:
+  У цьому прикладі відмальовуються 3D-моделі з тегом `model`. Залиште параметр [Graphics ▸ Enable Depth and Stencil Buffers](/manuals/project-settings/#depth-stencil-enable) увімкненим, щоб у цьому скрипті працювали тести глибини й трафарету. Вбудований скрипт рендерингу автоматично враховує це налаштування.
 
 ```lua
 function update(self)
     local state = self.state
-     if not state.valid then
-        if not update_state(state) then
-            return
-        end
+    if state.cameras_dirty then
+        update_state(state)
     end
 
     local predicates = self.predicates
@@ -248,11 +246,8 @@ function update(self)
     render.set_stencil_mask(0xff)
     render.clear(state.clear_buffers)
 
-    local camera_world = state.cameras.camera_world
+    local draw_options_world = set_camera_world(state)
     render.set_viewport(0, 0, state.window_width, state.window_height)
-    render.set_view(camera_world.view)
-    render.set_projection(camera_world.proj)
-
 
     -- render models
     --
@@ -260,24 +255,25 @@ function update(self)
     render.enable_state(graphics.STATE_CULL_FACE)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.set_depth_mask(true)
-    render.draw(predicates.model_pred)
+    render.draw(predicates.model, draw_options_world)
     render.set_depth_mask(false)
     render.disable_state(graphics.STATE_DEPTH_TEST)
     render.disable_state(graphics.STATE_CULL_FACE)
 
-     -- render world (sprites, tilemaps, particles etc)
-     --
+    -- render world (sprites, tilemaps, particles etc)
+    --
     render.set_blend_func(graphics.BLEND_FACTOR_SRC_ALPHA, graphics.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA)
     render.enable_state(graphics.STATE_DEPTH_TEST)
     render.enable_state(graphics.STATE_STENCIL_TEST)
     render.enable_state(graphics.STATE_BLEND)
-    render.draw(predicates.tile)
-    render.draw(predicates.particle)
+    render.draw(predicates.tile, draw_options_world)
+    render.draw(predicates.particle, draw_options_world)
     render.disable_state(graphics.STATE_STENCIL_TEST)
     render.disable_state(graphics.STATE_DEPTH_TEST)
 
     -- debug
     render.draw_debug3d()
+    reset_camera_world(state)
 
     -- render GUI
     --
@@ -285,33 +281,35 @@ function update(self)
     render.set_view(camera_gui.view)
     render.set_projection(camera_gui.proj)
     render.enable_state(graphics.STATE_STENCIL_TEST)
-    render.draw(predicates.gui, camera_gui.frustum)
-    render.draw(predicates.text, camera_gui.frustum)
+    render.draw(predicates.gui, camera_gui.options)
+    render.draw(predicates.debug_text, camera_gui.options)
     render.disable_state(graphics.STATE_STENCIL_TEST)
+    render.disable_state(graphics.STATE_BLEND)
 end
 ```
 
 Поки що це простий і зрозумілий скрипт рендерингу. Він малює однаково в кожному кадрі. Однак інколи корисно додати до скрипту рендерингу стан і виконувати різні операції залежно від нього. Також може знадобитися обмін даними зі скриптом рендерингу з інших частин коду гри.
 
 on_message()
-: Скрипт рендерингу може визначати функцію `on_message()` і отримувати повідомлення від інших частин вашої гри або застосунку. Типовий приклад зовнішнього компонента, який надсилає інформацію скрипту рендерингу, — _камера_. Компонент камери, який отримав фокус камери, автоматично надсилатиме свої вид і проєкцію скрипту рендерингу в кожному кадрі. Це повідомлення має назву `"set_view_projection"`:
+: Скрипт рендерингу може визначати функцію `on_message()` і отримувати повідомлення від інших частин вашої гри або застосунку. Типовий приклад зовнішнього компонента, який надсилає інформацію скрипту рендерингу, — _камера_. Компонент камери, який отримав фокус камери, автоматично надсилатиме свої вид і проєкцію скрипту рендерингу в кожному кадрі. Це повідомлення має назву `"set_view_projection"`.
+
+  У цьому фрагменті показано, як вбудована функція `on_message()` обробляє кілька повідомлень. Код перемикання проєкцій пропущено.
 
 ```lua
-local MSG_CLEAR_COLOR =         hash("clear_color")
-local MSG_WINDOW_RESIZED =      hash("window_resized")
-local MSG_SET_VIEW_PROJ =       hash("set_view_projection")
-
 function on_message(self, message_id, message)
+    local state = self.state
+    local camera = state.main_camera
+
     if message_id == MSG_CLEAR_COLOR then
         -- Someone sent us a new clear color to be used.
         update_clear_color(state, message.color)
+    elseif message_id == MSG_WINDOW_RESIZED then
+        state.cameras_dirty = true
     elseif message_id == MSG_SET_VIEW_PROJ then
-        -- The camera component that has camera focus will sent set_view_projection
-        -- messages to the @render socket. We can use the camera information to
-        -- set view (and possibly projection) of the rendering.
         camera.view = message.view
         self.camera_projection = message.projection or vmath.matrix4()
-        update_camera(camera, state)
+        state.cameras_dirty = true
+    -- Projection switching branches omitted from this excerpt.
     end
 end
 ```
@@ -476,7 +474,7 @@ API скрипту рендерингу Defold перетворює операц
 : Це повідомлення надсилають компоненти камери, які отримали фокус камери.
 
 `"window_resized"`
-: Рушій надсилає це повідомлення після змінення розміру вікна. Ви можете обробляти це повідомлення, щоб змінювати рендеринг, коли змінюється розмір цільового вікна. На настільних комп’ютерах це означає, що змінився фактичний розмір вікна гри, а на мобільних пристроях це повідомлення надсилається щоразу, коли змінюється орієнтація.
+: Defold надсилає це повідомлення, коли змінюється розмір вікна або полотна HTML5, наприклад під час повороту мобільного пристрою. Як у повідомленні, так і в результаті виклику `window.get_size()` ширина або висота може дорівнювати нулю. Поки хоча б один із розмірів дорівнює нулю, рендеринг призупиняється. Зберігайте останню дійсну проєкцію, доки обидва розміри не стануть додатними.
 
 ```lua
 local MSG_WINDOW_RESIZED =      hash("window_resized")

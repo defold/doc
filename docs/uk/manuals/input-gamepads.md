@@ -75,16 +75,15 @@ end
 ## Підключення й відключення {#connect-and-disconnect}
 Прив’язки введення з геймпада також містять дві окремі прив’язки з назвами `Connected` і `Disconnected`, які дають змогу виявляти підключення геймпада (навіть якщо він був підключений від початку) або його відключення.
 
+Коли ви підключаєте геймпад, і `.script`, і `.gui_script` отримують його назву (`action.gamepad_name`), сумісний із SDL ідентифікатор GUID (`action.gamepad_guid`) і виділені з нього поля (`action.gamepad_guid_info`). GUID може складатися з одних нулів. Щоб розрізняти підключені геймпади, використовуйте `action.gamepad`.
+
 ```lua
 function on_input(self, action_id, action)
     if action_id == hash("gamepad_connected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was connected
-        end
+        print("Connected", action.gamepad, action.gamepad_name, action.gamepad_guid)
+        pprint(action.gamepad_guid_info)
     elseif action_id == hash("gamepad_disconnected") then
-        if action.gamepad == 0 then
-          -- gamepad 0 was disconnected
-        end
+        print("Disconnected", action.gamepad)
     end
 end
 ```
@@ -142,7 +141,7 @@ end
 
 ```lua
 function on_input(self, action_id, action)
-    if action_id == hash("connected") then
+    if action_id == hash("gamepad_connected") then
         if action.gamepad_unknown then
             print("The connected gamepad is unidentified and will only generate raw input")
         else

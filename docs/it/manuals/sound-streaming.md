@@ -17,17 +17,14 @@ Un progetto di esempio mostra questa configurazione: [https://github.com/defold/
 
 ### Metodo semplice {#easy-way}
 
-Il modo più semplice per utilizzare lo streaming dei suoni è abilitare l'[impostazione `sound.stream_enabled`](https://defold.com/manuals/project-settings/#stream-enabled) in *game.project*. Quando questa opzione è abilitata, il motore inizia a caricare i suoni in streaming.
-
-Nota: se carichi molti file audio contemporaneamente, potresti dover aumentare il valore di `sound.stream_cache_size` (vedi sotto).
+Per riprodurre in streaming file WAV, Ogg Vorbis o Ogg Opus dall’archivio delle risorse, abilita [`sound.stream_enabled`](/manuals/project-settings/#stream-enabled) in *game.project*. Per Opus, abilita anche **Include Sound Decoder: Opus** nel [manifest dell’applicazione](/manuals/app-manifest/#sound).
 
 ### Risorse a runtime {#runtime-resources}
 
 Puoi anche creare una nuova risorsa di dati audio e assegnarla a un componente audio.
 
 Per farlo:
-* Carica la parte iniziale dei dati del file audio
-    * Nota: si tratta del file audio grezzo, inclusa l'intestazione ogg/wav
+* Carica la parte iniziale del file audio, inclusa l’intestazione.
 * Crea una nuova risorsa di dati audio chiamando [`resource.create_sound_data()`](/ref/resource/#resource.create_sound_data).
 * Assegna la nuova risorsa di dati audio al componente audio usando [`go.set()`](/ref/go#go.set)
 
@@ -126,12 +123,12 @@ end
 
 ## Cache dei blocchi audio {#sound-chunk-cache}
 
-La quantità di memoria occupata dai suoni durante l'esecuzione è controllata dall'[impostazione `sound.stream_cache_size`](https://defold.com/manuals/project-settings/#stream-cache-size) in *game.project*. I dati audio caricati non supereranno mai questo limite.
+In *game.project*, [`sound.stream_cache_size`](/manuals/project-settings/#stream-cache-size) imposta la dimensione della cache condivisa da tutti i suoni in streaming.
 
-Il blocco iniziale di ciascun file audio non può essere rimosso dalla cache e la occupa finché la risorsa rimane caricata. La dimensione del blocco iniziale è controllata dall'[impostazione `sound.stream_preload_size`](https://defold.com/manuals/project-settings/#stream-preload-size) in *game.project*.
+[`sound.stream_preload_size`](/manuals/project-settings/#stream-preload-size) determina quanti byte Defold legge inizialmente da ogni file audio nell’archivio. I file che rientrano in questo limite vengono caricati per intero. Per quelli più grandi, il primo blocco rimane nella cache finché la risorsa resta caricata.
 
-Puoi anche controllare la dimensione di ciascun blocco audio modificando l'[impostazione `sound.stream_chunk_size`](https://defold.com/manuals/project-settings/#stream-chunk-size) in *game.project*. Questo può aiutarti a ridurre ulteriormente le dimensioni della cache audio se carichi molti file audio contemporaneamente. I file audio più piccoli della dimensione di un blocco non vengono caricati in streaming e, se un nuovo blocco non trova spazio nella cache, il blocco più vecchio viene rimosso
+[`sound.stream_chunk_size`](/manuals/project-settings/#stream-chunk-size) imposta la dimensione delle letture successive. Defold può rimuovere questi blocchi dalla cache per fare spazio a quelli nuovi.
 
 ::: important
-La dimensione totale della cache dei blocchi audio dovrebbe essere maggiore del numero di file audio caricati moltiplicato per la dimensione del blocco di streaming. Altrimenti rischi di rimuovere dalla cache nuovi blocchi a ogni fotogramma e i suoni non verranno riprodotti correttamente
+Riserva spazio sufficiente per tutti i blocchi iniziali conservati e per i blocchi aggiuntivi necessari durante la riproduzione. Se la cache si riempie, la riproduzione può procedere a scatti o non riuscire.
 :::
