@@ -332,4 +332,3 @@ Eine Kamera hat verschiedene Eigenschaften, auf die du mit `go.get()` und `go.se
 Es gibt Kameralösungen aus der Community, die gängige Funktionen wie Bildschirmwackeln, das Verfolgen von Spielobjekten, die Umrechnung von Bildschirm- in Weltkoordinaten und vieles mehr bereitstellen. Du kannst sie aus dem Defold Asset Portal herunterladen:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (nur 2D) von Björn Ritzl.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D und 3D) von Klayton Kowalski.

@@ -332,4 +332,3 @@ Una cámara tiene varias propiedades diferentes que pueden manipularse con `go.g
 Hay soluciones de cámara creadas por la comunidad que implementan funcionalidades comunes como sacudida de pantalla, seguimiento de objetos de juego, conversión de coordenadas de pantalla a mundo y mucho más. Se pueden descargar desde el Defold asset portal:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (solo 2D) por Björn Ritzl.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D y 3D) por Klayton Kowalski.

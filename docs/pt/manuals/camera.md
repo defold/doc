@@ -332,4 +332,3 @@ Uma câmera tem várias propriedades diferentes que podem ser manipuladas usando
 Há soluções de câmera feitas pela comunidade que implementam recursos comuns, como tremor de tela, seguir objetos de jogo, conversão de coordenadas de tela para mundo e muito mais. Elas podem ser baixadas no Portal de Assets do Defold:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (somente 2D), por Björn Ritzl.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D e 3D), por Klayton Kowalski.
