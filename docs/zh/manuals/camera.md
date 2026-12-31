@@ -330,4 +330,4 @@ local screen_position = camera.world_to_screen(world_position, "#camera")
 有社区制作的摄像机解决方案实现了常见功能，如屏幕抖动、跟随游戏对象、屏幕到世界坐标转换等等。它们可以从Defold资产门户下载：
 
 - [正交摄像机](https://defold.com/assets/orthographic/)（仅2D）由Björn Ritzl开发。
-- [Defold Rendy](https://defold.com/assets/defold-rendy/)（2D和3D）由Klayton Kowalski开发。
+- Defold Rendy（2D和3D）由Klayton Kowalski开发。

@@ -332,4 +332,4 @@ local screen_position = camera.world_to_screen(world_position, "#camera")
 Существуют решения сообщества, которые реализуют распространённые функции, такие как тряска экрана, следование за объектами, преобразование экранных координат в мировые и многое другое. Их можно скачать с портала Defold Asset Portal:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (только 2D) от Бьёрна Ритцля.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D и 3D) от Клейтона Ковальски.
+- Defold Rendy (2D и 3D) от Клейтона Ковальски.

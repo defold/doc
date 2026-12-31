@@ -332,4 +332,4 @@ Kameranın, `go.get()` ve `go.set()` kullanılarak değiştirilebilen çeşitli 
 Topluluk tarafından geliştirilen kamera çözümleri; ekran sarsıntısı, oyun nesnelerini takip etme, ekran koordinatlarını dünya koordinatlarına dönüştürme gibi yaygın özellikler ve çok daha fazlasını sunar. Bunları Defold varlık portalından indirebilirsiniz:
 
 - Björn Ritzl tarafından geliştirilen [Orthographic camera](https://defold.com/assets/orthographic/) (yalnızca 2B).
-- Klayton Kowalski tarafından geliştirilen [Defold Rendy](https://defold.com/assets/defold-rendy/) (2B ve 3B).
+- Klayton Kowalski tarafından geliştirilen Defold Rendy (2B ve 3B).

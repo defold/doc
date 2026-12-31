@@ -332,4 +332,4 @@ A camera has a number of different properties that can be manipulated using `go.
 There are community-made camera solutions that implement common features such as screen shake, following game objects, screen-to-world coordinate conversion and much more. They can be downloaded from the Defold asset portal:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (2D only) by Björn Ritzl.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D and 3D) by Klayton Kowalski.
+- Defold Rendy (2D and 3D) by Klayton Kowalski.

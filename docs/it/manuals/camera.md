@@ -332,4 +332,4 @@ Una telecamera ha diverse proprietà che puoi modificare usando `go.get()` e `go
 Esistono soluzioni per telecamere realizzate dalla comunità che implementano funzionalità comuni come lo scuotimento dello schermo, l'inseguimento degli oggetti di gioco, la conversione dalle coordinate dello schermo a quelle del mondo e molto altro. Puoi scaricarle dall'Asset Portal di Defold:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (solo 2D) di Björn Ritzl.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D e 3D) di Klayton Kowalski.
+- Defold Rendy (2D e 3D) di Klayton Kowalski.

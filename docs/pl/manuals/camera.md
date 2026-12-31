@@ -333,4 +333,4 @@ Kamera ma kilka właściwości, którymi można sterować przy użyciu `go.get()
 Społeczność stworzyła rozwiązania kamerowe implementujące typowe funkcje, takie jak trzęsienie ekranu, śledzenie obiektów gry, konwersję współrzędnych ekranu na współrzędne świata i wiele innych. Można je pobrać z portalu zasobów Defold:
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (tylko 2D) autorstwa Björna Ritzla.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D i 3D) autorstwa Klaytona Kowalskiego.
+- Defold Rendy (2D i 3D) autorstwa Klaytona Kowalskiego.

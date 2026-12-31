@@ -332,4 +332,4 @@ local screen_position = camera.world_to_screen(world_position, "#camera")
 Спільнота створила рішення для камер, які реалізують поширені можливості, зокрема тремтіння екрана, слідування за ігровими об’єктами, перетворення екранних координат у світові та багато іншого. Їх можна завантажити з порталу ресурсів Defold:
 
 - [Ортографічна камера](https://defold.com/assets/orthographic/) (лише 2D), автор — Björn Ritzl.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D і 3D), автор — Klayton Kowalski.
+- Defold Rendy (2D і 3D), автор — Klayton Kowalski.

@@ -333,4 +333,4 @@ local screen_position = camera.world_to_screen(world_position, "#camera")
 화면 흔들림, 게임 오브젝트 따라가기, 화면-월드 좌표 변환 등 일반적인 기능을 구현한 커뮤니티 제작 카메라 솔루션이 있습니다. Defold asset portal에서 다운로드할 수 있습니다.
 
 - [Orthographic camera](https://defold.com/assets/orthographic/) (2D 전용), Björn Ritzl 제작.
-- [Defold Rendy](https://defold.com/assets/defold-rendy/) (2D 및 3D), Klayton Kowalski 제작.
+- Defold Rendy (2D 및 3D), Klayton Kowalski 제작.
