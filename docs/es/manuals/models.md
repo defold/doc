@@ -1,12 +1,11 @@
 ---
-title: Documento obsoleto de modelos 3D
-brief: Este documento ha sido reemplazado
+title: Modelos (glTF)
+brief: Uso de un modelo · Propiedades de Model · Animación de modelos 3D
 ---
 
 # Modelos
 
-Este documento ha sido reemplazado por los siguientes manuales:
-
-* [visión general de gráficos 3D](/manuals/3dgraphics)
-* [manual del componente de modelo 3D](/manuals/model)
-* [manual de animación de modelos 3D](/manuals/model-animation)
+* [Uso de un modelo](/manuals/importing-models/#using-a-model)
+* [Propiedades de Model](/manuals/model/#model-properties)
+* [Animación de modelos 3D](/manuals/model-animation)
+* [Reproducir varias animaciones](/manuals/model-animation/#playing-multiple-animations)

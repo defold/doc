@@ -1,13 +1,11 @@
 ---
-title: 废弃3D模型文档
-brief: 本文档已被替换
+title: 模型 (glTF)
+brief: 使用模型 · 模型属性 · 3D 模型动画
 ---
 
 # 模型
 
-本文档已被以下手册替代：
-
-* [3D 图形概览](/manuals/3dgraphics)
-* [3D 模型组件手册](/manuals/model)
-* [3D 模型动画手册](/manuals/model-animation)
-
+* [使用模型](/manuals/importing-models/#using-a-model)
+* [模型属性](/manuals/model/#model-properties)
+* [3D 模型动画](/manuals/model-animation)
+* [同时播放多个动画](/manuals/model-animation/#playing-multiple-animations)

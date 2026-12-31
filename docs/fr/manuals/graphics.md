@@ -3,8 +3,22 @@ title: Manuel des graphismes de Defold
 brief: Ce manuel présente la prise en charge des éléments graphiques par Defold.
 ---
 
-Manuel obsolète !
+# Manuel des graphismes de Defold {#graphics}
 
-* Pour en savoir plus, consultez [cette page sur l'importation et l'utilisation de graphismes 2D](/manuals/importing-graphics)
-* En savoir plus sur le [filtrage des textures](/manuals/texture-filtering)
-* En savoir plus sur les [matériaux](/manuals/material)
+## Graphismes 2D {#2d-images-and-tiles}
+
+* [Importation de graphismes 2D](/manuals/importing-graphics)
+* [Sprites](/manuals/sprite)
+* [Tilemap](/manuals/tilemap)
+
+## Graphismes 3D {#3d-models}
+
+* [Importation de modèles 3D](/manuals/importing-models)
+* [Composant modèle](/manuals/model)
+* [Animation de modèles 3D](/manuals/model-animation)
+
+## Rendu {#rendering}
+
+* [Filtrage et échantillonnage des textures](/manuals/texture-filtering)
+* [Matériaux](/manuals/material)
+* [Caméras](/manuals/camera)

@@ -3,8 +3,22 @@ title: Defold グラフィックスマニュアル
 brief: このマニュアルでは、Defold のグラフィックス要素への対応について概要を説明します。
 ---
 
-このマニュアルは非推奨です！
+# Defold グラフィックスマニュアル {#graphics}
 
-* 詳しくは、[2D グラフィックスのインポートと使用方法](/manuals/importing-graphics)をご覧ください。
-* 詳しくは、[テクスチャフィルタリング（texture filtering）](/manuals/texture-filtering)をご覧ください。
-* 詳しくは、[マテリアル（material）](/manuals/material)をご覧ください。
+## 2D グラフィックス {#2d-images-and-tiles}
+
+* [2D グラフィックスのインポート](/manuals/importing-graphics)
+* [スプライト](/manuals/sprite)
+* [タイルマップ](/manuals/tilemap)
+
+## 3D グラフィックス {#3d-models}
+
+* [3D モデルのインポート](/manuals/importing-models)
+* [モデルコンポーネント](/manuals/model)
+* [3D モデルアニメーション](/manuals/model-animation)
+
+## レンダリング {#rendering}
+
+* [テクスチャのフィルタリングとサンプリング](/manuals/texture-filtering)
+* [マテリアル](/manuals/material)
+* [カメラ](/manuals/camera)

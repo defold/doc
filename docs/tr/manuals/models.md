@@ -1,12 +1,11 @@
 ---
-title: Kullanımdan kaldırılan 3B modeller belgesi
-brief: Bu belgenin yerini başka belgeler almıştır
+title: Modeller (glTF)
+brief: Model kullanma · Model özellikleri · 3B model animasyonu
 ---
 
 # Modeller
 
-Bu belgenin yerini aşağıdaki kılavuzlar almıştır:
-
-* [3B grafiklere genel bakış](/manuals/3dgraphics)
-* [3B model bileşeni kılavuzu](/manuals/model)
-* [3B model animasyonu kılavuzu](/manuals/model-animation)
+* [Model kullanma](/manuals/importing-models/#using-a-model)
+* [Model özellikleri](/manuals/model/#model-properties)
+* [3B model animasyonu](/manuals/model-animation)
+* [Birden fazla animasyonu oynatma](/manuals/model-animation/#playing-multiple-animations)

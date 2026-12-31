@@ -3,8 +3,22 @@ title: Руководство по графике в Defold
 brief: В этом руководстве кратко описана поддержка графических элементов в Defold.
 ---
 
-Устаревшее руководство!
+# Руководство по графике в Defold {#graphics}
 
-* Подробнее о том, [как импортировать и использовать 2D-графику, читайте здесь](/manuals/importing-graphics)
-* Подробнее о [фильтрации текстур](/manuals/texture-filtering)
-* Подробнее о [материалах](/manuals/material)
+## 2D-графика {#2d-images-and-tiles}
+
+* [Импортирование 2D-графики](/manuals/importing-graphics)
+* [Компонент Sprite](/manuals/sprite)
+* [Компонент Tile Map](/manuals/tilemap)
+
+## 3D-графика {#3d-models}
+
+* [Импортирование 3D-моделей](/manuals/importing-models)
+* [Компонент Model](/manuals/model)
+* [Анимация 3D-моделей](/manuals/model-animation)
+
+## Рендер пайплайн {#rendering}
+
+* [Фильтрация и сэмплинг текстур](/manuals/texture-filtering)
+* [Материалы](/manuals/material)
+* [Камеры](/manuals/camera)

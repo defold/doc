@@ -1,9 +1,13 @@
 ---
 title: Manuale della grafica 2D di Defold
-brief: Questo manuale è obsoleto
+brief: Importazione della grafica 2D · Atlas · Sprite · Mappa di tasselli
 ---
 
 # Grafica 2D {#2d-graphics}
 
-Questo manuale è stato sostituito dal [manuale di panoramica della grafica](/manuals/graphics).
-
+* [Importazione della grafica 2D](/manuals/importing-graphics)
+* [Atlas](/manuals/atlas)
+* [Sprite](/manuals/sprite)
+* [Sorgente di tasselli](/manuals/tilesource)
+* [Mappa di tasselli](/manuals/tilemap)
+* [Filtraggio e campionamento delle texture](/manuals/texture-filtering)

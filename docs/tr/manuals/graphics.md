@@ -3,8 +3,22 @@ title: Defold grafik kılavuzu
 brief: Bu kılavuz, Defold'un grafik öğeleri için sunduğu desteği ana hatlarıyla açıklar.
 ---
 
-Bu kılavuzun kullanımı artık önerilmiyor!
+# Defold grafik kılavuzu {#graphics}
 
-* [2B grafiklerin nasıl içe aktarılacağı ve kullanılacağı](/manuals/importing-graphics) hakkında buradan daha fazla bilgi edinin
-* [Doku filtreleme](/manuals/texture-filtering) hakkında daha fazla bilgi edinin
-* [Materyaller](/manuals/material) hakkında daha fazla bilgi edinin
+## 2B grafikler {#2d-images-and-tiles}
+
+* [2B grafikleri içe aktarma](/manuals/importing-graphics)
+* [Sprite bileşenleri](/manuals/sprite)
+* [Karo haritası](/manuals/tilemap)
+
+## 3B grafikler {#3d-models}
+
+* [3B modelleri içe aktarma](/manuals/importing-models)
+* [Model bileşeni](/manuals/model)
+* [3B model animasyonu](/manuals/model-animation)
+
+## İşleme {#rendering}
+
+* [Doku filtreleme ve örnekleme](/manuals/texture-filtering)
+* [Materyaller](/manuals/material)
+* [Kameralar](/manuals/camera)
