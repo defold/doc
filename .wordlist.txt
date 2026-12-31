@@ -332,6 +332,7 @@ NES
 normals
 Noto
 NPC
+npm
 NUL
 NVDA
 obfuscator
@@ -609,3 +610,5 @@ ZeroBrane
 ZeroBrane's
 zig
 zlib
+zrnge
+zrnge's

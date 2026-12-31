@@ -61,20 +61,25 @@ Keeping the adapter separate from the engine and editor means that the supported
 Do not give every model unrestricted shell and `/eval` access.
 :::
 
-Defold does not currently require an MCP server because the core automation capabilities are already exposed through open, general-purpose interfaces. The editor provides a local HTTP API with an OpenAPI specification. Modern agents can call these interfaces directly or generate their own adapters. 
-
-An official MCP would therefore mostly duplicate the existing API surface and create another integration layer that Defold would need to maintain. A better long-term strategy is to keep the underlying HTTP and runtime automation APIs stable, discoverable, and well documented, while allowing the community or individual tool vendors to build lightweight MCP wrappers when needed.
-
-Instead we provided an official [Automation Bridge extension](https://github.com/defold/extension-automation-bridge) for a running game to be controlled through an engine-side service.
+If your agent can make local HTTP requests, it can read the console or compile a project directly through the [Editor HTTP API](/manuals/editor-http-api/#discovering-operations-through-openapi). Open the project in Defold and check `/openapi.json` for the operations available in your editor version. To control a running game, see the official [Automation Bridge extension](/manuals/engine-service/#automation-bridge-extension).
 
 ### Community MCP integrations
 
-Community-created MCP integrations include:
+Choose a community MCP server if your client expects named tools for tasks such as inspecting resources, building the game or launching the editor.
 
-* the [Fulviuus Defold MCP project](https://github.com/Fulviuus/defold-mcp);
-* the [ChadAragorn Defold MCP project](https://github.com/ChadAragorn/defold-mcp).
+* [Defold MCP by zrnge](https://defold.com/assets/defold-mcp/) can inspect a local project, edit Lua scripts and check resource references.
+* [Fulviuus/defold-mcp](https://github.com/Fulviuus/defold-mcp) can build and bundle with Bob and hot reload scripts in a running game.
+* [ChadAragorn/defold-mcp](https://github.com/ChadAragorn/defold-mcp) can create projects and launch the editor.
 
 These projects are not developed, audited, maintained, or officially supported by the Defold Foundation. Before installing any community integration, inspect its current source, dependencies, permissions, network behavior, and compatibility with the Defold version in use.
+
+#### Check a local project with Defold MCP
+
+This example uses [zrnge's server](https://github.com/zrnge/defold-mcp). You need Node.js 20 or later, npm and an MCP client that can launch a local server over standard input and output (stdio). You can inspect a project with the editor closed.
+
+1. Clone the server repository. From its root, run `npm install` and `npm run build`.
+2. In your MCP client, add a stdio server with `node` as the command. Set the arguments to `["/path/to/defold-mcp/dist/index.js", "--project", "/path/to/game"]`. Replace the paths with the absolute paths to the built server and the folder containing `game.project`.
+3. Connect the client and call `defold_get_project` with no arguments. Before allowing edits, check that the returned `path` matches the project folder and `name` matches the title in `game.project`.
 
 ## Project instructions
 
