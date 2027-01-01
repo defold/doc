@@ -9,6 +9,8 @@ brief: ローカルビルドサーバーのセットアップと実行方法を�
 1. 設定済みの成果物を使用してローカルビルドサーバーを実行します。
 2. ローカルでビルドした成果物を使用してローカルビルドサーバーを実行します。
 
+古い SDK が必要な場合は、[Extender 用 Docker イメージの一覧](/manuals/extender-docker-images/)で、その SDK を含むイメージを確認してください。
+
 ## 設定済みの成果物を使用してローカルで Extender を実行する方法 {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 ローカルでクラウドビルダーを実行するには、あらかじめ次のソフトウェアをインストールする必要があります：

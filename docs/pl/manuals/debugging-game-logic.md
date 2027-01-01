@@ -1,11 +1,13 @@
 ---
-title: Debugowanie w Defold
+title: Debugowanie logiki gry
 brief: Ta instrukcja wyjaśnia funkcje debugowania dostępne w Defold.
 ---
 
 # Debugowanie logiki gry
 
 Defold zawiera zintegrowany debugger Lua z możliwością inspekcji. W połączeniu z wbudowanymi [narzędziami profilowania](/manuals/profiling) jest to potężne narzędzie, które może pomóc znaleźć przyczynę błędów w logice gry albo przeanalizować problemy z wydajnością.
+
+Informacje o debugowaniu kodu natywnego i nagrywaniu ekranu znajdziesz w [przeglądzie narzędzi do debugowania](/manuals/debugging/).
 
 ## Debugowanie za pomocą print i wizualne
 

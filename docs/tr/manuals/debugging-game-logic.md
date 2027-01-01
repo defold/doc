@@ -1,11 +1,13 @@
 ---
-title: Defold'da hata ayıklama
+title: Oyun mantığında hata ayıklama
 brief: Bu kılavuz, Defold'da bulunan hata ayıklama olanaklarını açıklar.
 ---
 
 # Oyun mantığında hata ayıklama {#debugging-game-logic}
 
 Defold, inceleme olanağı sunan tümleşik bir Lua hata ayıklayıcısı (debugger) içerir. Yerleşik [profil çıkarma (profiling) araçlarıyla](/manuals/profiling) birlikte, oyun mantığınızdaki hataların nedenini bulmanıza veya performans sorunlarını analiz etmenize yardımcı olabilecek güçlü bir araçtır.
+
+Yerel kodda hata ayıklama ve ekran kaydı hakkında bilgi için [hata ayıklamaya genel bakış](/manuals/debugging/) sayfasına bakın.
 
 ## Yazdırarak ve görsel olarak hata ayıklama {#print-and-visual-debugging}
 

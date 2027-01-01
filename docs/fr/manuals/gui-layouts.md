@@ -7,6 +7,8 @@ brief: Defold prend en charge les interfaces graphiques qui s'adaptent automatiq
 
 Defold prend en charge les interfaces graphiques qui s'adaptent automatiquement aux changements d'orientation de l'écran sur les appareils mobiles. Cette fonctionnalité vous permet de concevoir des interfaces graphiques qui s'adaptent à l'orientation et au rapport largeur/hauteur d'écrans de différentes tailles. Vous pouvez également créer des mises en page qui correspondent à des modèles d'appareils particuliers.
 
+Pour mettre à l’échelle le monde du jeu et l’interface, consultez le guide [Adapter les graphismes aux différentes tailles d’écran](/manuals/adapting-graphics-to-screen-size/).
+
 ## Création de profils d'affichage {#creating-display-profiles}
 
 Par défaut, les paramètres de *game.project* spécifient l'utilisation d'un fichier intégré de paramètres de profils d'affichage ("builtins/render/default.display_profiles"). Les profils par défaut sont "Landscape" (1280 pixels de large et 720 pixels de haut) et "Portrait" (720 pixels de large et 1280 pixels de haut). Aucun modèle d'appareil n'est défini dans ces profils, ils correspondent donc à tous les appareils.
