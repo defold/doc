@@ -1773,6 +1773,10 @@
                 "name": "Debugging",
                 "items": [
                     {
+                        "path": "/manuals/debugging",
+                        "name": "Debugging overview"
+                    },
+                    {
                         "path": "/manuals/debugging-game-logic",
                         "name": "Debugging game logic"
                     },

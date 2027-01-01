@@ -7,6 +7,8 @@ brief: Defold, mobil cihazlarda ekran yönelimi değişikliklerine otomatik olar
 
 Defold, mobil cihazlarda ekran yönelimi değişikliklerine otomatik olarak uyum sağlayan grafik kullanıcı arayüzlerini (GUI) destekler. Bu özelliği kullanarak çeşitli ekran boyutlarının yönelimine ve en boy oranına uyum sağlayan GUI tasarlayabilirsiniz. Belirli cihaz modellerine uyan yerleşimler (layout) oluşturmak da mümkündür.
 
+Hem oyun dünyasını hem de arayüzü ölçeklendirmek için [grafikleri farklı ekran boyutlarına uyarlama](/manuals/adapting-graphics-to-screen-size/) kılavuzuna bakın.
+
 ## Ekran profilleri oluşturma {#creating-display-profiles}
 
 Varsayılan olarak *game.project* ayarları, ekran profilleri (display profiles) için yerleşik bir ayar dosyasının ("builtins/render/default.display_profiles") kullanılacağını belirtir. Varsayılan profiller "Landscape" (1280 piksel genişlik ve 720 piksel yükseklik) ve "Portrait" (720 piksel genişlik ve 1280 piksel yükseklik) olarak tanımlanmıştır. Profillerde herhangi bir cihaz modeli ayarlanmadığından bu profiller her cihazla eşleşir.

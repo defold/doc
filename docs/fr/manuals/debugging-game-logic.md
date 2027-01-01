@@ -1,11 +1,13 @@
 ---
-title: Débogage dans Defold
+title: Débogage de la logique du jeu
 brief: Ce manuel présente les outils de débogage disponibles dans Defold.
 ---
 
 # Débogage de la logique du jeu {#debugging-game-logic}
 
 Defold intègre un débogueur Lua doté de fonctions d'inspection. Associé aux [outils de profilage](/manuals/profiling) intégrés, il constitue un outil puissant qui peut vous aider à trouver la cause des bogues dans la logique de votre jeu ou à analyser les problèmes de performances.
+
+Pour déboguer du code natif ou enregistrer l’écran, reportez-vous au [guide général du débogage](/manuals/debugging/).
 
 ## Débogage par affichage et débogage visuel {#print-and-visual-debugging}
 

@@ -9,6 +9,8 @@ Yerel derleme sunucusunu (build server, diğer adıyla 'Extender') çalıştırm
 1. Yerel derleme sunucusunu önceden yapılandırılmış çıktı dosyalarıyla (artifact) çalıştırmak.
 2. Yerel derleme sunucusunu yerel olarak derlenmiş çıktı dosyalarıyla çalıştırmak.
 
+Eski bir SDK sürümüne ihtiyacınız varsa bu sürümü içeren imajı [Extender için Docker imajları listesinde](/manuals/extender-docker-images/) bulabilirsiniz.
+
 ## Yerel Extender'ı önceden yapılandırılmış çıktı dosyalarıyla çalıştırma {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 Bir bulut derleyicisini yerel olarak çalıştırabilmeniz için aşağıdaki yazılımları kurmanız gerekir:

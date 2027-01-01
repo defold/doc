@@ -9,6 +9,8 @@ Puoi eseguire un server di build locale (noto anche come 'Extender') in due modi
 1. Eseguire un server di build locale con artefatti preconfigurati.
 2. Eseguire un server di build locale con artefatti compilati localmente.
 
+Se ti serve un SDK precedente, verifica quale [immagine Docker per Extender](/manuals/extender-docker-images/) lo include.
+
 ## Come eseguire Extender in locale con artefatti preconfigurati {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 Prima di poter eseguire in locale un server di build cloud, devi installare il seguente software:

@@ -9,6 +9,8 @@ Es gibt zwei Möglichkeiten, einen lokalen Build-Server (auch „Extender“ gen
 1. Lokalen Build-Server mit vorkonfigurierten Artefakten betreiben.
 2. Lokalen Build-Server mit lokal erstellten Artefakten betreiben.
 
+Wenn du ein älteres SDK benötigst, prüfe, in welchem [Docker-Image für Extender](/manuals/extender-docker-images/) es enthalten ist.
+
 ## Lokalen Extender mit vorkonfigurierten Artefakten betreiben {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 Bevor du einen lokalen Cloud-Build-Server betreiben kannst, musst du die folgende Software installieren:

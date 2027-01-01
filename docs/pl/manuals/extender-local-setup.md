@@ -9,6 +9,8 @@ Istnieją dwa sposoby uruchomienia lokalnego serwera budowania, znanego też jak
 1. Uruchomienie lokalnego serwera budowania z wcześniej przygotowanymi artefaktami.
 2. Uruchomienie lokalnego serwera budowania z artefaktami zbudowanymi lokalnie.
 
+Jeśli potrzebujesz starszej wersji SDK, sprawdź, który [obraz Dockera dla serwera Extender](/manuals/extender-docker-images/) ją zawiera.
+
 ## Jak uruchomić lokalny Extender ze wstępnie skonfigurowanymi artefaktami {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 Zanim uruchomisz lokalny serwer budowania, musisz zainstalować następujące oprogramowanie:

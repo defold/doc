@@ -9,6 +9,8 @@ Há duas variantes para executar o servidor de build local (também conhecido co
 1. Executar o servidor de build local com artefatos pré-configurados.
 2. Executar o servidor de build local com artefatos compilados localmente.
 
+Se precisar de uma versão anterior do SDK, confira qual [imagem Docker do Extender](/manuals/extender-docker-images/) inclui essa versão.
+
 ## Como executar o Extender local com artefatos pré-configurados {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 Antes de executar um cloud builder local, você precisa instalar o seguinte software:

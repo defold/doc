@@ -7,6 +7,8 @@ brief: Defold supporta GUI che si adattano automaticamente ai cambiamenti di ori
 
 Defold supporta GUI che si adattano automaticamente ai cambiamenti di orientamento dello schermo sui dispositivi mobili. Con questa funzionalità puoi progettare GUI che si adattano all'orientamento e al rapporto d'aspetto di schermi di varie dimensioni. Puoi anche creare layout specifici per determinati modelli di dispositivo.
 
+Per ridimensionare sia il mondo di gioco sia l’interfaccia, consulta [Adattare la grafica a diverse dimensioni dello schermo](/manuals/adapting-graphics-to-screen-size/).
+
 ## Creazione dei profili di visualizzazione {#creating-display-profiles}
 
 Per impostazione predefinita, le impostazioni di *game.project* specificano l'uso di un file integrato per le impostazioni dei profili di visualizzazione ("builtins/render/default.display_profiles"). I profili predefiniti sono "Landscape" (1280 pixel di larghezza e 720 pixel di altezza) e "Portrait" (720 pixel di larghezza e 1280 pixel di altezza). Nei profili non sono specificati modelli di dispositivo, quindi possono essere utilizzati su qualsiasi dispositivo.

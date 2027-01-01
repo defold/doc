@@ -9,6 +9,8 @@ brief: 로컬 빌드 서버를 설정하고 실행하는 방법을 설명하는 
 1. 사전 구성된 아티팩트로 로컬 빌드 서버를 실행합니다.
 2. 로컬에서 빌드한 아티팩트로 로컬 빌드 서버를 실행합니다.
 
+이전 버전의 SDK가 필요하면 [Extender용 Docker 이미지 목록](/manuals/extender-docker-images/)에서 해당 SDK가 포함된 이미지를 확인하세요.
+
 ## 사전 구성된 아티팩트로 로컬 Extender를 실행하는 방법 {#how-to-run-local-extender-with-preconfigured-artifacts}
 
 로컬 클라우드 빌더를 실행하려면 먼저 다음 소프트웨어를 설치해야 합니다:
