@@ -1,8 +1,13 @@
 ---
 title: Εγχειρίδιο 2D γραφικών του Defold
-brief: Αυτό το εγχειρίδιο είναι παρωχημένο
+brief: PNG · Atlas · Στοιχείο sprite · Tilemap
 ---
 
 # Γραφικά 2D {#2d-graphics}
 
-Αυτό το εγχειρίδιο έχει αντικατασταθεί από το [εγχειρίδιο επισκόπησης γραφικών](/manuals/graphics).
+* [PNG](/manuals/importing-graphics)
+* [Atlas](/manuals/atlas)
+* [Στοιχείο sprite](/manuals/sprite)
+* [Tile source](/manuals/tilesource)
+* [Tilemap](/manuals/tilemap)
+* [Φιλτράρισμα υφής](/manuals/texture-filtering)

@@ -1,8 +1,13 @@
 ---
 title: Defold 2D 그래픽 매뉴얼
-brief: 이 매뉴얼은 최신 내용이 아닙니다
+brief: 2D 그래픽 임포트하기 · 아틀라스 · 스프라이트 · 타일 맵
 ---
 
 # 2D 그래픽
 
-이 매뉴얼은 [그래픽 개요 매뉴얼](/manuals/graphics)로 대체되었습니다.
+* [2D 그래픽 임포트하기](/manuals/importing-graphics)
+* [아틀라스](/manuals/atlas)
+* [스프라이트](/manuals/sprite)
+* [타일 소스](/manuals/tilesource)
+* [타일 맵](/manuals/tilemap)
+* [텍스쳐 필터링과 샘플링](/manuals/texture-filtering)

@@ -1,12 +1,11 @@
 ---
-title: Wycofana dokumentacja modeli 3D
-brief: Ten dokument został zastąpiony
+title: Modele (glTF)
+brief: Używanie modelu · Właściwości modelu · Animacja modelu 3D
 ---
 
 # Modele
 
-Ten dokument został zastąpiony przez następujące podręczniki:
-
-* [Przegląd grafiki 3D](/manuals/3dgraphics)
-* [Podręcznik komponentu modelu 3D](/manuals/model)
-* [Podręcznik animacji modeli 3D](/manuals/model-animation)
+* [Używanie modelu](/manuals/importing-models/#using-a-model)
+* [Właściwości modelu](/manuals/model/#model-properties)
+* [Animacja modelu 3D](/manuals/model-animation)
+* [Odtwarzanie wielu animacji](/manuals/model-animation/#playing-multiple-animations)

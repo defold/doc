@@ -5,7 +5,19 @@ brief: This guide introduces Defold to Godot users by comparing familiar concept
 
 # Defold for Godot users
 
-If you have experience with Godot, you already know much of what you need to make a game in Defold. This guide explains where that experience can help you quickly make a game in Defold and points out where it works differently to avoid common pitfalls. For the purpose of this article, we used Godot 4.7.
+Try the [Shoot bullets example](/examples/factory/bullets/) in your browser. Click inside the game to fire, then follow `on_input()` in *player.script* below the game. You'll see how `factory.create()` spawns a bullet and `go.animate()` moves it across the screen.
+
+## Defold vs Godot at a glance
+
+| Task | Godot 4.7 | What changes in Defold |
+|---|---|---|
+| [Build a player](#key-concepts) | Attach a script to a scene's root node. | Add a script component to a game object. A collection groups objects and has no root node of its own. |
+| [Handle a fire action](#input) | Define an action in `InputMap` and handle `_input()`. | Bind the action in a `.input_binding` file. Acquire input focus on the game object to receive `on_input()`. |
+| [Spawn a bullet](#factories) | Instantiate a `PackedScene` and add the node to the scene tree. | Call `factory.create()` to spawn the bullet in the current world. It returns the game object ID. |
+| [Notify the HUD](#messages-and-addressing) | Emit a signal to connected listeners. | Address the HUD directly with `msg.post()`. Handle the message in `on_message()`. |
+| [Slide along a wall](#physics-and-collisions) | Call `move_and_slide()` on a `CharacterBody2D`. | With a kinematic collision object, your script uses contact data to resolve collisions and adjust movement. |
+
+To build a project from scratch, follow [Installation](#installation) and [Hello World](#hello-world).
 
 ## Introduction
 

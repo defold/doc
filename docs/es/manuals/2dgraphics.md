@@ -1,8 +1,13 @@
 ---
 title: Manual de gráficos 2D de Defold
-brief: Este manual está obsoleto
+brief: Importación de gráficos 2D · Atlas · Sprites · Tile map
 ---
 
 # Gráficos 2D
 
-Este manual fue reemplazado por el [manual de visión general de gráficos](/manuals/graphics).
+* [Importación de gráficos 2D](/manuals/importing-graphics)
+* [Atlas](/manuals/atlas)
+* [Sprites](/manuals/sprite)
+* [Tile source](/manuals/tilesource)
+* [Tile map](/manuals/tilemap)
+* [Filtrado y muestreo de texturas](/manuals/texture-filtering)

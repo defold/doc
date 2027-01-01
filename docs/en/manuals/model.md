@@ -7,6 +7,8 @@ brief: This manual describes how to bring 3D models, skeletons and animations in
 
 Defold is at its core a 3D engine. Even when you work with 2D material only all rendering is done in 3D, but orthographically projected onto the screen. Defold allows you to utilize full 3D content by including 3D assets, or _Models_ into your collections. You can build games in strictly 3D with only 3D assets, or you can mix 3D and 2D content as you wish.
 
+For a first project, [build a 3D scene with a cube and a camera](/manuals/3dgraphics). To use your own assets, see [Importing 3D models](/manuals/importing-models).
+
 ## Creating a model component
 
 Model components are created just like any other game object component. You can do it two ways:

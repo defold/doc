@@ -1,12 +1,11 @@
 ---
-title: Устаревшая документация по 3D-моделям
-brief: Этот документ был заменен
+title: Модели (glTF)
+brief: Использование модели · Свойства модели · Анимация 3D-моделей
 ---
 
-# Models
+# Модели {#models}
 
-Этот документ был заменен следующими руководствами:
-
-* [Обзор 3D-графики](/manuals/3dgraphics)
-* [Руководство по компоненту 3D-модели](/manuals/model)
-* [Руководство по анимации 3D-моделей](/manuals/model-animation)
+* [Использование модели](/manuals/importing-models/#using-a-model)
+* [Свойства модели](/manuals/model/#model-properties)
+* [Анимация 3D-моделей](/manuals/model-animation)
+* [Одновременное воспроизведение нескольких анимаций](/manuals/model-animation/#playing-multiple-animations)

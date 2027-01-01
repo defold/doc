@@ -1,12 +1,11 @@
 ---
-title: 폐기된 3D 모델 문서
-brief: 이 문서는 대체되었습니다
+title: 모델 (glTF)
+brief: 모델 사용하기 · 모델 프로퍼티 · 3D 모델 애니메이션
 ---
 
 # 모델
 
-이 문서는 다음 매뉴얼로 대체되었습니다:
-
-* [3D 그래픽스 개요](/manuals/3dgraphics)
-* [3D 모델 컴포넌트 매뉴얼](/manuals/model)
-* [3D 모델 애니메이션 매뉴얼](/manuals/model-animation)
+* [모델 사용하기](/manuals/importing-models/#using-a-model)
+* [모델 프로퍼티](/manuals/model/#model-properties)
+* [3D 모델 애니메이션](/manuals/model-animation)
+* [여러 애니메이션 동시 재생](/manuals/model-animation/#playing-multiple-animations)

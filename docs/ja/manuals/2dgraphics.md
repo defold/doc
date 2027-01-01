@@ -1,9 +1,13 @@
 ---
 title: Defold 2D グラフィックスマニュアル
-brief: このマニュアルの内容は古くなっています
+brief: 2D グラフィックスのインポート · アトラス · スプライト · タイルマップ
 ---
 
 # 2D グラフィックス {#2d-graphics}
 
-このマニュアルは、[グラフィックスの概要マニュアル](/manuals/graphics) に置き換えられました。
-
+* [2D グラフィックスのインポート](/manuals/importing-graphics)
+* [アトラス](/manuals/atlas)
+* [スプライト](/manuals/sprite)
+* [タイルソース](/manuals/tilesource)
+* [タイルマップ](/manuals/tilemap)
+* [テクスチャのフィルタリングとサンプリング](/manuals/texture-filtering)
