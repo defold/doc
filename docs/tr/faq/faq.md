@@ -53,7 +53,7 @@ A: Defold projenizdeki oyun mantığı öncelikle Lua diliyle yazılır (özelli
 
 #### Q: Oyun mantığını yazmak için C++ kullanabilir miyim? {#q-can-i-use-c-to-write-game-logic}
 
-A: Defold'daki C++ desteği esas olarak üçüncü taraf yazılım geliştirme kitleriyle (SDK) veya platforma özgü API'lerle iletişim kuran yerel kod eklentileri (native extension) yazmak için vardır. [dmSDK](https://defold.com/ref/dmGameObject/) (yerel kod eklentilerinde kullanılan Defold C++ API'si), isteyen bir geliştiricinin tüm oyun mantığını C++ ile yazabilmesini sağlayacak şekilde zamanla daha fazla işlevle genişletilecektir. Lua, oyun mantığı için kullanılan ana dil olmaya devam edecek, ancak genişletilen C++ API'siyle oyun mantığını C++ kullanarak yazmak da mümkün olacaktır. C++ API'sini genişletme çalışmaları esas olarak mevcut özel başlık dosyalarını herkese açık bölüme taşımayı ve API'leri genel kullanıma uygun hâle getirmeyi kapsar.
+A: Defold'daki C++ desteği esas olarak üçüncü taraf yazılım geliştirme kitleriyle (SDK) veya platforma özgü API'lerle iletişim kuran yerel kod eklentileri (native extension) yazmak için vardır. [dmSDK](https://defold.com/ref/overview_defoldcpp/) (yerel kod eklentilerinde kullanılan Defold C++ API'si), isteyen bir geliştiricinin tüm oyun mantığını C++ ile yazabilmesini sağlayacak şekilde zamanla daha fazla işlevle genişletilecektir. Lua, oyun mantığı için kullanılan ana dil olmaya devam edecek, ancak genişletilen C++ API'siyle oyun mantığını C++ kullanarak yazmak da mümkün olacaktır. C++ API'sini genişletme çalışmaları esas olarak mevcut özel başlık dosyalarını herkese açık bölüme taşımayı ve API'leri genel kullanıma uygun hâle getirmeyi kapsar.
 
 
 #### Q: Defold ile TypeScript kullanabilir miyim? {#q-can-i-use-typescript-with-defold}
