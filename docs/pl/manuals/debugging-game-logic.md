@@ -120,7 +120,9 @@ Odłączanie debuggera
 
 Silnik udostępnia natywny serwer Debug Adapter Protocol (DAP) przez TCP. Aby użyć zewnętrznego klienta DAP, uruchom nasłuchiwanie w natywnym silniku Defold debug lub headless, a następnie połącz klienta z adresem i portem silnika. Edytor automatycznie konfiguruje nasłuchiwanie przy użyciu <kbd>Debug ▸ Start/Attach</kbd>.
 
-Obecny edytor nie może łączyć się ze starszymi silnikami obsługującymi wyłącznie MobDebug. W bieżących wersjach wywołanie `require "builtins.scripts.mobdebug"` nie jest potrzebne ani dostępne.
+Obecny edytor nie może łączyć się ze starszymi silnikami obsługującymi wyłącznie MobDebug.
+
+Jeśli używasz ZeroBrane Studio z MobDebug, usuń z gry wywołania `require "builtins.scripts.mobdebug"` i `dbg.start()`. Wybierz <kbd>Debug ▸ Start/Attach</kbd> w edytorze Defold lub połącz klienta DAP zgodnie z powyższym opisem.
 
 ### Uruchamianie nasłuchiwania {#starting-the-listener}
 

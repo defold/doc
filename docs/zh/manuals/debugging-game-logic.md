@@ -120,7 +120,9 @@ Step Out
 
 引擎通过 TCP 提供原生调试适配器协议（DAP）服务器。使用外部 DAP 客户端时，先在原生 Defold 调试或无头引擎中启动监听器，再将客户端连接到引擎的地址和端口。使用 <kbd>Debug ▸ Start/Attach</kbd> 时，编辑器会自动设置监听器。
 
-当前编辑器无法连接到仅支持 MobDebug 的旧引擎。当前版本不需要也不提供 `require "builtins.scripts.mobdebug"` 调用。
+当前编辑器无法连接到仅支持 MobDebug 的旧引擎。
+
+如果你之前通过 MobDebug 使用 ZeroBrane Studio 调试游戏，请移除游戏中的 `require "builtins.scripts.mobdebug"` 和 `dbg.start()` 调用。在 Defold 编辑器中选择 <kbd>Debug ▸ Start/Attach</kbd>，或按上述步骤连接 DAP 客户端。
 
 ### 启动监听器 {#starting-the-listener}
 

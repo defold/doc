@@ -120,7 +120,9 @@ Den Debugger trennen
 
 Die Engine stellt einen nativen Server für das Debug Adapter Protocol (DAP) über TCP bereit. Starte für einen externen DAP-Client den Listener in einer nativen Defold-Debug- oder Headless-Engine und verbinde den Client anschließend mit deren Adresse und Port. Bei <kbd>Debug ▸ Start/Attach</kbd> richtet der Editor den Listener automatisch ein.
 
-Der aktuelle Editor kann sich nicht mit älteren Engines verbinden, die nur MobDebug unterstützen. Ein Aufruf von `require "builtins.scripts.mobdebug"` ist in aktuellen Versionen weder erforderlich noch verfügbar.
+Der aktuelle Editor kann sich nicht mit älteren Engines verbinden, die nur MobDebug unterstützen.
+
+Wenn du ZeroBrane Studio mit MobDebug verwendet hast, entferne die Aufrufe von `require "builtins.scripts.mobdebug"` und `dbg.start()` aus deinem Spiel. Wähle im Defold-Editor <kbd>Debug ▸ Start/Attach</kbd> oder verbinde einen DAP-Client wie oben beschrieben.
 
 ### Den Listener starten {#starting-the-listener}
 

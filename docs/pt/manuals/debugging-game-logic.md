@@ -120,7 +120,9 @@ Desanexando o depurador
 
 A engine oferece um servidor nativo do Debug Adapter Protocol (DAP) sobre TCP. Para usar um cliente DAP externo, inicie a escuta em uma engine nativa de depuração ou headless do Defold e conecte o cliente ao endereço e à porta da engine. O editor configura a escuta automaticamente quando você usa <kbd>Debug ▸ Start/Attach</kbd>.
 
-O editor atual não pode se conectar a engines antigas que oferecem suporte apenas a MobDebug. A chamada `require "builtins.scripts.mobdebug"` não é necessária nem está disponível nas versões atuais.
+O editor atual não pode se conectar a engines antigas que oferecem suporte apenas a MobDebug.
+
+Se você usava o ZeroBrane Studio com o MobDebug, remova do jogo as chamadas a `require "builtins.scripts.mobdebug"` e `dbg.start()`. Use <kbd>Debug ▸ Start/Attach</kbd> no editor do Defold ou conecte um cliente DAP como descrito acima.
 
 ### Iniciando a escuta {#starting-the-listener}
 

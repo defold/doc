@@ -120,7 +120,9 @@ Separar el depurador
 
 El motor proporciona un servidor nativo de Debug Adapter Protocol (DAP) a través de TCP. Para usar un cliente DAP externo, inicia el listener en un motor nativo de Defold de depuración o headless y conecta el cliente a la dirección y el puerto del motor. El editor configura automáticamente el listener cuando usas <kbd>Debug ▸ Start/Attach</kbd>.
 
-El editor actual no puede conectarse a motores antiguos que solo admiten MobDebug. En las versiones actuales no se necesita ni está disponible la llamada `require "builtins.scripts.mobdebug"`.
+El editor actual no puede conectarse a motores antiguos que solo admiten MobDebug.
+
+Si usabas ZeroBrane Studio con MobDebug, elimina de tu juego las llamadas a `require "builtins.scripts.mobdebug"` y `dbg.start()`. Usa <kbd>Debug ▸ Start/Attach</kbd> en el editor de Defold o conecta un cliente DAP como se describe arriba.
 
 ### Iniciar el listener {#starting-the-listener}
 

@@ -120,7 +120,9 @@ Lua 표현식 평가
 
 엔진은 TCP를 통해 네이티브 Debug Adapter Protocol(DAP) 서버를 제공합니다. 외부 DAP 클라이언트를 사용하려면 네이티브 Defold 디버그 또는 헤드리스 엔진에서 리스너를 시작한 다음, 엔진의 주소와 포트로 클라이언트를 연결합니다. <kbd>Debug ▸ Start/Attach</kbd>를 사용하면 에디터가 리스너 설정을 자동으로 처리합니다.
 
-현재 에디터는 MobDebug만 지원하는 이전 엔진에 연결할 수 없습니다. 현재 버전에는 `require "builtins.scripts.mobdebug"` 호출이 필요하지 않으며 사용할 수도 없습니다.
+현재 에디터는 MobDebug만 지원하는 이전 엔진에 연결할 수 없습니다.
+
+ZeroBrane Studio에서 MobDebug를 사용했다면 게임 코드에서 `require "builtins.scripts.mobdebug"`와 `dbg.start()` 호출을 제거하세요. Defold 에디터에서 <kbd>Debug ▸ Start/Attach</kbd>를 선택하거나 위에서 설명한 대로 DAP 클라이언트를 연결하세요.
 
 ### 리스너 시작하기 {#starting-the-listener}
 
