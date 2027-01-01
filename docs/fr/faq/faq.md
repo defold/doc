@@ -53,7 +53,7 @@ R : La logique du jeu de votre projet Defold est principalement écrite en Lua 
 
 #### Q : Puis-je utiliser C++ pour écrire la logique du jeu ? {#q-can-i-use-c-to-write-game-logic}
 
-R : La prise en charge de C++ dans Defold sert principalement à écrire des extensions natives qui interagissent avec des SDK tiers ou des API propres à une plateforme. Le [dmSDK](https://defold.com/ref/dmGameObject/) (l'API C++ de Defold utilisée dans les extensions natives) sera progressivement enrichi de nouvelles fonctionnalités afin de permettre aux développeurs qui le souhaitent d'écrire toute la logique du jeu en C++. Lua restera le langage principal pour la logique du jeu, mais l'API C++ enrichie permettra également de l'écrire en C++. Le travail d'enrichissement de l'API C++ consiste surtout à déplacer les fichiers d'en-tête privés existants vers la partie publique et à remanier les API pour un usage public.
+R : La prise en charge de C++ dans Defold sert principalement à écrire des extensions natives qui interagissent avec des SDK tiers ou des API propres à une plateforme. Le [dmSDK](https://defold.com/ref/overview_defoldcpp/) (l'API C++ de Defold utilisée dans les extensions natives) sera progressivement enrichi de nouvelles fonctionnalités afin de permettre aux développeurs qui le souhaitent d'écrire toute la logique du jeu en C++. Lua restera le langage principal pour la logique du jeu, mais l'API C++ enrichie permettra également de l'écrire en C++. Le travail d'enrichissement de l'API C++ consiste surtout à déplacer les fichiers d'en-tête privés existants vers la partie publique et à remanier les API pour un usage public.
 
 
 #### Q : Puis-je utiliser TypeScript avec Defold ? {#q-can-i-use-typescript-with-defold}

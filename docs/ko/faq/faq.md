@@ -53,7 +53,7 @@ A: Defold 프로젝트의 게임 로직은 주로 Lua 언어로 작성합니다.
 
 #### Q: C++로 게임 로직을 작성할 수 있나요?
 
-A: Defold의 C++ 지원은 주로 서드파티 SDK나 플랫폼별 API와 연동하는 네이티브 익스텐션을 작성하기 위한 것입니다. [dmSDK](https://defold.com/ref/dmGameObject/)(네이티브 익스텐션에서 사용하는 Defold용 C++ API)는 점진적으로 더 많은 기능이 추가될 예정이며, 개발자가 원한다면 모든 게임 로직을 C++로 작성할 수 있게 하는 것이 목표입니다. Lua는 여전히 게임 로직에 사용하는 주 언어로 남겠지만, 확장된 C++ API를 통해 C++로도 게임 로직을 작성할 수 있게 됩니다. C++ API 확장 작업은 주로 기존 private 헤더 파일을 public 섹션으로 옮기고, public 사용에 맞게 API를 정리하는 작업입니다.
+A: Defold의 C++ 지원은 주로 서드파티 SDK나 플랫폼별 API와 연동하는 네이티브 익스텐션을 작성하기 위한 것입니다. [dmSDK](https://defold.com/ref/overview_defoldcpp/)(네이티브 익스텐션에서 사용하는 Defold용 C++ API)는 점진적으로 더 많은 기능이 추가될 예정이며, 개발자가 원한다면 모든 게임 로직을 C++로 작성할 수 있게 하는 것이 목표입니다. Lua는 여전히 게임 로직에 사용하는 주 언어로 남겠지만, 확장된 C++ API를 통해 C++로도 게임 로직을 작성할 수 있게 됩니다. C++ API 확장 작업은 주로 기존 private 헤더 파일을 public 섹션으로 옮기고, public 사용에 맞게 API를 정리하는 작업입니다.
 
 
 #### Q: Defold에서 TypeScript를 사용할 수 있나요?

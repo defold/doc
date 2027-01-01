@@ -53,7 +53,7 @@ A: Defold プロジェクトのゲームロジックは、主に Lua 言語で�
 
 #### Q: C++ でゲームロジックを記述できますか？ {#q-can-i-use-c-to-write-game-logic}
 
-A: Defold の C++ サポートは、主にサードパーティーの SDK やプラットフォーム固有の API と連携するネイティブ拡張（native extension）を記述するためのものです。[dmSDK](https://defold.com/ref/dmGameObject/)（ネイティブ拡張で使用する Defold の C++ API）には段階的に機能を追加し、開発者が希望すればゲームロジック全体を C++ で記述できるようにする予定です。ゲームロジックに使う主な言語は引き続き Lua ですが、C++ API の拡充により、C++ でもゲームロジックを記述できるようになります。C++ API を拡充する作業は、主に既存の非公開ヘッダーファイルを公開部分に移し、公開利用に向けて API を整理することです。
+A: Defold の C++ サポートは、主にサードパーティーの SDK やプラットフォーム固有の API と連携するネイティブ拡張（native extension）を記述するためのものです。[dmSDK](https://defold.com/ref/overview_defoldcpp/)（ネイティブ拡張で使用する Defold の C++ API）には段階的に機能を追加し、開発者が希望すればゲームロジック全体を C++ で記述できるようにする予定です。ゲームロジックに使う主な言語は引き続き Lua ですが、C++ API の拡充により、C++ でもゲームロジックを記述できるようになります。C++ API を拡充する作業は、主に既存の非公開ヘッダーファイルを公開部分に移し、公開利用に向けて API を整理することです。
 
 
 #### Q: Defold で TypeScript を使えますか？ {#q-can-i-use-typescript-with-defold}
