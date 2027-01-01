@@ -120,7 +120,9 @@ Détachement du débogueur
 
 Le moteur fournit un serveur natif Debug Adapter Protocol (DAP) via TCP. Pour utiliser un client DAP externe, démarrez l'écoute dans un moteur Defold natif de débogage ou sans interface graphique, puis connectez le client à l'adresse et au port du moteur. L'éditeur configure automatiquement l'écoute lorsque vous utilisez <kbd>Debug ▸ Start/Attach</kbd>.
 
-L'éditeur actuel ne peut pas se connecter aux anciens moteurs qui prennent uniquement en charge MobDebug. Aucun appel `require "builtins.scripts.mobdebug"` n'est nécessaire ni disponible dans les versions actuelles.
+L'éditeur actuel ne peut pas se connecter aux anciens moteurs qui prennent uniquement en charge MobDebug.
+
+Si vous utilisiez ZeroBrane Studio avec MobDebug, supprimez les appels à `require "builtins.scripts.mobdebug"` et à `dbg.start()` de votre jeu. Utilisez <kbd>Debug ▸ Start/Attach</kbd> dans l’éditeur Defold ou connectez un client DAP comme indiqué ci-dessus.
 
 ### Démarrer l'écoute {#starting-the-listener}
 
