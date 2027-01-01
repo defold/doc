@@ -120,7 +120,9 @@ Lua 式の評価
 
 エンジンには、TCP 経由のネイティブ Debug Adapter Protocol（DAP）サーバーがあります。外部の DAP クライアントを使う場合は、ネイティブの Defold デバッグエンジンまたはヘッドレスエンジンでリスナーを起動し、エンジンのアドレスとポートにクライアントを接続します。<kbd>Debug ▸ Start/Attach</kbd> を使う場合は、エディターがリスナーを自動的に設定します。
 
-現在のエディターは、MobDebug にのみ対応する古いエンジンには接続できません。現在のバージョンでは `require "builtins.scripts.mobdebug"` を呼び出す必要はなく、利用することもできません。
+現在のエディターは、MobDebug にのみ対応する古いエンジンには接続できません。
+
+ZeroBrane Studio で MobDebug を使っていた場合は、ゲームのコードから `require "builtins.scripts.mobdebug"` と `dbg.start()` の呼び出しを削除してください。Defold エディターで <kbd>Debug ▸ Start/Attach</kbd> を選択するか、上記の手順で DAP クライアントを接続してください。
 
 ### リスナーの起動 {#starting-the-listener}
 

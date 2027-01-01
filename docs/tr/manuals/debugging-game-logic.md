@@ -120,7 +120,9 @@ Hata ayıklayıcının bağlantısını kesme
 
 Motor, TCP üzerinden yerel bir Debug Adapter Protocol (DAP) sunucusu sağlar. Harici bir DAP istemcisi için dinleyiciyi yerel bir Defold hata ayıklama veya görüntüsüz motorda başlatın, ardından istemciyi motorun adresine ve bağlantı noktasına bağlayın. <kbd>Debug ▸ Start/Attach</kbd> seçeneğini kullandığınızda düzenleyici dinleyiciyi otomatik olarak kurar.
 
-Geçerli düzenleyici yalnızca MobDebug destekleyen eski motorlara bağlanamaz. Geçerli sürümlerde `require "builtins.scripts.mobdebug"` çağrısı gerekli değildir ve kullanılamaz.
+Geçerli düzenleyici yalnızca MobDebug destekleyen eski motorlara bağlanamaz.
+
+ZeroBrane Studio ile MobDebug kullandıysanız oyununuzdan `require "builtins.scripts.mobdebug"` ve `dbg.start()` çağrılarını kaldırın. Defold düzenleyicisinde <kbd>Debug ▸ Start/Attach</kbd> seçeneğini kullanın veya yukarıda açıklandığı gibi bir DAP istemcisi bağlayın.
 
 ### Dinleyiciyi başlatma {#starting-the-listener}
 

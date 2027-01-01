@@ -120,7 +120,9 @@ Scollegamento del debugger
 
 Il motore fornisce un server nativo Debug Adapter Protocol (DAP) su TCP. Per usare un client DAP esterno, avvia il listener in un motore Defold nativo di debug o headless, quindi collega il client all'indirizzo e alla porta del motore. L'editor configura automaticamente il listener quando usi <kbd>Debug ▸ Start/Attach</kbd>.
 
-L'editor corrente non può collegarsi ai motori precedenti che supportano soltanto MobDebug. Nelle versioni correnti la chiamata `require "builtins.scripts.mobdebug"` non è necessaria né disponibile.
+L'editor corrente non può collegarsi ai motori precedenti che supportano soltanto MobDebug.
+
+Se usavi ZeroBrane Studio con MobDebug, rimuovi dal gioco le chiamate a `require "builtins.scripts.mobdebug"` e `dbg.start()`. Seleziona <kbd>Debug ▸ Start/Attach</kbd> nell'editor di Defold oppure collega un client DAP come descritto sopra.
 
 ### Avvio del listener {#starting-the-listener}
 
